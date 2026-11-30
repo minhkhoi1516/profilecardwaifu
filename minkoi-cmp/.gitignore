@@ -1,0 +1,8 @@
+.gradle/
+.kotlin/
+build/
+composeApp/build/
+kotlin-js-store/
+.idea/
+*.iml
+local.properties
