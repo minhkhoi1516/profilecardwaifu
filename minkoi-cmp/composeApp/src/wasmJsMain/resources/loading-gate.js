@@ -1,8 +1,9 @@
 "use strict";
 
-const POW_DIFFICULTY_BITS = 16;
+const POW_DIFFICULTY_BITS = 13;
 const POW_BATCH_SIZE = 256;
-const ESTIMATED_WASM_BYTES = 16_500_000;
+const POW_MIN_DISPLAY_MS = 1800;
+const ESTIMATED_WASM_BYTES = 11_150_000;
 const COMPOSE_ENTRY_SCRIPT = "./composeApp.js";
 
 const STORAGE_RENDER_KEY = "minkoi_render_mode";
@@ -187,12 +188,16 @@ async function solveProofOfWork(challengeSeed, difficultyBits, onProgress) {
             const item = results[i];
             const zeroBits = countLeadingZeroBits(item.bytes);
             if (zeroBits >= difficultyBits) {
+                const rawElapsed = Math.max(1, Math.round(performance.now() - startedAt));
+                if (rawElapsed < POW_MIN_DISPLAY_MS) {
+                    await new Promise((resolve) => window.setTimeout(resolve, POW_MIN_DISPLAY_MS - rawElapsed));
+                }
                 const elapsedMs = Math.max(1, Math.round(performance.now() - startedAt));
                 const hashHex = bytesToHex(item.bytes);
                 onProgress({
                     nonce: item.nonce,
                     hashHex,
-                    hashesPerSec: Math.round((item.nonce / elapsedMs) * 1000),
+                    hashesPerSec: Math.round((item.nonce / rawElapsed) * 1000),
                     done: true
                 });
                 return {
