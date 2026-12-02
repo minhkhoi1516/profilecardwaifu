@@ -7,14 +7,13 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
@@ -42,6 +41,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -104,6 +104,7 @@ import top.yukonga.miuix.kmp.basic.Text
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
+import kotlin.random.Random
 
 /**
  * MINKOI 5.5 — 1-to-1 Faithful Hybrid Upgrade (Compiled Skiko WasmJs):
@@ -121,6 +122,11 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
     // Core MINKOI 5.5 state
     var selectedPersonaKey by remember { mutableStateOf("alya") }
     val activePersona = remember(selectedPersonaKey) { MinkoiCatalog.personaByKey(selectedPersonaKey) }
+    val personaBannerIndices = remember {
+        mutableStateMapOf<String, Int>().apply {
+            MinkoiCatalog.personas.forEach { put(it.key, it.defaultPcBannerIndex) }
+        }
+    }
 
     var categoryFilterKey by remember { mutableStateOf("alya") } // "all", "favorites", or personaKey
     var activeTrackId by remember { mutableIntStateOf(MinkoiCatalog.tracks.first().id) }
@@ -142,13 +148,16 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
     var speedIndex by remember { mutableIntStateOf(2) } // 1.0x
     var eqIndex by remember { mutableIntStateOf(0) }
     var sleepIndex by remember { mutableIntStateOf(0) }
+    var sleepDeadlineMs by remember { mutableStateOf<Long?>(null) }
     var interactionSoundEnabled by remember { mutableStateOf(false) }
     var hapticEnabled by remember { mutableStateOf(false) }
 
-    // Visualizer state (4 real MINKOI 5.5 modes)
+    // Visualizer state (4 real MINKOI 5.5 modes + live FFT spectrum)
     var vizStyleId by remember { mutableStateOf("crown") }
     var vizIntensity by remember { mutableFloatStateOf(1.0f) }
     var vizReactivity by remember { mutableFloatStateOf(1.0f) }
+    var fftEnergy by remember { mutableFloatStateOf(0f) }
+    var fftBands by remember { mutableStateOf(List(12) { 0f }) }
 
     // Miuix Popup / Sheet states
     var showMoreMenu by remember { mutableStateOf(false) }
@@ -204,7 +213,24 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
         }
     }
 
-    // Load active track & real trilingual lyrics JSON
+    // Real Sleep Timer Countdown
+    LaunchedEffect(sleepDeadlineMs) {
+        val deadline = sleepDeadlineMs ?: return@LaunchedEffect
+        while (true) {
+            val remainingMs = deadline - mediaBridge.currentTimeMillis()
+            if (remainingMs <= 0L) {
+                isPlaying = false
+                mediaBridge.setPlaying(false)
+                sleepIndex = 0
+                sleepDeadlineMs = null
+                notifyToast("Hết giờ hẹn ngủ — Đã tạm dừng nhạc 🌙")
+                break
+            }
+            delay(minOf(remainingMs, 5000L))
+        }
+    }
+
+    // Load active track & real trilingual lyrics JSON (guarded against instrumental 404s!)
     LaunchedEffect(activeTrack.id) {
         durationSec = activeTrack.durationSec
         lyricsOffsetSec = 0f
@@ -227,7 +253,8 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
         val pool = if (filteredPlaylist.isNotEmpty()) filteredPlaylist else MinkoiCatalog.tracks
         val cur = pool.indexOfFirst { it.id == activeTrack.id }.coerceAtLeast(0)
         val nextIdx = if (isShuffle && pool.size > 1) {
-            (cur + 3) % pool.size
+            val pick = Random.nextInt(pool.size - 1)
+            if (pick >= cur) pick + 1 else pick
         } else {
             (cur + delta + pool.size) % pool.size
         }
@@ -237,13 +264,89 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
         positionSec = 0f
     }
 
+    fun togglePlay() {
+        tactileFeedback()
+        val next = !isPlaying
+        isPlaying = next
+        mediaBridge.setPlaying(next)
+    }
+
+    fun toggleMute() {
+        tactileFeedback()
+        isMuted = !isMuted
+        mediaBridge.setVolume(if (isMuted) 0f else volume)
+        notifyToast(if (isMuted) "Đã tắt tiếng" else "Âm lượng: ${(volume * 100).toInt()}%")
+    }
+
+    fun closeAnyModal(): Boolean {
+        val hadAny = showMoreMenu || showSpeedMenu || showSleepMenu || showEqMenu ||
+            showPlaylistMenu || showVizSheet || showLyricsSheet
+        if (hadAny) {
+            showMoreMenu = false
+            showSpeedMenu = false
+            showSleepMenu = false
+            showEqMenu = false
+            showPlaylistMenu = false
+            showVizSheet = false
+            showLyricsSheet = false
+        }
+        return hadAny
+    }
+
+    // Real Global Keyboard Shortcuts (`Esc`, `Z`, `Space`, `M`, `ArrowLeft`, `ArrowRight`)
+    // Updated via SideEffect so the callback ALWAYS captures fresh `filteredPlaylist`, `isZenMode`, etc.
+    SideEffect {
+        mediaBridge.registerGlobalKeyHandler { key, shift ->
+            when (key) {
+                "Escape" -> {
+                    if (!closeAnyModal() && isZenMode) {
+                        isZenMode = false
+                    }
+                }
+                "z", "Z" -> {
+                    if (!closeAnyModal()) {
+                        tactileFeedback()
+                        isZenMode = !isZenMode
+                    }
+                }
+                " " -> {
+                    togglePlay()
+                }
+                "m", "M" -> {
+                    toggleMute()
+                }
+                "ArrowLeft" -> {
+                    if (shift) {
+                        tactileFeedback()
+                        playAdjacent(-1)
+                    } else {
+                        val target = (positionSec - 5f).coerceIn(0f, durationSec.coerceAtLeast(1f))
+                        positionSec = target
+                        mediaBridge.seekTo(target)
+                    }
+                }
+                "ArrowRight" -> {
+                    if (shift) {
+                        tactileFeedback()
+                        playAdjacent(+1)
+                    } else {
+                        val target = (positionSec + 5f).coerceIn(0f, durationSec.coerceAtLeast(1f))
+                        positionSec = target
+                        mediaBridge.seekTo(target)
+                    }
+                }
+            }
+        }
+    }
+
     // Live audio progress loop
-    LaunchedEffect(isPlaying, activeTrack.id, repeatMode) {
+    LaunchedEffect(isPlaying, activeTrack.id, repeatMode, categoryFilterKey, isShuffle) {
         while (true) {
-            delay(250L)
+            delay(200L)
             if (mediaBridge.consumeTrackEndedFlag()) {
                 when (repeatMode) {
                     "one" -> {
+                        positionSec = 0f
                         mediaBridge.seekTo(0f)
                         mediaBridge.setPlaying(true)
                     }
@@ -254,8 +357,28 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
             val liveDur = mediaBridge.durationSeconds()
             if (liveDur > 1f) durationSec = liveDur
             if (!isUserScrubbing && mediaBridge.isActuallyPlaying()) {
-                positionSec = mediaBridge.currentTimeSeconds().coerceIn(0f, durationSec)
+                positionSec = mediaBridge.currentTimeSeconds().coerceIn(0f, durationSec.coerceAtLeast(1f))
             }
+        }
+    }
+
+    // Live FFT spectrum sampler (~30fps when playing) for beat-reactive Visualizer & 12 Mini EQ Bars
+    LaunchedEffect(isPlaying) {
+        if (!isPlaying) {
+            fftEnergy = 0f
+            fftBands = List(12) { 0f }
+            return@LaunchedEffect
+        }
+        val scratch = FloatArray(12)
+        while (true) {
+            val avg = mediaBridge.sampleAudioSpectrum(scratch)
+            if (avg >= 0f) {
+                fftEnergy = avg
+                fftBands = List(12) { scratch[it] }
+            } else {
+                fftEnergy = 0f
+            }
+            delay(33L)
         }
     }
 
@@ -287,12 +410,129 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
         Scaffold(containerColor = Color.Transparent) { _ ->
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                 val isDesktop = maxWidth >= 860.dp
-                val bannerPath = if (isDesktop) activePersona.pcBannerPath else activePersona.phoneBannerPath
+                val activeBannerIndex = personaBannerIndices[activePersona.key] ?: activePersona.defaultPcBannerIndex
+                val bannerPath = activePersona.bannerPath(isDesktop = isDesktop, oneBasedIndex = activeBannerIndex)
 
                 LaunchedEffect(bannerPath) {
                     if (!bitmaps.containsKey(bannerPath)) {
                         mediaBridge.loadImageBitmap(bannerPath)?.let { bmp -> bitmaps[bannerPath] = bmp }
                     }
+                }
+
+                // Shared DRY action handlers for BOTH Desktop & Mobile (zero divergence!)
+                fun handleSelectCategory(idx: Int) {
+                    tactileFeedback()
+                    val chosen = categoryTabs.getOrNull(idx) ?: return
+                    if (chosen.key == "favorites") {
+                        val favTracks = MinkoiCatalog.tracks.filter { favorites[it.id] == true }
+                        if (favTracks.isEmpty()) {
+                            notifyToast("Chưa có bài Yêu thích nào — bấm ♥ để lưu!")
+                            return
+                        }
+                        categoryFilterKey = "favorites"
+                        if (favorites[activeTrack.id] != true) {
+                            val firstFav = favTracks.first()
+                            activeTrackId = firstFav.id
+                            selectedPersonaKey = firstFav.personaKey
+                            positionSec = 0f
+                        }
+                        notifyToast("Danh sách Yêu thích (${favTracks.size} bài)")
+                        return
+                    }
+                    categoryFilterKey = chosen.key
+                    if (chosen.key == "all") {
+                        notifyToast("Tất cả ${MinkoiCatalog.tracks.size} bản nhạc")
+                    } else {
+                        selectedPersonaKey = chosen.key
+                        MinkoiCatalog.tracksForPersona(chosen.key).firstOrNull()?.let { t ->
+                            activeTrackId = t.id
+                            positionSec = 0f
+                        }
+                    }
+                }
+
+                fun handleSelectPersonaCard(key: String) {
+                    tactileFeedback()
+                    if (key == selectedPersonaKey) {
+                        // Clicking the already-equipped Waifu cycles to her next anime wallpaper banner!
+                        val p = MinkoiCatalog.personaByKey(key)
+                        val poolCount = (if (isDesktop) p.pcBannerCount else p.phoneBannerCount).coerceAtLeast(1)
+                        val cur = personaBannerIndices[key] ?: p.defaultPcBannerIndex
+                        val next = (cur % poolCount) + 1
+                        personaBannerIndices[key] = next
+                        notifyToast("Ảnh nền ${p.shortName}: $next / $poolCount")
+                    } else {
+                        selectedPersonaKey = key
+                        categoryFilterKey = key
+                        MinkoiCatalog.tracksForPersona(key).firstOrNull()?.let { t ->
+                            activeTrackId = t.id
+                            positionSec = 0f
+                        }
+                    }
+                }
+
+                fun handleSelectTrack(t: MinkoiTrack) {
+                    tactileFeedback()
+                    activeTrackId = t.id
+                    selectedPersonaKey = t.personaKey
+                    isPlaying = true
+                    positionSec = 0f
+                    mediaBridge.loadAndPlayTrack(t.filePath, autoPlay = true)
+                }
+
+                fun handleToggleShuffle() {
+                    tactileFeedback()
+                    isShuffle = !isShuffle
+                    notifyToast(if (isShuffle) "Phát ngẫu nhiên: Bật" else "Phát ngẫu nhiên: Tắt")
+                }
+
+                fun handleCycleRepeat() {
+                    tactileFeedback()
+                    repeatMode = when (repeatMode) {
+                        "all" -> "one"
+                        "one" -> "none"
+                        else -> "all"
+                    }
+                    notifyToast(
+                        when (repeatMode) {
+                            "one" -> "Lặp lại: 1 bài"
+                            "all" -> "Lặp lại: Tất cả"
+                            else -> "Lặp lại: Tắt"
+                        },
+                    )
+                }
+
+                fun handleToggleFavorite() {
+                    tactileFeedback()
+                    val next = !(favorites[activeTrack.id] == true)
+                    favorites[activeTrack.id] = next
+                    notifyToast(if (next) "Đã thêm vào Yêu thích ♥" else "Đã bỏ khỏi Yêu thích")
+                }
+
+                fun handleSelectSpeed(idx: Int) {
+                    speedIndex = idx
+                    val p = MinkoiCatalog.speedPresets[idx]
+                    mediaBridge.setPlaybackRate(p.rate)
+                    notifyToast("Tốc độ: ${p.label} (${p.subtitle})")
+                }
+
+                fun handleSelectEq(idx: Int) {
+                    eqIndex = idx
+                    val preset = MinkoiCatalog.eqPresets[idx]
+                    val g = preset.gains
+                    if (g.size >= 5) {
+                        mediaBridge.setEqGains(g[0], g[1], g[2], g[3], g[4])
+                    }
+                    notifyToast("EQ: ${preset.name}")
+                }
+
+                fun handleSelectSleep(idx: Int) {
+                    sleepIndex = idx
+                    val opt = MinkoiCatalog.sleepOptions[idx]
+                    sleepDeadlineMs = if (opt.minutes > 0) {
+                        mediaBridge.currentTimeMillis() + opt.minutes * 60_000L
+                    } else null
+                    notifyToast("Hẹn giờ: ${opt.label}")
                 }
 
                 val stageBackdrop = rememberLayerBackdrop()
@@ -353,380 +593,218 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
                     AmbientParticlesLayer(accentColor = colors.primary, isDark = isDark)
                 }
 
-                // 2. MAIN MINKOI 5.5 SHEET vs ZEN MODE (Seamless Miuix Spring Transition!)
-                AnimatedVisibility(
-                    visible = !isZenMode,
-                    enter = fadeIn(tween(300)) + scaleIn(
-                        initialScale = 0.95f,
-                        animationSpec = spring(dampingRatio = 0.82f, stiffness = Spring.StiffnessMediumLow),
-                    ),
-                    exit = fadeOut(tween(220)) + scaleOut(
-                        targetScale = 0.95f,
-                        animationSpec = spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMedium),
-                    ),
-                    modifier = Modifier.fillMaxSize(),
+                // 2. MAIN MINKOI 5.5 SHEET — KEPT MOUNTED (NEVER resets scroll/slider/tab state across Zen toggles!)
+                val zenProgress by animateFloatAsState(
+                    targetValue = if (isZenMode) 1f else 0f,
+                    animationSpec = spring(dampingRatio = 0.84f, stiffness = Spring.StiffnessMediumLow),
+                    label = "zenMainTransition",
+                )
+                val pageScroll = rememberScrollState()
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .graphicsLayer {
+                            alpha = (1f - zenProgress).coerceIn(0f, 1f)
+                            val s = 1f - 0.05f * zenProgress
+                            scaleX = s
+                            scaleY = s
+                        }
+                        .couiOverScrollVertical()
+                        .couiRubberSheetStretch(enabled = { pageScroll.maxValue == 0 && !isZenMode })
+                        .verticalScroll(pageScroll, enabled = !isZenMode)
+                        .padding(
+                            horizontal = if (isDesktop) 28.dp else 12.dp,
+                            vertical = if (isDesktop) 12.dp else 10.dp,
+                        ),
+                    contentAlignment = Alignment.TopCenter,
                 ) {
-                    val pageScroll = rememberScrollState()
-                    Box(
+                    Column(
                         modifier = Modifier
-                            .fillMaxSize()
-                            .couiOverScrollVertical()
-                            .couiRubberSheetStretch()
-                            .verticalScroll(pageScroll)
-                            .padding(
-                                horizontal = if (isDesktop) 28.dp else 12.dp,
-                                vertical = if (isDesktop) 12.dp else 10.dp,
-                            ),
-                        contentAlignment = Alignment.TopCenter,
+                            .widthIn(max = 1140.dp)
+                            .fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        Column(
-                            modifier = Modifier
-                                .widthIn(max = 1140.dp)
-                                .fillMaxWidth(),
-                            verticalArrangement = Arrangement.spacedBy(10.dp),
-                        ) {
-                            // GLOBAL BRAND HEADER (`.site-brand-header`)
-                            Minkoi55BrandHeader(
+                        // GLOBAL BRAND HEADER (`.site-brand-header`)
+                        Minkoi55BrandHeader(
+                            isDesktop = isDesktop,
+                            stageBackdrop = stageBackdrop,
+                            clockText = clockText,
+                            isDark = isDark,
+                            showMoreMenu = showMoreMenu,
+                            interactionSoundEnabled = interactionSoundEnabled,
+                            hapticEnabled = hapticEnabled,
+                            onEnterZen = {
+                                tactileFeedback()
+                                closeAnyModal()
+                                isZenMode = true
+                            },
+                            onOpenMore = {
+                                tactileFeedback()
+                                showMoreMenu = true
+                            },
+                            onDismissMore = { showMoreMenu = false },
+                            onCopyLink = {
+                                mediaBridge.copyProfileUrl()
+                                notifyToast("Đã sao chép liên kết hồ sơ MinKoi!")
+                            },
+                            onShareProfile = {
+                                mediaBridge.shareProfileUrl("MINKOI — Personal Waifu Music Archive")
+                                notifyToast("Đã mở chia sẻ hồ sơ!")
+                            },
+                            onToggleSound = {
+                                interactionSoundEnabled = !interactionSoundEnabled
+                                notifyToast(if (interactionSoundEnabled) "Âm thanh tương tác: Bật" else "Âm thanh tương tác: Tắt")
+                            },
+                            onToggleHaptic = {
+                                hapticEnabled = !hapticEnabled
+                                if (hapticEnabled) mediaBridge.triggerLightHaptic()
+                                notifyToast(if (hapticEnabled) "Rung khi chạm: Bật" else "Rung khi chạm: Tắt")
+                            },
+                            onToggleTheme = {
+                                tactileFeedback()
+                                themeOverride = !isDark
+                            },
+                        )
+
+                        // MAIN BENTO CARD (`#main-card`) — 100% PURE COUI MATERIAL BLUR + SQUIRCLE
+                        val cardRadius = if (isDesktop) 28.dp else 24.dp
+                        val cardShape = remember(cardRadius) { CouiSquircleShape(cardRadius, CouiSquircleDefaults.Weight) }
+                        val cardBlur = CouiMaterialBlurDefaults.studioCard(isDark)
+
+                        val renderLeftColumn: @Composable (Modifier) -> Unit = { mod ->
+                            Minkoi55LeftColumn(
                                 isDesktop = isDesktop,
                                 stageBackdrop = stageBackdrop,
-                                clockText = clockText,
-                                isDark = isDark,
-                                showMoreMenu = showMoreMenu,
-                                interactionSoundEnabled = interactionSoundEnabled,
-                                hapticEnabled = hapticEnabled,
-                                onEnterZen = {
+                                persona = activePersona,
+                                avatar = bitmaps[activePersona.avatarPath],
+                                isPlaying = isPlaying,
+                                fftEnergy = fftEnergy,
+                                fftBands = fftBands,
+                                vizStyleId = vizStyleId,
+                                vizIntensity = vizIntensity,
+                                vizReactivity = vizReactivity,
+                                onOpenVisualizer = {
                                     tactileFeedback()
-                                    isZenMode = true
+                                    showVizSheet = true
                                 },
-                                onOpenMore = {
+                                onOpenSocial = { url ->
                                     tactileFeedback()
-                                    showMoreMenu = true
+                                    mediaBridge.openExternalUrl(url)
                                 },
-                                onDismissMore = { showMoreMenu = false },
-                                onCopyLink = {
-                                    mediaBridge.copyProfileUrl()
-                                    notifyToast("Đã sao chép liên kết hồ sơ MinKoi!")
-                                },
-                                onShareProfile = {
-                                    mediaBridge.shareProfileUrl("MINKOI — Personal Waifu Music Archive")
-                                    notifyToast("Đã mở chia sẻ hồ sơ!")
-                                },
-                                onToggleSound = {
-                                    interactionSoundEnabled = !interactionSoundEnabled
-                                    notifyToast(if (interactionSoundEnabled) "Âm thanh tương tác: Bật" else "Âm thanh tương tác: Tắt")
-                                },
-                                onToggleHaptic = {
-                                    hapticEnabled = !hapticEnabled
-                                    if (hapticEnabled) mediaBridge.triggerLightHaptic()
-                                    notifyToast(if (hapticEnabled) "Rung khi chạm: Bật" else "Rung khi chạm: Tắt")
-                                },
-                                onToggleTheme = {
-                                    tactileFeedback()
-                                    themeOverride = !isDark
-                                },
+                                modifier = mod,
                             )
+                        }
 
-                            // MAIN BENTO CARD (`#main-card`) — 100% PURE COUI MATERIAL BLUR + SQUIRCLE
-                            val cardRadius = if (isDesktop) 28.dp else 24.dp
-                            val cardShape = remember(cardRadius) { CouiSquircleShape(cardRadius, CouiSquircleDefaults.Weight) }
-                            val cardBlur = CouiMaterialBlurDefaults.studioCard(isDark)
+                        val renderRightColumn: @Composable (Modifier) -> Unit = { mod ->
+                            Minkoi55RightColumn(
+                                isDesktop = isDesktop,
+                                stageBackdrop = stageBackdrop,
+                                persona = activePersona,
+                                track = activeTrack,
+                                trackGlobalIndex = MinkoiCatalog.tracks.indexOfFirst { it.id == activeTrack.id }.coerceAtLeast(0) + 1,
+                                categoryTabs = categoryTabs,
+                                selectedCategoryIdx = selectedCategoryIdx,
+                                filteredPlaylist = filteredPlaylist,
+                                bitmaps = bitmaps,
+                                isPlaying = isPlaying,
+                                fftBands = fftBands,
+                                isShuffle = isShuffle,
+                                repeatMode = repeatMode,
+                                isMuted = isMuted,
+                                volume = volume,
+                                positionSec = positionSec,
+                                durationSec = durationSec,
+                                isFavorite = favorites[activeTrack.id] == true,
+                                speedIndex = speedIndex,
+                                eqIndex = eqIndex,
+                                sleepIndex = sleepIndex,
+                                showSpeedMenu = showSpeedMenu,
+                                showSleepMenu = showSleepMenu,
+                                showEqMenu = showEqMenu,
+                                showPlaylistMenu = showPlaylistMenu,
+                                onSelectCategory = ::handleSelectCategory,
+                                onSelectPersonaCard = ::handleSelectPersonaCard,
+                                onAddNewPersona = {
+                                    tactileFeedback()
+                                    notifyToast("Slot mở rộng Waifu mới — sẵn sàng thêm vào js/config.js!")
+                                },
+                                onSelectTrack = ::handleSelectTrack,
+                                onTogglePlay = ::togglePlay,
+                                onPrev = { tactileFeedback(); playAdjacent(-1) },
+                                onNext = { tactileFeedback(); playAdjacent(+1) },
+                                onToggleShuffle = ::handleToggleShuffle,
+                                onCycleRepeat = ::handleCycleRepeat,
+                                onToggleFavorite = ::handleToggleFavorite,
+                                onSeekChange = { sec -> isUserScrubbing = true; positionSec = sec },
+                                onSeekFinished = { finalSec ->
+                                    isUserScrubbing = false
+                                    positionSec = finalSec
+                                    mediaBridge.seekTo(finalSec)
+                                },
+                                onVolumeChange = { v ->
+                                    volume = v
+                                    if (v > 0.01f && isMuted) isMuted = false
+                                    mediaBridge.setVolume(if (isMuted) 0f else volume)
+                                },
+                                onToggleMute = ::toggleMute,
+                                onShowSpeedMenu = { showSpeedMenu = it },
+                                onShowSleepMenu = { showSleepMenu = it },
+                                onShowEqMenu = { showEqMenu = it },
+                                onShowPlaylistMenu = { showPlaylistMenu = it },
+                                onOpenLyrics = { tactileFeedback(); showLyricsSheet = true },
+                                onSelectSpeed = ::handleSelectSpeed,
+                                onSelectEq = ::handleSelectEq,
+                                onSelectSleep = ::handleSelectSleep,
+                                modifier = mod,
+                            )
+                        }
 
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .couiMaterialBlur(
-                                        backdrop = stageBackdrop,
-                                        style = cardBlur,
-                                        shape = cardShape,
-                                        cornerRadius = cardRadius,
-                                    ),
-                            ) {
-                                if (isDesktop) {
-                                    Row(modifier = Modifier.fillMaxWidth()) {
-                                        Minkoi55LeftColumn(
-                                            isDesktop = true,
-                                            stageBackdrop = stageBackdrop,
-                                            persona = activePersona,
-                                            avatar = bitmaps[activePersona.avatarPath],
-                                            isPlaying = isPlaying,
-                                            vizStyleId = vizStyleId,
-                                            vizIntensity = vizIntensity,
-                                            vizReactivity = vizReactivity,
-                                            onOpenVisualizer = {
-                                                tactileFeedback()
-                                                showVizSheet = true
-                                            },
-                                            onOpenSocial = { url ->
-                                                tactileFeedback()
-                                                mediaBridge.openExternalUrl(url)
-                                            },
-                                            modifier = Modifier
-                                                .width(336.dp)
-                                                .padding(horizontal = 24.dp, vertical = 26.dp),
-                                        )
-
-                                        Box(
-                                            modifier = Modifier
-                                                .width(1.dp)
-                                                .height(660.dp)
-                                                .align(Alignment.CenterVertically)
-                                                .background(colors.divider),
-                                        )
-
-                                        Minkoi55RightColumn(
-                                            isDesktop = true,
-                                            stageBackdrop = stageBackdrop,
-                                            persona = activePersona,
-                                            track = activeTrack,
-                                            trackGlobalIndex = MinkoiCatalog.tracks.indexOfFirst { it.id == activeTrack.id }.coerceAtLeast(0) + 1,
-                                            categoryTabs = categoryTabs,
-                                            selectedCategoryIdx = selectedCategoryIdx,
-                                            filteredPlaylist = filteredPlaylist,
-                                            bitmaps = bitmaps,
-                                            isPlaying = isPlaying,
-                                            isShuffle = isShuffle,
-                                            repeatMode = repeatMode,
-                                            isMuted = isMuted,
-                                            volume = volume,
-                                            positionSec = positionSec,
-                                            durationSec = durationSec,
-                                            isFavorite = favorites[activeTrack.id] == true,
-                                            speedIndex = speedIndex,
-                                            eqIndex = eqIndex,
-                                            sleepIndex = sleepIndex,
-                                            showSpeedMenu = showSpeedMenu,
-                                            showSleepMenu = showSleepMenu,
-                                            showEqMenu = showEqMenu,
-                                            showPlaylistMenu = showPlaylistMenu,
-                                            onSelectCategory = { idx ->
-                                                tactileFeedback()
-                                                val chosen = categoryTabs.getOrNull(idx) ?: return@Minkoi55RightColumn
-                                                categoryFilterKey = chosen.key
-                                                if (chosen.key != "all" && chosen.key != "favorites") {
-                                                    selectedPersonaKey = chosen.key
-                                                    MinkoiCatalog.tracksForPersona(chosen.key).firstOrNull()?.let { t ->
-                                                        activeTrackId = t.id
-                                                        positionSec = 0f
-                                                    }
-                                                }
-                                            },
-                                            onSelectPersonaCard = { key ->
-                                                tactileFeedback()
-                                                selectedPersonaKey = key
-                                                categoryFilterKey = key
-                                                MinkoiCatalog.tracksForPersona(key).firstOrNull()?.let { t ->
-                                                    activeTrackId = t.id
-                                                    positionSec = 0f
-                                                }
-                                            },
-                                            onAddNewPersona = {
-                                                tactileFeedback()
-                                                notifyToast("Slot mở rộng Waifu mới — sẵn sàng thêm vào js/config.js!")
-                                            },
-                                            onSelectTrack = { t ->
-                                                tactileFeedback()
-                                                activeTrackId = t.id
-                                                selectedPersonaKey = t.personaKey
-                                                isPlaying = true
-                                                positionSec = 0f
-                                            },
-                                            onTogglePlay = {
-                                                tactileFeedback()
-                                                isPlaying = !isPlaying
-                                                mediaBridge.setPlaying(isPlaying)
-                                            },
-                                            onPrev = { tactileFeedback(); playAdjacent(-1) },
-                                            onNext = { tactileFeedback(); playAdjacent(+1) },
-                                            onToggleShuffle = {
-                                                tactileFeedback()
-                                                isShuffle = !isShuffle
-                                                notifyToast(if (isShuffle) "Phát ngẫu nhiên: Bật" else "Phát ngẫu nhiên: Tắt")
-                                            },
-                                            onCycleRepeat = {
-                                                tactileFeedback()
-                                                repeatMode = when (repeatMode) {
-                                                    "all" -> "one"
-                                                    "one" -> "none"
-                                                    else -> "all"
-                                                }
-                                                notifyToast(
-                                                    when (repeatMode) {
-                                                        "one" -> "Lặp lại: 1 bài"
-                                                        "all" -> "Lặp lại: Tất cả"
-                                                        else -> "Lặp lại: Tắt"
-                                                    },
-                                                )
-                                            },
-                                            onToggleFavorite = {
-                                                tactileFeedback()
-                                                val next = !(favorites[activeTrack.id] == true)
-                                                favorites[activeTrack.id] = next
-                                                notifyToast(if (next) "Đã thêm vào Yêu thích ♥" else "Đã bỏ khỏi Yêu thích")
-                                            },
-                                            onSeekChange = { sec -> isUserScrubbing = true; positionSec = sec },
-                                            onSeekFinished = { isUserScrubbing = false; mediaBridge.seekTo(positionSec) },
-                                            onVolumeChange = { v ->
-                                                volume = v
-                                                if (v > 0.01f && isMuted) isMuted = false
-                                                mediaBridge.setVolume(if (isMuted) 0f else volume)
-                                            },
-                                            onToggleMute = {
-                                                tactileFeedback()
-                                                isMuted = !isMuted
-                                                mediaBridge.setVolume(if (isMuted) 0f else volume)
-                                            },
-                                            onShowSpeedMenu = { showSpeedMenu = it },
-                                            onShowSleepMenu = { showSleepMenu = it },
-                                            onShowEqMenu = { showEqMenu = it },
-                                            onShowPlaylistMenu = { showPlaylistMenu = it },
-                                            onOpenLyrics = { tactileFeedback(); showLyricsSheet = true },
-                                            onSelectSpeed = { idx ->
-                                                speedIndex = idx
-                                                val p = MinkoiCatalog.speedPresets[idx]
-                                                mediaBridge.setPlaybackRate(p.rate)
-                                                notifyToast("Tốc độ: ${p.label} (${p.subtitle})")
-                                            },
-                                            onSelectEq = { idx ->
-                                                eqIndex = idx
-                                                notifyToast("EQ: ${MinkoiCatalog.eqPresets[idx].name}")
-                                            },
-                                            onSelectSleep = { idx ->
-                                                sleepIndex = idx
-                                                notifyToast("Hẹn giờ: ${MinkoiCatalog.sleepOptions[idx].label}")
-                                            },
-                                            modifier = Modifier
-                                                .weight(1f)
-                                                .padding(horizontal = 24.dp, vertical = 16.dp),
-                                        )
-                                    }
-                                } else {
-                                    // MOBILE 1-COLUMN LAYOUT (exact match to prod55_mobile_390.png)
-                                    Column(
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .couiMaterialBlur(
+                                    backdrop = stageBackdrop,
+                                    style = cardBlur,
+                                    shape = cardShape,
+                                    cornerRadius = cardRadius,
+                                ),
+                        ) {
+                            if (isDesktop) {
+                                Row(modifier = Modifier.fillMaxWidth()) {
+                                    renderLeftColumn(
+                                        Modifier
+                                            .width(336.dp)
+                                            .padding(horizontal = 24.dp, vertical = 24.dp),
+                                    )
+                                    Box(
+                                        modifier = Modifier
+                                            .width(1.dp)
+                                            .height(660.dp)
+                                            .align(Alignment.CenterVertically)
+                                            .background(colors.divider),
+                                    )
+                                    renderRightColumn(
+                                        Modifier
+                                            .weight(1f)
+                                            .padding(horizontal = 24.dp, vertical = 16.dp),
+                                    )
+                                }
+                            } else {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 16.dp, vertical = 18.dp),
+                                    verticalArrangement = Arrangement.spacedBy(18.dp),
+                                ) {
+                                    renderLeftColumn(Modifier.fillMaxWidth())
+                                    Box(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .padding(horizontal = 16.dp, vertical = 20.dp),
-                                        verticalArrangement = Arrangement.spacedBy(20.dp),
-                                    ) {
-                                        Minkoi55LeftColumn(
-                                            isDesktop = false,
-                                            stageBackdrop = stageBackdrop,
-                                            persona = activePersona,
-                                            avatar = bitmaps[activePersona.avatarPath],
-                                            isPlaying = isPlaying,
-                                            vizStyleId = vizStyleId,
-                                            vizIntensity = vizIntensity,
-                                            vizReactivity = vizReactivity,
-                                            onOpenVisualizer = { tactileFeedback(); showVizSheet = true },
-                                            onOpenSocial = { url -> tactileFeedback(); mediaBridge.openExternalUrl(url) },
-                                            modifier = Modifier.fillMaxWidth(),
-                                        )
-
-                                        Box(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .height(1.dp)
-                                                .background(colors.divider),
-                                        )
-
-                                        Minkoi55RightColumn(
-                                            isDesktop = false,
-                                            stageBackdrop = stageBackdrop,
-                                            persona = activePersona,
-                                            track = activeTrack,
-                                            trackGlobalIndex = MinkoiCatalog.tracks.indexOfFirst { it.id == activeTrack.id }.coerceAtLeast(0) + 1,
-                                            categoryTabs = categoryTabs,
-                                            selectedCategoryIdx = selectedCategoryIdx,
-                                            filteredPlaylist = filteredPlaylist,
-                                            bitmaps = bitmaps,
-                                            isPlaying = isPlaying,
-                                            isShuffle = isShuffle,
-                                            repeatMode = repeatMode,
-                                            isMuted = isMuted,
-                                            volume = volume,
-                                            positionSec = positionSec,
-                                            durationSec = durationSec,
-                                            isFavorite = favorites[activeTrack.id] == true,
-                                            speedIndex = speedIndex,
-                                            eqIndex = eqIndex,
-                                            sleepIndex = sleepIndex,
-                                            showSpeedMenu = showSpeedMenu,
-                                            showSleepMenu = showSleepMenu,
-                                            showEqMenu = showEqMenu,
-                                            showPlaylistMenu = showPlaylistMenu,
-                                            onSelectCategory = { idx ->
-                                                tactileFeedback()
-                                                val chosen = categoryTabs.getOrNull(idx) ?: return@Minkoi55RightColumn
-                                                categoryFilterKey = chosen.key
-                                                if (chosen.key != "all" && chosen.key != "favorites") {
-                                                    selectedPersonaKey = chosen.key
-                                                    MinkoiCatalog.tracksForPersona(chosen.key).firstOrNull()?.let { t ->
-                                                        activeTrackId = t.id
-                                                        positionSec = 0f
-                                                    }
-                                                }
-                                            },
-                                            onSelectPersonaCard = { key ->
-                                                tactileFeedback()
-                                                selectedPersonaKey = key
-                                                categoryFilterKey = key
-                                                MinkoiCatalog.tracksForPersona(key).firstOrNull()?.let { t ->
-                                                    activeTrackId = t.id
-                                                    positionSec = 0f
-                                                }
-                                            },
-                                            onAddNewPersona = {
-                                                tactileFeedback()
-                                                notifyToast("Slot mở rộng Waifu mới — sẵn sàng thêm vào js/config.js!")
-                                            },
-                                            onSelectTrack = { t ->
-                                                tactileFeedback()
-                                                activeTrackId = t.id
-                                                selectedPersonaKey = t.personaKey
-                                                isPlaying = true
-                                                positionSec = 0f
-                                            },
-                                            onTogglePlay = {
-                                                tactileFeedback()
-                                                isPlaying = !isPlaying
-                                                mediaBridge.setPlaying(isPlaying)
-                                            },
-                                            onPrev = { tactileFeedback(); playAdjacent(-1) },
-                                            onNext = { tactileFeedback(); playAdjacent(+1) },
-                                            onToggleShuffle = { tactileFeedback(); isShuffle = !isShuffle },
-                                            onCycleRepeat = {
-                                                tactileFeedback()
-                                                repeatMode = when (repeatMode) { "all" -> "one"; "one" -> "none"; else -> "all" }
-                                            },
-                                            onToggleFavorite = {
-                                                tactileFeedback()
-                                                favorites[activeTrack.id] = !(favorites[activeTrack.id] == true)
-                                            },
-                                            onSeekChange = { sec -> isUserScrubbing = true; positionSec = sec },
-                                            onSeekFinished = { isUserScrubbing = false; mediaBridge.seekTo(positionSec) },
-                                            onVolumeChange = { v ->
-                                                volume = v
-                                                if (v > 0.01f && isMuted) isMuted = false
-                                                mediaBridge.setVolume(if (isMuted) 0f else volume)
-                                            },
-                                            onToggleMute = {
-                                                tactileFeedback()
-                                                isMuted = !isMuted
-                                                mediaBridge.setVolume(if (isMuted) 0f else volume)
-                                            },
-                                            onShowSpeedMenu = { showSpeedMenu = it },
-                                            onShowSleepMenu = { showSleepMenu = it },
-                                            onShowEqMenu = { showEqMenu = it },
-                                            onShowPlaylistMenu = { showPlaylistMenu = it },
-                                            onOpenLyrics = { tactileFeedback(); showLyricsSheet = true },
-                                            onSelectSpeed = { idx ->
-                                                speedIndex = idx
-                                                mediaBridge.setPlaybackRate(MinkoiCatalog.speedPresets[idx].rate)
-                                            },
-                                            onSelectEq = { idx -> eqIndex = idx },
-                                            onSelectSleep = { idx -> sleepIndex = idx },
-                                            modifier = Modifier.fillMaxWidth(),
-                                        )
-                                    }
+                                            .height(1.dp)
+                                            .background(colors.divider),
+                                    )
+                                    renderRightColumn(Modifier.fillMaxWidth())
                                 }
                             }
                         }
@@ -736,11 +814,11 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
                 // 3. ZEN MODE OVERLAY — 100% PURE ANDROID LIQUID GLASS DOCK + SEAMLESS MIUIX TRANSITION
                 AnimatedVisibility(
                     visible = isZenMode,
-                    enter = fadeIn(tween(300)) + slideInVertically(
+                    enter = fadeIn(tween(260)) + slideInVertically(
                         initialOffsetY = { it / 8 },
                         animationSpec = spring(dampingRatio = 0.80f, stiffness = Spring.StiffnessMediumLow),
                     ),
-                    exit = fadeOut(tween(200)) + slideOutVertically(targetOffsetY = { it / 8 }),
+                    exit = fadeOut(tween(180)) + slideOutVertically(targetOffsetY = { it / 8 }),
                     modifier = Modifier.fillMaxSize(),
                 ) {
                     ZenModeLiquidOverlay(
@@ -751,11 +829,7 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
                         showZenLyrics = showZenLyrics,
                         activeLyric = activeLyricLine,
                         onPrev = { tactileFeedback(); playAdjacent(-1) },
-                        onTogglePlay = {
-                            tactileFeedback()
-                            isPlaying = !isPlaying
-                            mediaBridge.setPlaying(isPlaying)
-                        },
+                        onTogglePlay = ::togglePlay,
                         onNext = { tactileFeedback(); playAdjacent(+1) },
                         onToggleZenLyrics = { tactileFeedback(); showZenLyrics = !showZenLyrics },
                         onExitZen = { tactileFeedback(); isZenMode = false },
@@ -791,8 +865,9 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
                     onAdjustOffset = { delta -> lyricsOffsetSec = (lyricsOffsetSec + delta).coerceIn(-10f, 10f) },
                     onResetOffset = { lyricsOffsetSec = 0f },
                     onSeekToMs = { ms ->
-                        positionSec = ms / 1000f
-                        mediaBridge.seekTo(positionSec)
+                        val sec = ms / 1000f
+                        positionSec = sec
+                        mediaBridge.seekTo(sec)
                         if (!isPlaying) {
                             isPlaying = true
                             mediaBridge.setPlaying(true)
@@ -955,7 +1030,7 @@ private fun Minkoi55BrandHeader(
                 }
             }
 
-            // Pure AndroidLiquidGlass Header Action Buttons (Ảnh 9)
+            // Pure AndroidLiquidGlass Header Action Buttons
             LiquidButton(
                 onClick = onEnterZen,
                 backdrop = stageBackdrop,
@@ -983,7 +1058,6 @@ private fun Minkoi55BrandHeader(
                     MinkoiVectorIcon(MinkoiIcon.MoreVert, colors.labelPrimary, size = 16.dp)
                 }
 
-                // Pure Miuix Anchored Overflow Menu
                 val moreItems = remember(interactionSoundEnabled, hapticEnabled) {
                     listOf(
                         DropdownItem(text = "Sao chép liên kết", summary = "Copy URL trang hồ sơ"),
@@ -1042,6 +1116,8 @@ private fun Minkoi55LeftColumn(
     persona: MinkoiPersona,
     avatar: ImageBitmap?,
     isPlaying: Boolean,
+    fftEnergy: Float,
+    fftBands: List<Float>,
     vizStyleId: String,
     vizIntensity: Float,
     vizReactivity: Float,
@@ -1073,7 +1149,7 @@ private fun Minkoi55LeftColumn(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        // AVATAR PRESENTATION STAGE + LIVE SOUNDSTAGE VISUALIZER CANVAS
+        // AVATAR PRESENTATION STAGE + REAL FFT-REACTIVE SOUNDSTAGE VISUALIZER CANVAS
         Box(
             modifier = Modifier.size(182.dp),
             contentAlignment = Alignment.Center,
@@ -1082,7 +1158,9 @@ private fun Minkoi55LeftColumn(
                 val cx = size.width / 2f
                 val cy = size.height / 2f
                 val baseR = size.minDimension * 0.38f
-                val ampBoost = (if (isPlaying) 1.0f else 0.34f) * vizIntensity * vizReactivity
+                val hasFft = isPlaying && fftEnergy > 0.01f
+                val liveBoost = if (hasFft) (0.45f + fftEnergy * 1.45f * vizReactivity) else if (isPlaying) 0.9f else 0.34f
+                val ampBoost = liveBoost * vizIntensity
 
                 // Outer dashed halo
                 drawCircle(
@@ -1096,14 +1174,19 @@ private fun Minkoi55LeftColumn(
                         val bars = 28
                         for (i in 0 until bars) {
                             val angle = -PI + (i.toFloat() / (bars - 1)) * PI
-                            val wave = (0.5f + 0.5f * sin(phase * 2.2f + i * 0.55f)) * ampBoost
-                            val len = (5.dp.toPx() + 14.dp.toPx() * wave)
+                            val band = if (hasFft) fftBands[(i * 12 / bars).coerceIn(0, 11)] else 0f
+                            val wave = if (hasFft) {
+                                (0.2f + band * 1.15f * vizReactivity) * vizIntensity
+                            } else {
+                                (0.5f + 0.5f * sin(phase * 2.2f + i * 0.55f)) * ampBoost
+                            }
+                            val len = (5.dp.toPx() + 16.dp.toPx() * wave.coerceIn(0f, 1.5f))
                             val sx = cx + cos(angle).toFloat() * (baseR + 4.dp.toPx())
                             val sy = cy + sin(angle).toFloat() * (baseR + 4.dp.toPx())
                             val ex = cx + cos(angle).toFloat() * (baseR + 4.dp.toPx() + len)
                             val ey = cy + sin(angle).toFloat() * (baseR + 4.dp.toPx() + len)
                             drawLine(
-                                color = colors.primary.copy(alpha = 0.55f + 0.4f * (wave.coerceIn(0f, 1f))),
+                                color = colors.primary.copy(alpha = 0.52f + 0.45f * wave.coerceIn(0f, 1f)),
                                 start = Offset(sx, sy),
                                 end = Offset(ex, ey),
                                 strokeWidth = 2.4.dp.toPx(),
@@ -1116,14 +1199,19 @@ private fun Minkoi55LeftColumn(
                         val bars = 36
                         for (i in 0 until bars) {
                             val angle = (i.toFloat() / bars) * (2.0 * PI) + phase * 0.3f
-                            val wave = (0.4f + 0.6f * sin(phase * 3f + i * 0.7f)) * ampBoost
-                            val len = 4.dp.toPx() + 13.dp.toPx() * wave
+                            val band = if (hasFft) fftBands[i % 12] else 0f
+                            val wave = if (hasFft) {
+                                (0.18f + band * 1.2f * vizReactivity) * vizIntensity
+                            } else {
+                                (0.4f + 0.6f * sin(phase * 3f + i * 0.7f)) * ampBoost
+                            }
+                            val len = 4.dp.toPx() + 15.dp.toPx() * wave.coerceIn(0f, 1.5f)
                             val sx = cx + cos(angle).toFloat() * (baseR + 3.dp.toPx())
                             val sy = cy + sin(angle).toFloat() * (baseR + 3.dp.toPx())
                             val ex = cx + cos(angle).toFloat() * (baseR + 3.dp.toPx() + len)
                             val ey = cy + sin(angle).toFloat() * (baseR + 3.dp.toPx() + len)
                             drawLine(
-                                color = if (i % 2 == 0) colors.primary.copy(alpha = 0.78f) else colors.primarySecondary.copy(alpha = 0.62f),
+                                color = if (i % 2 == 0) colors.primary.copy(alpha = 0.80f) else colors.primarySecondary.copy(alpha = 0.64f),
                                 start = Offset(sx, sy),
                                 end = Offset(ex, ey),
                                 strokeWidth = 2.2.dp.toPx(),
@@ -1134,9 +1222,10 @@ private fun Minkoi55LeftColumn(
 
                     "manga" -> {
                         for (ring in 0..2) {
-                            val pulse = 1f + 0.08f * sin(phase * 2.5f - ring * 1.1f) * ampBoost
+                            val band = if (hasFft) fftBands[(ring * 3).coerceIn(0, 11)] else 0f
+                            val pulse = 1f + (if (hasFft) band * 0.14f * vizReactivity else 0.08f * sin(phase * 2.5f - ring * 1.1f)) * vizIntensity
                             drawCircle(
-                                color = colors.primary.copy(alpha = (0.48f - ring * 0.13f).coerceAtLeast(0.1f)),
+                                color = colors.primary.copy(alpha = (0.50f - ring * 0.13f).coerceAtLeast(0.12f)),
                                 radius = (baseR + (6 + ring * 7).dp.toPx()) * pulse,
                                 style = Stroke(width = 2.dp.toPx()),
                             )
@@ -1146,12 +1235,13 @@ private fun Minkoi55LeftColumn(
                     else -> { // kinetic orbit
                         for (orb in 0..4) {
                             val a = phase * (1.2f + orb * 0.25f) + orb * 1.25f
-                            val r = baseR + (8 + orb * 4).dp.toPx()
+                            val band = if (hasFft) fftBands[(orb * 2).coerceIn(0, 11)] else 0f
+                            val r = baseR + (8 + orb * 4).dp.toPx() + (band * 7f * vizIntensity).dp.toPx()
                             val ox = cx + cos(a) * r
                             val oy = cy + sin(a) * r
                             drawCircle(
                                 color = if (orb % 2 == 0) colors.primary else colors.primarySecondary,
-                                radius = (3.5f + 1.5f * ampBoost).dp.toPx(),
+                                radius = (3.4f + (if (hasFft) band * 3f else 1.4f * ampBoost)).coerceIn(2.5f, 7.5f).dp.toPx(),
                                 center = Offset(ox, oy),
                             )
                         }
@@ -1184,7 +1274,7 @@ private fun Minkoi55LeftColumn(
                 )
             }
 
-            // Online status green badge (exact MINKOI 5.5 position)
+            // Online status green badge
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
@@ -1198,7 +1288,7 @@ private fun Minkoi55LeftColumn(
             )
         }
 
-        // Row: `AURORA CROWN` COUI pill + `Visualizer` Pure LiquidButton (Ảnh 6)
+        // Row: `AURORA CROWN` COUI pill + `Visualizer` Pure LiquidButton
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
@@ -1282,7 +1372,7 @@ private fun Minkoi55LeftColumn(
 
         Spacer(Modifier.height(2.dp))
 
-        // Social Destination Pills — Pure AndroidLiquidGlass `LiquidButton` (Ảnh 7)
+        // Social Destination Pills — Pure AndroidLiquidGlass `LiquidButton`
         if (isDesktop) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -1308,7 +1398,6 @@ private fun Minkoi55LeftColumn(
                 )
             }
         } else {
-            // Mobile: 3-across row matching `prod55_mobile_390.png`
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -1385,6 +1474,7 @@ private fun Minkoi55RightColumn(
     filteredPlaylist: List<MinkoiTrack>,
     bitmaps: Map<String, ImageBitmap>,
     isPlaying: Boolean,
+    fftBands: List<Float>,
     isShuffle: Boolean,
     repeatMode: String,
     isMuted: Boolean,
@@ -1410,7 +1500,7 @@ private fun Minkoi55RightColumn(
     onCycleRepeat: () -> Unit,
     onToggleFavorite: () -> Unit,
     onSeekChange: (Float) -> Unit,
-    onSeekFinished: () -> Unit,
+    onSeekFinished: (Float) -> Unit,
     onVolumeChange: (Float) -> Unit,
     onToggleMute: () -> Unit,
     onShowSpeedMenu: (Boolean) -> Unit,
@@ -1448,7 +1538,6 @@ private fun Minkoi55RightColumn(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                // `⚡ 1.0x` Pure LiquidButton (Ảnh 8) -> Miuix Speed Popup
                 Box {
                     LiquidButton(
                         onClick = { onShowSpeedMenu(true) },
@@ -1478,10 +1567,10 @@ private fun Minkoi55RightColumn(
                         selectedIndex = speedIndex,
                         onSelect = onSelectSpeed,
                         onDismiss = { onShowSpeedMenu(false) },
+                        maxHeight = 440.dp,
                     )
                 }
 
-                // Track counter pill (`1 / 34`)
                 val cntShape = remember { CouiSquircleShape(CouiSquircleDefaults.FullRadius, CouiSquircleDefaults.CapsuleWeight) }
                 Box(
                     modifier = Modifier
@@ -1500,7 +1589,7 @@ private fun Minkoi55RightColumn(
             }
         }
 
-        // 2. `#audio-category-nav` — 100% PURE ANDROID LIQUID GLASS SLIDING CATEGORY BAR (Ảnh 1)
+        // 2. `#audio-category-nav` — 100% PURE ANDROID LIQUID GLASS SLIDING CATEGORY BAR
         LiquidCategoryNavBar(
             tabs = categoryTabs,
             selectedIndex = selectedCategoryIdx,
@@ -1511,7 +1600,7 @@ private fun Minkoi55RightColumn(
             tabItemWidth = if (isDesktop) 144.dp else 130.dp,
         )
 
-        // 3. `.now-playing-stage` — COUI Squircle Inner Card + Vinyl + 12 Live Equalizer Bars
+        // 3. `.now-playing-stage` — COUI Squircle Inner Card + Vinyl + 12 Real FFT Mini Equalizer Bars
         val nowShape = remember { CouiSquircleShape(22.dp, CouiSquircleDefaults.Weight) }
         Row(
             modifier = Modifier
@@ -1599,13 +1688,12 @@ private fun Minkoi55RightColumn(
                             )
                         }
                         if (isDesktop) {
-                            LiveMiniEqBars(isPlaying = isPlaying, color = colors.primary)
+                            LiveMiniEqBars(isPlaying = isPlaying, fftBands = fftBands, color = colors.primary)
                         }
                     }
                 }
             }
 
-            // Favorite heart LiquidButton
             LiquidButton(
                 onClick = onToggleFavorite,
                 backdrop = stageBackdrop,
@@ -1624,7 +1712,7 @@ private fun Minkoi55RightColumn(
             }
         }
 
-        // 4. 4 TRACK UTILITY BUTTONS CENTERED ROW (Ảnh 2 — 4 Pure `LiquidButton`s -> Miuix Popups/Sheets!)
+        // 4. 4 TRACK UTILITY BUTTONS CENTERED ROW (4 Pure `LiquidButton`s -> Miuix Popups/Sheets!)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
@@ -1659,7 +1747,7 @@ private fun Minkoi55RightColumn(
                 )
             }
 
-            // Studio Equalizer
+            // Studio 5-Band Equalizer
             Box {
                 LiquidButton(
                     onClick = { onShowEqMenu(true) },
@@ -1685,6 +1773,7 @@ private fun Minkoi55RightColumn(
                     onSelect = onSelectEq,
                     onDismiss = { onShowEqMenu(false) },
                     alignment = PopupPositionProvider.Align.Start,
+                    maxHeight = 420.dp,
                 )
             }
 
@@ -1725,13 +1814,13 @@ private fun Minkoi55RightColumn(
                     onSelect = { idx -> listToShow.getOrNull(idx)?.let(onSelectTrack) },
                     onDismiss = { onShowPlaylistMenu(false) },
                     alignment = PopupPositionProvider.Align.End,
-                    maxHeight = 360.dp,
+                    maxHeight = 380.dp,
                 )
             }
         }
 
-        // 5. TIME & SCRUBBABLE ANDROID LIQUID GLASS SEEK SLIDER
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        // 5. TIME & FULL-HEIGHT TAP/DRAG ANDROID LIQUID GLASS SEEK SLIDER
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -1751,7 +1840,7 @@ private fun Minkoi55RightColumn(
             )
         }
 
-        // 6. 5 TRANSPORT BUTTONS CENTERED ROW (Ảnh 3 — 100% Pure `LiquidButton`!)
+        // 6. 5 TRANSPORT BUTTONS CENTERED ROW (100% Pure `LiquidButton`!)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
@@ -1783,7 +1872,6 @@ private fun Minkoi55RightColumn(
                 MinkoiVectorIcon(MinkoiIcon.Prev, colors.labelPrimary, size = 18.dp)
             }
 
-            // Hero Play/Pause — Pure Tinted LiquidButton (Ảnh 3)
             LiquidButton(
                 onClick = onTogglePlay,
                 backdrop = stageBackdrop,
@@ -1833,7 +1921,7 @@ private fun Minkoi55RightColumn(
             }
         }
 
-        // 7. CLEAN FULL-WIDTH VOLUME ROW (Ảnh 4 — Pure `LiquidButton` Mute + Pure `LiquidSlider`, NO boxy gray frame!)
+        // 7. CLEAN FULL-WIDTH VOLUME ROW (Pure `LiquidButton` Mute + Pure `LiquidSlider`)
         val effectiveVol = if (isMuted) 0f else volume
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -1883,7 +1971,7 @@ private fun Minkoi55RightColumn(
         // Divider before Waifu & Theme Collection
         Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(colors.divider))
 
-        // 8. 3×3 `WAIFU & THEME COLLECTION` GRID — 100% PURE COUI SQUIRCLE CARDS + ELASTIC TOUCH (Ảnh 5, A2 Approved!)
+        // 8. 3×3 `WAIFU & THEME COLLECTION` GRID — 100% PURE COUI SQUIRCLE CARDS + ELASTIC TOUCH
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -1893,6 +1981,7 @@ private fun Minkoi55RightColumn(
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f).padding(end = 8.dp),
                 ) {
                     MinkoiVectorIcon(MinkoiIcon.WaifuSparkle, colors.primary, size = 13.dp)
                     Text(
@@ -1901,14 +1990,17 @@ private fun Minkoi55RightColumn(
                         fontSize = 11.5.sp,
                         fontWeight = FontWeight.ExtraBold,
                         letterSpacing = 1.2.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
                 Text(
-                    text = "8 PERSONAS · CLICK TO EQUIP",
+                    text = if (isDesktop) "8 PERSONAS · CLICK TO EQUIP" else "8 PERSONAS",
                     color = colors.labelTertiary,
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 0.8.sp,
+                    maxLines = 1,
                 )
             }
 
@@ -1942,7 +2034,7 @@ private fun Minkoi55RightColumn(
             }
         }
 
-        // 9. EXACT MINKOI 5.5 FOOTER CREDITS (Ảnh 11)
+        // 9. EXACT MINKOI 5.5 FOOTER CREDITS
         Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(colors.divider))
         Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(
@@ -2068,7 +2160,6 @@ private fun CouiNewPersonaDashedCard(
                 }
             }
         }
-        // Subtle dashed COUI Squircle border matching Ảnh 5
         Canvas(modifier = Modifier.matchParentSize()) {
             val p = androidx.compose.ui.graphics.Path().apply {
                 addCouiSquircleRect(size.width, size.height, 18.dp.toPx(), CouiSquircleDefaults.Weight)
@@ -2083,7 +2174,7 @@ private fun CouiNewPersonaDashedCard(
 }
 
 @Composable
-private fun LiveMiniEqBars(isPlaying: Boolean, color: Color) {
+private fun LiveMiniEqBars(isPlaying: Boolean, fftBands: List<Float>, color: Color) {
     val infinite = rememberInfiniteTransition(label = "eqBars")
     val t by infinite.animateFloat(
         initialValue = 0f,
@@ -2095,11 +2186,12 @@ private fun LiveMiniEqBars(isPlaying: Boolean, color: Color) {
         val bars = 12
         val gap = size.width / bars
         val barW = (gap * 0.52f).coerceAtLeast(1.6f)
+        val hasFft = isPlaying && fftBands.any { it > 0.02f }
         for (i in 0 until bars) {
-            val frac = if (isPlaying) {
-                0.22f + 0.78f * (0.5f + 0.5f * sin(t * 2f + i * 0.75f))
-            } else {
-                0.24f + 0.14f * (i % 3)
+            val frac = when {
+                hasFft -> (0.18f + fftBands[i] * 0.85f).coerceIn(0.18f, 1f)
+                isPlaying -> 0.22f + 0.78f * (0.5f + 0.5f * sin(t * 2f + i * 0.75f))
+                else -> 0.24f + 0.14f * (i % 3)
             }
             val barH = (size.height * frac).coerceAtLeast(2.5f)
             drawRoundRect(

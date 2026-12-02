@@ -15,6 +15,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -83,7 +84,7 @@ fun ZenModeLiquidOverlay(
         label = "zenDeg",
     )
 
-    Box(
+    BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
             .clickable(
@@ -92,6 +93,11 @@ fun ZenModeLiquidOverlay(
                 onClick = onExitZen,
             ),
     ) {
+        val isCompact = maxWidth < 500.dp
+        val btnSize = if (isCompact) 32.dp else 36.dp
+        val playSize = if (isCompact) 36.dp else 40.dp
+        val btnGap = if (isCompact) 4.dp else 6.dp
+        val iconSz = if (isCompact) 14.dp else 15.dp
         // Top Floating Liquid Glass Exit Hint
         Box(
             modifier = Modifier
@@ -227,18 +233,23 @@ fun ZenModeLiquidOverlay(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = 14.dp, end = 10.dp, top = 10.dp, bottom = 12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        .padding(
+                            start = if (isCompact) 10.dp else 14.dp,
+                            end = if (isCompact) 8.dp else 10.dp,
+                            top = 10.dp,
+                            bottom = 12.dp,
+                        ),
+                    horizontalArrangement = Arrangement.spacedBy(if (isCompact) 8.dp else 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     // Spinning Accent Vinyl Disc
                     Box(
                         modifier = Modifier
-                            .size(36.dp)
+                            .size(if (isCompact) 30.dp else 36.dp)
                             .graphicsLayer { if (isPlaying) rotationZ = spinDeg },
                         contentAlignment = Alignment.Center,
                     ) {
-                        MinkoiVectorIcon(MinkoiIcon.Disc, colors.primary, size = 30.dp)
+                        MinkoiVectorIcon(MinkoiIcon.Disc, colors.primary, size = if (isCompact) 25.dp else 30.dp)
                     }
 
                     // Track title & artist
@@ -249,7 +260,7 @@ fun ZenModeLiquidOverlay(
                         Text(
                             text = track.name,
                             color = colors.labelPrimary,
-                            fontSize = 13.5.sp,
+                            fontSize = if (isCompact) 12.5.sp else 13.5.sp,
                             fontWeight = FontWeight.ExtraBold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -257,7 +268,7 @@ fun ZenModeLiquidOverlay(
                         Text(
                             text = track.artist,
                             color = colors.primary,
-                            fontSize = 11.5.sp,
+                            fontSize = if (isCompact) 10.5.sp else 11.5.sp,
                             fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -266,7 +277,7 @@ fun ZenModeLiquidOverlay(
 
                     // 5 Pure Transparent LiquidButtons (Prev, Play/Pause, Next, CC, Exit Zen)
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(btnGap),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         LiquidButton(
@@ -274,11 +285,11 @@ fun ZenModeLiquidOverlay(
                             backdrop = stageBackdrop,
                             isDark = colors.isDark,
                             style = LiquidButtonStyle.Transparent,
-                            minWidth = 36.dp,
-                            minHeight = 36.dp,
+                            minWidth = btnSize,
+                            minHeight = btnSize,
                             contentPadding = PaddingValues(0.dp),
                         ) {
-                            MinkoiVectorIcon(MinkoiIcon.Prev, colors.labelPrimary, size = 15.dp)
+                            MinkoiVectorIcon(MinkoiIcon.Prev, colors.labelPrimary, size = iconSz)
                         }
                         LiquidButton(
                             onClick = onTogglePlay,
@@ -286,14 +297,14 @@ fun ZenModeLiquidOverlay(
                             isDark = colors.isDark,
                             style = LiquidButtonStyle.Tinted,
                             tint = colors.primary,
-                            minWidth = 40.dp,
-                            minHeight = 40.dp,
+                            minWidth = playSize,
+                            minHeight = playSize,
                             contentPadding = PaddingValues(0.dp),
                         ) {
                             MinkoiVectorIcon(
                                 icon = if (isPlaying) MinkoiIcon.Pause else MinkoiIcon.Play,
                                 tint = Color.White,
-                                size = 16.dp,
+                                size = if (isCompact) 15.dp else 16.dp,
                             )
                         }
                         LiquidButton(
@@ -301,11 +312,11 @@ fun ZenModeLiquidOverlay(
                             backdrop = stageBackdrop,
                             isDark = colors.isDark,
                             style = LiquidButtonStyle.Transparent,
-                            minWidth = 36.dp,
-                            minHeight = 36.dp,
+                            minWidth = btnSize,
+                            minHeight = btnSize,
                             contentPadding = PaddingValues(0.dp),
                         ) {
-                            MinkoiVectorIcon(MinkoiIcon.Next, colors.labelPrimary, size = 15.dp)
+                            MinkoiVectorIcon(MinkoiIcon.Next, colors.labelPrimary, size = iconSz)
                         }
                         LiquidButton(
                             onClick = onToggleZenLyrics,
@@ -313,14 +324,14 @@ fun ZenModeLiquidOverlay(
                             isDark = colors.isDark,
                             style = if (showZenLyrics) LiquidButtonStyle.Tinted else LiquidButtonStyle.Transparent,
                             tint = colors.primary,
-                            minWidth = 36.dp,
-                            minHeight = 36.dp,
+                            minWidth = btnSize,
+                            minHeight = btnSize,
                             contentPadding = PaddingValues(0.dp),
                         ) {
                             MinkoiVectorIcon(
                                 icon = MinkoiIcon.ClosedCaption,
                                 tint = if (showZenLyrics) Color.White else colors.labelPrimary,
-                                size = 15.dp,
+                                size = iconSz,
                             )
                         }
                         LiquidButton(
@@ -328,11 +339,11 @@ fun ZenModeLiquidOverlay(
                             backdrop = stageBackdrop,
                             isDark = colors.isDark,
                             style = LiquidButtonStyle.Transparent,
-                            minWidth = 36.dp,
-                            minHeight = 36.dp,
+                            minWidth = btnSize,
+                            minHeight = btnSize,
                             contentPadding = PaddingValues(0.dp),
                         ) {
-                            MinkoiVectorIcon(MinkoiIcon.ZenCompress, colors.labelPrimary, size = 15.dp)
+                            MinkoiVectorIcon(MinkoiIcon.ZenCompress, colors.labelPrimary, size = iconSz)
                         }
                     }
                 }

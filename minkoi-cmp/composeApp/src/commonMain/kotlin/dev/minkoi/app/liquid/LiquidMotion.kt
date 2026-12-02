@@ -8,6 +8,9 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.MutatorMutex
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
@@ -40,6 +43,7 @@ import kotlin.math.abs
 import kotlin.time.TimeSource
 
 internal suspend fun PointerInputScope.inspectDragGestures(
+    consumeHorizontal: Boolean = false,
     onDragStart: (down: PointerInputChange) -> Unit = {},
     onDragEnd: (change: PointerInputChange) -> Unit = {},
     onDragCancel: () -> Unit = {},
@@ -49,23 +53,45 @@ internal suspend fun PointerInputScope.inspectDragGestures(
         val initialDown = awaitFirstDown(false, PointerEventPass.Initial)
         val down = awaitFirstDown(false)
         val drag = initialDown
+        var lockedHorizontal = false
+        var accumX = 0f
+        var accumY = 0f
 
         onDragStart(down)
-        onDrag(drag, Offset.Zero)
-        val upEvent = dragPointer(
-            pointerId = drag.id,
-            onDrag = { onDrag(it, it.positionChange()) },
-        )
-        if (upEvent == null) {
+        try {
+            val upEvent = dragPointer(
+                pointerId = drag.id,
+                consumeHorizontal = consumeHorizontal,
+                onDrag = { change ->
+                    val delta = change.positionChange()
+                    if (consumeHorizontal) {
+                        accumX += abs(delta.x)
+                        accumY += abs(delta.y)
+                        if (!lockedHorizontal && accumX > 3f && accumX >= accumY * 0.7f) {
+                            lockedHorizontal = true
+                        }
+                        if (lockedHorizontal) {
+                            change.consume()
+                        }
+                    }
+                    onDrag(change, delta)
+                },
+            )
+            if (upEvent == null) {
+                onDragCancel()
+            } else {
+                onDragEnd(upEvent)
+            }
+        } catch (t: Throwable) {
             onDragCancel()
-        } else {
-            onDragEnd(upEvent)
+            throw t
         }
     }
 }
 
 private suspend inline fun AwaitPointerEventScope.dragPointer(
     pointerId: PointerId,
+    consumeHorizontal: Boolean,
     onDrag: (PointerInputChange) -> Unit,
 ): PointerInputChange? {
     val isPointerUp = currentEvent.changes.fastFirstOrNull { it.id == pointerId }?.pressed != true
@@ -73,7 +99,7 @@ private suspend inline fun AwaitPointerEventScope.dragPointer(
     var pointer = pointerId
     while (true) {
         val change = awaitDragOrUp(pointer) ?: return null
-        if (change.isConsumed) return null
+        if (!consumeHorizontal && change.isConsumed) return null
         if (change.changedToUpIgnoreConsumed()) return change
         onDrag(change)
         pointer = change.id
@@ -97,21 +123,26 @@ private suspend inline fun AwaitPointerEventScope.awaitDragOrUp(pointerId: Point
 internal class DampedDragAnimation(
     private val animationScope: CoroutineScope,
     val initialValue: Float,
-    val valueRange: ClosedRange<Float>,
+    initialValueRange: ClosedRange<Float>,
     val visibilityThreshold: Float,
     val initialScale: Float,
     val pressedScale: Float,
+    private val consumeHorizontal: Boolean = true,
     val onDragStarted: DampedDragAnimation.(position: Offset) -> Unit,
     val onDragStopped: DampedDragAnimation.() -> Unit,
     val onDrag: DampedDragAnimation.(size: IntSize, dragAmount: Offset) -> Unit,
 ) {
+    var dynamicValueRange: ClosedRange<Float> by mutableStateOf(initialValueRange)
+    var isDragging: Boolean by mutableStateOf(false)
+        private set
+
     private val valueAnimationSpec = spring(1f, 1000f, visibilityThreshold)
     private val velocityAnimationSpec = spring(0.5f, 300f, visibilityThreshold * 10f)
     private val pressProgressAnimationSpec = spring(1f, 1000f, 0.001f)
     private val scaleXAnimationSpec = spring(0.6f, 250f, 0.001f)
     private val scaleYAnimationSpec = spring(0.7f, 250f, 0.001f)
 
-    private val valueAnimation = Animatable(initialValue, visibilityThreshold)
+    private val valueAnimation = Animatable(initialValue.coerceIn(initialValueRange), visibilityThreshold)
     private val velocityAnimation = Animatable(0f, 5f)
     private val pressProgressAnimation = Animatable(0f, 0.001f)
     private val scaleXAnimation = Animatable(initialScale, 0.001f)
@@ -122,8 +153,9 @@ internal class DampedDragAnimation(
 
     val value: Float get() = valueAnimation.value
     val progress: Float get() {
-        val span = valueRange.endInclusive - valueRange.start
-        return if (span <= 0f) 0f else ((value - valueRange.start) / span).coerceIn(0f, 1f)
+        val range = dynamicValueRange
+        val span = range.endInclusive - range.start
+        return if (span <= 0f) 0f else ((value - range.start) / span).coerceIn(0f, 1f)
     }
     val targetValue: Float get() = valueAnimation.targetValue
     val pressProgress: Float get() = pressProgressAnimation.value
@@ -133,15 +165,19 @@ internal class DampedDragAnimation(
 
     val modifier: Modifier = Modifier.pointerInput(Unit) {
         inspectDragGestures(
+            consumeHorizontal = consumeHorizontal,
             onDragStart = { down ->
+                isDragging = true
                 onDragStarted(down.position)
                 press()
             },
             onDragEnd = {
+                isDragging = false
                 onDragStopped()
                 release()
             },
             onDragCancel = {
+                isDragging = false
                 onDragStopped()
                 release()
             },
@@ -163,21 +199,35 @@ internal class DampedDragAnimation(
         animationScope.launch {
             delay(16L)
             if (value != targetValue) {
-                val threshold = (valueRange.endInclusive - valueRange.start) * 0.025f
+                val range = dynamicValueRange
+                val threshold = ((range.endInclusive - range.start) * 0.025f).coerceAtLeast(visibilityThreshold)
                 snapshotFlow { valueAnimation.value }
-                    .filter { abs(it - valueAnimation.targetValue) < threshold }
+                    .filter { abs(it - valueAnimation.targetValue) <= threshold }
                     .first()
             }
             launch { pressProgressAnimation.animateTo(0f, pressProgressAnimationSpec) }
             launch { scaleXAnimation.animateTo(initialScale, scaleXAnimationSpec) }
             launch { scaleYAnimation.animateTo(initialScale, scaleYAnimationSpec) }
+            launch { velocityAnimation.animateTo(0f, velocityAnimationSpec) }
         }
     }
 
     fun updateValue(value: Float) {
-        val target = value.coerceIn(valueRange)
+        val target = value.coerceIn(dynamicValueRange)
         animationScope.launch {
             launch { valueAnimation.animateTo(target, valueAnimationSpec) { updateVelocity() } }
+        }
+    }
+
+    /** External playback / state sync: glides value without triggering drag-velocity wobble or press swell. */
+    fun syncExternalValue(value: Float) {
+        val target = value.coerceIn(dynamicValueRange)
+        animationScope.launch {
+            if (abs(valueAnimation.value - target) > (dynamicValueRange.endInclusive - dynamicValueRange.start) * 0.15f) {
+                valueAnimation.animateTo(target, valueAnimationSpec)
+            } else {
+                valueAnimation.snapTo(target)
+            }
         }
     }
 
@@ -185,7 +235,7 @@ internal class DampedDragAnimation(
         animationScope.launch {
             mutatorMutex.mutate {
                 press()
-                val target = value.coerceIn(valueRange)
+                val target = value.coerceIn(dynamicValueRange)
                 launch { valueAnimation.animateTo(target, valueAnimationSpec) }
                 if (velocity != 0f) {
                     launch { velocityAnimation.animateTo(0f, velocityAnimationSpec) }
@@ -198,7 +248,8 @@ internal class DampedDragAnimation(
     private fun updateVelocity() {
         val elapsedMs = timeOrigin.elapsedNow().inWholeMilliseconds
         velocityTracker.addPosition(elapsedMs, Offset(value, 0f))
-        val span = (valueRange.endInclusive - valueRange.start).coerceAtLeast(1e-4f)
+        val range = dynamicValueRange
+        val span = (range.endInclusive - range.start).coerceAtLeast(1e-4f)
         val targetVelocity = velocityTracker.calculateVelocity().x / span
         animationScope.launch { velocityAnimation.animateTo(targetVelocity, velocityAnimationSpec) }
     }
@@ -259,6 +310,7 @@ half4 main(float2 coord) {
 
     val gestureModifier: Modifier = Modifier.pointerInput(animationScope) {
         inspectDragGestures(
+            consumeHorizontal = false,
             onDragStart = { down ->
                 startPosition = down.position
                 animationScope.launch {

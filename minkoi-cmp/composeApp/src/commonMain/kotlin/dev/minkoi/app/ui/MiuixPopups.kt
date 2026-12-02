@@ -3,6 +3,7 @@ package dev.minkoi.app.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,11 +18,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -50,6 +53,8 @@ import top.yukonga.miuix.kmp.basic.PopupPositionProvider
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.overlay.OverlayBottomSheet
 import top.yukonga.miuix.kmp.overlay.OverlayListPopup
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
 @Immutable
 data class VisualizerStyleOption(
@@ -72,6 +77,18 @@ enum class LyricsLayerMode(val label: String, val showJp: Boolean, val showRomaj
     ViOnly("Chỉ Việt", false, false, true),
 }
 
+private fun formatOffsetSec(offsetSec: Float): String {
+    val tenths = (offsetSec * 10f).roundToInt()
+    val sign = when {
+        tenths > 0 -> "+"
+        tenths < 0 -> "-"
+        else -> ""
+    }
+    val whole = abs(tenths) / 10
+    val frac = abs(tenths) % 10
+    return "$sign$whole.${frac}s"
+}
+
 /**
  * Pure Miuix `OverlayListPopup` anchored cleanly to its trigger button (matching `video_20261201_213910.mp4`).
  */
@@ -83,7 +100,7 @@ fun MiuixAnchoredMenuPopup(
     onSelect: (Int) -> Unit,
     onDismiss: () -> Unit,
     alignment: PopupPositionProvider.Align = PopupPositionProvider.Align.End,
-    maxHeight: Dp = 320.dp,
+    maxHeight: Dp = 420.dp,
 ) {
     OverlayListPopup(
         show = show,
@@ -132,7 +149,7 @@ fun MiuixVisualizerBottomSheet(
 
     OverlayBottomSheet(
         show = show,
-        title = "Your soundstage",
+        title = null,
         onDismissRequest = onDismiss,
         sheetMaxWidth = 540.dp,
         surface = {
@@ -143,31 +160,51 @@ fun MiuixVisualizerBottomSheet(
                 cornerRadius = 28.dp,
             )
         },
-        endAction = {
-            LiquidButton(
-                onClick = onDismiss,
-                backdrop = stageBackdrop,
-                isDark = colors.isDark,
-                style = LiquidButtonStyle.Surface,
-                minWidth = 34.dp,
-                minHeight = 34.dp,
-                contentPadding = PaddingValues(0.dp),
-            ) {
-                MinkoiVectorIcon(MinkoiIcon.Close, colors.labelPrimary, size = 15.dp)
-            }
-        },
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 18.dp),
+                .padding(top = 6.dp, bottom = 20.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Text(
-                text = "Đổi kiểu visualizer trực tiếp · nhạc vẫn tiếp tục phát",
-                color = colors.labelSecondary,
-                fontSize = 12.5.sp,
-            )
+            // Dedicated non-overlapping header row (works cleanly on both 390px Mobile & 1440px PC)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(
+                    modifier = Modifier.weight(1f).padding(end = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    Text(
+                        text = "Your soundstage",
+                        color = colors.labelPrimary,
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = "Đổi kiểu visualizer trực tiếp · nhạc vẫn tiếp tục phát",
+                        color = colors.labelSecondary,
+                        fontSize = 12.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                LiquidButton(
+                    onClick = onDismiss,
+                    backdrop = stageBackdrop,
+                    isDark = colors.isDark,
+                    style = LiquidButtonStyle.Surface,
+                    minWidth = 34.dp,
+                    minHeight = 34.dp,
+                    contentPadding = PaddingValues(0.dp),
+                ) {
+                    MinkoiVectorIcon(MinkoiIcon.Close, colors.labelPrimary, size = 15.dp)
+                }
+            }
 
             // 2×2 COUI Squircle Style Cards
             MINKOI_VIZ_STYLES.chunked(2).forEach { pair ->
@@ -194,12 +231,14 @@ fun MiuixVisualizerBottomSheet(
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.Bold,
                                     maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
                                 )
                                 Text(
                                     text = opt.note,
                                     color = colors.labelTertiary,
                                     fontSize = 11.sp,
                                     maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
                                 )
                             }
                         }
@@ -214,7 +253,7 @@ fun MiuixVisualizerBottomSheet(
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Text("Độ nổi bật", color = colors.labelSecondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                    Text("${(intensity * 100).toInt()}%", color = colors.primary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text("${(intensity * 100).roundToInt()}%", color = colors.primary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
                 LiquidSlider(
                     value = { intensity },
@@ -233,7 +272,7 @@ fun MiuixVisualizerBottomSheet(
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Text("Bám nhạc", color = colors.labelSecondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                    Text("${(reactivity * 100).toInt()}%", color = colors.primary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text("${(reactivity * 100).roundToInt()}%", color = colors.primary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
                 LiquidSlider(
                     value = { reactivity },
@@ -252,8 +291,10 @@ fun MiuixVisualizerBottomSheet(
 /**
  * Miuix `OverlayBottomSheet` for MINKOI 5.5 Trilingual Lyrics (`#lyrics-modal`):
  * - Opens/closes with smooth Miuix spring sheet motion
- * - Renders real `js/lyrics/data/track-<id>.json` lines inside a COUI MaterialBlur + COUI RK4 Overscroll list
- * - Layer switcher & offset nudge buttons use pure `LiquidButton`
+ * - Dedicated non-overlapping title + close row (zero collision on 390px Mobile!)
+ * - Horizontally scrollable 4-pill layer switcher (zero clipping on 390px Mobile!)
+ * - Real `js/lyrics/data/track-<id>.json` lines inside COUI MaterialBlur + COUI RK4 Overscroll list
+ *   with smooth auto-scroll to the active lyric line & accurate offset rounding.
  */
 @Composable
 fun MiuixTrilingualLyricsSheet(
@@ -280,7 +321,7 @@ fun MiuixTrilingualLyricsSheet(
 
     OverlayBottomSheet(
         show = show,
-        title = track.name,
+        title = null,
         onDismissRequest = onDismiss,
         sheetMaxWidth = 680.dp,
         surface = {
@@ -291,48 +332,116 @@ fun MiuixTrilingualLyricsSheet(
                 cornerRadius = 28.dp,
             )
         },
-        endAction = {
-            LiquidButton(
-                onClick = onDismiss,
-                backdrop = stageBackdrop,
-                isDark = colors.isDark,
-                style = LiquidButtonStyle.Surface,
-                minWidth = 34.dp,
-                minHeight = 34.dp,
-                contentPadding = PaddingValues(0.dp),
-            ) {
-                MinkoiVectorIcon(MinkoiIcon.Close, colors.labelPrimary, size = 15.dp)
-            }
-        },
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 16.dp),
+                .padding(top = 6.dp, bottom = 18.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            // Controls row: Layer mode + Offset nudge
+            // Non-overlapping title + Close LiquidButton header (zero collision on Mobile!)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    LyricsLayerMode.entries.forEach { mode ->
-                        val active = mode == layerMode
+                Column(
+                    modifier = Modifier.weight(1f).padding(end = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    Text(
+                        text = track.name,
+                        color = colors.labelPrimary,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = "${track.artist} · ${lyrics.size} câu · Nhấp câu để tua",
+                        color = colors.labelTertiary,
+                        fontSize = 11.5.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                LiquidButton(
+                    onClick = onDismiss,
+                    backdrop = stageBackdrop,
+                    isDark = colors.isDark,
+                    style = LiquidButtonStyle.Surface,
+                    minWidth = 34.dp,
+                    minHeight = 34.dp,
+                    contentPadding = PaddingValues(0.dp),
+                ) {
+                    MinkoiVectorIcon(MinkoiIcon.Close, colors.labelPrimary, size = 15.dp)
+                }
+            }
+
+            // Horizontally scrollable Layer Mode switcher (never overflows 390px!)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                LyricsLayerMode.entries.forEach { mode ->
+                    val active = mode == layerMode
+                    LiquidButton(
+                        onClick = { onSelectLayerMode(mode) },
+                        backdrop = stageBackdrop,
+                        isDark = colors.isDark,
+                        style = if (active) LiquidButtonStyle.Tinted else LiquidButtonStyle.Surface,
+                        tint = colors.primary,
+                        minHeight = 30.dp,
+                        contentPadding = PaddingValues(horizontal = 11.dp, vertical = 5.dp),
+                    ) {
+                        Text(
+                            text = mode.label,
+                            color = if (active) Color.White else colors.labelPrimary,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                        )
+                    }
+                }
+            }
+
+            // Offset sync controls row (accurate rounding — zero float drift!)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "Độ trễ đồng bộ lời",
+                    color = colors.labelSecondary,
+                    fontSize = 11.5.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    listOf(
+                        -0.2f to "-0.2s",
+                        0f to formatOffsetSec(offsetSec),
+                        0.2f to "+0.2s",
+                    ).forEach { (delta, lbl) ->
                         LiquidButton(
-                            onClick = { onSelectLayerMode(mode) },
+                            onClick = { if (delta == 0f) onResetOffset() else onAdjustOffset(delta) },
                             backdrop = stageBackdrop,
                             isDark = colors.isDark,
-                            style = if (active) LiquidButtonStyle.Tinted else LiquidButtonStyle.Surface,
+                            style = if (delta == 0f && abs(offsetSec) > 0.05f) LiquidButtonStyle.Tinted else LiquidButtonStyle.Surface,
                             tint = colors.primary,
-                            minHeight = 30.dp,
-                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                            minHeight = 28.dp,
+                            contentPadding = PaddingValues(horizontal = 9.dp, vertical = 3.dp),
                         ) {
                             Text(
-                                text = mode.label,
-                                color = if (active) Color.White else colors.labelPrimary,
-                                fontSize = 11.sp,
+                                text = lbl,
+                                color = if (delta == 0f && abs(offsetSec) > 0.05f) Color.White else colors.labelPrimary,
+                                fontSize = 10.5.sp,
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1,
                             )
@@ -341,39 +450,23 @@ fun MiuixTrilingualLyricsSheet(
                 }
             }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = "${track.artist} · ${lyrics.size} câu · Nhấp câu để tua",
-                    color = colors.labelTertiary,
-                    fontSize = 11.5.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(5.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    listOf(-0.2f to "-0.2s", 0f to "${((offsetSec * 10).toInt() / 10f)}s", 0.2f to "+0.2s").forEach { (delta, lbl) ->
-                        LiquidButton(
-                            onClick = { if (delta == 0f) onResetOffset() else onAdjustOffset(delta) },
-                            backdrop = stageBackdrop,
-                            isDark = colors.isDark,
-                            style = LiquidButtonStyle.Surface,
-                            minHeight = 28.dp,
-                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 3.dp),
-                        ) {
-                            Text(lbl, color = colors.labelPrimary, fontSize = 10.5.sp, fontWeight = FontWeight.Bold)
+            // Scrollable COUI RK4 Overscroll Trilingual Lyrics List with auto-follow
+            val listScroll = rememberScrollState()
+            val density = LocalDensity.current
+            LaunchedEffect(activeLineIdx, show, layerMode) {
+                if (show && activeLineIdx >= 0 && lyrics.isNotEmpty()) {
+                    val approxRowHeightPx = with(density) {
+                        when (layerMode) {
+                            LyricsLayerMode.All -> 84.dp.toPx()
+                            LyricsLayerMode.JpVi -> 66.dp.toPx()
+                            else -> 50.dp.toPx()
                         }
                     }
+                    val targetPx = ((activeLineIdx - 1).coerceAtLeast(0) * approxRowHeightPx).roundToInt()
+                    listScroll.animateScrollTo(targetPx.coerceIn(0, listScroll.maxValue))
                 }
             }
 
-            // Scrollable COUI RK4 Overscroll Trilingual Lyrics List
-            val listScroll = rememberScrollState()
             if (lyrics.isEmpty()) {
                 Box(
                     modifier = Modifier
@@ -406,12 +499,12 @@ fun MiuixTrilingualLyricsSheet(
                                 .clip(lineShape)
                                 .background(
                                     if (isCurrent) colors.primaryHalftone
-                                    else if (colors.isDark) Color(0x16FFFFFF) else Color(0xB8FFFFFF),
+                                    else if (colors.isDark) Color(0x18FFFFFF) else Color(0xC0FFFFFF),
                                     lineShape,
                                 )
                                 .border(
                                     width = if (isCurrent) 1.2.dp else 0.75.dp,
-                                    color = if (isCurrent) colors.primary.copy(alpha = 0.65f) else colors.divider,
+                                    color = if (isCurrent) colors.primary.copy(alpha = 0.72f) else colors.divider,
                                     shape = lineShape,
                                 )
                                 .clickable { onSeekToMs(line.startMs) }
@@ -429,8 +522,10 @@ fun MiuixTrilingualLyricsSheet(
                                         color = if (isCurrent) colors.primary else colors.labelPrimary,
                                         fontSize = if (isCurrent) 15.5.sp else 14.sp,
                                         fontWeight = if (isCurrent) FontWeight.ExtraBold else FontWeight.SemiBold,
-                                        modifier = Modifier.weight(1f),
+                                        modifier = Modifier.weight(1f).padding(end = 8.dp),
                                     )
+                                } else {
+                                    Spacer(Modifier.weight(1f))
                                 }
                                 Text(
                                     text = formatTimeSec(line.startMs / 1000f),

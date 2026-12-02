@@ -43,7 +43,7 @@ enum class LiquidButtonStyle {
     /** Crystal-clear glass directly over vibrant wallpaper (e.g. Zen Mode dock controls). */
     Transparent,
 
-    /** Soft luminous frosted-glass button for studio controls, utility icons, header & social pills. */
+    /** Cohesive frosted liquid glass for studio controls, utility icons, header & social pills. */
     Surface,
 
     /** Accent-tinted jewel glass button (e.g. Play Hero button & active states). */
@@ -85,9 +85,9 @@ fun LiquidButton(
     }
     val resolvedSurface: Color = when (style) {
         LiquidButtonStyle.Transparent ->
-            if (isDark) Color(0x2E141822) else Color(0x3DFFFFFF)
+            if (isDark) Color(0x36141822) else Color(0x48FFFFFF)
         LiquidButtonStyle.Surface ->
-            if (isDark) Color(0x38202634) else Color(0x9EFFFFFF)
+            if (isDark) Color(0x8E141824) else Color(0xC6FFFFFF)
         LiquidButtonStyle.Tinted -> Color.Unspecified
     }
 
@@ -98,18 +98,24 @@ fun LiquidButton(
                 shape = { shape },
                 effects = {
                     vibrancy()
-                    blur(if (style == LiquidButtonStyle.Transparent) 2.5.dp.toPx() else 5.dp.toPx())
+                    blur(
+                        when (style) {
+                            LiquidButtonStyle.Transparent -> 3.5.dp.toPx()
+                            LiquidButtonStyle.Surface -> 12.dp.toPx()
+                            LiquidButtonStyle.Tinted -> 6.dp.toPx()
+                        },
+                    )
                     lens(
                         refractionHeight = 10.dp.toPx(),
-                        refractionAmount = 20.dp.toPx(),
+                        refractionAmount = 18.dp.toPx(),
                     )
                 },
                 highlight = {
                     Highlight.Default.copy(
                         alpha = when (style) {
                             LiquidButtonStyle.Tinted -> 0.85f
-                            LiquidButtonStyle.Transparent -> 0.75f
-                            LiquidButtonStyle.Surface -> if (isDark) 0.55f else 0.90f
+                            LiquidButtonStyle.Transparent -> 0.78f
+                            LiquidButtonStyle.Surface -> if (isDark) 0.52f else 0.90f
                         },
                     )
                 },
@@ -149,7 +155,7 @@ fun LiquidButton(
                 onDrawSurface = {
                     if (resolvedTint.isSpecified) {
                         drawRect(resolvedTint, blendMode = BlendMode.Hue)
-                        drawRect(resolvedTint.copy(alpha = 0.78f))
+                        drawRect(resolvedTint.copy(alpha = 0.80f))
                     }
                     if (resolvedSurface.isSpecified) {
                         drawRect(resolvedSurface)

@@ -70,11 +70,15 @@ fun Modifier.couiOverScrollHorizontal(
 
 /**
  * Allows the entire COUI sheet (`#main-card`) to be gently stretched like soft natural rubber
- * when dragged vertically (on both PC mouse & Mobile touch) without stealing gestures from
- * horizontal sliders or buttons (`PointerEventPass.Main`, only activates on clear vertical pull).
+ * when dragged vertically on viewports where the page does not scroll (`enabled = { pageScroll.maxValue == 0 }`).
+ * On scrollable viewports (Mobile), `couiOverScrollVertical()` already provides authentic RK4 rubber overscroll,
+ * so disabling this prevents double-stretching or gesture conflicts with scrolling, buttons, or sliders!
  */
 @Composable
-fun Modifier.couiRubberSheetStretch(maxPullPx: Float = 54f): Modifier {
+fun Modifier.couiRubberSheetStretch(
+    maxPullPx: Float = 52f,
+    enabled: () -> Boolean = { true },
+): Modifier {
     val scope = rememberCoroutineScope()
     val pullY = remember { Animatable(0f) }
 
@@ -82,34 +86,38 @@ fun Modifier.couiRubberSheetStretch(maxPullPx: Float = 54f): Modifier {
         .pointerInput(maxPullPx) {
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false)
+                if (!enabled()) return@awaitEachGesture
                 var totalX = 0f
                 var totalY = 0f
                 var lockedVertical = false
-                while (true) {
-                    val event = awaitPointerEvent(PointerEventPass.Main)
-                    val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                    if (!change.pressed) break
-                    if (change.isConsumed) break
-                    val delta = change.positionChange()
-                    totalX += delta.x
-                    totalY += delta.y
-                    if (!lockedVertical) {
-                        if (abs(totalX) > 12f && abs(totalX) > abs(totalY)) break
-                        if (abs(totalY) > 14f && abs(totalY) > abs(totalX) * 1.25f) {
-                            lockedVertical = true
+                try {
+                    while (true) {
+                        val event = awaitPointerEvent(PointerEventPass.Final)
+                        val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                        if (!change.pressed) break
+                        if (change.isConsumed) break
+                        val delta = change.positionChange()
+                        totalX += delta.x
+                        totalY += delta.y
+                        if (!lockedVertical) {
+                            if (abs(totalX) > 10f && abs(totalX) > abs(totalY) * 0.85f) break
+                            if (abs(totalY) > 18f && abs(totalY) > abs(totalX) * 1.4f) {
+                                lockedVertical = true
+                            }
+                        }
+                        if (lockedVertical) {
+                            val damped = (1f - 1f / (0.35f * abs(totalY) / maxPullPx + 1f)) * maxPullPx * sign(totalY)
+                            scope.launch { pullY.snapTo(damped) }
                         }
                     }
-                    if (lockedVertical) {
-                        val damped = (1f - 1f / (0.35f * abs(totalY) / maxPullPx + 1f)) * maxPullPx * sign(totalY)
-                        scope.launch { pullY.snapTo(damped) }
-                    }
-                }
-                if (abs(pullY.value) > 0.5f) {
-                    scope.launch {
-                        pullY.animateTo(
-                            targetValue = 0f,
-                            animationSpec = spring(dampingRatio = 0.52f, stiffness = 220f),
-                        )
+                } finally {
+                    if (abs(pullY.value) > 0.5f) {
+                        scope.launch {
+                            pullY.animateTo(
+                                targetValue = 0f,
+                                animationSpec = spring(dampingRatio = 0.52f, stiffness = 220f),
+                            )
+                        }
                     }
                 }
             }
