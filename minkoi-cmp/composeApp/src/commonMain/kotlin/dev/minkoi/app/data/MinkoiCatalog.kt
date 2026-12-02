@@ -17,6 +17,9 @@ data class MinkoiPersona(
     val defaultPcBannerIndex: Int = 1,
     val accent: Color,
     val accentSecondary: Color,
+    val accentHex: String,
+    val accentSecondaryHex: String,
+    val particleTheme: String,
     val quote: String,
 ) {
     fun bannerPath(isDesktop: Boolean, oneBasedIndex: Int): String {
@@ -71,8 +74,8 @@ data class SocialLink(
 
 /**
  * Exact 1-to-1 read-only mirror of MINKOI 5.5 `js/config.js` (8 Waifu personas with full banner pools,
- * 34 tracks with Japanese + Romaji titles, 6 real 5-band EQ presets, 7 speed presets, social links).
- * Leaves all legacy 5.5 files completely untouched.
+ * exact `particleTheme` per persona, 34 tracks with Japanese + Romaji titles, 6 real 5-band EQ presets,
+ * 7 speed presets, social links). Leaves all legacy 5.5 files completely untouched.
  */
 object MinkoiCatalog {
     val personas: List<MinkoiPersona> = listOf(
@@ -82,7 +85,9 @@ object MinkoiCatalog {
             avatarPath = "assets/avatar_alya.png",
             pcBannerCount = 15, phoneBannerCount = 18, defaultPcBannerIndex = 1,
             accent = Color(0xFF38BDF8), accentSecondary = Color(0xFFF43F5E),
-            quote = "“Было бы неплохо... (Nếu như vậy thì tốt biết mấy...)”",
+            accentHex = "#38bdf8", accentSecondaryHex = "#f43f5e",
+            particleTheme = "snow",
+            quote = "Было бы неплохо... (Nếu như vậy thì tốt biết mấy...)",
         ),
         MinkoiPersona(
             id = 1, key = "mahiru", name = "Shiina Mahiru", shortName = "Mahiru",
@@ -90,7 +95,9 @@ object MinkoiCatalog {
             avatarPath = "assets/avatar_mahiru.png",
             pcBannerCount = 12, phoneBannerCount = 11, defaultPcBannerIndex = 2,
             accent = Color(0xFFFBBF24), accentSecondary = Color(0xFFF59E0B),
-            quote = "“Một tách trà ấm và vài giai điệu dịu êm cho ngày dài nhé, Amane-kun.”",
+            accentHex = "#fbbf24", accentSecondaryHex = "#f59e0b",
+            particleTheme = "stardust",
+            quote = "Một tách trà ấm và vài giai điệu dịu êm cho ngày dài nhé, Amane-kun.",
         ),
         MinkoiPersona(
             id = 2, key = "kaoruko", name = "Waguri Kaoruko", shortName = "Kaoruko",
@@ -98,7 +105,9 @@ object MinkoiCatalog {
             avatarPath = "assets/avatar_kaoruko.png",
             pcBannerCount = 10, phoneBannerCount = 10, defaultPcBannerIndex = 2,
             accent = Color(0xFFFB7185), accentSecondary = Color(0xFFFDA4AF),
-            quote = "“Bánh ngọt ở tiệm bánh của tớ thơm ngon lắm đấy! Cùng nghe một bản nhạc nhé.”",
+            accentHex = "#fb7185", accentSecondaryHex = "#fda4af",
+            particleTheme = "sakura",
+            quote = "Bánh ngọt ở tiệm bánh của tớ thơm ngon lắm đấy! Cùng nghe một bản nhạc nhé.",
         ),
         MinkoiPersona(
             id = 3, key = "sakuramiku", name = "Sakura Miku", shortName = "Sakura Miku",
@@ -106,7 +115,9 @@ object MinkoiCatalog {
             avatarPath = "assets/avatar_sakuramiku.png",
             pcBannerCount = 9, phoneBannerCount = 8, defaultPcBannerIndex = 1,
             accent = Color(0xFFF472B6), accentSecondary = Color(0xFFFB7185),
-            quote = "“Chỉ cần ở cạnh cậu, ngày thường cũng hóa thành mùa xuân rồi.”",
+            accentHex = "#f472b6", accentSecondaryHex = "#fb7185",
+            particleTheme = "sakura",
+            quote = "Chỉ cần ở cạnh cậu, ngày thường cũng hóa thành mùa xuân rồi.",
         ),
         MinkoiPersona(
             id = 4, key = "shinobu", name = "Shinobu Uzuki", shortName = "Shinobu",
@@ -114,7 +125,9 @@ object MinkoiCatalog {
             avatarPath = "assets/avatar_shinobu.png",
             pcBannerCount = 5, phoneBannerCount = 5, defaultPcBannerIndex = 1,
             accent = Color(0xFFA855F7), accentSecondary = Color(0xFF818CF8),
-            quote = "“Moshi moshi~ Cậu có đang lắng nghe giai điệu đêm nay không?”",
+            accentHex = "#a855f7", accentSecondaryHex = "#818cf8",
+            particleTheme = "twilight",
+            quote = "Moshi moshi~ Cậu có đang lắng nghe giai điệu đêm nay không?",
         ),
         MinkoiPersona(
             id = 5, key = "hinako", name = "Konohana Hinako", shortName = "Hinako",
@@ -122,7 +135,9 @@ object MinkoiCatalog {
             avatarPath = "assets/avatar_hinako.png",
             pcBannerCount = 9, phoneBannerCount = 10, defaultPcBannerIndex = 1,
             accent = Color(0xFFF9A8D4), accentSecondary = Color(0xFFFB7185),
-            quote = "“Hãy để sự tĩnh lặng và tách trà thảo mộc này xoa dịu tâm hồn cậu.”",
+            accentHex = "#f9a8d4", accentSecondaryHex = "#fb7185",
+            particleTheme = "twilight",
+            quote = "Hãy để sự tĩnh lặng và tách trà thảo mộc này xoa dịu tâm hồn cậu.",
         ),
         MinkoiPersona(
             id = 6, key = "umi", name = "Asanagi Umi", shortName = "Umi",
@@ -130,7 +145,9 @@ object MinkoiCatalog {
             avatarPath = "assets/avatar_umi.png",
             pcBannerCount = 12, phoneBannerCount = 11, defaultPcBannerIndex = 1,
             accent = Color(0xFF22D3EE), accentSecondary = Color(0xFF0EA5E9),
-            quote = "“Từng đợt sóng sớm mai như đang ngân nga giai điệu của riêng nó vậy.”",
+            accentHex = "#22d3ee", accentSecondaryHex = "#0ea5e9",
+            particleTheme = "ocean",
+            quote = "Từng đợt sóng sớm mai như đang ngân nga giai điệu của riêng nó vậy.",
         ),
         MinkoiPersona(
             id = 7, key = "nakanomiku", name = "Nakano Miku", shortName = "Nakano Miku",
@@ -138,7 +155,9 @@ object MinkoiCatalog {
             avatarPath = "assets/avatar_nakanomiku.png",
             pcBannerCount = 10, phoneBannerCount = 15, defaultPcBannerIndex = 1,
             accent = Color(0xFF3B82F6), accentSecondary = Color(0xFF60A5FA),
-            quote = "“Đeo tai nghe, ngắm mây trôi và nghe lại giai điệu thân quen cũng bình yên lắm.”",
+            accentHex = "#3b82f6", accentSecondaryHex = "#60a5fa",
+            particleTheme = "sakura",
+            quote = "Đeo tai nghe, ngắm mây trôi và nghe lại giai điệu thân quen cũng bình yên lắm.",
         ),
     )
 

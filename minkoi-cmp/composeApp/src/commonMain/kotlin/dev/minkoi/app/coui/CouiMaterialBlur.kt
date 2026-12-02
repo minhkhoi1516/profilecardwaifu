@@ -1,8 +1,11 @@
 // Ported from suqi8/coui (coui-blur/MaterialBlur.kt) running natively on io.github.kyant0:backdrop (Skiko)
+// Tuned 1-to-1 to MINKOI 5.5 Warm Editorial Alabaster Light & Obsidian Aether Dark glass lighting (`v5-aether.css`)
 package dev.minkoi.app.coui
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -17,16 +20,9 @@ import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 enum class CouiMaterialBlendMode {
-    /** Dark-scheme overlay (`OplusBlurParam.BLUR_BLEND_MODE_OVERLAY`, mode 2). */
     Overlay,
-
-    /** Light-scheme color dodge (`OplusBlurParam.BLUR_BLEND_MODE_COLORDODGE`, mode 3). */
     ColorDodge,
-
-    /** Luminosity mix then overlay (`OplusBlurParam.BLUR_BLEND_MODE_GLOW_OVERLAY`, mode 4). */
     GlowOverlay,
-
-    /** Luminosity mix then color dodge (`OplusBlurParam.BLUR_BLEND_MODE_GLOW_COLORDODGE`, mode 5). */
     GlowColorDodge,
 }
 
@@ -38,11 +34,14 @@ data class CouiMaterialBlurStyle(
     val blendMode: CouiMaterialBlendMode,
     val surfaceTint: Color,
     val rimColor: Color,
+    val topCrestColor: Color = Color.Transparent,
+    val diagonalSheenColor: Color = Color.Transparent,
 )
 
 /**
- * Exact ColorOS 17 / COUI 17 material blur presets (`MaterialBlurDefaults`)
- * with smart Light / Dark scheme selection.
+ * Exact ColorOS 17 / COUI 17 material blur presets harmonized with MINKOI 5.5:
+ * - Light mode: Warm Editorial Alabaster (`#F5F2EA` 74% — never harsh clinical white!)
+ * - Dark mode: Obsidian Aether Glass (`#191C23` 68% + top specular crest shimmer + soft diagonal sheen)
  */
 object CouiMaterialBlurDefaults {
     private const val KAWASE_MAX_PASSES = 4
@@ -50,91 +49,93 @@ object CouiMaterialBlurDefaults {
     private const val BLUR_RADIUS_TO_SIGMA = 0.45f
     private const val MAX_BLUR_DP = 150f
 
-    /** Main frosted studio card — crisp COUI frosted glass tuned for anime wallpaper backdrops. */
     fun studioCard(isDark: Boolean): CouiMaterialBlurStyle = if (isDark) StudioCardDark else StudioCardLight
-
-    /** Elevated inner card (Now Playing / Quote panel). */
     fun innerPanel(isDark: Boolean): CouiMaterialBlurStyle = if (isDark) InnerPanelDark else InnerPanelLight
-
-    /** COUI 17 `RoundFrameLayout` popup blur (`160px`, GlowOverlay). */
     fun popup(isDark: Boolean): CouiMaterialBlurStyle = if (isDark) PopupDark else PopupLight
-
-    /** COUI 17 `COUIAlertDialogBuilder` dialog blur (`200px`). */
     fun dialog(isDark: Boolean): CouiMaterialBlurStyle = if (isDark) DialogDark else DialogLight
 
     private val StudioCardLight = CouiMaterialBlurStyle(
-        blurRadiusPx = 112f,
-        mixColor = Color(0x52FFFFFF),
-        blendColor = Color(0x1EE2E4EC),
+        blurRadiusPx = 128f,
+        mixColor = Color(0xB8F5F2EA),         // Warm editorial alabaster veil
+        blendColor = Color(0x18EBE6DA),
         blendMode = CouiMaterialBlendMode.ColorDodge,
-        surfaceTint = Color(0x36FFFFFF),
-        rimColor = Color(0xCCFFFFFF),
+        surfaceTint = Color(0xB8F5F2EA),      // ~72% warm alabaster paper-glass
+        rimColor = Color(0x2832302B),         // subtle warm border
+        topCrestColor = Color(0xD9FFFFFF),    // crisp alabaster top specular rim
+        diagonalSheenColor = Color(0x40FFFFFF),
     )
 
     private val StudioCardDark = CouiMaterialBlurStyle(
-        blurRadiusPx = 112f,
-        mixColor = Color(0x42141824),
-        blendColor = Color(0x56161B2A),
+        blurRadiusPx = 128f,
+        mixColor = Color(0x52191C23),
+        blendColor = Color(0x5E14171F),
         blendMode = CouiMaterialBlendMode.Overlay,
-        surfaceTint = Color(0x380D101A),
-        rimColor = Color(0x42FFFFFF),
+        surfaceTint = Color(0x9E191C23),      // obsidian aether glass
+        rimColor = Color(0x24FFFFFF),         // 14% crisp edge
+        topCrestColor = Color(0x66FFFFFF),    // centered top specular crest
+        diagonalSheenColor = Color(0x11FFFFFF),
     )
 
     private val InnerPanelLight = CouiMaterialBlurStyle(
         blurRadiusPx = 96f,
-        mixColor = Color(0xA6FFFFFF),
-        blendColor = Color(0x28F0F0F5),
+        mixColor = Color(0xBFFAF7F0),
+        blendColor = Color(0x18F2EFE6),
         blendMode = CouiMaterialBlendMode.ColorDodge,
-        surfaceTint = Color(0x5CFFFFFF),
-        rimColor = Color(0xB8FFFFFF),
+        surfaceTint = Color(0xB5FAF7F0),
+        rimColor = Color(0x2432302B),
+        topCrestColor = Color(0xC8FFFFFF),
     )
 
     private val InnerPanelDark = CouiMaterialBlurStyle(
         blurRadiusPx = 96f,
-        mixColor = Color(0x64242836),
-        blendColor = Color(0x7E181C26),
+        mixColor = Color(0x5A232730),
+        blendColor = Color(0x70191C24),
         blendMode = CouiMaterialBlendMode.Overlay,
-        surfaceTint = Color(0x40FFFFFF).copy(alpha = 0.08f),
-        rimColor = Color(0x2BFFFFFF),
+        surfaceTint = Color(0x99232730),
+        rimColor = Color(0x22FFFFFF),
+        topCrestColor = Color(0x38FFFFFF),
     )
 
     private val PopupLight = CouiMaterialBlurStyle(
         blurRadiusPx = 160f,
-        mixColor = Color(0x99CDCDCD),
-        blendColor = Color(0xBFEEEEEE),
+        mixColor = Color(0xCCF8F5ED),
+        blendColor = Color(0x40ECE8DF),
         blendMode = CouiMaterialBlendMode.GlowOverlay,
-        surfaceTint = Color(0x45FFFFFF),
-        rimColor = Color(0xCCFFFFFF),
+        surfaceTint = Color(0xE8F8F5ED),
+        rimColor = Color(0x2B32302B),
+        topCrestColor = Color(0xCCFFFFFF),
     )
 
     private val PopupDark = CouiMaterialBlurStyle(
         blurRadiusPx = 160f,
-        mixColor = Color(0x99262626),
-        blendColor = Color(0x99262626),
+        mixColor = Color(0xA620242C),
+        blendColor = Color(0x991A1D24),
         blendMode = CouiMaterialBlendMode.GlowOverlay,
-        surfaceTint = Color(0x45161820),
-        rimColor = Color(0x2BFFFFFF),
+        surfaceTint = Color(0xE620242C),
+        rimColor = Color(0x29FFFFFF),
+        topCrestColor = Color(0x45FFFFFF),
     )
 
     private val DialogLight = CouiMaterialBlurStyle(
-        blurRadiusPx = 200f,
-        mixColor = Color(0xDC909090),
-        blendColor = Color(0x509F9F9F),
+        blurRadiusPx = 188f,
+        mixColor = Color(0xD6F8F5ED),
+        blendColor = Color(0x30ECE8DF),
         blendMode = CouiMaterialBlendMode.ColorDodge,
-        surfaceTint = Color(0x40FFFFFF),
-        rimColor = Color(0xCCFFFFFF),
+        surfaceTint = Color(0xEBF8F5ED),
+        rimColor = Color(0x2932302B),
+        topCrestColor = Color(0xD6FFFFFF),
     )
 
     private val DialogDark = CouiMaterialBlurStyle(
-        blurRadiusPx = 200f,
-        mixColor = Color(0x8C777777),
-        blendColor = Color(0xB2292929),
+        blurRadiusPx = 188f,
+        mixColor = Color(0x9C1F232C),
+        blendColor = Color(0xAD181B22),
         blendMode = CouiMaterialBlendMode.Overlay,
-        surfaceTint = Color(0x4814161E),
-        rimColor = Color(0x2EFFFFFF),
+        surfaceTint = Color(0xE81E222B),
+        rimColor = Color(0x29FFFFFF),
+        topCrestColor = Color(0x4DFFFFFF),
     )
 
-    /** Exact ColorOS 17 Kawase-to-Gaussian radius conversion (`couiMaterialBlurRadius`). */
     fun kawaseToBlurRadiusPx(radiusPx: Float, density: Float): Float {
         if (radiusPx <= 0f) return 0f
         val tmpRadius = radiusPx / 2f
@@ -147,11 +148,6 @@ object CouiMaterialBlurDefaults {
     }
 }
 
-/**
- * Applies the authentic ColorOS 17 / COUI 17 material blur shader (`libhwui.so` Kawase +
- * `overlay` / `colorDodge` / `luminosity`) onto the shared `io.github.kyant0:backdrop` layer,
- * clipped cleanly to a COUI [CouiSquircleShape] with a delicate specular rim stroke.
- */
 fun Modifier.couiMaterialBlur(
     backdrop: Backdrop,
     style: CouiMaterialBlurStyle,
@@ -189,6 +185,41 @@ fun Modifier.couiMaterialBlur(
     onDrawSurface = {
         if (style.surfaceTint.alpha > 0f) {
             drawRect(style.surfaceTint)
+        }
+        // Subtle 155deg diagonal Aether glass sheen (`--aether-sheen`)
+        if (style.diagonalSheenColor.alpha > 0f) {
+            drawRect(
+                brush = Brush.linearGradient(
+                    colorStops = arrayOf(
+                        0.0f to style.diagonalSheenColor,
+                        0.38f to style.diagonalSheenColor.copy(alpha = style.diagonalSheenColor.alpha * 0.25f),
+                        0.66f to Color.Transparent,
+                    ),
+                    start = Offset.Zero,
+                    end = Offset(size.width * 0.65f, size.height),
+                ),
+            )
+        }
+        // Subtle centered top specular crest line (`v5-aether.css:198-210`)
+        if (style.topCrestColor.alpha > 0f && size.width > 120f) {
+            val left = size.width * 0.14f
+            val right = size.width * 0.86f
+            drawLine(
+                brush = Brush.horizontalGradient(
+                    colorStops = arrayOf(
+                        0.0f to Color.Transparent,
+                        0.30f to style.topCrestColor.copy(alpha = style.topCrestColor.alpha * 0.45f),
+                        0.50f to style.topCrestColor,
+                        0.70f to style.topCrestColor.copy(alpha = style.topCrestColor.alpha * 0.45f),
+                        1.0f to Color.Transparent,
+                    ),
+                    startX = left,
+                    endX = right,
+                ),
+                start = Offset(left, 0.75.dp.toPx()),
+                end = Offset(right, 0.75.dp.toPx()),
+                strokeWidth = 1.dp.toPx(),
+            )
         }
         if (style.rimColor.alpha > 0f) {
             val rimPath = androidx.compose.ui.graphics.Path().apply {

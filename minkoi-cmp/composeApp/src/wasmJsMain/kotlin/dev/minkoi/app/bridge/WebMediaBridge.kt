@@ -8,6 +8,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.platform.Font as SkikoFont
 import dev.minkoi.app.data.MinkoiCatalog
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.suspendCancellableCoroutine
 import org.jetbrains.skia.Image as SkiaImage
 import kotlin.coroutines.resume
@@ -50,6 +52,7 @@ private fun jsAudioInit(): Unit = js(
             document.body.appendChild(el);
             window.__MINKOI_AUDIO__ = el;
             window.__MINKOI_EQ_GAINS__ = [0, 0, 0, 0, 0];
+            window.__MINKOI_PREV_BASS__ = 0;
             window.__MINKOI_ENSURE_FX__ = function() {
                 try {
                     if (window.__MINKOI_FX_CTX__) {
@@ -78,7 +81,7 @@ private fun jsAudioInit(): Unit = js(
                         filters.push(f);
                     }
                     var analyser = ctx.createAnalyser();
-                    analyser.fftSize = 128;
+                    analyser.fftSize = 256;
                     analyser.smoothingTimeConstant = 0.78;
                     prev.connect(analyser);
                     analyser.connect(ctx.destination);
@@ -86,7 +89,10 @@ private fun jsAudioInit(): Unit = js(
                     window.__MINKOI_FX_FILTERS__ = filters;
                     window.__MINKOI_FX_ANALYSER__ = analyser;
                     window.__MINKOI_FX_BINS__ = new Uint8Array(analyser.frequencyBinCount);
-                    window.__MINKOI_FX_BANDS12__ = new Float32Array(12);
+                    window.__MINKOI_FX_WAVE_RAW__ = new Uint8Array(analyser.fftSize);
+                    window.__MINKOI_FX_BANDS48__ = new Float32Array(48);
+                    window.__MINKOI_FX_WAVE64__ = new Float32Array(64);
+                    window.__MINKOI_FX_STATS__ = new Float32Array(6);
                     if (ctx.state === 'suspended') ctx.resume().catch(function(){});
                     return true;
                 } catch (e) {
@@ -170,36 +176,55 @@ private fun jsAudioSetEq(b0: Double, b1: Double, b2: Double, b3: Double, b4: Dou
     }""",
 )
 
-private fun jsSampleSpectrumAndReturnEnergy(): Double = js(
+private fun jsSampleAudioFrame(): Boolean = js(
     """(function() {
         var an = window.__MINKOI_FX_ANALYSER__;
         var bins = window.__MINKOI_FX_BINS__;
-        var out = window.__MINKOI_FX_BANDS12__;
+        var waveRaw = window.__MINKOI_FX_WAVE_RAW__;
+        var outB = window.__MINKOI_FX_BANDS48__;
+        var outW = window.__MINKOI_FX_WAVE64__;
+        var stats = window.__MINKOI_FX_STATS__;
         var el = window.__MINKOI_AUDIO__;
-        if (!an || !bins || !out || !el || el.paused || el.ended) return -1;
+        if (!an || !bins || !waveRaw || !outB || !outW || !stats || !el || el.paused || el.ended) return false;
         an.getByteFrequencyData(bins);
-        var usable = Math.min(bins.length, 48);
-        var step = Math.max(1, Math.floor(usable / 12));
-        var total = 0;
-        for (var i = 0; i < 12; i++) {
-            var sum = 0;
-            var cnt = 0;
-            var start = i * step;
-            for (var j = start; j < start + step && j < bins.length; j++) {
-                sum += bins[j];
-                cnt++;
-            }
-            var v = cnt > 0 ? (sum / cnt) / 255 : 0;
-            out[i] = v;
+        an.getByteTimeDomainData(waveRaw);
+        var usable = Math.min(bins.length, 96);
+        var total = 0, bassSum = 0, midSum = 0, trebSum = 0;
+        for (var i = 0; i < 48; i++) {
+            var idx = Math.min(usable - 1, Math.floor(i * usable / 48));
+            var v = bins[idx] / 255;
+            outB[i] = v;
             total += v;
+            if (i < 10) bassSum += v;
+            else if (i < 28) midSum += v;
+            else trebSum += v;
         }
-        return total / 12;
+        var wStep = Math.max(1, Math.floor(waveRaw.length / 64));
+        for (var j = 0; j < 64; j++) {
+            outW[j] = (waveRaw[j * wStep] - 128) / 128;
+        }
+        var bass = bassSum / 10;
+        var mid = midSum / 18;
+        var treble = trebSum / 20;
+        var energy = total / 48;
+        var prevB = window.__MINKOI_PREV_BASS__ || 0;
+        var deltaB = Math.max(0, bass - prevB);
+        window.__MINKOI_PREV_BASS__ = prevB * 0.72 + bass * 0.28;
+        var kick = Math.min(1, deltaB * 4.5);
+        var onset = deltaB > 0.065 ? Math.min(1, deltaB * 5.0) : 0;
+        stats[0] = energy;
+        stats[1] = bass;
+        stats[2] = mid;
+        stats[3] = treble;
+        stats[4] = kick;
+        stats[5] = onset;
+        return true;
     })()""",
 )
 
-private fun jsSpectrumBandAt(idx: Int): Double = js(
-    "((window.__MINKOI_FX_BANDS12__ && idx >= 0 && idx < 12) ? window.__MINKOI_FX_BANDS12__[idx] : 0)",
-)
+private fun jsFxBandAt(idx: Int): Double = js("((window.__MINKOI_FX_BANDS48__ && idx >= 0 && idx < 48) ? window.__MINKOI_FX_BANDS48__[idx] : 0)")
+private fun jsFxWaveAt(idx: Int): Double = js("((window.__MINKOI_FX_WAVE64__ && idx >= 0 && idx < 64) ? window.__MINKOI_FX_WAVE64__[idx] : 0)")
+private fun jsFxStatAt(idx: Int): Double = js("((window.__MINKOI_FX_STATS__ && idx >= 0 && idx < 6) ? window.__MINKOI_FX_STATS__[idx] : 0)")
 
 private fun jsAudioCurrentTime(): Double =
     js("((window.__MINKOI_AUDIO__ && isFinite(window.__MINKOI_AUDIO__.currentTime)) ? window.__MINKOI_AUDIO__.currentTime : 0)")
@@ -220,12 +245,240 @@ private fun jsVietnamClock(): String = js(
     "(function(){ try { return new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(new Date()); } catch (e) { var d = new Date(); return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0') + ':' + String(d.getSeconds()).padStart(2,'0'); } })()",
 )
 
+private fun jsCopyText(text: String): Boolean = js(
+    "(function(){ try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text); return true; } } catch (e) {} return false; })()",
+)
+
 private fun jsCopyProfileUrl(): Boolean = js(
     "(function(){ try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(window.location.href); return true; } } catch (e) {} return false; })()",
 )
 
 private fun jsShareProfile(title: String): Unit = js(
     "{ try { if (navigator.share) { navigator.share({ title: title, url: window.location.href }).catch(function(){}); } else if (navigator.clipboard) { navigator.clipboard.writeText(window.location.href); } } catch (e) {} }",
+)
+
+private fun jsReadStorage(key: String): String? = js(
+    "(function(){ try { var v = window.localStorage.getItem(key); return v === null ? null : String(v); } catch (e) { return null; } })()",
+)
+
+private fun jsWriteStorage(key: String, value: String): Unit = js(
+    "{ try { window.localStorage.setItem(key, value); } catch (e) {} }",
+)
+
+private fun jsUpdateMediaSession(
+    title: String,
+    artist: String,
+    album: String,
+    artworkUrl: String,
+    isPlaying: Boolean,
+    onPlay: () -> Unit,
+    onPause: () -> Unit,
+    onPrev: () -> Unit,
+    onNext: () -> Unit,
+): Unit = js(
+    """{
+        try {
+            if ('mediaSession' in navigator) {
+                navigator.mediaSession.metadata = new MediaMetadata({
+                    title: title,
+                    artist: artist,
+                    album: album,
+                    artwork: [{ src: artworkUrl, sizes: '256x256', type: 'image/png' }]
+                });
+                navigator.mediaSession.playbackState = isPlaying ? 'playing' : 'paused';
+                navigator.mediaSession.setActionHandler('play', function() { onPlay(); });
+                navigator.mediaSession.setActionHandler('pause', function() { onPause(); });
+                navigator.mediaSession.setActionHandler('previoustrack', function() { onPrev(); });
+                navigator.mediaSession.setActionHandler('nexttrack', function() { onNext(); });
+            }
+        } catch (e) {}
+    }""",
+)
+
+/** Exact 1200x675 Retina Profile Card PNG Exporter ported 1-to-1 from MINKOI 5.5 `js/snapshot.js`. */
+private fun jsExportSnapshot(
+    personaKey: String,
+    personaName: String,
+    personaTitle: String,
+    personaQuote: String,
+    avatarUrl: String,
+    accentHex: String,
+    accentSecHex: String,
+    trackName: String,
+    trackArtist: String,
+    trackDuration: String,
+): Boolean = js(
+    """(function() {
+        try {
+            var canvas = document.createElement('canvas');
+            var W = 1200, H = 675;
+            canvas.width = W;
+            canvas.height = H;
+            var ctx = canvas.getContext('2d');
+            if (!ctx) return false;
+            function hexToRgba(hex, alpha) {
+                var c = String(hex || '#38bdf8').replace('#', '');
+                if (c.length === 3) c = c[0]+c[0]+c[1]+c[1]+c[2]+c[2];
+                var n = parseInt(c, 16);
+                return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + alpha + ')';
+            }
+            function roundRect(x, y, w, h, r) {
+                ctx.beginPath();
+                ctx.moveTo(x + r, y);
+                ctx.lineTo(x + w - r, y);
+                ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+                ctx.lineTo(x + w, y + h - r);
+                ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+                ctx.lineTo(x + r, y + h);
+                ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+                ctx.lineTo(x, y + r);
+                ctx.quadraticCurveTo(x, y, x + r, y);
+                ctx.closePath();
+            }
+            var bgGrad = ctx.createLinearGradient(0, 0, W, H);
+            bgGrad.addColorStop(0, '#0a0d18');
+            bgGrad.addColorStop(0.5, '#070912');
+            bgGrad.addColorStop(1, '#04050a');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, W, H);
+
+            var glow1 = ctx.createRadialGradient(250, 200, 20, 250, 200, 450);
+            glow1.addColorStop(0, hexToRgba(accentHex, 0.28));
+            glow1.addColorStop(1, 'transparent');
+            ctx.fillStyle = glow1;
+            ctx.fillRect(0, 0, W, H);
+
+            var glow2 = ctx.createRadialGradient(950, 450, 30, 950, 450, 500);
+            glow2.addColorStop(0, hexToRgba(accentSecHex, 0.22));
+            glow2.addColorStop(1, 'transparent');
+            ctx.fillStyle = glow2;
+            ctx.fillRect(0, 0, W, H);
+
+            ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(32, 32, W - 64, H - 64);
+
+            ctx.strokeStyle = hexToRgba(accentHex, 0.42);
+            ctx.lineWidth = 2;
+            var cLen = 40;
+            ctx.beginPath();
+            ctx.moveTo(32, 32 + cLen); ctx.lineTo(32, 32); ctx.lineTo(32 + cLen, 32);
+            ctx.moveTo(W - 32 - cLen, 32); ctx.lineTo(W - 32, 32); ctx.lineTo(W - 32, 32 + cLen);
+            ctx.moveTo(W - 32, H - 32 - cLen); ctx.lineTo(W - 32, H - 32); ctx.lineTo(W - 32 - cLen, H - 32);
+            ctx.moveTo(32 + cLen, H - 32); ctx.lineTo(32, H - 32); ctx.lineTo(32, H - 32 - cLen);
+            ctx.stroke();
+
+            ctx.fillStyle = 'rgba(255,255,255,0.52)';
+            ctx.font = '600 14px monospace';
+            ctx.fillText('MINKOI STUDIO · DIGITAL IDENTITY', 70, 78);
+            ctx.fillStyle = accentHex;
+            ctx.font = '700 13px monospace';
+            ctx.textAlign = 'right';
+            ctx.fillText('PRO5-WAIFU-MINKOI.VERCEL.APP', W - 70, 78);
+            ctx.textAlign = 'left';
+
+            function finish(img) {
+                var avX = 180, avY = 280, avR = 90;
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(avX, avY, avR + 12, 0, Math.PI * 2);
+                ctx.strokeStyle = hexToRgba(accentHex, 0.35);
+                ctx.lineWidth = 3;
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(avX, avY, avR, 0, Math.PI * 2);
+                ctx.closePath();
+                ctx.clip();
+                if (img) ctx.drawImage(img, avX - avR, avY - avR, avR * 2, avR * 2);
+                else { ctx.fillStyle = '#1e293b'; ctx.fillRect(avX - avR, avY - avR, avR * 2, avR * 2); }
+                ctx.restore();
+
+                ctx.beginPath();
+                ctx.arc(avX + 60, avY + 60, 14, 0, Math.PI * 2);
+                ctx.fillStyle = '#10b981';
+                ctx.fill();
+                ctx.strokeStyle = '#0a0d18';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+
+                var textStartX = 320;
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '800 48px sans-serif';
+                ctx.fillText('MinKoi', textStartX, 230);
+                var nw = ctx.measureText('MinKoi').width;
+                ctx.fillStyle = accentHex;
+                ctx.beginPath();
+                ctx.arc(textStartX + nw + 24, 215, 12, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#0a0d18';
+                ctx.font = '700 13px sans-serif';
+                ctx.fillText('✓', textStartX + nw + 19, 220);
+
+                ctx.fillStyle = 'rgba(255,255,255,0.48)';
+                ctx.font = '500 18px monospace';
+                ctx.fillText('@minkoi · ' + personaName, textStartX, 265);
+                ctx.fillStyle = 'rgba(255,255,255,0.86)';
+                ctx.font = '500 20px sans-serif';
+                ctx.fillText(personaTitle, textStartX, 305);
+
+                ctx.fillStyle = 'rgba(255,255,255,0.04)';
+                roundRect(textStartX, 335, 780, 50, 10);
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+                ctx.fillStyle = accentHex;
+                ctx.font = 'italic 16px sans-serif';
+                ctx.fillText('“ ' + personaQuote + ' ”', textStartX + 20, 366);
+
+                var musicY = 430;
+                ctx.fillStyle = 'rgba(255,255,255,0.03)';
+                roundRect(70, musicY, W - 140, 140, 16);
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.arc(145, musicY + 70, 42, 0, Math.PI * 2);
+                ctx.fillStyle = '#0f172a';
+                ctx.fill();
+                ctx.strokeStyle = accentHex;
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(145, musicY + 70, 14, 0, Math.PI * 2);
+                ctx.fillStyle = accentHex;
+                ctx.fill();
+
+                ctx.fillStyle = accentHex;
+                ctx.font = '700 13px monospace';
+                ctx.fillText('FEATURED SOUNDTRACK', 220, musicY + 48);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '700 24px sans-serif';
+                ctx.fillText(trackName, 220, musicY + 80);
+                ctx.fillStyle = 'rgba(255,255,255,0.55)';
+                ctx.font = '500 16px monospace';
+                ctx.fillText(trackArtist + ' · Duration ' + trackDuration, 220, musicY + 108);
+
+                var url = canvas.toDataURL('image/png');
+                var link = document.createElement('a');
+                link.download = 'minkoi-profile-' + personaKey + '.png';
+                link.href = url;
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+            }
+
+            var av = new Image();
+            av.crossOrigin = 'anonymous';
+            av.onload = function() { finish(av); };
+            av.onerror = function() { finish(null); };
+            av.src = avatarUrl;
+            return true;
+        } catch (e) {
+            return false;
+        }
+    })()""",
 )
 
 private fun jsPlayTick(): Unit = js(
@@ -238,6 +491,8 @@ private fun jsVibrateLight(): Unit = js(
 
 private fun jsOpenUrl(url: String): Unit = js("{ window.open(url, '_blank', 'noopener,noreferrer'); }")
 
+private fun jsSetTextInputMode(active: Boolean): Unit = js("{ window.__MINKOI_TEXT_INPUT_FOCUSED__ = active; }")
+
 private fun jsRegisterGlobalKeydown(onKey: (String, Boolean) -> Unit): Unit = js(
     """{
         window.__MINKOI_KEY_HANDLER__ = onKey;
@@ -245,10 +500,20 @@ private fun jsRegisterGlobalKeydown(onKey: (String, Boolean) -> Unit): Unit = js
             window.__MINKOI_KEY_LISTENER_BOUND__ = true;
             window.addEventListener('keydown', function(e) {
                 var tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
-                if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+                if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable)) return;
                 if (e.metaKey || e.ctrlKey || e.altKey) return;
                 var k = e.key || '';
-                if (k === ' ' || k === 'Escape' || k === 'z' || k === 'Z' || k === 'm' || k === 'M' || k === 'ArrowLeft' || k === 'ArrowRight') {
+                if (window.__MINKOI_TEXT_INPUT_FOCUSED__ && k !== 'Escape') return;
+                if (
+                    k === ' ' || k === 'Escape' ||
+                    k === 'z' || k === 'Z' ||
+                    k === 'm' || k === 'M' ||
+                    k === 'j' || k === 'J' ||
+                    k === 'k' || k === 'K' ||
+                    k === 's' || k === 'S' ||
+                    k === 'r' || k === 'R' ||
+                    k === 'ArrowLeft' || k === 'ArrowRight'
+                ) {
                     e.preventDefault();
                     e.stopPropagation();
                     e.stopImmediatePropagation();
@@ -271,7 +536,7 @@ private fun jsPromiseAwait(promise: Promise<JsAny?>, onDone: (JsAny?) -> Unit): 
 object WebMediaBridge : MinkoiMediaBridge {
     private val imageCache = mutableMapOf<String, ImageBitmap>()
     private val lyricsCache = mutableMapOf<Int, List<LyricLine>>()
-    private var cachedFontFamily: FontFamily? = null
+    private var cachedFontPack: MinkoiFontPack? = null
 
     init {
         jsAudioInit()
@@ -305,22 +570,115 @@ object WebMediaBridge : MinkoiMediaBridge {
         }
     }
 
-    override suspend fun loadAppFontFamily(): FontFamily? {
-        cachedFontFamily?.let { return it }
-        val bytes = fetchBytes("fonts/MPLUSRounded1c-Medium.ttf") ?: return null
-        return try {
-            val family = FontFamily(
-                SkikoFont("MPLUSRounded1c-Normal", bytes, FontWeight.Normal),
-                SkikoFont("MPLUSRounded1c-Medium", bytes, FontWeight.Medium),
-                SkikoFont("MPLUSRounded1c-SemiBold", bytes, FontWeight.SemiBold),
-                SkikoFont("MPLUSRounded1c-Bold", bytes, FontWeight.Bold),
-                SkikoFont("MPLUSRounded1c-ExtraBold", bytes, FontWeight.ExtraBold),
+    override suspend fun loadFontPack(): MinkoiFontPack {
+        cachedFontPack?.let { return it }
+        val pack = coroutineScope {
+            val sg500 = async { fetchBytes("fonts/SpaceGrotesk-500.ttf") }
+            val sg600 = async { fetchBytes("fonts/SpaceGrotesk-600.ttf") }
+            val sg700 = async { fetchBytes("fonts/SpaceGrotesk-700.ttf") }
+
+            val pjs400 = async { fetchBytes("fonts/PlusJakartaSans-400.ttf") }
+            val pjs500 = async { fetchBytes("fonts/PlusJakartaSans-500.ttf") }
+            val pjs600 = async { fetchBytes("fonts/PlusJakartaSans-600.ttf") }
+            val pjs700 = async { fetchBytes("fonts/PlusJakartaSans-700.ttf") }
+            val pjs800 = async { fetchBytes("fonts/PlusJakartaSans-800.ttf") }
+
+            val fc500 = async { fetchBytes("fonts/FiraCode-500.ttf") }
+            val fc600 = async { fetchBytes("fonts/FiraCode-600.ttf") }
+            val fc700 = async { fetchBytes("fonts/FiraCode-700.ttf") }
+
+            val jp500 = async { fetchBytes("fonts/MPLUS1p-500.ttf") }
+            val jp700 = async { fetchBytes("fonts/MPLUS1p-700.ttf") }
+
+            val faSolidBytes = async { fetchBytes("fonts/fa-solid-900.ttf") }
+            val faRegBytes = async { fetchBytes("fonts/fa-regular-400.ttf") }
+            val faBrandBytes = async { fetchBytes("fonts/fa-brands-400.ttf") }
+
+            val display = runCatching {
+                val b5 = sg500.await()
+                val b6 = sg600.await() ?: b5
+                val b7 = sg700.await() ?: b6
+                if (b5 != null && b6 != null && b7 != null) {
+                    FontFamily(
+                        SkikoFont("SpaceGrotesk-400", b5, FontWeight.Normal),
+                        SkikoFont("SpaceGrotesk-500", b5, FontWeight.Medium),
+                        SkikoFont("SpaceGrotesk-600", b6, FontWeight.SemiBold),
+                        SkikoFont("SpaceGrotesk-700", b7, FontWeight.Bold),
+                        SkikoFont("SpaceGrotesk-800", b7, FontWeight.ExtraBold),
+                    )
+                } else null
+            }.getOrNull()
+
+            val body = runCatching {
+                val b4 = pjs400.await()
+                val b5 = pjs500.await() ?: b4
+                val b6 = pjs600.await() ?: b5
+                val b7 = pjs700.await() ?: b6
+                val b8 = pjs800.await() ?: b7
+                if (b4 != null && b5 != null && b6 != null && b7 != null && b8 != null) {
+                    FontFamily(
+                        SkikoFont("PlusJakartaSans-400", b4, FontWeight.Normal),
+                        SkikoFont("PlusJakartaSans-500", b5, FontWeight.Medium),
+                        SkikoFont("PlusJakartaSans-600", b6, FontWeight.SemiBold),
+                        SkikoFont("PlusJakartaSans-700", b7, FontWeight.Bold),
+                        SkikoFont("PlusJakartaSans-800", b8, FontWeight.ExtraBold),
+                    )
+                } else null
+            }.getOrNull()
+
+            val mono = runCatching {
+                val b5 = fc500.await()
+                val b6 = fc600.await() ?: b5
+                val b7 = fc700.await() ?: b6
+                if (b5 != null && b6 != null && b7 != null) {
+                    FontFamily(
+                        SkikoFont("FiraCode-400", b5, FontWeight.Normal),
+                        SkikoFont("FiraCode-500", b5, FontWeight.Medium),
+                        SkikoFont("FiraCode-600", b6, FontWeight.SemiBold),
+                        SkikoFont("FiraCode-700", b7, FontWeight.Bold),
+                        SkikoFont("FiraCode-800", b7, FontWeight.ExtraBold),
+                    )
+                } else null
+            }.getOrNull()
+
+            val jp = runCatching {
+                val b5 = jp500.await()
+                val b7 = jp700.await() ?: b5
+                if (b5 != null && b7 != null) {
+                    FontFamily(
+                        SkikoFont("MPLUS1p-400", b5, FontWeight.Normal),
+                        SkikoFont("MPLUS1p-500", b5, FontWeight.Medium),
+                        SkikoFont("MPLUS1p-600", b5, FontWeight.SemiBold),
+                        SkikoFont("MPLUS1p-700", b7, FontWeight.Bold),
+                        SkikoFont("MPLUS1p-800", b7, FontWeight.ExtraBold),
+                    )
+                } else null
+            }.getOrNull()
+
+            val faSolid = runCatching {
+                faSolidBytes.await()?.let { FontFamily(SkikoFont("FA6-Solid", it, FontWeight.Black)) }
+            }.getOrNull()
+
+            val faReg = runCatching {
+                faRegBytes.await()?.let { FontFamily(SkikoFont("FA6-Regular", it, FontWeight.Normal)) }
+            }.getOrNull()
+
+            val faBrands = runCatching {
+                faBrandBytes.await()?.let { FontFamily(SkikoFont("FA6-Brands", it, FontWeight.Normal)) }
+            }.getOrNull()
+
+            MinkoiFontPack(
+                display = display,
+                body = body,
+                mono = mono,
+                jp = jp,
+                faSolid = faSolid,
+                faRegular = faReg,
+                faBrands = faBrands,
             )
-            cachedFontFamily = family
-            family
-        } catch (_: Throwable) {
-            null
         }
+        cachedFontPack = pack
+        return pack
     }
 
     override suspend fun loadTrackLyrics(trackId: Int): List<LyricLine> {
@@ -362,14 +720,21 @@ object WebMediaBridge : MinkoiMediaBridge {
     override fun setEqGains(b0: Float, b1: Float, b2: Float, b3: Float, b4: Float) =
         jsAudioSetEq(b0.toDouble(), b1.toDouble(), b2.toDouble(), b3.toDouble(), b4.toDouble())
 
-    override fun sampleAudioSpectrum(out12: FloatArray): Float {
-        val avg = jsSampleSpectrumAndReturnEnergy().toFloat()
-        if (avg < 0f) return -1f
-        val n = minOf(out12.size, 12)
-        for (i in 0 until n) {
-            out12[i] = jsSpectrumBandAt(i).toFloat().coerceIn(0f, 1f)
-        }
-        return avg.coerceIn(0f, 1f)
+    override fun sampleAudioFeatures(outBands48: FloatArray, outWave64: FloatArray): AudioFrameStats {
+        if (!jsSampleAudioFrame()) return AudioFrameStats(active = false)
+        val nb = minOf(outBands48.size, 48)
+        for (i in 0 until nb) outBands48[i] = jsFxBandAt(i).toFloat().coerceIn(0f, 1f)
+        val nw = minOf(outWave64.size, 64)
+        for (i in 0 until nw) outWave64[i] = jsFxWaveAt(i).toFloat().coerceIn(-1f, 1f)
+        return AudioFrameStats(
+            active = true,
+            energy = jsFxStatAt(0).toFloat().coerceIn(0f, 1f),
+            bass = jsFxStatAt(1).toFloat().coerceIn(0f, 1f),
+            mid = jsFxStatAt(2).toFloat().coerceIn(0f, 1f),
+            treble = jsFxStatAt(3).toFloat().coerceIn(0f, 1f),
+            kick = jsFxStatAt(4).toFloat().coerceIn(0f, 1f),
+            onset = jsFxStatAt(5).toFloat().coerceIn(0f, 1f),
+        )
     }
 
     override fun currentTimeSeconds(): Float = jsAudioCurrentTime().toFloat()
@@ -379,10 +744,62 @@ object WebMediaBridge : MinkoiMediaBridge {
     override fun currentTimeMillis(): Long = jsNowMs().toLong()
     override fun currentVietnamClock(): String = jsVietnamClock()
     override fun copyProfileUrl(): Boolean = jsCopyProfileUrl()
+    override fun copyPlainText(text: String): Boolean = jsCopyText(text)
     override fun shareProfileUrl(title: String) = jsShareProfile(title)
+
+    override fun exportProfileSnapshot(
+        personaKey: String,
+        personaName: String,
+        personaTitle: String,
+        personaQuote: String,
+        avatarPath: String,
+        accentHex: String,
+        accentSecondaryHex: String,
+        trackName: String,
+        trackArtist: String,
+        trackDuration: String,
+    ): Boolean = jsExportSnapshot(
+        personaKey = personaKey,
+        personaName = personaName,
+        personaTitle = personaTitle,
+        personaQuote = personaQuote,
+        avatarUrl = jsResolveAssetUrl(avatarPath),
+        accentHex = accentHex,
+        accentSecHex = accentSecondaryHex,
+        trackName = trackName,
+        trackArtist = trackArtist,
+        trackDuration = trackDuration,
+    )
+
+    override fun readStorage(key: String): String? = jsReadStorage(key)
+    override fun writeStorage(key: String, value: String) = jsWriteStorage(key, value)
+
+    override fun updateMediaSession(
+        title: String,
+        artist: String,
+        album: String,
+        artworkPath: String,
+        isPlaying: Boolean,
+        onPlay: () -> Unit,
+        onPause: () -> Unit,
+        onPrev: () -> Unit,
+        onNext: () -> Unit,
+    ) = jsUpdateMediaSession(
+        title = title,
+        artist = artist,
+        album = album,
+        artworkUrl = jsResolveAssetUrl(artworkPath),
+        isPlaying = isPlaying,
+        onPlay = onPlay,
+        onPause = onPause,
+        onPrev = onPrev,
+        onNext = onNext,
+    )
+
     override fun playInteractionTick() = jsPlayTick()
     override fun triggerLightHaptic() = jsVibrateLight()
     override fun openExternalUrl(url: String) = jsOpenUrl(url)
+    override fun setTextInputMode(active: Boolean) = jsSetTextInputMode(active)
     override fun registerGlobalKeyHandler(onKey: (key: String, shift: Boolean) -> Unit) =
         jsRegisterGlobalKeydown(onKey)
 }

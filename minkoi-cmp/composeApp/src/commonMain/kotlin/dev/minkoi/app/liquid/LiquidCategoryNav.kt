@@ -6,6 +6,7 @@ package dev.minkoi.app.liquid
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.EaseOut
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -59,6 +60,7 @@ import com.kyant.backdrop.highlight.Highlight
 import com.kyant.backdrop.shadow.InnerShadow
 import com.kyant.backdrop.shadow.Shadow
 import com.kyant.shapes.Capsule
+import dev.minkoi.app.coui.CouiTheme
 import dev.minkoi.app.ui.MinkoiIcon
 import dev.minkoi.app.ui.MinkoiVectorIcon
 import kotlinx.coroutines.launch
@@ -73,14 +75,9 @@ data class CategoryNavTab(
     val count: Int,
     val icon: MinkoiIcon,
     val iconTint: Color? = null,
+    val inlineCountParens: Boolean = false,
 )
 
-/**
- * Pure AndroidLiquidGlass horizontal category bar for MINKOI 5.5 `#audio-category-nav`.
- * - Click ANY tab directly (hidden `tabsBackdrop` is non-interactive so clicks NEVER get swallowed!).
- * - OR grab & drag the refractive Liquid Glass capsule across tabs (consumes horizontal drag cleanly
- *   without fighting `horizontalScroll`, and gives vertical headroom so the 1.18x swollen lens is NEVER clipped!).
- */
 @Composable
 fun LiquidCategoryNavBar(
     tabs: List<CategoryNavTab>,
@@ -90,7 +87,7 @@ fun LiquidCategoryNavBar(
     accentColor: Color,
     isDark: Boolean,
     modifier: Modifier = Modifier,
-    tabItemWidth: Dp = 144.dp,
+    tabItemWidth: Dp = 148.dp,
 ) {
     if (tabs.isEmpty()) return
 
@@ -105,8 +102,8 @@ fun LiquidCategoryNavBar(
     val latestTabWidthPx by rememberUpdatedState(tabWidthPx)
 
     val containerColor =
-        if (!isDark) Color(0xFFFAFAFA).copy(alpha = 0.72f)
-        else Color(0xFF131722).copy(alpha = 0.68f)
+        if (!isDark) Color(0xFFF6F3EB).copy(alpha = 0.72f)
+        else Color(0xFF141822).copy(alpha = 0.66f)
 
     val tabsBackdrop = rememberLayerBackdrop()
     val animationScope = rememberCoroutineScope()
@@ -150,7 +147,6 @@ fun LiquidCategoryNavBar(
                 updateValue(nextVal)
                 animationScope.launch {
                     offsetAnimation.snapTo(offsetAnimation.value + dragAmount.x)
-                    // Gently follow pill with horizontal viewport when dragging near edges
                     if (viewportWidthPx > 0) {
                         val pillCenterX = (nextVal + 0.5f) * latestTabWidthPx
                         val edgePad = latestTabWidthPx * 0.65f
@@ -173,7 +169,6 @@ fun LiquidCategoryNavBar(
         dampedDragAnimation.dynamicValueRange = 0f..tabs.lastIndex.toFloat().coerceAtLeast(0f)
     }
 
-    // Sync pill & scroll position whenever external selectedIndex or viewport changes
     LaunchedEffect(selectedIndex, viewportWidthPx, tabs.size) {
         val clamped = selectedIndex.coerceIn(0, tabs.lastIndex)
         if (currentIndex != clamped) {
@@ -200,8 +195,6 @@ fun LiquidCategoryNavBar(
         )
     }
 
-    // Outer 56.dp stage gives 4.dp vertical breathing room above & below the 48.dp glass track
-    // so the 1.16x swollen refractive pill is NEVER flat-clipped while sliding!
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -209,7 +202,6 @@ fun LiquidCategoryNavBar(
             .onSizeChanged { viewportWidthPx = it.width },
         contentAlignment = Alignment.CenterStart,
     ) {
-        // 48.dp frosted Liquid Glass outer capsule rail
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -222,13 +214,12 @@ fun LiquidCategoryNavBar(
                         blur(10.dp.toPx())
                         lens(14.dp.toPx(), 14.dp.toPx())
                     },
-                    highlight = { Highlight.Default.copy(alpha = if (isDark) 0.55f else 0.85f) },
+                    highlight = { Highlight.Default.copy(alpha = if (isDark) 0.50f else 0.80f) },
                     shadow = { Shadow(radius = 8.dp, color = Color.Black.copy(alpha = if (isDark) 0.24f else 0.08f)) },
                     onDrawSurface = { drawRect(containerColor) },
                 ),
         )
 
-        // Horizontally scrollable tabs & sliding liquid glass indicator (unclipped vertically within 54.dp!)
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -242,9 +233,7 @@ fun LiquidCategoryNavBar(
                     .height(54.dp),
                 contentAlignment = Alignment.CenterStart,
             ) {
-                // Hidden NON-INTERACTIVE accent-tinted capture layer refracted inside the sliding liquid glass lens.
-                // Placed FIRST & non-clickable so it NEVER steals clicks from the real tabs!
-                val activeLensTint = if (isDark) Color.White else Color(0xFF0369A1)
+                val activeLensTint = if (isDark) Color.White else Color(0xFF1A6285)
                 Row(
                     modifier = Modifier
                         .clearAndSetSemantics {}
@@ -279,7 +268,6 @@ fun LiquidCategoryNavBar(
                     }
                 }
 
-                // Visible clickable tabs row (ALL 10 tabs receive clicks cleanly!)
                 Row(
                     modifier = Modifier
                         .graphicsLayer { translationX = panelOffset }
@@ -310,7 +298,6 @@ fun LiquidCategoryNavBar(
                     }
                 }
 
-                // Gliding refractive Liquid Glass capsule indicator (ONLY covers the single active tab!)
                 Box(
                     modifier = Modifier
                         .padding(horizontal = 4.dp)
@@ -352,11 +339,11 @@ fun LiquidCategoryNavBar(
                             onDrawSurface = {
                                 val progress = dampedDragAnimation.pressProgress
                                 drawRect(
-                                    accentColor.copy(alpha = if (isDark) 0.16f else 0.10f),
+                                    accentColor.copy(alpha = if (isDark) 0.16f else 0.12f),
                                     alpha = 1f - progress * 0.75f,
                                 )
                                 drawRect(
-                                    if (isDark) Color.White.copy(alpha = 0.08f) else Color.Black.copy(alpha = 0.05f),
+                                    if (isDark) Color.White.copy(alpha = 0.07f) else Color.Black.copy(alpha = 0.04f),
                                     alpha = 1f - progress,
                                 )
                             },
@@ -380,12 +367,18 @@ private fun CategoryTabLabelCell(
     clickable: Boolean,
     onClick: () -> Unit,
 ) {
+    val fonts = CouiTheme.fonts
     val labelColor = when {
-        selected -> if (isDark) Color.White else Color(0xFF0F172A)
-        isDark -> Color.White.copy(alpha = 0.76f)
-        else -> Color(0xFF1E293B).copy(alpha = 0.74f)
+        selected -> if (isDark) Color(0xFFF1F2F5) else Color(0xFF262B33)
+        isDark -> Color(0xFFA3AAB7)
+        else -> Color(0xFF5D6876)
     }
-    val countColor = if (selected) accentColor else labelColor.copy(alpha = 0.65f)
+    val displayLabel = if (tab.inlineCountParens) "${tab.label} (${tab.count})" else tab.label
+    val pillBg = if (selected) {
+        accentColor.copy(alpha = if (isDark) 0.26f else 0.18f)
+    } else {
+        if (isDark) Color(0x14FFFFFF) else Color(0x1232302B)
+    }
 
     Row(
         modifier = Modifier
@@ -413,24 +406,35 @@ private fun CategoryTabLabelCell(
     ) {
         MinkoiVectorIcon(
             icon = tab.icon,
-            tint = tab.iconTint ?: if (selected) accentColor else labelColor,
+            tint = tab.iconTint ?: if (selected) labelColor else labelColor.copy(alpha = 0.85f),
             size = 13.dp,
         )
         Text(
-            text = tab.label,
+            text = displayLabel,
             color = labelColor,
-            fontSize = 11.5.sp,
+            fontFamily = fonts.pickMono(displayLabel),
+            fontSize = 11.2.sp,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f, fill = false),
         )
-        Text(
-            text = "${tab.count}",
-            color = countColor,
-            fontSize = 10.5.sp,
-            fontWeight = FontWeight.Bold,
-            maxLines = 1,
-        )
+        if (!tab.inlineCountParens) {
+            Box(
+                modifier = Modifier
+                    .clip(Capsule())
+                    .background(pillBg)
+                    .padding(horizontal = 5.dp, vertical = 1.5.dp),
+            ) {
+                Text(
+                    text = "${tab.count}",
+                    color = if (selected) labelColor else labelColor.copy(alpha = 0.85f),
+                    fontFamily = fonts.mono,
+                    fontSize = 9.5.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                )
+            }
+        }
     }
 }
