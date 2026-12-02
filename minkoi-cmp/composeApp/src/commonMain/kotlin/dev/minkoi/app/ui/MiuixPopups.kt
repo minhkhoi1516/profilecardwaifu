@@ -1,92 +1,462 @@
 package dev.minkoi.app.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.kyant.backdrop.Backdrop
+import dev.minkoi.app.bridge.LyricLine
 import dev.minkoi.app.coui.CouiButton
 import dev.minkoi.app.coui.CouiButtonVariant
+import dev.minkoi.app.coui.CouiMaterialBlurDefaults
+import dev.minkoi.app.coui.CouiSquircleDefaults
+import dev.minkoi.app.coui.CouiSquircleShape
 import dev.minkoi.app.coui.CouiTheme
+import dev.minkoi.app.coui.couiMaterialBlur
+import dev.minkoi.app.coui.couiOverScrollVertical
+import dev.minkoi.app.data.MinkoiTrack
+import dev.minkoi.app.data.formatTimeSec
+import dev.minkoi.app.liquid.LiquidButton
+import dev.minkoi.app.liquid.LiquidButtonStyle
+import dev.minkoi.app.liquid.LiquidSlider
 import top.yukonga.miuix.kmp.basic.DropdownImpl
 import top.yukonga.miuix.kmp.basic.DropdownItem
 import top.yukonga.miuix.kmp.basic.ListPopupColumn
 import top.yukonga.miuix.kmp.basic.PopupPositionProvider
 import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.overlay.OverlayBottomSheet
 import top.yukonga.miuix.kmp.overlay.OverlayListPopup
 
+@Immutable
+data class VisualizerStyleOption(
+    val id: String,
+    val name: String,
+    val note: String,
+)
+
+val MINKOI_VIZ_STYLES = listOf(
+    VisualizerStyleOption("crown", "Aurora Crown", "Vòm đàn hồi"),
+    VisualizerStyleOption("halo", "Spectral Halo", "Năng lượng 360°"),
+    VisualizerStyleOption("manga", "Manga Soundwave", "Sóng âm mềm"),
+    VisualizerStyleOption("kinetic", "Kinetic Orbit", "Quỹ đạo quán tính"),
+)
+
+enum class LyricsLayerMode(val label: String, val showJp: Boolean, val showRomaji: Boolean, val showVi: Boolean) {
+    All("Nhật · Romaji · Việt", true, true, true),
+    JpVi("Nhật · Việt", true, false, true),
+    JpOnly("Chỉ Nhật", true, false, false),
+    ViOnly("Chỉ Việt", false, false, true),
+}
+
 /**
- * Hybrid Control:
- * - Trigger pill uses **COUI Button** (soft capsule + `couiTouchMotion` press/bounce).
- * - Expanding menu uses **real Miuix `OverlayListPopup` + `ListPopupColumn` + `DropdownImpl`**
- *   for natural, anchor-morphing adaptive spring popup animations (matching `video_20261201_213910.mp4`).
+ * Pure Miuix `OverlayListPopup` anchored cleanly to its trigger button (matching `video_20261201_213910.mp4`).
  */
 @Composable
-fun MiuixAdaptiveDropdownChip(
-    label: String,
-    icon: MinkoiIcon,
+fun MiuixAnchoredMenuPopup(
+    show: Boolean,
     items: List<DropdownItem>,
     selectedIndex: Int,
     onSelect: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-    highlighted: Boolean = false,
+    onDismiss: () -> Unit,
+    alignment: PopupPositionProvider.Align = PopupPositionProvider.Align.End,
+    maxHeight: Dp = 320.dp,
+) {
+    OverlayListPopup(
+        show = show,
+        alignment = alignment,
+        onDismissRequest = onDismiss,
+        maxHeight = maxHeight,
+    ) {
+        ListPopupColumn {
+            items.forEachIndexed { idx, item ->
+                DropdownImpl(
+                    item = item,
+                    optionSize = items.size,
+                    isSelected = idx == selectedIndex,
+                    index = idx,
+                    onSelectedIndexChange = { picked ->
+                        onSelect(picked)
+                        onDismiss()
+                    },
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Miuix `OverlayBottomSheet` for MINKOI 5.5 `#viz-menu` ("Your soundstage"):
+ * - Smooth Miuix spring open/close sheet motion
+ * - COUI MaterialBlur surface + COUI Squircle style selector cards
+ * - 2 pure AndroidLiquidGlass `LiquidSlider` controls (Độ nổi bật + Bám nhạc)
+ */
+@Composable
+fun MiuixVisualizerBottomSheet(
+    show: Boolean,
+    stageBackdrop: Backdrop,
+    selectedStyleId: String,
+    intensity: Float,
+    reactivity: Float,
+    onSelectStyle: (String) -> Unit,
+    onIntensityChange: (Float) -> Unit,
+    onReactivityChange: (Float) -> Unit,
+    onDismiss: () -> Unit,
 ) {
     val colors = CouiTheme.colors
-    var expanded by remember { mutableStateOf(false) }
+    val blurStyle = CouiMaterialBlurDefaults.dialog(colors.isDark)
+    val sheetShape = remember { CouiSquircleShape(28.dp, CouiSquircleDefaults.Weight) }
 
-    Box(modifier = modifier) {
-        CouiButton(
-            onClick = { expanded = true },
-            variant = if (highlighted) CouiButtonVariant.Selected else CouiButtonVariant.Secondary,
-            minHeight = 34.dp,
-            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-        ) {
-            MinkoiVectorIcon(
-                icon = icon,
-                tint = if (highlighted) colors.primary else colors.labelSecondary,
-                size = 14.dp,
+    OverlayBottomSheet(
+        show = show,
+        title = "Your soundstage",
+        onDismissRequest = onDismiss,
+        sheetMaxWidth = 540.dp,
+        surface = {
+            Modifier.couiMaterialBlur(
+                backdrop = stageBackdrop,
+                style = blurStyle,
+                shape = sheetShape,
+                cornerRadius = 28.dp,
             )
+        },
+        endAction = {
+            LiquidButton(
+                onClick = onDismiss,
+                backdrop = stageBackdrop,
+                isDark = colors.isDark,
+                style = LiquidButtonStyle.Surface,
+                minWidth = 34.dp,
+                minHeight = 34.dp,
+                contentPadding = PaddingValues(0.dp),
+            ) {
+                MinkoiVectorIcon(MinkoiIcon.Close, colors.labelPrimary, size = 15.dp)
+            }
+        },
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 18.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
             Text(
-                text = label,
-                color = if (highlighted) colors.primary else colors.labelPrimary,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                text = "Đổi kiểu visualizer trực tiếp · nhạc vẫn tiếp tục phát",
+                color = colors.labelSecondary,
+                fontSize = 12.5.sp,
             )
-            MinkoiVectorIcon(
-                icon = MinkoiIcon.ChevronDown,
-                tint = colors.labelTertiary,
-                size = 12.dp,
-            )
-        }
 
-        OverlayListPopup(
-            show = expanded,
-            alignment = PopupPositionProvider.Align.End,
-            onDismissRequest = { expanded = false },
-            maxHeight = 320.dp,
+            // 2×2 COUI Squircle Style Cards
+            MINKOI_VIZ_STYLES.chunked(2).forEach { pair ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    pair.forEach { opt ->
+                        val active = opt.id == selectedStyleId
+                        CouiButton(
+                            onClick = { onSelectStyle(opt.id) },
+                            modifier = Modifier.weight(1f),
+                            variant = if (active) CouiButtonVariant.Selected else CouiButtonVariant.Secondary,
+                            cornerRadius = 18.dp,
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
+                        ) {
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalArrangement = Arrangement.spacedBy(2.dp),
+                            ) {
+                                Text(
+                                    text = opt.name,
+                                    color = if (active) colors.primary else colors.labelPrimary,
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                )
+                                Text(
+                                    text = opt.note,
+                                    color = colors.labelTertiary,
+                                    fontSize = 11.sp,
+                                    maxLines = 1,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 2 Pure AndroidLiquidGlass Sliders
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text("Độ nổi bật", color = colors.labelSecondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Text("${(intensity * 100).toInt()}%", color = colors.primary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                }
+                LiquidSlider(
+                    value = { intensity },
+                    onValueChange = onIntensityChange,
+                    valueRange = 0.55f..1.40f,
+                    visibilityThreshold = 0.01f,
+                    backdrop = stageBackdrop,
+                    accentColor = colors.primary,
+                    isDark = colors.isDark,
+                )
+            }
+
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text("Bám nhạc", color = colors.labelSecondary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Text("${(reactivity * 100).toInt()}%", color = colors.primary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                }
+                LiquidSlider(
+                    value = { reactivity },
+                    onValueChange = onReactivityChange,
+                    valueRange = 0.45f..1.45f,
+                    visibilityThreshold = 0.01f,
+                    backdrop = stageBackdrop,
+                    accentColor = colors.primary,
+                    isDark = colors.isDark,
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Miuix `OverlayBottomSheet` for MINKOI 5.5 Trilingual Lyrics (`#lyrics-modal`):
+ * - Opens/closes with smooth Miuix spring sheet motion
+ * - Renders real `js/lyrics/data/track-<id>.json` lines inside a COUI MaterialBlur + COUI RK4 Overscroll list
+ * - Layer switcher & offset nudge buttons use pure `LiquidButton`
+ */
+@Composable
+fun MiuixTrilingualLyricsSheet(
+    show: Boolean,
+    stageBackdrop: Backdrop,
+    track: MinkoiTrack,
+    lyrics: List<LyricLine>,
+    currentTimeSec: Float,
+    offsetSec: Float,
+    layerMode: LyricsLayerMode,
+    onSelectLayerMode: (LyricsLayerMode) -> Unit,
+    onAdjustOffset: (Float) -> Unit,
+    onResetOffset: () -> Unit,
+    onSeekToMs: (Long) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val colors = CouiTheme.colors
+    val blurStyle = CouiMaterialBlurDefaults.dialog(colors.isDark)
+    val sheetShape = remember { CouiSquircleShape(28.dp, CouiSquircleDefaults.Weight) }
+    val effectiveMs = ((currentTimeSec + offsetSec) * 1000f).toLong()
+    val activeLineIdx = remember(lyrics, effectiveMs) {
+        lyrics.indexOfLast { effectiveMs >= it.startMs }
+    }
+
+    OverlayBottomSheet(
+        show = show,
+        title = track.name,
+        onDismissRequest = onDismiss,
+        sheetMaxWidth = 680.dp,
+        surface = {
+            Modifier.couiMaterialBlur(
+                backdrop = stageBackdrop,
+                style = blurStyle,
+                shape = sheetShape,
+                cornerRadius = 28.dp,
+            )
+        },
+        endAction = {
+            LiquidButton(
+                onClick = onDismiss,
+                backdrop = stageBackdrop,
+                isDark = colors.isDark,
+                style = LiquidButtonStyle.Surface,
+                minWidth = 34.dp,
+                minHeight = 34.dp,
+                contentPadding = PaddingValues(0.dp),
+            ) {
+                MinkoiVectorIcon(MinkoiIcon.Close, colors.labelPrimary, size = 15.dp)
+            }
+        },
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            ListPopupColumn {
-                items.forEachIndexed { idx, item ->
-                    DropdownImpl(
-                        item = item,
-                        optionSize = items.size,
-                        isSelected = idx == selectedIndex,
-                        index = idx,
-                        onSelectedIndexChange = { picked ->
-                            onSelect(picked)
-                            expanded = false
-                        },
+            // Controls row: Layer mode + Offset nudge
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    LyricsLayerMode.entries.forEach { mode ->
+                        val active = mode == layerMode
+                        LiquidButton(
+                            onClick = { onSelectLayerMode(mode) },
+                            backdrop = stageBackdrop,
+                            isDark = colors.isDark,
+                            style = if (active) LiquidButtonStyle.Tinted else LiquidButtonStyle.Surface,
+                            tint = colors.primary,
+                            minHeight = 30.dp,
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                        ) {
+                            Text(
+                                text = mode.label,
+                                color = if (active) Color.White else colors.labelPrimary,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                            )
+                        }
+                    }
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "${track.artist} · ${lyrics.size} câu · Nhấp câu để tua",
+                    color = colors.labelTertiary,
+                    fontSize = 11.5.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    listOf(-0.2f to "-0.2s", 0f to "${((offsetSec * 10).toInt() / 10f)}s", 0.2f to "+0.2s").forEach { (delta, lbl) ->
+                        LiquidButton(
+                            onClick = { if (delta == 0f) onResetOffset() else onAdjustOffset(delta) },
+                            backdrop = stageBackdrop,
+                            isDark = colors.isDark,
+                            style = LiquidButtonStyle.Surface,
+                            minHeight = 28.dp,
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 3.dp),
+                        ) {
+                            Text(lbl, color = colors.labelPrimary, fontSize = 10.5.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+            }
+
+            // Scrollable COUI RK4 Overscroll Trilingual Lyrics List
+            val listScroll = rememberScrollState()
+            if (lyrics.isEmpty()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(220.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = "Bản nhạc hòa tấu hoặc chưa có lời đồng bộ cho bài này.",
+                        color = colors.labelTertiary,
+                        fontSize = 13.sp,
+                        textAlign = TextAlign.Center,
                     )
+                }
+            } else {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 240.dp, max = 420.dp)
+                        .couiOverScrollVertical()
+                        .verticalScroll(listScroll),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    val lineShape = remember { CouiSquircleShape(16.dp, CouiSquircleDefaults.Weight) }
+                    lyrics.forEachIndexed { idx, line ->
+                        val isCurrent = idx == activeLineIdx
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(lineShape)
+                                .background(
+                                    if (isCurrent) colors.primaryHalftone
+                                    else if (colors.isDark) Color(0x16FFFFFF) else Color(0xB8FFFFFF),
+                                    lineShape,
+                                )
+                                .border(
+                                    width = if (isCurrent) 1.2.dp else 0.75.dp,
+                                    color = if (isCurrent) colors.primary.copy(alpha = 0.65f) else colors.divider,
+                                    shape = lineShape,
+                                )
+                                .clickable { onSeekToMs(line.startMs) }
+                                .padding(horizontal = 14.dp, vertical = 10.dp),
+                            verticalArrangement = Arrangement.spacedBy(3.dp),
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                if (layerMode.showJp && line.jp.isNotBlank()) {
+                                    Text(
+                                        text = line.jp,
+                                        color = if (isCurrent) colors.primary else colors.labelPrimary,
+                                        fontSize = if (isCurrent) 15.5.sp else 14.sp,
+                                        fontWeight = if (isCurrent) FontWeight.ExtraBold else FontWeight.SemiBold,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                }
+                                Text(
+                                    text = formatTimeSec(line.startMs / 1000f),
+                                    color = colors.labelTertiary,
+                                    fontSize = 10.5.sp,
+                                    fontWeight = FontWeight.Medium,
+                                )
+                            }
+                            if (layerMode.showRomaji && line.romaji.isNotBlank()) {
+                                Text(
+                                    text = line.romaji,
+                                    color = colors.labelSecondary,
+                                    fontSize = 12.sp,
+                                )
+                            }
+                            if (layerMode.showVi && line.vi.isNotBlank()) {
+                                Text(
+                                    text = line.vi,
+                                    color = if (isCurrent) colors.labelPrimary else colors.labelSecondary,
+                                    fontSize = 12.5.sp,
+                                    fontWeight = if (isCurrent) FontWeight.SemiBold else FontWeight.Normal,
+                                )
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(6.dp))
                 }
             }
         }

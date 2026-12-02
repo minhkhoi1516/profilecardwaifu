@@ -141,9 +141,9 @@ object MinkoiCatalog {
 
     val tracks: List<MinkoiTrack> = listOf(
         // Alya (4)
-        MinkoiTrack(1, "alya", "Kawaikute Gomen (可愛くてごめん)", "Alya Kujou", "music/alya_01_Kawaikute_Gomen.mp3", "3:35", 215.7f),
-        MinkoiTrack(2, "alya", "Chiisana Koi no Uta (小さな恋のうた)", "Alya Kujou", "music/alya_02_Chiisana_Koi_no_Uta.mp3", "4:09", 249.5f),
-        MinkoiTrack(3, "alya", "World is Mine (ワールドイズマイン)", "Alya Kujou", "music/alya_03_World_is_Mine.mp3", "4:12", 252.6f),
+        MinkoiTrack(1, "alya", "可愛くてごめん (Kawaikute Gomen)", "Alya Kujou", "music/alya_01_Kawaikute_Gomen.mp3", "3:35", 215.7f),
+        MinkoiTrack(2, "alya", "小さな恋のうた (Chiisana Koi no Uta)", "Alya Kujou", "music/alya_02_Chiisana_Koi_no_Uta.mp3", "4:09", 249.5f),
+        MinkoiTrack(3, "alya", "ワールドイズマイン (World is Mine)", "Alya Kujou", "music/alya_03_World_is_Mine.mp3", "4:12", 252.6f),
         MinkoiTrack(4, "alya", "CHE.R.RY", "Alya Kujou", "music/CHE.R.RY.mp3", "3:29", 209.8f),
         // Mahiru (10)
         MinkoiTrack(5, "mahiru", "Chiisana Koi no Uta", "Shiina Mahiru (CV. Iwami Manaka)", "music/angel_01_Chiisana_Koi_no_Uta.mp3", "5:00", 300.8f),
@@ -157,8 +157,8 @@ object MinkoiCatalog {
         MinkoiTrack(10, "mahiru", "Valentine Kiss (Inst.)", "Iwami Manaka", "music/angel_06_Valentine_Kiss_Inst.mp3", "3:35", 215.3f),
         MinkoiTrack(11, "mahiru", "Gift (Inst.)", "Iwami Manaka", "music/angel_07_Gift_Inst.mp3", "5:28", 328.8f),
         // Kaoruko (4)
-        MinkoiTrack(12, "kaoruko", "Hare no Hi ni (ハレの日に)", "Reira Ushio", "music/kaoruko_01_Hare_no_Hi_ni.mp3", "4:37", 277.4f),
-        MinkoiTrack(13, "kaoruko", "Manazashi wa Hikari", "Tatsuya Kitani", "music/kaoruko_02_Manazashi_wa_Hikari.mp3", "3:27", 207.5f),
+        MinkoiTrack(12, "kaoruko", "ハレの日に (Hare no Hi ni)", "汐れいら (Reira Ushio)", "music/kaoruko_01_Hare_no_Hi_ni.mp3", "4:37", 277.4f),
+        MinkoiTrack(13, "kaoruko", "まなざしは光 (Manazashi wa Hikari)", "キタニタツヤ (Tatsuya Kitani)", "music/kaoruko_02_Manazashi_wa_Hikari.mp3", "3:27", 207.5f),
         MinkoiTrack(14, "kaoruko", "Hitohira (Kaoru Hana OST)", "Moeki Harada", "music/kaoruko_03_Hitohira.mp3", "4:42", 282.4f),
         MinkoiTrack(15, "kaoruko", "Rintaro to Kaoruko", "Moeki Harada", "music/kaoruko_04_Rintaro_to_Kaoruko.mp3", "1:38", 98.0f),
         // Sakura Miku (2)

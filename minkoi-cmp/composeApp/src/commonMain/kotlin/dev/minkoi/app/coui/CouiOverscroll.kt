@@ -1,15 +1,27 @@
 // Ported from suqi8/coui (COUIOverScroller.kt + Overscroll.kt) — Apache-2.0
 package dev.minkoi.app.coui
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollDispatcher
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScrollModifierNode
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
@@ -55,6 +67,64 @@ fun Modifier.couiOverScrollHorizontal(
 ): Modifier = this
     .clipToBounds()
     .then(CouiOverscrollElement(isVertical = false, nestedScrollToParent = nestedScrollToParent))
+
+/**
+ * Allows the entire COUI sheet (`#main-card`) to be gently stretched like soft natural rubber
+ * when dragged vertically (on both PC mouse & Mobile touch) without stealing gestures from
+ * horizontal sliders or buttons (`PointerEventPass.Main`, only activates on clear vertical pull).
+ */
+@Composable
+fun Modifier.couiRubberSheetStretch(maxPullPx: Float = 54f): Modifier {
+    val scope = rememberCoroutineScope()
+    val pullY = remember { Animatable(0f) }
+
+    return this
+        .pointerInput(maxPullPx) {
+            awaitEachGesture {
+                val down = awaitFirstDown(requireUnconsumed = false)
+                var totalX = 0f
+                var totalY = 0f
+                var lockedVertical = false
+                while (true) {
+                    val event = awaitPointerEvent(PointerEventPass.Main)
+                    val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                    if (!change.pressed) break
+                    if (change.isConsumed) break
+                    val delta = change.positionChange()
+                    totalX += delta.x
+                    totalY += delta.y
+                    if (!lockedVertical) {
+                        if (abs(totalX) > 12f && abs(totalX) > abs(totalY)) break
+                        if (abs(totalY) > 14f && abs(totalY) > abs(totalX) * 1.25f) {
+                            lockedVertical = true
+                        }
+                    }
+                    if (lockedVertical) {
+                        val damped = (1f - 1f / (0.35f * abs(totalY) / maxPullPx + 1f)) * maxPullPx * sign(totalY)
+                        scope.launch { pullY.snapTo(damped) }
+                    }
+                }
+                if (abs(pullY.value) > 0.5f) {
+                    scope.launch {
+                        pullY.animateTo(
+                            targetValue = 0f,
+                            animationSpec = spring(dampingRatio = 0.52f, stiffness = 220f),
+                        )
+                    }
+                }
+            }
+        }
+        .graphicsLayer {
+            val dy = pullY.value
+            if (abs(dy) > 0.1f) {
+                val frac = (abs(dy) / maxPullPx).coerceIn(0f, 1f)
+                translationY = dy * 0.65f
+                transformOrigin = TransformOrigin(0.5f, if (dy >= 0f) 0f else 1f)
+                scaleY = 1f + frac * 0.036f
+                scaleX = 1f - frac * 0.012f
+            }
+        }
+}
 
 private data class CouiOverscrollElement(
     val isVertical: Boolean,
@@ -149,8 +219,20 @@ private class CouiOverscrollNode(
         val placeable = measurable.measure(constraints)
         return layout(placeable.width, placeable.height) {
             placeable.placeWithLayer(0, 0) {
-                if (isVertical) translationY = round(offset) else translationX = round(offset)
-                clip = true
+                val ratio = (abs(offset) / scrollRange.coerceAtLeast(320f)).coerceIn(0f, 0.4f)
+                if (isVertical) {
+                    translationY = round(offset)
+                    // Subtle ColorOS/Origin rubber elasticity: elongates softly along the pulled axis
+                    transformOrigin = TransformOrigin(0.5f, if (offset >= 0f) 0f else 1f)
+                    scaleY = 1f + ratio * 0.14f
+                    scaleX = 1f - ratio * 0.025f
+                } else {
+                    translationX = round(offset)
+                    transformOrigin = TransformOrigin(if (offset >= 0f) 0f else 1f, 0.5f)
+                    scaleX = 1f + ratio * 0.12f
+                    scaleY = 1f - ratio * 0.02f
+                }
+                clip = false
             }
         }
     }
