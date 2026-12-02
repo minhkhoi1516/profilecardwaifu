@@ -3,6 +3,7 @@ kotlin = "2.4.21"
 compose-multiplatform = "1.13.0-rc01"
 miuix = "0.9.5-rc02"
 backdrop = "2.0.1"
+kyant-shapes = "1.2.1"
 coroutines = "1.10.2"
 
 [libraries]
@@ -11,6 +12,7 @@ compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", v
 compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "compose-multiplatform" }
 miuix-ui = { module = "top.yukonga.miuix.kmp:miuix-ui", version.ref = "miuix" }
 backdrop = { module = "io.github.kyant0:backdrop", version.ref = "backdrop" }
+kyant-shapes = { module = "io.github.kyant0:shapes", version.ref = "kyant-shapes" }
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 
 [plugins]

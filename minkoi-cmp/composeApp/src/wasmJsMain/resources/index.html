@@ -1,124 +1,42 @@
 <!doctype html>
-<html lang="vi" data-render-mode="glass" data-motion-profile="miuix">
+<html lang="vi">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="color-scheme" content="dark light" />
-    <meta name="theme-color" content="#070a14" />
-    <title>MINKOI — Personal Waifu Archive (Native Wasm Edition)</title>
-    <link rel="icon" type="image/png" href="./assets/avatar_alya.png" />
-    <link rel="stylesheet" href="./loading.css" />
+    <title>MINKOI — Hybrid Wasm Studio (Ruột UI)</title>
+    <link rel="icon" type="image/png" href="/assets/avatar_alya.png" />
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body, #compose-root {
+            width: 100%; height: 100%; overflow: hidden;
+            background: #0a0c12;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+        @media (prefers-color-scheme: light) {
+            html, body, #compose-root { background: #f0f1f2; }
+        }
+        #boot-placeholder {
+            position: fixed; inset: 0; z-index: 20;
+            display: grid; place-items: center;
+            color: #94a3b8; font-size: 13px; font-weight: 600;
+            transition: opacity 220ms ease;
+        }
+        #boot-placeholder.done { opacity: 0; pointer-events: none; }
+    </style>
 </head>
 <body>
-    <!-- Mount Container Toàn Màn Hình Cho Compose Multiplatform Skiko Canvas -->
-    <div id="compose-root" aria-hidden="true"></div>
-
-    <!-- Màn Hình Loading Waifu + Proof-of-Work & Thanh Trượt Giải Cứu Waifu -->
-    <section id="loading-screen" class="gate-screen" role="dialog" aria-modal="true" aria-labelledby="gate-title">
-        <canvas id="particle-canvas" class="gate-particles" aria-hidden="true"></canvas>
-        <div class="gate-ambient-glow" aria-hidden="true"></div>
-
-        <div class="gate-card">
-            <header class="gate-header">
-                <div class="gate-badge">
-                    <span class="gate-badge-dot"></span>
-                    <span>MINKOI SHIELD · WASM NATIVE</span>
-                </div>
-                <span id="gate-wasm-badge" class="gate-compat-pill">Kiểm tra WasmGC...</span>
-            </header>
-
-            <div class="waifu-crest">
-                <div class="waifu-ring waifu-ring-outer" aria-hidden="true"></div>
-                <div class="waifu-ring waifu-ring-inner" aria-hidden="true"></div>
-                <div class="waifu-avatar-frame">
-                    <img
-                        id="gate-waifu-img"
-                        src="./assets/avatar_alya.png"
-                        alt="Alya Kujou"
-                        width="112"
-                        height="112"
-                    />
-                </div>
-                <div id="gate-waifu-status" class="waifu-speech">
-                    Đang khóa cổng kết giới chống bot...
-                </div>
-            </div>
-
-            <div class="gate-heading">
-                <h1 id="gate-title">MINKOI · PERSONAL WAIFU ARCHIVE</h1>
-                <p id="gate-subtitle">
-                    Xác thực Proof-of-Work &amp; giải phóng kết giới trước khi nạp lõi đồ họa Skiko WebAssembly.
-                </p>
-            </div>
-
-            <!-- Bước 1: SHA-256 Proof of Work -->
-            <div class="pow-panel" aria-live="polite">
-                <div class="pow-row">
-                    <span class="pow-label">BƯỚC 1 · SHA-256 PROOF-OF-WORK</span>
-                    <span id="pow-state" class="pow-state running">ĐANG TÍNH TOÁN</span>
-                </div>
-                <div class="pow-metrics">
-                    <span id="pow-nonce">Nonce: 0</span>
-                    <span id="pow-rate">0 H/s</span>
-                    <span id="pow-difficulty">Độ khó: 16 bit 0</span>
-                </div>
-                <code id="pow-hash" class="pow-hash">00000000000000000000000000000000...</code>
-            </div>
-
-            <!-- Bước 2: Thanh Trượt Tương Tác Giải Cứu Waifu -->
-            <div id="rescue-panel" class="rescue-panel is-locked">
-                <div class="pow-row">
-                    <span class="pow-label">BƯỚC 2 · XÁC THỰC CON NGƯỜI</span>
-                    <span id="rescue-state" class="pow-state locked">CHỜ BƯỚC 1</span>
-                </div>
-                <div
-                    id="rescue-track"
-                    class="rescue-track"
-                    role="slider"
-                    tabindex="0"
-                    aria-label="Kéo thanh trượt sang phải để giải cứu Waifu và mở khóa trang web"
-                    aria-valuemin="0"
-                    aria-valuemax="100"
-                    aria-valuenow="0"
-                >
-                    <div id="rescue-fill" class="rescue-fill"></div>
-                    <span id="rescue-hint" class="rescue-hint">Kéo sang phải để giải cứu Waifu &rarr;</span>
-                    <div id="rescue-thumb" class="rescue-thumb" aria-hidden="true">
-                        <span class="thumb-glyph">&#10022;</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Thanh Tiến Trình Hợp Nhất (PoW + Tải Runtime Wasm/Skiko) -->
-            <div class="progress-block">
-                <div class="progress-meta">
-                    <span id="progress-label">Đang xác thực trình duyệt...</span>
-                    <span id="progress-percent">0%</span>
-                </div>
-                <div class="progress-track">
-                    <div id="progress-bar" class="progress-bar"></div>
-                </div>
-                <div id="progress-bytes" class="progress-bytes">Chờ vượt qua kiểm tra bảo mật để tải lõi Wasm (~16 MB)</div>
-            </div>
-
-            <!-- Tùy Chọn Khởi Tạo Nhanh Trước Khi Mount Compose -->
-            <footer class="gate-footer">
-                <div class="boot-pref-group">
-                    <span class="boot-pref-label">Đồ họa:</span>
-                    <button type="button" id="pref-glass" class="boot-chip active" data-render="glass">Glass (Shader)</button>
-                    <button type="button" id="pref-blur" class="boot-chip" data-render="blur">Blur (Nhẹ)</button>
-                </div>
-                <div class="boot-pref-group">
-                    <span class="boot-pref-label">Lò xo:</span>
-                    <button type="button" id="pref-miuix" class="boot-chip active" data-motion="miuix">Miuix</button>
-                    <button type="button" id="pref-coui" class="boot-chip" data-motion="coui">COUI</button>
-                </div>
-            </footer>
-
-            <div id="gate-error-box" class="gate-error-box" hidden></div>
-        </div>
-    </section>
-
-    <script type="module" src="./loading-gate.js"></script>
+    <div id="compose-root"></div>
+    <div id="boot-placeholder">Đang khởi động lõi Skiko Wasm (Màn hình loading Kawaii sẽ gắn sau cùng)...</div>
+    <script>
+        window.__MINKOI_ON_APP_MOUNTED__ = function () {
+            var el = document.getElementById('boot-placeholder');
+            if (el) {
+                el.classList.add('done');
+                setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 260);
+            }
+        };
+    </script>
+    <script type="application/javascript" src="composeApp.js"></script>
 </body>
 </html>

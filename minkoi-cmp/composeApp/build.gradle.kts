@@ -20,6 +20,7 @@ kotlin {
                     static = (static ?: mutableListOf()).apply {
                         add(rootDirPath)
                         add(projectDirPath)
+                        project.rootDir.parentFile?.path?.let { add(it) }
                     }
                 }
             }
@@ -34,6 +35,7 @@ kotlin {
             implementation(libs.compose.ui)
             implementation(libs.miuix.ui)
             implementation(libs.backdrop)
+            implementation(libs.kyant.shapes)
             implementation(libs.kotlinx.coroutines.core)
         }
         val wasmJsMain by getting {
