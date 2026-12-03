@@ -97,43 +97,47 @@ object CouiMaterialBlurDefaults {
     )
 
     private val PopupLight = CouiMaterialBlurStyle(
-        blurRadiusPx = 160f,
-        mixColor = Color(0xCCF8F5ED),
-        blendColor = Color(0x40ECE8DF),
+        blurRadiusPx = 152f,
+        mixColor = Color(0xB8F8F5ED),
+        blendColor = Color(0x2EECE8DF),
         blendMode = CouiMaterialBlendMode.GlowOverlay,
-        surfaceTint = Color(0xE8F8F5ED),
-        rimColor = Color(0x2B32302B),
-        topCrestColor = Color(0xCCFFFFFF),
+        surfaceTint = Color(0xC8F8F5ED),
+        rimColor = Color(0x3032302B),
+        topCrestColor = Color(0xD6FFFFFF),
+        diagonalSheenColor = Color(0x36FFFFFF),
     )
 
     private val PopupDark = CouiMaterialBlurStyle(
-        blurRadiusPx = 160f,
-        mixColor = Color(0xA620242C),
-        blendColor = Color(0x991A1D24),
+        blurRadiusPx = 152f,
+        mixColor = Color(0x7020242C),
+        blendColor = Color(0x6E181B24),
         blendMode = CouiMaterialBlendMode.GlowOverlay,
-        surfaceTint = Color(0xE620242C),
-        rimColor = Color(0x29FFFFFF),
-        topCrestColor = Color(0x45FFFFFF),
+        surfaceTint = Color(0xB81E222C),
+        rimColor = Color(0x30FFFFFF),
+        topCrestColor = Color(0x5AFFFFFF),
+        diagonalSheenColor = Color(0x14FFFFFF),
     )
 
     private val DialogLight = CouiMaterialBlurStyle(
-        blurRadiusPx = 188f,
-        mixColor = Color(0xD6F8F5ED),
-        blendColor = Color(0x30ECE8DF),
+        blurRadiusPx = 172f,
+        mixColor = Color(0xC2F8F5ED),
+        blendColor = Color(0x28ECE8DF),
         blendMode = CouiMaterialBlendMode.ColorDodge,
-        surfaceTint = Color(0xEBF8F5ED),
-        rimColor = Color(0x2932302B),
-        topCrestColor = Color(0xD6FFFFFF),
+        surfaceTint = Color(0xCCF8F5ED),
+        rimColor = Color(0x2E32302B),
+        topCrestColor = Color(0xDEFFFFFF),
+        diagonalSheenColor = Color(0x38FFFFFF),
     )
 
     private val DialogDark = CouiMaterialBlurStyle(
-        blurRadiusPx = 188f,
-        mixColor = Color(0x9C1F232C),
-        blendColor = Color(0xAD181B22),
+        blurRadiusPx = 172f,
+        mixColor = Color(0x681F232C),
+        blendColor = Color(0x72161922),
         blendMode = CouiMaterialBlendMode.Overlay,
-        surfaceTint = Color(0xE81E222B),
-        rimColor = Color(0x29FFFFFF),
-        topCrestColor = Color(0x4DFFFFFF),
+        surfaceTint = Color(0xB51C2029),
+        rimColor = Color(0x30FFFFFF),
+        topCrestColor = Color(0x5EFFFFFF),
+        diagonalSheenColor = Color(0x14FFFFFF),
     )
 
     fun kawaseToBlurRadiusPx(radiusPx: Float, density: Float): Float {

@@ -81,18 +81,52 @@ private fun jsAudioInit(): Unit = js(
                         filters.push(f);
                     }
                     var analyser = ctx.createAnalyser();
-                    analyser.fftSize = 256;
-                    analyser.smoothingTimeConstant = 0.78;
+                    analyser.fftSize = 2048;
+                    analyser.minDecibels = -95;
+                    analyser.maxDecibels = -15;
+                    analyser.smoothingTimeConstant = 0.0;
                     prev.connect(analyser);
                     analyser.connect(ctx.destination);
                     window.__MINKOI_FX_CTX__ = ctx;
                     window.__MINKOI_FX_FILTERS__ = filters;
                     window.__MINKOI_FX_ANALYSER__ = analyser;
                     window.__MINKOI_FX_BINS__ = new Uint8Array(analyser.frequencyBinCount);
-                    window.__MINKOI_FX_WAVE_RAW__ = new Uint8Array(analyser.fftSize);
+                    window.__MINKOI_FX_TIME__ = new Float32Array(analyser.fftSize);
                     window.__MINKOI_FX_BANDS48__ = new Float32Array(48);
                     window.__MINKOI_FX_WAVE64__ = new Float32Array(64);
                     window.__MINKOI_FX_STATS__ = new Float32Array(6);
+                    // Exact MINKOI 5.5 `js/audio-reactivity.js` logarithmic 48-band + 75th-percentile AGC state
+                    var ampTable = new Float32Array(256);
+                    for (var k = 1; k < 256; k++) {
+                        ampTable[k] = Math.pow(10, (-95 + (k / 255) * 80) / 20);
+                    }
+                    var sr = ctx.sampleRate || 48000;
+                    var binHz = sr / analyser.fftSize;
+                    var upper = Math.min(14000, sr * 0.45);
+                    var starts = new Uint16Array(48);
+                    var ends = new Uint16Array(48);
+                    for (var b = 0; b < 48; b++) {
+                        var lo = 40 * Math.pow(upper / 40, b / 48);
+                        var hi = 40 * Math.pow(upper / 40, (b + 1) / 48);
+                        starts[b] = Math.max(1, Math.min(analyser.frequencyBinCount - 1, Math.round(lo / binHz)));
+                        ends[b] = Math.max(starts[b] + 1, Math.min(analyser.frequencyBinCount, Math.round(hi / binHz)));
+                    }
+                    var means = new Float32Array(48);
+                    means.fill(0.006);
+                    var statsHist = new Float32Array(96);
+                    statsHist.fill(-32);
+                    window.__MINKOI_AR__ = {
+                        amp: ampTable, sr: sr, binHz: binHz, upper: upper,
+                        starts: starts, ends: ends,
+                        prev: new Float32Array(48), means: means, levels: new Float32Array(48),
+                        wave: new Float32Array(64),
+                        statsHist: statsHist, sorted: new Float32Array(96),
+                        sHead: 0, sCount: 0, sClock: 0,
+                        ref: 0.025, wantedRef: 0.025,
+                        fluxMean: 0.005, fluxVar: 0.0001,
+                        clock: 0, lastOnset: -1, lastNow: 0,
+                        bass: 0, mid: 0, treble: 0, env: 0
+                    };
                     if (ctx.state === 'suspended') ctx.resume().catch(function(){});
                     return true;
                 } catch (e) {
@@ -180,45 +214,124 @@ private fun jsSampleAudioFrame(): Boolean = js(
     """(function() {
         var an = window.__MINKOI_FX_ANALYSER__;
         var bins = window.__MINKOI_FX_BINS__;
-        var waveRaw = window.__MINKOI_FX_WAVE_RAW__;
+        var time = window.__MINKOI_FX_TIME__;
         var outB = window.__MINKOI_FX_BANDS48__;
         var outW = window.__MINKOI_FX_WAVE64__;
         var stats = window.__MINKOI_FX_STATS__;
+        var ar = window.__MINKOI_AR__;
         var el = window.__MINKOI_AUDIO__;
-        if (!an || !bins || !waveRaw || !outB || !outW || !stats || !el || el.paused || el.ended) return false;
+        if (!an || !bins || !time || !outB || !outW || !stats || !ar || !el || el.paused || el.ended) return false;
+        if (an.context && an.context.state !== 'running') return false;
+
+        var now = performance.now() * 0.001;
+        var dt = ar.lastNow > 0 ? Math.max(0.004, Math.min(0.064, now - ar.lastNow)) : 0.033;
+        ar.lastNow = now;
+        ar.clock += dt;
+
+        function clamp(x, lo, hi) { return x < lo ? lo : (x > hi ? hi : x); }
+        function follow(x, t, d, atk, rel) { return x + (t - x) * (1 - Math.exp(-d / (t > x ? atk : rel))); }
+        function compress(x) { return Math.min(1.15, Math.log1p(Math.max(0, x) * 2) / Math.log(5)); }
+
         an.getByteFrequencyData(bins);
-        an.getByteTimeDomainData(waveRaw);
-        var usable = Math.min(bins.length, 96);
-        var total = 0, bassSum = 0, midSum = 0, trebSum = 0;
-        for (var i = 0; i < 48; i++) {
-            var idx = Math.min(usable - 1, Math.floor(i * usable / 48));
-            var v = bins[idx] / 255;
-            outB[i] = v;
-            total += v;
-            if (i < 10) bassSum += v;
-            else if (i < 28) midSum += v;
-            else trebSum += v;
+        an.getFloatTimeDomainData(time);
+
+        var sum = 0, sq = 0;
+        for (var i = 0; i < time.length; i++) { sum += time[i]; sq += time[i] * time[i]; }
+        var mean = sum / time.length;
+        var rms = Math.sqrt(Math.max(0, sq / time.length - mean * mean));
+        var audible = rms > 0.00025;
+
+        function bandEnergy(loHz, hiHz) {
+            var s = Math.max(1, Math.floor(loHz / ar.binHz));
+            var e = Math.min(bins.length, Math.ceil(hiHz / ar.binHz));
+            var p = 0;
+            for (var k = s; k < e; k++) { var a = ar.amp[bins[k]]; p += a * a; }
+            return Math.sqrt(p);
         }
-        var wStep = Math.max(1, Math.floor(waveRaw.length / 64));
-        for (var j = 0; j < 64; j++) {
-            outW[j] = (waveRaw[j * wStep] - 128) / 128;
+        var rawBass = bandEnergy(40, 220);
+        var rawMid = bandEnergy(220, 4000);
+        var rawTreble = bandEnergy(4000, ar.upper);
+
+        ar.sClock += dt;
+        if (ar.sClock >= 0.1 && audible) {
+            ar.sClock %= 0.1;
+            ar.statsHist[ar.sHead] = clamp(20 * Math.log10(rms), -84, -6);
+            ar.sHead = (ar.sHead + 1) % ar.statsHist.length;
+            ar.sCount = Math.min(ar.statsHist.length, ar.sCount + 1);
+            if (ar.sHead % 3 === 0) {
+                ar.sorted.set(ar.statsHist);
+                ar.sorted.subarray(0, ar.sCount).sort();
+                ar.wantedRef = clamp(Math.pow(10, ar.sorted[Math.floor((ar.sCount - 1) * 0.75)] / 20), 0.0015, 0.18);
+            }
         }
-        var bass = bassSum / 10;
-        var mid = midSum / 18;
-        var treble = trebSum / 20;
-        var energy = total / 48;
-        var prevB = window.__MINKOI_PREV_BASS__ || 0;
-        var deltaB = Math.max(0, bass - prevB);
-        window.__MINKOI_PREV_BASS__ = prevB * 0.72 + bass * 0.28;
-        var kick = Math.min(1, deltaB * 4.5);
-        var onset = deltaB > 0.065 ? Math.min(1, deltaB * 5.0) : 0;
-        stats[0] = energy;
-        stats[1] = bass;
-        stats[2] = mid;
-        stats[3] = treble;
+        ar.ref = follow(ar.ref, ar.wantedRef, dt, 1.2, 3.5);
+        var absLoud = compress(rms / 0.06);
+        var envTgt = audible ? compress(rms / Math.max(0.0015, ar.ref)) * 0.78 + absLoud * 0.22 : 0;
+        ar.env = follow(ar.env, envTgt, dt, 0.024, 0.24);
+        var common = Math.max(0.001, ar.ref * 0.32);
+        ar.bass = follow(ar.bass, audible ? compress(rawBass / common) : 0, dt, 0.025, 0.22);
+        ar.mid = follow(ar.mid, audible ? compress(rawMid / (common * 0.6)) : 0, dt, 0.045, 0.27);
+        ar.treble = follow(ar.treble, audible ? compress(rawTreble / (common * 0.22)) : 0, dt, 0.018, 0.16);
+
+        var flux = 0, lowFlux = 0;
+        for (var b = 0; b < 48; b++) {
+            var p = 0;
+            for (var j = ar.starts[b]; j < ar.ends[b]; j++) { var a = ar.amp[bins[j]]; p += a * a; }
+            var val = Math.sqrt(p);
+            var pos = Math.max(0, val - ar.prev[b]);
+            flux += pos;
+            if (b < 14) lowFlux += pos;
+            ar.prev[b] = val;
+            ar.means[b] = follow(ar.means[b], val, dt, 2.5, 5);
+            var localRef = common * 0.72 + Math.min(common * 2, ar.means[b]) * 0.28;
+            var tgt = audible ? compress(val / Math.max(0.0005, localRef)) * (0.7 + absLoud * 0.3) : 0;
+            ar.levels[b] = follow(ar.levels[b], tgt, dt, 0.018, 0.16);
+            outB[b] = clamp(ar.levels[b], 0, 1.15);
+        }
+        var fts = clamp((1 / 60) / Math.max(0.004, dt), 0.3, 3);
+        lowFlux *= fts;
+        flux *= fts / (48 * Math.max(ar.ref, 0.002));
+        var diff = flux - ar.fluxMean;
+        var hw = 1 - Math.exp(-dt / 2.5);
+        var thr = Math.max(0.012, ar.fluxMean + Math.sqrt(ar.fluxVar) * 1.35);
+        var onset = 0, kick = 0;
+        if (audible && ar.clock - ar.lastOnset > 0.14 && flux > thr) {
+            onset = clamp((flux - thr) / (thr + 0.04), 0, 1);
+            kick = onset * clamp(lowFlux / Math.max(0.00001, flux * 48 * ar.ref) * 2, 0, 1);
+            ar.lastOnset = ar.clock;
+        }
+        ar.fluxMean += diff * hw;
+        ar.fluxVar += (diff * diff - ar.fluxVar) * hw;
+
+        // Zero-crossing aligned 64-pt PCM waveform
+        var anchor = 0, best = 1e9, sEnd = Math.min(512, time.length / 3);
+        for (var z = 1; z < sEnd; z++) {
+            if (time[z - 1] <= 0 && time[z] > 0) {
+                var sc = Math.abs(time[z] - time[z - 1]) + z * 0.000003;
+                if (sc < best) { best = sc; anchor = z; }
+            }
+        }
+        var wLen = Math.min(1024, time.length - anchor - 1);
+        var stride = wLen / 64;
+        var wSmooth = 1 - Math.exp(-dt / 0.045);
+        var wGain = 1 / Math.max(rms * 1.7, ar.ref * 0.2, 0.001);
+        for (var w = 0; w < 64; w++) {
+            var from = anchor + Math.floor(w * stride);
+            var to = Math.min(time.length, from + Math.max(1, Math.floor(stride)));
+            var sSum = 0;
+            for (var q = from; q < to; q++) sSum += time[q];
+            var wVal = clamp((sSum / Math.max(1, to - from)) * wGain, -1, 1);
+            ar.wave[w] += (wVal - ar.wave[w]) * wSmooth;
+            outW[w] = ar.wave[w];
+        }
+
+        stats[0] = clamp(ar.env, 0, 1.15);
+        stats[1] = clamp(ar.bass, 0, 1.15);
+        stats[2] = clamp(ar.mid, 0, 1.15);
+        stats[3] = clamp(ar.treble, 0, 1.15);
         stats[4] = kick;
         stats[5] = onset;
-        return true;
+        return audible;
     })()""",
 )
 

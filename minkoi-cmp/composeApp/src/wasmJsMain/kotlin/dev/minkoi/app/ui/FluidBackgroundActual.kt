@@ -6,13 +6,14 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.skiaCanvas
 import org.jetbrains.skia.BlendMode as SkiaBlendMode
 import org.jetbrains.skia.Paint as SkiaPaint
 import org.jetbrains.skia.Rect as SkiaRect
@@ -101,6 +102,7 @@ actual fun FluidBackgroundShaderLayer(
     val skiaPaint = remember { SkiaPaint() }
     var elapsedSec by remember { mutableFloatStateOf(0f) }
     var smoothBass by remember { mutableFloatStateOf(0f) }
+    val latestBassEnergy by rememberUpdatedState(bassEnergy)
 
     LaunchedEffect(isZenMode) {
         var lastNanos = 0L
@@ -110,7 +112,7 @@ actual fun FluidBackgroundShaderLayer(
                     val dtSec = ((now - lastNanos) / 1_000_000_000f).coerceIn(0f, 0.064f)
                     elapsedSec += dtSec
                     val alpha = 1f - exp(-dtSec / 0.11f)
-                    smoothBass += (bassEnergy - smoothBass) * alpha
+                    smoothBass += (latestBassEnergy - smoothBass) * alpha
                 }
                 lastNanos = now
             }
@@ -132,7 +134,7 @@ actual fun FluidBackgroundShaderLayer(
                 skiaPaint.shader = skiaShader
                 skiaPaint.alpha = (layerAlpha * 255f).toInt().coerceIn(0, 255)
                 skiaPaint.blendMode = if (isDark) SkiaBlendMode.SCREEN else SkiaBlendMode.SRC_OVER
-                canvas.nativeCanvas.drawRect(SkiaRect.makeWH(size.width, size.height), skiaPaint)
+                canvas.skiaCanvas.drawRect(SkiaRect.makeWH(size.width, size.height), skiaPaint)
                 skiaPaint.shader = null
             }
         } else {

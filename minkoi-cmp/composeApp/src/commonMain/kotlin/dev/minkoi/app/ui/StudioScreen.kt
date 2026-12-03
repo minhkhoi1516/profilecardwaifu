@@ -39,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
@@ -676,6 +677,7 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
                                 bitmap = bmp,
                                 contentDescription = activePersona.name,
                                 contentScale = ContentScale.Crop,
+                                filterQuality = FilterQuality.High,
                                 modifier = Modifier
                                     .fillMaxSize()
                                     .graphicsLayer {
@@ -952,10 +954,11 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
                     )
                 }
 
-                // 5. SEARCHABLE PLAYLIST + PER-TRACK FAVORITES SHEET (Both Desktop & Mobile)
+                // 5. SEARCHABLE PLAYLIST + PER-TRACK FAVORITES MODAL (Desktop Floating Dialog vs Mobile Bottom Sheet)
                 val catTitle = categoryTabs.getOrNull(selectedCategoryIdx)?.label ?: "All"
                 MiuixSearchablePlaylistSheet(
                     show = showPlaylistSheet,
+                    isDesktop = isDesktop,
                     stageBackdrop = stageBackdrop,
                     tracks = if (filteredPlaylist.isNotEmpty()) filteredPlaylist else MinkoiCatalog.tracks,
                     activeTrackId = activeTrack.id,
@@ -967,9 +970,10 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
                     onDismiss = { showPlaylistSheet = false },
                 )
 
-                // 6. VISUALIZER SOUNDSTAGE SHEET (With 4 SVG-style Mini Previews)
+                // 6. VISUALIZER SOUNDSTAGE MODAL (With 4 SVG-style Mini Previews)
                 MiuixVisualizerBottomSheet(
                     show = showVizSheet,
+                    isDesktop = isDesktop,
                     stageBackdrop = stageBackdrop,
                     selectedStyleId = vizStyleId,
                     intensity = vizIntensity,
@@ -991,9 +995,10 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
                     onDismiss = { showVizSheet = false },
                 )
 
-                // 7. FULL LYRICS ENGINE V2 SHEET (`Focus`, 6 Layers, 5 Offset Buttons, `Theo lời`, `Tap to Sync`, `Editor`)
+                // 7. FULL LYRICS ENGINE V2 MODAL (`Focus`, 6 Layers, 5 Offset Buttons, `Theo lời`, `Tap to Sync`, `Editor`)
                 MiuixTrilingualLyricsSheet(
                     show = showLyricsSheet,
+                    isDesktop = isDesktop,
                     stageBackdrop = stageBackdrop,
                     track = activeTrack,
                     lyrics = currentLyrics,

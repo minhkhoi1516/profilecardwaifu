@@ -27,6 +27,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
@@ -164,6 +166,7 @@ fun LiquidSlider(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(thumbHeight + 14.dp)
+                .pointerHoverIcon(PointerIcon.Hand)
                 .then(hoverMod)
                 .then(dampedDragAnimation.modifier),
             contentAlignment = Alignment.CenterStart,

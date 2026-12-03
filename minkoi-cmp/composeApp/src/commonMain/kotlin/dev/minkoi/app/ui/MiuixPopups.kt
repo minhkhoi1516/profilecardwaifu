@@ -1,5 +1,12 @@
 package dev.minkoi.app.ui
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -17,6 +24,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
@@ -35,8 +43,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
@@ -56,6 +67,7 @@ import dev.minkoi.app.coui.CouiSquircleShape
 import dev.minkoi.app.coui.CouiTheme
 import dev.minkoi.app.coui.couiMaterialBlur
 import dev.minkoi.app.coui.couiOverScrollVertical
+import dev.minkoi.app.coui.couiRubberSheetStretch
 import dev.minkoi.app.data.MinkoiCatalog
 import dev.minkoi.app.data.MinkoiTrack
 import dev.minkoi.app.data.formatTimeSec
@@ -343,14 +355,99 @@ fun MiuixMobileOptionSheet(
 }
 
 /**
- * Full MINKOI 5.5 Searchable Playlist & Per-Track Favorites Sheet (`#playlist-menu`):
+ * Platform-separated modal shell:
+ * - On **Desktop (`isDesktop == true`)**: True centered floating Desktop Glass Dialog with Miuix spring
+ *   scale+fade transition, translucent COUI MaterialBlur, soft COUI rubber pull elasticity (`couiRubberSheetStretch`),
+ *   click-outside dimmed scrim, and ZERO mobile bottom-sheet drag handle!
+ * - On **Mobile (`isDesktop == false`)**: Native ergonomic Miuix `OverlayBottomSheet` with COUI MaterialBlur!
+ */
+@Composable
+private fun MinkoiAdaptiveModal(
+    show: Boolean,
+    isDesktop: Boolean,
+    stageBackdrop: Backdrop,
+    maxWidth: Dp,
+    onDismiss: () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    val colors = CouiTheme.colors
+    val blurStyle = CouiMaterialBlurDefaults.dialog(colors.isDark)
+
+    if (isDesktop) {
+        val dialogShape = remember { CouiSquircleShape(26.dp, CouiSquircleDefaults.Weight) }
+        AnimatedVisibility(
+            visible = show,
+            enter = fadeIn(tween(180)),
+            exit = fadeOut(tween(140)),
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = if (colors.isDark) 0.44f else 0.26f))
+                    .clickable(interactionSource = null, indication = null, onClick = onDismiss)
+                    .padding(horizontal = 24.dp, vertical = 28.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .animateEnterExit(
+                            enter = scaleIn(
+                                initialScale = 0.93f,
+                                animationSpec = spring(dampingRatio = 0.80f, stiffness = 360f),
+                            ) + fadeIn(tween(170)),
+                            exit = scaleOut(
+                                targetScale = 0.95f,
+                                animationSpec = tween(130),
+                            ) + fadeOut(tween(120)),
+                        )
+                        .widthIn(max = maxWidth)
+                        .fillMaxWidth()
+                        .couiRubberSheetStretch(maxPullPx = 30f)
+                        .couiMaterialBlur(
+                            backdrop = stageBackdrop,
+                            style = blurStyle,
+                            shape = dialogShape,
+                            cornerRadius = 26.dp,
+                        )
+                        .clickable(interactionSource = null, indication = null) {}
+                        .padding(horizontal = 22.dp, vertical = 18.dp),
+                ) {
+                    content()
+                }
+            }
+        }
+    } else {
+        val sheetShape = remember { CouiSquircleShape(28.dp, CouiSquircleDefaults.Weight) }
+        OverlayBottomSheet(
+            show = show,
+            title = null,
+            onDismissRequest = onDismiss,
+            sheetMaxWidth = maxWidth,
+            surface = {
+                Modifier.couiMaterialBlur(
+                    backdrop = stageBackdrop,
+                    style = blurStyle,
+                    shape = sheetShape,
+                    cornerRadius = 28.dp,
+                )
+            },
+        ) {
+            content()
+        }
+    }
+}
+
+/**
+ * Full MINKOI 5.5 Searchable Playlist & Per-Track Favorites Modal (`#playlist-menu`):
  * - Real-time search by title, artist, or persona name across all 34 tracks!
  * - Per-track Heart button (`♥`) matching original 5.5!
- * - Runs inside a clean Miuix `OverlayBottomSheet` with COUI MaterialBlur + COUI RK4 overscroll.
+ * - Centered Floating Desktop Glass Dialog on PC; native Miuix `OverlayBottomSheet` on Mobile!
  */
 @Composable
 fun MiuixSearchablePlaylistSheet(
     show: Boolean,
+    isDesktop: Boolean,
     stageBackdrop: Backdrop,
     tracks: List<MinkoiTrack>,
     activeTrackId: Int,
@@ -363,8 +460,6 @@ fun MiuixSearchablePlaylistSheet(
 ) {
     val colors = CouiTheme.colors
     val fonts = CouiTheme.fonts
-    val blurStyle = CouiMaterialBlurDefaults.dialog(colors.isDark)
-    val sheetShape = remember { CouiSquircleShape(28.dp, CouiSquircleDefaults.Weight) }
     var searchQuery by remember(show) { mutableStateOf("") }
 
     val visibleTracks = remember(tracks, searchQuery) {
@@ -380,24 +475,17 @@ fun MiuixSearchablePlaylistSheet(
         }
     }
 
-    OverlayBottomSheet(
+    MinkoiAdaptiveModal(
         show = show,
-        title = null,
-        onDismissRequest = onDismiss,
-        sheetMaxWidth = 600.dp,
-        surface = {
-            Modifier.couiMaterialBlur(
-                backdrop = stageBackdrop,
-                style = blurStyle,
-                shape = sheetShape,
-                cornerRadius = 28.dp,
-            )
-        },
+        isDesktop = isDesktop,
+        stageBackdrop = stageBackdrop,
+        maxWidth = if (isDesktop) 560.dp else 600.dp,
+        onDismiss = onDismiss,
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 6.dp, bottom = 18.dp),
+                .padding(top = if (isDesktop) 0.dp else 6.dp, bottom = if (isDesktop) 2.dp else 18.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(
@@ -480,6 +568,7 @@ fun MiuixSearchablePlaylistSheet(
                         modifier = Modifier
                             .size(22.dp)
                             .clip(CircleShape)
+                            .pointerHoverIcon(PointerIcon.Hand)
                             .clickable { searchQuery = "" },
                         contentAlignment = Alignment.Center,
                     ) {
@@ -528,6 +617,7 @@ fun MiuixSearchablePlaylistSheet(
                                     color = if (active) colors.primary.copy(alpha = 0.72f) else colors.divider,
                                     shape = rowShape,
                                 )
+                                .pointerHoverIcon(PointerIcon.Hand)
                                 .clickable {
                                     onSelectTrack(t)
                                     onDismiss()
@@ -548,6 +638,7 @@ fun MiuixSearchablePlaylistSheet(
                                         bitmap = bmp,
                                         contentDescription = owner.name,
                                         contentScale = ContentScale.Crop,
+                                        filterQuality = FilterQuality.High,
                                         modifier = Modifier.fillMaxSize(),
                                     )
                                 }
@@ -581,6 +672,7 @@ fun MiuixSearchablePlaylistSheet(
                                     .background(
                                         if (isFav) Color(0x26F43F5E) else Color.Transparent,
                                     )
+                                    .pointerHoverIcon(PointerIcon.Hand)
                                     .clickable { onToggleTrackFavorite(t.id) },
                                 contentAlignment = Alignment.Center,
                             ) {
@@ -599,12 +691,14 @@ fun MiuixSearchablePlaylistSheet(
 }
 
 /**
- * Exact MINKOI 5.5 `#viz-menu` ("Your soundstage") Miuix `OverlayBottomSheet`
+ * Exact MINKOI 5.5 `#viz-menu` ("Your soundstage") Modal:
+ * Centered floating Desktop Glass Dialog on PC, native Miuix `OverlayBottomSheet` on Mobile,
  * with the 4 SVG-style mini previews (`VizMiniPreviewIcon`) + checkmark + 2 pure AndroidLiquidGlass sliders!
  */
 @Composable
 fun MiuixVisualizerBottomSheet(
     show: Boolean,
+    isDesktop: Boolean,
     stageBackdrop: Backdrop,
     selectedStyleId: String,
     intensity: Float,
@@ -616,27 +710,18 @@ fun MiuixVisualizerBottomSheet(
 ) {
     val colors = CouiTheme.colors
     val fonts = CouiTheme.fonts
-    val blurStyle = CouiMaterialBlurDefaults.dialog(colors.isDark)
-    val sheetShape = remember { CouiSquircleShape(28.dp, CouiSquircleDefaults.Weight) }
 
-    OverlayBottomSheet(
+    MinkoiAdaptiveModal(
         show = show,
-        title = null,
-        onDismissRequest = onDismiss,
-        sheetMaxWidth = 540.dp,
-        surface = {
-            Modifier.couiMaterialBlur(
-                backdrop = stageBackdrop,
-                style = blurStyle,
-                shape = sheetShape,
-                cornerRadius = 28.dp,
-            )
-        },
+        isDesktop = isDesktop,
+        stageBackdrop = stageBackdrop,
+        maxWidth = 520.dp,
+        onDismiss = onDismiss,
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 6.dp, bottom = 20.dp),
+                .padding(top = if (isDesktop) 0.dp else 6.dp, bottom = if (isDesktop) 2.dp else 20.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Row(
@@ -788,6 +873,7 @@ fun MiuixVisualizerBottomSheet(
 @Composable
 fun MiuixTrilingualLyricsSheet(
     show: Boolean,
+    isDesktop: Boolean,
     stageBackdrop: Backdrop,
     track: MinkoiTrack,
     lyrics: List<LyricLine>,
@@ -805,8 +891,6 @@ fun MiuixTrilingualLyricsSheet(
 ) {
     val colors = CouiTheme.colors
     val fonts = CouiTheme.fonts
-    val blurStyle = CouiMaterialBlurDefaults.dialog(colors.isDark)
-    val sheetShape = remember { CouiSquircleShape(28.dp, CouiSquircleDefaults.Weight) }
     val effectiveMs = ((currentTimeSec + offsetSec) * 1000f).toLong()
     val activeLineIdx = remember(lyrics, effectiveMs) {
         lyrics.indexOfLast { effectiveMs >= it.startMs }
@@ -841,24 +925,17 @@ fun MiuixTrilingualLyricsSheet(
         }
     }
 
-    OverlayBottomSheet(
+    MinkoiAdaptiveModal(
         show = show,
-        title = null,
-        onDismissRequest = onDismiss,
-        sheetMaxWidth = 680.dp,
-        surface = {
-            Modifier.couiMaterialBlur(
-                backdrop = stageBackdrop,
-                style = blurStyle,
-                shape = sheetShape,
-                cornerRadius = 28.dp,
-            )
-        },
+        isDesktop = isDesktop,
+        stageBackdrop = stageBackdrop,
+        maxWidth = 660.dp,
+        onDismiss = onDismiss,
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 6.dp, bottom = 16.dp),
+                .padding(top = if (isDesktop) 0.dp else 6.dp, bottom = if (isDesktop) 2.dp else 16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             // 1. Top Badge Row (`LIVE LYRICS` · `LINE SYNC` · `Toàn bài / Focus` · Close X)
@@ -1214,6 +1291,7 @@ fun MiuixTrilingualLyricsSheet(
                                     color = if (isCurrent || isTapTarget) colors.primary.copy(alpha = 0.75f) else colors.divider,
                                     shape = lineShape,
                                 )
+                                .pointerHoverIcon(PointerIcon.Hand)
                                 .clickable {
                                     if (tapSyncActive) {
                                         val stampedMs = (currentTimeSec * 1000f).toLong().coerceAtLeast(0L)

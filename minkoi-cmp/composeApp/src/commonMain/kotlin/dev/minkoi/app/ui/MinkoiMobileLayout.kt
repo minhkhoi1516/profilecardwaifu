@@ -34,6 +34,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -505,7 +507,6 @@ private fun MobileAudioSuiteSection(
             backdrop = stageBackdrop,
             accentColor = colors.primary,
             isDark = state.isDark,
-            tabItemWidth = 132.dp,
         )
 
         // 3. Mobile Now Playing Bento Island (`80dp` grooved Vinyl + chibi, NO cramped mini EQ bars!)
@@ -571,6 +572,7 @@ private fun MobileAudioSuiteSection(
                             .clip(tagShape)
                             .background(colors.secondaryButton, tagShape)
                             .border(0.75.dp, colors.divider, tagShape)
+                            .pointerHoverIcon(PointerIcon.Hand)
                             .clickable(onClick = actions.onClickTrackCategoryTag)
                             .padding(horizontal = 8.dp, vertical = 3.dp),
                         horizontalArrangement = Arrangement.spacedBy(4.dp),

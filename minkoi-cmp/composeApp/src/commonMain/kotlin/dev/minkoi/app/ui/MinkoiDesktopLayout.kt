@@ -40,6 +40,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -651,7 +653,6 @@ private fun DesktopRightColumn(
             backdrop = stageBackdrop,
             accentColor = colors.primary,
             isDark = state.isDark,
-            tabItemWidth = 148.dp,
         )
 
         // 3. `.now-playing-stage` — Exact 5.5 Bento Island (Warm Alabaster / Obsidian + Top-Left Accent Wash + 88dp Grooved Vinyl + 12-bar Live EQ!)
@@ -721,6 +722,7 @@ private fun DesktopRightColumn(
                                 .clip(tagShape)
                                 .background(colors.secondaryButton, tagShape)
                                 .border(0.75.dp, colors.divider, tagShape)
+                                .pointerHoverIcon(PointerIcon.Hand)
                                 .clickable(onClick = actions.onClickTrackCategoryTag)
                                 .padding(horizontal = 10.dp, vertical = 3.5.dp),
                             horizontalArrangement = Arrangement.spacedBy(5.dp),

@@ -22,10 +22,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -158,6 +161,7 @@ fun CouiWaifuCollectionCard(
                         bitmap = avatar,
                         contentDescription = persona.name,
                         contentScale = ContentScale.Crop,
+                        filterQuality = FilterQuality.High,
                         modifier = Modifier.fillMaxSize(),
                     )
                 } else {
@@ -293,6 +297,7 @@ fun DismissibleIqooNotice(
             modifier = Modifier
                 .size(26.dp)
                 .clip(CircleShape)
+                .pointerHoverIcon(PointerIcon.Hand)
                 .clickable(onClick = onDismiss),
             contentAlignment = Alignment.Center,
         ) {

@@ -28,19 +28,30 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow as TextShadow
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.util.fastCoerceAtMost
+import androidx.compose.ui.util.lerp
 import com.kyant.backdrop.Backdrop
 import com.kyant.backdrop.drawBackdrop
 import com.kyant.backdrop.effects.blur
@@ -52,16 +63,22 @@ import com.kyant.shapes.Capsule
 import dev.minkoi.app.bridge.LyricLine
 import dev.minkoi.app.coui.CouiTheme
 import dev.minkoi.app.data.MinkoiTrack
+import dev.minkoi.app.liquid.InteractiveHighlight
 import dev.minkoi.app.liquid.LiquidButton
 import dev.minkoi.app.liquid.LiquidButtonStyle
 import top.yukonga.miuix.kmp.basic.Text
+import kotlin.math.abs
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.math.tanh
 
 /**
- * 100% Pure AndroidLiquidGlass Zen Mode Overlay — SEPARATED Desktop & Mobile geometry matching MINKOI 5.5!
- * - Desktop (`isDesktop = true`): Single-row wide Liquid Glass capsule dock (disc + title/artist + 5 buttons).
- * - Mobile (`isDesktop = false`): Two-row ergonomic Liquid Glass dock (`24dp` radius: title/artist centered on row 1,
- *   5 evenly spaced 42dp touch controls on row 2 — exact mirror of `css/style-responsive.css:121-153`!).
- * - Zen Ink Lyrics: luminance-adaptive crisp halo shadow readable over both bright & dark anime art!
+ * 100% Pure AndroidLiquidGlass Zen Mode Overlay — EXACT MINKOI 5.5 Rules:
+ * - Zen Lyrics (`ZenInkLine`): ZERO blur box, ZERO background rectangle — pure crisp outlined typography
+ *   directly floating over the anime wallpaper (`/* The dock owns glass; lyrics own only glyphs and their immediate edges. */`)!
+ * - Zen Mini Dock: 100% Pure AndroidLiquidGlass shell with interactive fluid `tanh` elasticity + refractive swell
+ *   directly on the dock bar itself (NOT rigid/stiff!). Separate Desktop 1-row vs Mobile 2-row geometry.
  */
 @Composable
 fun ZenModeLiquidOverlay(
@@ -103,6 +120,7 @@ fun ZenModeLiquidOverlay(
                 .align(Alignment.TopCenter)
                 .padding(top = 20.dp, start = 16.dp, end = 16.dp)
                 .widthIn(max = if (isDesktop) 520.dp else 320.dp)
+                .pointerHoverIcon(PointerIcon.Hand)
                 .drawBackdrop(
                     backdrop = stageBackdrop,
                     shape = { Capsule() },
@@ -132,90 +150,62 @@ fun ZenModeLiquidOverlay(
             )
         }
 
-        // 2. Bottom Stack: Zen Ink Floating Trilingual Lyrics + Desktop/Mobile Liquid Glass Mini Dock
+        // 2. Bottom Stack: PURE BORDERLESS ZEN INK LYRICS (NO BLUR BOX!) + Elastic AndroidLiquidGlass Zen Dock
         Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(horizontal = if (isDesktop) 20.dp else 12.dp, vertical = if (isDesktop) 26.dp else 18.dp)
                 .fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
-            // Zen Ink Floating Lyrics (crisp shadow readability over any anime wallpaper!)
             AnimatedVisibility(
                 visible = showZenLyrics && activeLyric != null,
-                enter = fadeIn(tween(260)),
-                exit = fadeOut(tween(180)),
+                enter = fadeIn(tween(300)),
+                exit = fadeOut(tween(220)),
             ) {
                 AnimatedContent(
                     targetState = activeLyric,
-                    transitionSpec = { fadeIn(tween(260)) togetherWith fadeOut(tween(180)) },
+                    transitionSpec = { fadeIn(tween(280)) togetherWith fadeOut(tween(200)) },
                     label = "zenLyricLine",
                 ) { line ->
                     if (line != null) {
-                        val inkShadow = TextShadow(
-                            color = Color.Black.copy(alpha = 0.78f),
-                            offset = Offset(0f, 2f),
-                            blurRadius = 10f,
-                        )
-                        val lyricShape = remember { RoundedCornerShape(22.dp) }
+                        // PURE ZEN INK: ZERO background, ZERO blur rectangle, ONLY crisp outlined glyphs!
                         Column(
                             modifier = Modifier
                                 .widthIn(max = if (isDesktop) 680.dp else 356.dp)
-                                .drawBackdrop(
-                                    backdrop = stageBackdrop,
-                                    shape = { lyricShape },
-                                    effects = {
-                                        vibrancy()
-                                        blur(10.dp.toPx())
-                                        lens(8.dp.toPx(), 12.dp.toPx())
-                                    },
-                                    highlight = { Highlight.Default.copy(alpha = 0.42f) },
-                                    onDrawSurface = {
-                                        drawRect(Color(0x6E0B0E16))
-                                    },
-                                )
-                                .padding(horizontal = if (isDesktop) 24.dp else 16.dp, vertical = 12.dp),
+                                .padding(horizontal = 10.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(3.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
                             if (line.jp.isNotBlank()) {
-                                Text(
+                                ZenInkText(
                                     text = line.jp,
-                                    style = TextStyle(
-                                        color = Color.White,
-                                        fontFamily = fonts.pickDisplay(line.jp),
-                                        fontSize = if (isDesktop) 17.sp else 15.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        textAlign = TextAlign.Center,
-                                        shadow = inkShadow,
-                                    ),
+                                    color = Color(0xFFFAFBFF),
+                                    fontFamily = fonts.pickDisplay(line.jp),
+                                    fontSize = if (isDesktop) 23.sp else 18.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    strokeDp = 3.2.dp,
                                 )
                             }
                             if (line.romaji.isNotBlank()) {
-                                Text(
+                                ZenInkText(
                                     text = line.romaji,
-                                    style = TextStyle(
-                                        color = colors.primary,
-                                        fontFamily = fonts.pickBody(line.romaji),
-                                        fontSize = if (isDesktop) 12.5.sp else 11.5.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        textAlign = TextAlign.Center,
-                                        shadow = inkShadow,
-                                    ),
+                                    color = Color(0xFFF2F4FA),
+                                    fontFamily = fonts.pickBody(line.romaji),
+                                    fontSize = if (isDesktop) 14.5.sp else 12.5.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    strokeDp = 2.4.dp,
                                 )
                             }
                             if (line.vi.isNotBlank()) {
-                                Text(
+                                ZenInkText(
                                     text = line.vi,
-                                    style = TextStyle(
-                                        color = Color(0xFFE5E7EB),
-                                        fontFamily = fonts.pickBody(line.vi),
-                                        fontSize = if (isDesktop) 13.5.sp else 12.sp,
-                                        fontWeight = FontWeight.Medium,
-                                        textAlign = TextAlign.Center,
-                                        shadow = inkShadow,
-                                    ),
+                                    color = Color(0xFFEEF1F8),
+                                    fontFamily = fonts.pickBody(line.vi),
+                                    fontSize = if (isDesktop) 14.sp else 12.5.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    strokeDp = 2.4.dp,
                                 )
                             }
                         }
@@ -223,7 +213,6 @@ fun ZenModeLiquidOverlay(
                 }
             }
 
-            // PURE ANDROID LIQUID GLASS `#zen-mini-dock` — DISTINCT DESKTOP vs MOBILE GEOMETRY
             if (isDesktop) {
                 DesktopZenLiquidDock(
                     stageBackdrop = stageBackdrop,
@@ -256,6 +245,56 @@ fun ZenModeLiquidOverlay(
     }
 }
 
+/**
+ * Exact Compose equivalent of MINKOI 5.5 `css/lyrics-trilingual.css:96-106`:
+ * `-webkit-text-stroke: 1.5px #11141b; paint-order: stroke fill; text-shadow: 0 1px 2px, 0 2px 4px`.
+ * ZERO blur box, ZERO card background — pure floating lyrics directly over the anime art!
+ */
+@Composable
+private fun ZenInkText(
+    text: String,
+    color: Color,
+    fontFamily: FontFamily?,
+    fontSize: TextUnit,
+    fontWeight: FontWeight,
+    strokeDp: Dp,
+) {
+    val density = LocalDensity.current
+    val strokePx = with(density) { strokeDp.toPx() }
+    val shadow = TextShadow(
+        color = Color(0xDE0C0F15),
+        offset = Offset(0f, 2f),
+        blurRadius = 6f,
+    )
+    Box(contentAlignment = Alignment.Center) {
+        // Outline stroke pass behind fill (`paint-order: stroke fill`)
+        Text(
+            text = text,
+            style = TextStyle(
+                color = Color(0xEA11141B),
+                fontFamily = fontFamily,
+                fontSize = fontSize,
+                fontWeight = fontWeight,
+                textAlign = TextAlign.Center,
+                drawStyle = Stroke(width = strokePx, join = StrokeJoin.Round),
+                shadow = shadow,
+            ),
+        )
+        // Crisp luminous foreground fill
+        Text(
+            text = text,
+            style = TextStyle(
+                color = color,
+                fontFamily = fontFamily,
+                fontSize = fontSize,
+                fontWeight = fontWeight,
+                textAlign = TextAlign.Center,
+                shadow = shadow,
+            ),
+        )
+    }
+}
+
 @Composable
 private fun DesktopZenLiquidDock(
     stageBackdrop: Backdrop,
@@ -272,11 +311,14 @@ private fun DesktopZenLiquidDock(
 ) {
     val colors = CouiTheme.colors
     val fonts = CouiTheme.fonts
+    val scope = rememberCoroutineScope()
+    val dockHighlight = remember(scope) { InteractiveHighlight(animationScope = scope) }
 
     Box(
         modifier = Modifier
             .widthIn(max = 580.dp)
             .fillMaxWidth()
+            .pointerHoverIcon(PointerIcon.Hand)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -286,20 +328,35 @@ private fun DesktopZenLiquidDock(
                 backdrop = stageBackdrop,
                 shape = { Capsule() },
                 effects = {
+                    val p = dockHighlight.pressProgress
                     vibrancy()
                     blur(10.dp.toPx())
                     lens(
-                        refractionHeight = 20.dp.toPx(),
-                        refractionAmount = 24.dp.toPx(),
+                        refractionHeight = 20.dp.toPx() + 5.dp.toPx() * p,
+                        refractionAmount = 24.dp.toPx() + 8.dp.toPx() * p,
                         chromaticAberration = true,
                     )
                 },
-                highlight = { Highlight.Default.copy(alpha = 0.85f) },
+                highlight = { Highlight.Default.copy(alpha = 0.85f + 0.15f * dockHighlight.pressProgress) },
                 shadow = { Shadow(radius = 22.dp, color = Color.Black.copy(alpha = 0.42f)) },
-                onDrawSurface = {
-                    drawRect(Color(0x6E121622))
+                layerBlock = {
+                    val width = size.width.coerceAtLeast(1f)
+                    val height = size.height.coerceAtLeast(1f)
+                    val p = dockHighlight.pressProgress
+                    val swell = lerp(1f, 1.032f, p)
+                    val maxOff = size.minDimension.coerceAtLeast(1f)
+                    val off = dockHighlight.offset
+                    translationX = maxOff * tanh(0.06f * off.x / maxOff)
+                    translationY = maxOff * tanh(0.06f * off.y / maxOff)
+                    val ang = atan2(off.y, off.x)
+                    val maxStretch = 4.dp.toPx() / height
+                    scaleX = swell + maxStretch * abs(cos(ang) * off.x / size.maxDimension.coerceAtLeast(1f)) * (width / height).fastCoerceAtMost(1f)
+                    scaleY = swell + maxStretch * abs(sin(ang) * off.y / size.maxDimension.coerceAtLeast(1f)) * (height / width).fastCoerceAtMost(1f)
                 },
+                onDrawSurface = { drawRect(Color(0x64121622)) },
             )
+            .then(dockHighlight.modifier)
+            .then(dockHighlight.gestureModifier)
             .clip(Capsule()),
     ) {
         Row(
@@ -388,6 +445,8 @@ private fun MobileZenLiquidDock(
     val colors = CouiTheme.colors
     val fonts = CouiTheme.fonts
     val dockShape = remember { RoundedCornerShape(24.dp) }
+    val scope = rememberCoroutineScope()
+    val dockHighlight = remember(scope) { InteractiveHighlight(animationScope = scope) }
 
     Box(
         modifier = Modifier
@@ -402,20 +461,31 @@ private fun MobileZenLiquidDock(
                 backdrop = stageBackdrop,
                 shape = { dockShape },
                 effects = {
+                    val p = dockHighlight.pressProgress
                     vibrancy()
                     blur(10.dp.toPx())
                     lens(
-                        refractionHeight = 16.dp.toPx(),
-                        refractionAmount = 20.dp.toPx(),
+                        refractionHeight = 16.dp.toPx() + 5.dp.toPx() * p,
+                        refractionAmount = 20.dp.toPx() + 8.dp.toPx() * p,
                         chromaticAberration = true,
                     )
                 },
-                highlight = { Highlight.Default.copy(alpha = 0.82f) },
+                highlight = { Highlight.Default.copy(alpha = 0.82f + 0.16f * dockHighlight.pressProgress) },
                 shadow = { Shadow(radius = 20.dp, color = Color.Black.copy(alpha = 0.44f)) },
-                onDrawSurface = {
-                    drawRect(Color(0x78121622))
+                layerBlock = {
+                    val p = dockHighlight.pressProgress
+                    val swell = lerp(1f, 1.032f, p)
+                    val maxOff = size.minDimension.coerceAtLeast(1f)
+                    val off = dockHighlight.offset
+                    translationX = maxOff * tanh(0.06f * off.x / maxOff)
+                    translationY = maxOff * tanh(0.06f * off.y / maxOff)
+                    scaleX = swell
+                    scaleY = swell
                 },
+                onDrawSurface = { drawRect(Color(0x6E121622)) },
             )
+            .then(dockHighlight.modifier)
+            .then(dockHighlight.gestureModifier)
             .clip(dockShape),
     ) {
         Column(
@@ -488,9 +558,9 @@ private fun ZenDockControls(
     stageBackdrop: Backdrop,
     isPlaying: Boolean,
     showZenLyrics: Boolean,
-    btnSize: androidx.compose.ui.unit.Dp,
-    playSize: androidx.compose.ui.unit.Dp,
-    iconSize: androidx.compose.ui.unit.Dp,
+    btnSize: Dp,
+    playSize: Dp,
+    iconSize: Dp,
     onPrev: () -> Unit,
     onTogglePlay: () -> Unit,
     onNext: () -> Unit,

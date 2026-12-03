@@ -10,7 +10,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,6 +25,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -36,6 +36,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -63,10 +64,10 @@ import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.exp
-import kotlin.math.floor
 import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.roundToInt
+import kotlin.math.sign
 import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlin.math.tanh
@@ -129,7 +130,7 @@ private fun spawnParticle(mode: String, w: Float, h: Float, randomY: Boolean): A
             flipSpeed = 0f,
             baseAlpha = depth * 0.55f + 0.25f,
             alpha = depth * 0.55f + 0.25f,
-            isVariant = Random.nextFloat() > 0.65f, // crystal snowflake
+            isVariant = Random.nextFloat() > 0.65f,
         )
         "stardust" -> AmbientParticle(
             x = sx,
@@ -163,7 +164,7 @@ private fun spawnParticle(mode: String, w: Float, h: Float, randomY: Boolean): A
             alpha = depth * 0.50f + 0.30f,
             isVariant = false,
         )
-        else -> AmbientParticle( // twilight (Shinobu / Hinako)
+        else -> AmbientParticle(
             x = sx,
             y = if (randomY) Random.nextFloat() * h else h + 10f,
             size = depth * 1.6f + 0.65f,
@@ -205,6 +206,7 @@ fun AdaptiveParticlesLayer(
     var frameTick by remember { mutableLongStateOf(0L) }
     var stageW by remember { mutableFloatStateOf(1440f) }
     var stageH by remember { mutableFloatStateOf(900f) }
+    val latestIsZenMode by rememberUpdatedState(isZenMode)
 
     LaunchedEffect(particleTheme, count) {
         var lastNanos = 0L
@@ -213,7 +215,7 @@ fun AdaptiveParticlesLayer(
                 if (lastNanos != 0L) {
                     val dtMs = ((now - lastNanos) / 1_000_000f).coerceIn(0f, 64f)
                     val step = dtMs * 0.06f
-                    val targetZen = if (isZenMode) 1f else 0f
+                    val targetZen = if (latestIsZenMode) 1f else 0f
                     zenEmphasis += (targetZen - zenEmphasis) * (1f - exp(-dtMs / 260f))
                     val w = stageW.coerceAtLeast(320f)
                     val h = stageH.coerceAtLeast(320f)
@@ -266,7 +268,7 @@ fun AdaptiveParticlesLayer(
 
     val petalPath = remember { Path() }
     Canvas(modifier = modifier.fillMaxSize()) {
-        val _tick = frameTick // read frame state to trigger redraw
+        val _tick = frameTick
         stageW = size.width
         stageH = size.height
         val alphaBoost = if (isDark) 1f else 0.78f
@@ -313,26 +315,11 @@ fun AdaptiveParticlesLayer(
                 }
                 "ocean" -> {
                     val r = p.size * (1f + zenEmphasis * 0.45f) * density
-                    drawCircle(
-                        color = Color(0xFF22D3EE).copy(alpha = a * 0.22f),
-                        radius = r,
-                        center = Offset(px, py),
-                    )
-                    drawCircle(
-                        color = accentColor.copy(alpha = a * 0.85f),
-                        radius = r,
-                        center = Offset(px, py),
-                        style = Stroke(width = 0.9.dp.toPx()),
-                    )
-                    // Specular bubble highlight dot
-                    drawCircle(
-                        color = Color.White.copy(alpha = a * 0.7f),
-                        radius = (r * 0.25f).coerceAtLeast(1f),
-                        center = Offset(px - r * 0.32f, py - r * 0.32f),
-                    )
+                    drawCircle(color = Color(0xFF22D3EE).copy(alpha = a * 0.22f), radius = r, center = Offset(px, py))
+                    drawCircle(color = accentColor.copy(alpha = a * 0.85f), radius = r, center = Offset(px, py), style = Stroke(width = 0.9.dp.toPx()))
+                    drawCircle(color = Color.White.copy(alpha = a * 0.7f), radius = (r * 0.25f).coerceAtLeast(1f), center = Offset(px - r * 0.32f, py - r * 0.32f))
                 }
                 else -> {
-                    // stardust (Mahiru gold) / twilight (Shinobu/Hinako lavender)
                     val col = if (particleTheme == "stardust") Color(0xFFFBBF24) else accentColor
                     val r = p.size * (1f + zenEmphasis * 0.85f) * density
                     val glowR = (r * 3.8f).coerceAtLeast(2f)
@@ -353,25 +340,59 @@ fun AdaptiveParticlesLayer(
 }
 
 // ============================================================================
-// 2. EXACT MINKOI 5.5 AVATAR PRESENTATION STAGE + 4-MODE SOUNDSTAGE VISUALIZER
-//    Mirrors `css/style-left.css` + `js/visualizer.js` (`crown`, `halo`, `manga`, `kinetic`)
+// 2. EXACT MINKOI 5.5 SOUNDSTAGE VISUALIZER (`js/visualizer.js` + `js/audio-reactivity.js`)
+//    - Analytic damped harmonic oscillator (`springVector`) — 100% stable at 60/90/120Hz!
+//    - Smooth fade-out when paused (NO static uniform gear ring!) & explosive organic sweep when playing!
+//    - `FilterQuality.High` mipmap + cubic filtering on chibi portrait (ZERO jagged edges!)
 // ============================================================================
+
+private fun analyticSpringStep(
+    pos: FloatArray,
+    vel: FloatArray,
+    tgt: FloatArray,
+    dt: Float,
+    omega: Float,
+    damping: Float,
+) {
+    val z = damping.coerceIn(0.55f, 0.98f)
+    val w = omega * sqrt(1f - z * z)
+    val e = exp(-z * omega * dt)
+    val c = cos(w * dt)
+    val s = sin(w * dt) / w.coerceAtLeast(0.001f)
+    for (i in pos.indices) {
+        val x = pos[i] - tgt[i]
+        val v = vel[i]
+        pos[i] = tgt[i] + e * (x * c + (v + z * omega * x) * s)
+        vel[i] = e * (v * c - (z * omega * v + omega * omega * x) * s)
+        if (abs(pos[i] - tgt[i]) < 0.0001f && abs(vel[i]) < 0.001f) {
+            pos[i] = tgt[i]
+            vel[i] = 0f
+        }
+    }
+}
 
 private class VisualizerPhysicsState {
     val positions = FloatArray(48)
     val velocities = FloatArray(48)
+    val targets = FloatArray(48)
     val crownPos = FloatArray(44)
     val crownVel = FloatArray(44)
+    val crownTgt = FloatArray(44)
     val mangaPos = FloatArray(16)
     val mangaVel = FloatArray(16)
+    val mangaTgt = FloatArray(16)
+    val macro = FloatArray(3)
+    val macroVel = FloatArray(3)
+    val macroTgt = FloatArray(3)
     val peaks = FloatArray(48)
     val peakHold = FloatArray(48)
     var orbitPhase = 0f
     var orbitVelocity = 0.16f
     var gradientClock = 0f
-    var smoothBass = 0f
-    var smoothEnergy = 0f
-    var idlePhase = 0f
+    var sceneOpacity = 0f
+    var damping = 0.85f
+    var waveGain = 1f
+    var idleClock = 0f
 
     fun step(
         dt: Float,
@@ -381,29 +402,80 @@ private class VisualizerPhysicsState {
         wave64: FloatArray,
         reactivity: Float,
     ) {
-        idlePhase += dt
-        val live = isPlaying && stats.active && stats.energy > 0.005f
-        val energy = if (live) stats.energy else if (isPlaying) 0.42f else 0.14f
-        val bass = if (live) stats.bass else if (isPlaying) 0.35f + 0.18f * sin(idlePhase * 3.8f) else 0.10f
-        smoothBass += (bass - smoothBass) * (1f - exp(-dt / 0.12f))
-        smoothEnergy += (energy - smoothEnergy) * (1f - exp(-dt / 0.14f))
+        idleClock += dt
+        val live = isPlaying && stats.active && stats.energy > 0.002f
+        val energy = if (live) stats.energy else if (isPlaying) 0.48f else 0f
+        val bass = if (live) stats.bass else if (isPlaying) 0.42f + 0.20f * sin(idleClock * 4.2f) else 0f
+        val mid = if (live) stats.mid else if (isPlaying) 0.36f else 0f
+        val treble = if (live) stats.treble else if (isPlaying) 0.32f else 0f
 
-        val omega = 16f + energy * 7f
-        val zeta = (0.90f - energy * 0.16f).coerceIn(0.65f, 0.94f)
+        damping += ((0.94f - energy * 0.18f) - damping) * (1f - exp(-dt / 0.30f))
+        val targetOpacity = if (isPlaying) 1f else 0f
+        val fadeTau = if (isPlaying) 0.10f else 0.25f
+        sceneOpacity += (targetOpacity - sceneOpacity) * (1f - exp(-dt / fadeTau))
 
-        // Update 48 frequency springs
+        // 1. Update 48 logarithmic spectrum springs
         for (i in 0 until 48) {
-            val target = if (live) {
-                (bands48[i] * reactivity).coerceIn(0f, 1.15f)
-            } else if (isPlaying) {
-                (0.24f + 0.32f * (0.5f + 0.5f * sin(idlePhase * 3.4f + i * 0.35f))) * reactivity
-            } else {
-                0.10f + 0.06f * (0.5f + 0.5f * sin(idlePhase * 1.4f + i * 0.28f))
+            targets[i] = when {
+                live -> (bands48[i] * reactivity).coerceIn(0f, 1.15f)
+                isPlaying -> (0.28f + 0.46f * (0.5f + 0.5f * sin(idleClock * 3.8f + i * 0.32f)) * (0.6f + 0.4f * cos(idleClock * 2.1f - i * 0.19f))) * reactivity
+                else -> 0f
             }
-            val kickImpulse = if (live && stats.onset > 0f) stats.onset * (0.4f + (1f - i / 47f) * stats.kick) * reactivity * 4f else 0f
-            val acc = omega * omega * (target - positions[i]) - 2f * zeta * omega * velocities[i]
-            velocities[i] = (velocities[i] + (acc + kickImpulse) * dt).coerceIn(-12f, 12f)
-            positions[i] = (positions[i] + velocities[i] * dt).coerceIn(0f, 1.25f)
+            if (live && stats.onset > 0f) {
+                velocities[i] += stats.onset * (0.45f + (1f - i / 47f) * stats.kick) * reactivity * 2.2f
+            }
+        }
+        analyticSpringStep(positions, velocities, targets, dt, 17f + energy * 7f, damping)
+
+        // 2. Update 44 Aurora Crown springs (shoulders carry bass; high arch carries expressive mid/presence!)
+        for (i in 0 until 44) {
+            val dist = abs(i - 21.5f) / 21.5f
+            val bandIdx = (((1f - dist) * 29f).roundToInt() + 5).coerceIn(0, 47)
+            val dx = cos((0.91f + (i / 43f) * 1.18f) * PI.toFloat())
+            crownTgt[i] = targets[bandIdx].coerceIn(0f, 1.15f)
+            if (live && stats.onset > 0f) {
+                crownVel[i] += stats.onset * (0.55f + abs(dx) * stats.kick) * reactivity * 2.4f
+            }
+        }
+        analyticSpringStep(crownPos, crownVel, crownTgt, dt, 15f + energy * 7f, (damping - 0.06f).coerceIn(0.55f, 0.96f))
+
+        // 3. Update 16 Manga Soundwave springs
+        var wavePower = 0f
+        for (i in 0 until 16) {
+            val j = ((i / 15f) * 63f).roundToInt().coerceIn(0, 63)
+            val filtered = if (live) {
+                val prevW = wave64[(j - 1).coerceAtLeast(0)]
+                val nextW = wave64[(j + 1).coerceAtMost(63)]
+                wave64[j] * 0.5f + (prevW + nextW) * 0.25f
+            } else if (isPlaying) {
+                0.42f * sin(idleClock * 5.2f + i * 0.65f)
+            } else 0f
+            mangaTgt[i] = filtered
+            wavePower += filtered * filtered
+        }
+        val wantedGain = if (isPlaying) min(3.4f, 0.30f / sqrt(wavePower / 16f).coerceAtLeast(0.08f)) else 1f
+        waveGain += (wantedGain - waveGain) * (1f - exp(-dt / 0.20f))
+        for (i in 0 until 16) {
+            mangaTgt[i] = (mangaTgt[i] * waveGain).coerceIn(-0.95f, 0.95f)
+            if (live && stats.onset > 0f) {
+                mangaVel[i] += stats.onset * sign(mangaTgt[i]) * 1.6f * reactivity
+            }
+        }
+        analyticSpringStep(mangaPos, mangaVel, mangaTgt, dt, 22f + mid * 10f, 0.84f)
+
+        // 4. Macro bass/kick/envelope springs
+        macroTgt[0] = (bass * 0.65f + energy * 0.35f).coerceIn(0f, 1.15f)
+        macroTgt[1] = 0f
+        macroTgt[2] = energy.coerceIn(0f, 1.15f)
+        if (live && stats.onset > 0f) {
+            macroVel[1] += (stats.onset * 1.2f + stats.kick * 2.6f) * reactivity
+            orbitVelocity = min(0.68f, orbitVelocity + (stats.onset * 0.14f + stats.kick * 0.24f) * reactivity)
+        }
+        analyticSpringStep(macro, macroVel, macroTgt, dt, 13f, 0.78f)
+
+        // 5. Peak hold markers
+        for (i in 0 until 48) {
+            positions[i] = positions[i].coerceIn(0f, 1.25f)
             if (positions[i] >= peaks[i]) {
                 peaks[i] = positions[i]
                 peakHold[i] = 0.09f
@@ -413,42 +485,13 @@ private class VisualizerPhysicsState {
                 peaks[i] = (peaks[i] - dt * 0.75f).coerceAtLeast(positions[i])
             }
         }
+        for (i in 0 until 44) crownPos[i] = crownPos[i].coerceIn(0f, 1.25f)
 
-        // Update 44 Aurora Crown springs
-        for (i in 0 until 44) {
-            val dist = abs(i - 21.5f) / 21.5f
-            val bandIdx = (((1f - dist) * 29f).roundToInt() + 5).coerceIn(0, 47)
-            val target = positions[bandIdx]
-            val acc = (omega - 1.5f) * (omega - 1.5f) * (target - crownPos[i]) - 2f * (zeta - 0.05f) * (omega - 1.5f) * crownVel[i]
-            crownVel[i] = (crownVel[i] + acc * dt).coerceIn(-12f, 12f)
-            crownPos[i] = (crownPos[i] + crownVel[i] * dt).coerceIn(0f, 1.25f)
-        }
-
-        // Update 16 Manga Soundwave springs
-        for (i in 0 until 16) {
-            val j = ((i / 15f) * 63f).roundToInt().coerceIn(0, 63)
-            val target = if (live) {
-                (wave64[j] * 2.2f * reactivity).coerceIn(-0.95f, 0.95f)
-            } else if (isPlaying) {
-                0.55f * sin(idlePhase * 5.0f + i * 0.65f)
-            } else {
-                0.18f * sin(idlePhase * 1.9f + i * 0.55f)
-            }
-            val mw = 22f + energy * 10f
-            val acc = mw * mw * (target - mangaPos[i]) - 2f * 0.84f * mw * mangaVel[i]
-            mangaVel[i] = (mangaVel[i] + acc * dt).coerceIn(-18f, 18f)
-            mangaPos[i] = (mangaPos[i] + mangaVel[i] * dt).coerceIn(-1f, 1f)
-        }
-
-        // Orbit momentum & traveling gradient clock
-        val eqVel = if (isPlaying) (0.22f + energy * 0.35f) else 0.14f
-        if (live && stats.onset > 0f) {
-            orbitVelocity = min(0.72f, orbitVelocity + (stats.onset * 0.14f + stats.kick * 0.24f) * reactivity)
-        }
+        val eqVel = if (isPlaying) energy * 0.26f + 0.06f else 0f
         val drag = exp(-1.6f * dt)
-        orbitPhase = (orbitPhase + orbitVelocity * dt) % (2f * PI.toFloat())
-        orbitVelocity = (eqVel + (orbitVelocity - eqVel) * drag).coerceIn(0.08f, 0.72f)
-        gradientClock += dt * (0.10f + energy * 0.42f) + (if (live) stats.onset * 0.18f else 0f)
+        orbitPhase = (orbitPhase + eqVel * dt + (orbitVelocity - eqVel) * (1f - drag) / 1.6f) % (2f * PI.toFloat())
+        orbitVelocity = (eqVel + (orbitVelocity - eqVel) * drag).coerceIn(0f, 0.68f)
+        gradientClock += dt * (0.10f + energy * 0.42f) + (if (live) stats.onset * 0.20f else 0f)
     }
 }
 
@@ -472,6 +515,9 @@ fun Minkoi55AvatarStage(
     val fonts = CouiTheme.fonts
     val physics = remember { VisualizerPhysicsState() }
     var frameTick by remember { mutableLongStateOf(0L) }
+    val latestIsPlaying by rememberUpdatedState(isPlaying)
+    val latestAudioStats by rememberUpdatedState(audioStats)
+    val latestVizReactivity by rememberUpdatedState(vizReactivity)
 
     LaunchedEffect(Unit) {
         var lastNanos = 0L
@@ -479,7 +525,7 @@ fun Minkoi55AvatarStage(
             withFrameNanos { now ->
                 if (lastNanos != 0L) {
                     val dt = ((now - lastNanos) / 1_000_000_000f).coerceIn(0.004f, 0.05f)
-                    physics.step(dt, isPlaying, audioStats, bands48, wave64, vizReactivity)
+                    physics.step(dt, latestIsPlaying, latestAudioStats, bands48, wave64, latestVizReactivity)
                     frameTick = now
                 }
                 lastNanos = now
@@ -517,7 +563,6 @@ fun Minkoi55AvatarStage(
         MINKOI_VIZ_STYLES.firstOrNull { it.id == vizStyleId }?.name?.uppercase() ?: "AURORA CROWN"
     }
 
-    // Persona-specific optical chibi heights matching `css/style-left.css:235-261`
     val (chibiHeight, chibiOffsetY) = remember(persona.key) {
         when (persona.key) {
             "sakuramiku" -> 166.dp to (-2).dp
@@ -527,7 +572,7 @@ fun Minkoi55AvatarStage(
         }
     }
 
-    val stageSize = if (isDesktop) 268.dp else 252.dp
+    val stageSize = if (isDesktop) 280.dp else 260.dp
 
     Box(
         modifier = modifier
@@ -535,11 +580,10 @@ fun Minkoi55AvatarStage(
             .height(stageSize),
         contentAlignment = Alignment.Center,
     ) {
-        // LAYER 1–4: Spotlight Bloom + 3 Pulsing Ripple Rings + Obsidian/Alabaster Pedestal Disc + Dual Rotating Halos + 4-Mode Soundstage Visualizer
         Canvas(modifier = Modifier.fillMaxSize()) {
             val _t = frameTick
             val cx = size.width / 2f
-            val cy = size.height * 0.44f
+            val cy = size.height * 0.45f
             val discR = 58.dp.toPx()
 
             // A. Soft radial studio spotlight bloom (`v5-aether.css:251`)
@@ -556,13 +600,13 @@ fun Minkoi55AvatarStage(
                 center = Offset(cx, cy),
             )
 
-            // B. 3 Pulsing Ethereal `.ripple-ground` Waves (staggered 0 / 0.33 / 0.66)
+            // B. 3 Pulsing Ethereal `.ripple-ground` Waves
             val rippleColors = arrayOf(colors.primary, colors.primarySecondary, Color(0xFF818CF8))
-            val rippleAlphaMul = if (isPlaying) 0.72f else 0.28f
+            val rippleAlphaMul = if (isPlaying) 0.78f else 0.34f
             for (rIdx in 0..2) {
                 val p = (ripplePhase + rIdx / 3f) % 1f
                 val eased = 1f - (1f - p).pow(3)
-                val rad = discR * (0.94f + eased * 0.44f)
+                val rad = discR * (0.94f + eased * 0.46f)
                 val a = (1f - p) * rippleAlphaMul
                 if (a > 0.01f) {
                     drawCircle(
@@ -575,8 +619,10 @@ fun Minkoi55AvatarStage(
             }
 
             // C. Audio-Reactive Accent Halo Aura behind Pedestal Disc
-            val auraRadius = discR * (1.38f + physics.smoothBass * 0.32f)
-            val auraAlpha = (0.18f + physics.smoothEnergy * 0.36f).coerceIn(0.14f, 0.56f)
+            val bassPulse = physics.macro[0].coerceIn(0f, 1.2f)
+            val envEnergy = physics.macro[2].coerceIn(0f, 1.2f)
+            val auraRadius = discR * (1.38f + bassPulse * 0.38f)
+            val auraAlpha = (0.18f + envEnergy * 0.42f).coerceIn(0.14f, 0.62f)
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(colors.primary.copy(alpha = auraAlpha), Color.Transparent),
@@ -587,9 +633,8 @@ fun Minkoi55AvatarStage(
                 center = Offset(cx, cy),
             )
 
-            // D. Pedestal Disc (`avatar-backdrop-disc`: Obsidian Glass in Dark, Alabaster Ceramic in Light)
-            val pedestalScale = 1f + physics.smoothBass * 0.035f
-            val pRad = discR * pedestalScale
+            // D. Pedestal Disc (Obsidian Glass in Dark, Alabaster Ceramic in Light)
+            val pRad = discR * (1f + bassPulse * 0.045f)
             val discBrush = if (colors.isDark) {
                 Brush.radialGradient(
                     colorStops = arrayOf(
@@ -612,7 +657,6 @@ fun Minkoi55AvatarStage(
                 )
             }
             drawCircle(brush = discBrush, radius = pRad, center = Offset(cx, cy))
-            // Glowing Dynamic Accent Halo Rim (`avatar-backdrop-disc::before`)
             drawCircle(
                 color = colors.primary.copy(alpha = if (colors.isDark) 0.85f else 0.72f),
                 radius = pRad + 1.5.dp.toPx(),
@@ -623,7 +667,7 @@ fun Minkoi55AvatarStage(
             // E. Dual Counter-Rotating Celestial Halos (`122dp` & `134dp`)
             rotate(haloRotCw, pivot = Offset(cx, cy)) {
                 drawArc(
-                    color = colors.primary.copy(alpha = 0.36f),
+                    color = colors.primary.copy(alpha = 0.38f),
                     startAngle = 0f,
                     sweepAngle = 290f,
                     useCenter = false,
@@ -634,7 +678,7 @@ fun Minkoi55AvatarStage(
             }
             rotate(haloRotCcw, pivot = Offset(cx, cy)) {
                 drawArc(
-                    color = colors.primarySecondary.copy(alpha = 0.44f),
+                    color = colors.primarySecondary.copy(alpha = 0.46f),
                     startAngle = 35f,
                     sweepAngle = 260f,
                     useCenter = false,
@@ -644,10 +688,12 @@ fun Minkoi55AvatarStage(
                 )
             }
 
-            // F. 4-MODE SOUNDSTAGE VISUALIZER (`js/visualizer.js`)
+            // F. EXPRESSIVE 4-MODE SOUNDSTAGE VISUALIZER (`js/visualizer.js`)
+            // When paused, draw ONLY delicate resting crown/orbit guide geometry (ZERO stiff static cog ring!);
+            // when playing, `sceneOpacity` glides to 1.0 and bars dance dramatically up to 46dp reach!
             val primaryViz = if (colors.isDark) colors.primary else lerp(colors.primary, Color(0xFF0B1020), 0.30f)
             val secondaryViz = if (colors.isDark) colors.primarySecondary else lerp(colors.primarySecondary, Color(0xFF0B1020), 0.30f)
-            val highlightViz = lerp(primaryViz, Color.White, if (colors.isDark) 0.45f else 0.30f)
+            val highlightViz = lerp(primaryViz, Color.White, if (colors.isDark) 0.48f else 0.30f)
             val midStop = (0.5f + sin(physics.gradientClock * 2f * PI.toFloat()) * 0.24f).coerceIn(0.2f, 0.8f)
             val vizBrush = Brush.linearGradient(
                 colorStops = arrayOf(
@@ -657,229 +703,246 @@ fun Minkoi55AvatarStage(
                     (midStop + 0.18f).coerceIn(0.28f, 0.95f) to secondaryViz,
                     1.0f to highlightViz,
                 ),
-                start = Offset(cx - 115.dp.toPx(), 0f),
-                end = Offset(cx + 115.dp.toPx(), size.height * 0.88f),
+                start = Offset(cx - 125.dp.toPx(), 0f),
+                end = Offset(cx + 125.dp.toPx(), size.height * 0.90f),
             )
-            val baseR = 68.dp.toPx()
-            val extPx = (if (isDesktop) 36.dp else 30.dp).toPx() * vizIntensity
-            val vizAlpha = if (isPlaying) 0.94f else 0.56f
+            val baseR = 70.dp.toPx()
+            val extPx = (if (isDesktop) 46.dp else 38.dp).toPx() * vizIntensity
+            val alpha = physics.sceneOpacity.coerceIn(0f, 1f)
+            val guideAlpha = (0.24f + alpha * 0.18f + envEnergy * 0.12f).coerceIn(0.20f, 0.56f)
 
             when (vizStyleId) {
                 "crown" -> {
-                    // Exact 3-segment Aurora Crown arch: [[0.91, 1.22, 14], [1.30, 1.70, 16], [1.78, 2.09, 14]]
                     val segs = arrayOf(
                         floatArrayOf(0.91f, 1.22f, 14f),
                         floatArrayOf(1.30f, 1.70f, 16f),
                         floatArrayOf(1.78f, 2.09f, 14f),
                     )
-                    // Thin crown guide arcs
+                    // Delicate 3-segment crown guide arcs (always subtly present, luminous when playing)
                     segs.forEach { seg ->
                         val startDeg = seg[0] * 180f
                         val sweepDeg = (seg[1] - seg[0]) * 180f
                         val gr = baseR - 2.dp.toPx()
                         drawArc(
-                            color = highlightViz.copy(alpha = vizAlpha * (0.28f + physics.smoothEnergy * 0.12f)),
+                            color = highlightViz.copy(alpha = guideAlpha),
                             startAngle = startDeg,
                             sweepAngle = sweepDeg,
                             useCenter = false,
                             topLeft = Offset(cx - gr, cy - gr),
                             size = Size(gr * 2f, gr * 2f),
-                            style = Stroke(width = 1.1.dp.toPx(), cap = StrokeCap.Round),
+                            style = Stroke(width = 1.2.dp.toPx(), cap = StrokeCap.Round),
                         )
                     }
-                    val opening = (physics.smoothBass * 5.dp.toPx()).coerceIn(0f, 8.dp.toPx())
-                    var barIdx = 0
-                    segs.forEach { seg ->
-                        val n = seg[2].toInt()
-                        for (i in 0 until n) {
-                            val ang = (seg[0] + (seg[1] - seg[0]) * (i + 0.5f) / n) * PI.toFloat()
-                            val dx = cos(ang)
-                            val dy = sin(ang)
-                            val v = physics.crownPos[barIdx.coerceIn(0, 43)]
-                            val r = baseR + opening * (0.55f + abs(dx) * 0.45f)
-                            val len = (3.dp.toPx() + v * extPx).coerceAtMost(size.minDimension * 0.46f - r).coerceAtLeast(2.5.dp.toPx())
-                            val p0 = Offset(cx + dx * r, cy + dy * r)
-                            val p1 = Offset(cx + dx * (r + len), cy + dy * (r + len))
-                            // Translucent glow pass
-                            drawLine(
-                                color = highlightViz.copy(alpha = vizAlpha * (0.10f + physics.smoothEnergy * 0.12f)),
-                                start = p0,
-                                end = p1,
-                                strokeWidth = 6.5.dp.toPx(),
-                                cap = StrokeCap.Round,
-                            )
-                            // Sharp gradient bar
-                            drawLine(
-                                brush = vizBrush,
-                                start = p0,
-                                end = p1,
-                                strokeWidth = 2.4.dp.toPx(),
-                                cap = StrokeCap.Round,
-                                alpha = (vizAlpha * (0.64f + v * 0.36f)).coerceIn(0f, 1f),
-                            )
-                            barIdx++
+                    if (alpha > 0.02f) {
+                        val opening = (physics.macro[0] * 5.dp.toPx() + physics.macro[1] * 3.dp.toPx()).coerceIn(0f, 9.dp.toPx())
+                        var barIdx = 0
+                        segs.forEach { seg ->
+                            val n = seg[2].toInt()
+                            for (i in 0 until n) {
+                                val ang = (seg[0] + (seg[1] - seg[0]) * (i + 0.5f) / n) * PI.toFloat()
+                                val dx = cos(ang)
+                                val dy = sin(ang)
+                                val tip = abs((i + 0.5f) / n - 0.5f) * 2f
+                                val v = (physics.crownPos[barIdx.coerceIn(0, 43)] * 0.88f + audioStats.mid * 0.18f + audioStats.treble * tip * 0.12f)
+                                    .coerceAtLeast(0f)
+                                val r = baseR + opening * (0.55f + abs(dx) * 0.45f)
+                                val maxRoom = (size.minDimension * 0.485f - r).coerceAtLeast(2.dp.toPx())
+                                val len = (2.6.dp.toPx() + v * extPx + physics.macro[1] * 5.dp.toPx()).coerceIn(2.4.dp.toPx(), maxRoom)
+                                val p0 = Offset(cx + dx * r, cy + dy * r)
+                                val p1 = Offset(cx + dx * (r + len), cy + dy * (r + len))
+                                drawLine(
+                                    color = highlightViz.copy(alpha = alpha * (0.12f + envEnergy * 0.16f)),
+                                    start = p0,
+                                    end = p1,
+                                    strokeWidth = 7.dp.toPx(),
+                                    cap = StrokeCap.Round,
+                                )
+                                drawLine(
+                                    brush = vizBrush,
+                                    start = p0,
+                                    end = p1,
+                                    strokeWidth = 2.6.dp.toPx(),
+                                    cap = StrokeCap.Round,
+                                    alpha = (alpha * (0.66f + v * 0.34f)).coerceIn(0f, 1f),
+                                )
+                                barIdx++
+                            }
                         }
                     }
                 }
 
                 "halo" -> {
-                    val r = baseR + (physics.smoothBass * 3.5.dp.toPx()).coerceIn(0f, 6.dp.toPx())
+                    val r = baseR + (physics.macro[0] * 4.dp.toPx() + physics.macro[1] * 2.dp.toPx()).coerceIn(0f, 7.dp.toPx())
                     drawCircle(
-                        color = highlightViz.copy(alpha = vizAlpha * 0.38f),
+                        color = highlightViz.copy(alpha = guideAlpha),
                         radius = r - 2.dp.toPx(),
                         center = Offset(cx, cy),
                         style = Stroke(width = 1.1.dp.toPx()),
                     )
-                    for (i in 0 until 64) {
-                        val ang = -PI.toFloat() / 2f + (i / 64f) * 2f * PI.toFloat()
-                        val dx = cos(ang)
-                        val dy = sin(ang)
-                        val bandIdx = (5 + ((i % 16) / 15f * 26f).roundToInt()).coerceIn(0, 47)
-                        val v = physics.positions[bandIdx].pow(1.18f)
-                        val len = (2.5.dp.toPx() + v * extPx * 0.95f).coerceAtMost(size.minDimension * 0.46f - r).coerceAtLeast(2.dp.toPx())
-                        val p0 = Offset(cx + dx * r, cy + dy * r)
-                        val p1 = Offset(cx + dx * (r + len), cy + dy * (r + len))
-                        drawLine(
-                            color = highlightViz.copy(alpha = vizAlpha * 0.12f),
-                            start = p0,
-                            end = p1,
-                            strokeWidth = 5.5.dp.toPx(),
-                            cap = StrokeCap.Round,
-                        )
-                        drawLine(
-                            brush = vizBrush,
-                            start = p0,
-                            end = p1,
-                            strokeWidth = 2.0.dp.toPx(),
-                            cap = StrokeCap.Round,
-                            alpha = (vizAlpha * (0.58f + v * 0.42f)).coerceIn(0f, 1f),
-                        )
-                        // Held floating peak dots every 2nd bar
-                        if (i % 2 == 0 && physics.peaks[bandIdx] > 0.18f) {
-                            val peakR = (r + 3.dp.toPx() + physics.peaks[bandIdx] * extPx * 0.90f)
-                                .coerceAtMost(size.minDimension * 0.47f)
-                            drawCircle(
-                                color = primaryViz.copy(alpha = vizAlpha * 0.55f),
-                                radius = 1.3.dp.toPx(),
-                                center = Offset(cx + dx * peakR, cy + dy * peakR),
-                            )
-                        }
-                    }
-                }
-
-                "manga" -> {
-                    val baseline = cy + 68.dp.toPx()
-                    val waveW = (size.width - 24.dp.toPx()).coerceAtMost(236.dp.toPx())
-                    val amp = (12.dp.toPx() + physics.smoothEnergy * 28.dp.toPx() + physics.smoothBass * 10.dp.toPx()) * vizIntensity
-                    val xs = FloatArray(16) { i -> cx - waveW / 2f + (i / 15f) * waveW }
-                    val ys = FloatArray(16)
-                    val echoYs = FloatArray(16)
-                    for (i in 0 until 16) {
-                        val t = i / 15f
-                        val taper = 4f * t * (1f - t)
-                        val bend = (1f - taper) * (-8.dp.toPx())
-                        val center = baseline + bend
-                        val disp = physics.mangaPos[i] * amp * taper
-                        val cap = 26.dp.toPx()
-                        ys[i] = center + cap * tanh(disp / cap)
-                        val eDisp = -physics.mangaPos[(i + 1).coerceAtMost(15)] * amp * 0.52f * taper
-                        echoYs[i] = center + 6.dp.toPx() + cap * tanh(eDisp / cap)
-                    }
-                    fun buildSmoothPath(xArr: FloatArray, yArr: FloatArray): Path = Path().apply {
-                        moveTo(xArr[0], yArr[0])
-                        for (i in 0 until xArr.size - 1) {
-                            val p = (i - 1).coerceAtLeast(0)
-                            val n = (i + 2).coerceAtMost(xArr.size - 1)
-                            cubicTo(
-                                xArr[i] + (xArr[i + 1] - xArr[p]) / 6f,
-                                yArr[i] + (yArr[i + 1] - yArr[p]) / 6f,
-                                xArr[i + 1] - (xArr[n] - xArr[i]) / 6f,
-                                yArr[i + 1] - (yArr[n] - yArr[i]) / 6f,
-                                xArr[i + 1],
-                                yArr[i + 1],
-                            )
-                        }
-                    }
-                    val echoPath = buildSmoothPath(xs, echoYs)
-                    val mainPath = buildSmoothPath(xs, ys)
-                    drawPath(echoPath, secondaryViz.copy(alpha = vizAlpha * 0.42f), style = Stroke(width = 1.4.dp.toPx(), cap = StrokeCap.Round))
-                    drawPath(mainPath, highlightViz.copy(alpha = vizAlpha * 0.18f), style = Stroke(width = 6.5.dp.toPx(), cap = StrokeCap.Round))
-                    drawPath(mainPath, vizBrush, alpha = vizAlpha, style = Stroke(width = 3.0.dp.toPx(), cap = StrokeCap.Round))
-                }
-
-                else -> {
-                    // kinetic orbit
-                    val rx = baseR + 4.dp.toPx() + physics.smoothBass * 3.dp.toPx()
-                    val ry = baseR * 0.86f + 4.dp.toPx()
-                    val tilt = -0.22f
-                    val cosT = cos(tilt)
-                    val sinT = sin(tilt)
-                    rotate(tilt * (180f / PI.toFloat()), pivot = Offset(cx, cy)) {
-                        drawOval(
-                            color = highlightViz.copy(alpha = vizAlpha * 0.45f),
-                            topLeft = Offset(cx - rx, cy - ry),
-                            size = Size(rx * 2f, ry * 2f),
-                            style = Stroke(width = 1.1.dp.toPx()),
-                        )
-                    }
-                    val offsets = floatArrayOf(0f, 2.35f, 4.75f)
-                    for (cluster in 0..2) {
-                        val ang = physics.orbitPhase + offsets[cluster]
-                        val ox = cos(ang)
-                        val oy = sin(ang)
-                        val nx = cx + cosT * rx * ox - sinT * ry * oy
-                        val ny = cy + sinT * rx * ox + cosT * ry * oy
-                        drawCircle(
-                            color = (if (cluster == 1) secondaryViz else primaryViz).copy(alpha = vizAlpha * 0.9f),
-                            radius = (2.6.dp.toPx() + physics.smoothEnergy * 2.2.dp.toPx()),
-                            center = Offset(nx, ny),
-                        )
-                        for (i in 0 until 7) {
-                            val a = ang - 0.30f + i * 0.075f
-                            val x = cosT * rx * cos(a) - sinT * ry * sin(a)
-                            val y = sinT * rx * cos(a) + cosT * ry * sin(a)
-                            val dist = sqrt(x * x + y * y).coerceAtLeast(1f)
-                            val dx = x / dist
-                            val dy = y / dist
-                            val band = (5 + cluster * 9 + i * 2).coerceIn(0, 47)
-                            val v = physics.positions[band]
-                            val len = (3.dp.toPx() + v * extPx * 0.95f).coerceAtMost(28.dp.toPx())
-                            val p0 = Offset(cx + x, cy + y)
-                            val p1 = Offset(cx + x + dx * len, cy + y + dy * len)
+                    if (alpha > 0.02f) {
+                        val haloRanges = arrayOf(intArrayOf(5, 27), intArrayOf(16, 37), intArrayOf(5, 24), intArrayOf(20, 43))
+                        for (i in 0 until 64) {
+                            val ang = -PI.toFloat() / 2f + (i / 64f) * 2f * PI.toFloat()
+                            val dx = cos(ang)
+                            val dy = sin(ang)
+                            val rng = haloRanges[i / 16]
+                            val bandIdx = (rng[0] + ((rng[1] - rng[0]) * (i % 16) / 15f).roundToInt()).coerceIn(0, 47)
+                            val v = (physics.positions[bandIdx].pow(1.20f) * 0.96f + audioStats.treble * 0.08f).coerceAtLeast(0f)
+                            val maxRoom = (size.minDimension * 0.485f - r).coerceAtLeast(2.dp.toPx())
+                            val len = (2.4.dp.toPx() + v * extPx).coerceIn(2.2.dp.toPx(), maxRoom)
+                            val p0 = Offset(cx + dx * r, cy + dy * r)
+                            val p1 = Offset(cx + dx * (r + len), cy + dy * (r + len))
                             drawLine(
-                                color = highlightViz.copy(alpha = vizAlpha * 0.14f),
+                                color = highlightViz.copy(alpha = alpha * (0.10f + envEnergy * 0.14f)),
                                 start = p0,
                                 end = p1,
-                                strokeWidth = 5.5.dp.toPx(),
+                                strokeWidth = 6.dp.toPx(),
                                 cap = StrokeCap.Round,
                             )
                             drawLine(
                                 brush = vizBrush,
                                 start = p0,
                                 end = p1,
-                                strokeWidth = 2.2.dp.toPx(),
+                                strokeWidth = 2.1.dp.toPx(),
                                 cap = StrokeCap.Round,
-                                alpha = vizAlpha,
+                                alpha = (alpha * (0.60f + v * 0.40f)).coerceIn(0f, 1f),
                             )
+                            if (i % 2 == 0 && physics.peaks[bandIdx] > 0.18f) {
+                                val peakR = (r + 3.dp.toPx() + physics.peaks[bandIdx] * extPx * 0.90f)
+                                    .coerceAtMost(size.minDimension * 0.49f)
+                                drawCircle(
+                                    color = primaryViz.copy(alpha = alpha * 0.62f),
+                                    radius = 1.4.dp.toPx(),
+                                    center = Offset(cx + dx * peakR, cy + dy * peakR),
+                                )
+                            }
+                        }
+                    }
+                }
+
+                "manga" -> {
+                    val baseline = cy + 72.dp.toPx()
+                    val waveW = (size.width - 24.dp.toPx()).coerceAtMost(244.dp.toPx())
+                    if (alpha > 0.02f) {
+                        val amp = (12.dp.toPx() + envEnergy * 30.dp.toPx() + bassPulse * 12.dp.toPx()) * vizIntensity
+                        val xs = FloatArray(16) { i -> cx - waveW / 2f + (i / 15f) * waveW }
+                        val ys = FloatArray(16)
+                        val echoYs = FloatArray(16)
+                        for (i in 0 until 16) {
+                            val t = i / 15f
+                            val taper = 4f * t * (1f - t)
+                            val bend = (1f - taper) * (-10.dp.toPx())
+                            val center = baseline + bend
+                            val disp = physics.mangaPos[i] * amp * taper
+                            val cap = 28.dp.toPx()
+                            ys[i] = center + cap * tanh(disp / cap)
+                            val eDisp = -physics.mangaPos[(i + 1).coerceAtMost(15)] * amp * 0.52f * taper
+                            echoYs[i] = center + 7.dp.toPx() + cap * tanh(eDisp / cap)
+                        }
+                        fun buildSmoothPath(xArr: FloatArray, yArr: FloatArray): Path = Path().apply {
+                            moveTo(xArr[0], yArr[0])
+                            for (i in 0 until xArr.size - 1) {
+                                val p = (i - 1).coerceAtLeast(0)
+                                val n = (i + 2).coerceAtMost(xArr.size - 1)
+                                cubicTo(
+                                    xArr[i] + (xArr[i + 1] - xArr[p]) / 6f,
+                                    yArr[i] + (yArr[i + 1] - yArr[p]) / 6f,
+                                    xArr[i + 1] - (xArr[n] - xArr[i]) / 6f,
+                                    yArr[i + 1] - (yArr[n] - yArr[i]) / 6f,
+                                    xArr[i + 1],
+                                    yArr[i + 1],
+                                )
+                            }
+                        }
+                        val echoPath = buildSmoothPath(xs, echoYs)
+                        val mainPath = buildSmoothPath(xs, ys)
+                        drawPath(echoPath, secondaryViz.copy(alpha = alpha * 0.44f), style = Stroke(width = 1.4.dp.toPx(), cap = StrokeCap.Round))
+                        drawPath(mainPath, highlightViz.copy(alpha = alpha * (0.12f + envEnergy * 0.14f)), style = Stroke(width = 7.dp.toPx(), cap = StrokeCap.Round))
+                        drawPath(mainPath, vizBrush, alpha = alpha, style = Stroke(width = 3.2.dp.toPx(), cap = StrokeCap.Round))
+                    } else {
+                        drawLine(
+                            color = highlightViz.copy(alpha = guideAlpha),
+                            start = Offset(cx - waveW * 0.42f, baseline),
+                            end = Offset(cx + waveW * 0.42f, baseline),
+                            strokeWidth = 1.4.dp.toPx(),
+                            cap = StrokeCap.Round,
+                        )
+                    }
+                }
+
+                else -> {
+                    val rx = baseR + 5.dp.toPx() + bassPulse * 3.dp.toPx()
+                    val ry = baseR * 0.88f + 5.dp.toPx()
+                    val tilt = -0.22f
+                    val cosT = cos(tilt)
+                    val sinT = sin(tilt)
+                    rotate(tilt * (180f / PI.toFloat()), pivot = Offset(cx, cy)) {
+                        drawOval(
+                            color = highlightViz.copy(alpha = guideAlpha),
+                            topLeft = Offset(cx - rx, cy - ry),
+                            size = Size(rx * 2f, ry * 2f),
+                            style = Stroke(width = 1.1.dp.toPx()),
+                        )
+                    }
+                    if (alpha > 0.02f) {
+                        val offsets = floatArrayOf(0f, 2.35f, 4.75f)
+                        for (cluster in 0..2) {
+                            val ang = physics.orbitPhase + offsets[cluster]
+                            val ox = cos(ang)
+                            val oy = sin(ang)
+                            val nx = cx + cosT * rx * ox - sinT * ry * oy
+                            val ny = cy + sinT * rx * ox + cosT * ry * oy
+                            drawCircle(
+                                color = (if (cluster == 1) secondaryViz else primaryViz).copy(alpha = alpha * (0.6f + audioStats.treble * 0.4f)),
+                                radius = (2.4.dp.toPx() + audioStats.treble * 2.0.dp.toPx()),
+                                center = Offset(nx, ny),
+                            )
+                            for (i in 0 until 7) {
+                                val a = ang - 0.30f + i * 0.075f
+                                val x = cosT * rx * cos(a) - sinT * ry * sin(a)
+                                val y = sinT * rx * cos(a) + cosT * ry * sin(a)
+                                val dist = sqrt(x * x + y * y).coerceAtLeast(1f)
+                                val dx = x / dist
+                                val dy = y / dist
+                                val band = (5 + cluster * 9 + i * 2).coerceIn(0, 47)
+                                val v = (physics.positions[band] * 0.85f + audioStats.mid * 0.15f).coerceAtLeast(0f)
+                                val len = (2.4.dp.toPx() + v * extPx * 0.95f + physics.macro[1] * 3.dp.toPx()).coerceAtMost(36.dp.toPx())
+                                val p0 = Offset(cx + x, cy + y)
+                                val p1 = Offset(cx + x + dx * len, cy + y + dy * len)
+                                drawLine(
+                                    color = highlightViz.copy(alpha = alpha * (0.10f + envEnergy * 0.14f)),
+                                    start = p0,
+                                    end = p1,
+                                    strokeWidth = 6.dp.toPx(),
+                                    cap = StrokeCap.Round,
+                                )
+                                drawLine(
+                                    brush = vizBrush,
+                                    start = p0,
+                                    end = p1,
+                                    strokeWidth = 2.4.dp.toPx(),
+                                    cap = StrokeCap.Round,
+                                    alpha = alpha,
+                                )
+                            }
                         }
                     }
                 }
             }
         }
 
-        // LAYER 5: Unclipped Pop-Out Chibi Portrait (`avatar-portrait`, standing above canvas!)
+        // LAYER 5: Crisp Anti-Aliased Pop-Out Chibi Portrait (`FilterQuality.High` eliminates all jagged staircasing!)
         if (avatar != null) {
             Image(
                 bitmap = avatar,
                 contentDescription = persona.name,
                 contentScale = ContentScale.Fit,
+                filterQuality = FilterQuality.High,
                 modifier = Modifier
                     .height(chibiHeight)
                     .width(chibiHeight)
                     .offset(y = (-14).dp + chibiOffsetY)
-                    .graphicsLayer {
-                        translationY = chibiBobY
-                    },
+                    .graphicsLayer { translationY = chibiBobY },
             )
         }
 
@@ -896,7 +959,7 @@ fun Minkoi55AvatarStage(
                 .background(Color(0xFF10B981)),
         )
 
-        // Bottom-Left `AURORA CROWN` Mono Caption Pill (`#soundstage-caption`)
+        // Bottom-Left `AURORA CROWN` Mono Caption Pill
         val capShape = remember { CouiSquircleShape(CouiSquircleDefaults.FullRadius, CouiSquircleDefaults.CapsuleWeight) }
         Box(
             modifier = Modifier
@@ -918,7 +981,7 @@ fun Minkoi55AvatarStage(
             )
         }
 
-        // Bottom-Right `Visualizer` Pure AndroidLiquidGlass Button (`#viz-menu-btn`)
+        // Bottom-Right `Visualizer` Pure AndroidLiquidGlass Button
         LiquidButton(
             onClick = onOpenVisualizer,
             backdrop = stageBackdrop,
@@ -943,7 +1006,7 @@ fun Minkoi55AvatarStage(
 }
 
 // ============================================================================
-// 3. EXACT MINKOI 5.5 GROOVED VINYL PLATTER (`css/style-right.css:233-320`)
+// 3. EXACT MINKOI 5.5 GROOVED VINYL PLATTER (`FilterQuality.High` Chibi!)
 // ============================================================================
 
 @Composable
@@ -973,12 +1036,11 @@ fun Minkoi55VinylPlatter(
         modifier = modifier.size(discSize),
         contentAlignment = Alignment.Center,
     ) {
-        // Rotating Conic Grooved Vinyl Disc + Spindle Label + Center Hole + Accent Glow
         Canvas(
             modifier = Modifier
                 .size(discSize)
                 .graphicsLayer {
-                    val s = 1f + if (isPlaying) bassEnergy * 0.04f else 0f
+                    val s = 1f + if (isPlaying) bassEnergy * 0.045f else 0f
                     scaleX = s
                     scaleY = s
                 },
@@ -987,20 +1049,18 @@ fun Minkoi55VinylPlatter(
             val cy = size.height / 2f
             val r = size.minDimension / 2f
 
-            // Spinning glow aura when playing
             if (isPlaying) {
                 drawCircle(
                     brush = Brush.radialGradient(
-                        colors = listOf(accentColor.copy(alpha = 0.34f + bassEnergy * 0.22f), Color.Transparent),
+                        colors = listOf(accentColor.copy(alpha = 0.34f + bassEnergy * 0.24f), Color.Transparent),
                         center = Offset(cx, cy),
-                        radius = r * 1.38f,
+                        radius = r * 1.40f,
                     ),
-                    radius = r * 1.38f,
+                    radius = r * 1.40f,
                     center = Offset(cx, cy),
                 )
             }
 
-            // Grooved vinyl platter (rotates when playing)
             rotate(if (isPlaying) spinDeg else 0f, pivot = Offset(cx, cy)) {
                 drawCircle(
                     brush = Brush.sweepGradient(
@@ -1020,60 +1080,32 @@ fun Minkoi55VinylPlatter(
                     radius = r,
                     center = Offset(cx, cy),
                 )
-                // Concentric micro-grooves
                 val grooveStep = 3.2.dp.toPx()
                 var gr = r * 0.48f
                 while (gr < r - 3.dp.toPx()) {
-                    drawCircle(
-                        color = Color.White.copy(alpha = 0.045f),
-                        radius = gr,
-                        center = Offset(cx, cy),
-                        style = Stroke(width = 0.7.dp.toPx()),
-                    )
+                    drawCircle(color = Color.White.copy(alpha = 0.045f), radius = gr, center = Offset(cx, cy), style = Stroke(width = 0.7.dp.toPx()))
                     gr += grooveStep
                 }
-                // Outer metallic bevel rim
-                drawCircle(
-                    color = Color.White.copy(alpha = 0.14f),
-                    radius = r - 1.dp.toPx(),
-                    center = Offset(cx, cy),
-                    style = Stroke(width = 1.4.dp.toPx()),
-                )
-                // 36dp Center Spindle Label
+                drawCircle(color = Color.White.copy(alpha = 0.14f), radius = r - 1.dp.toPx(), center = Offset(cx, cy), style = Stroke(width = 1.4.dp.toPx()))
                 val labelR = r * 0.40f
                 drawCircle(
-                    brush = Brush.radialGradient(
-                        colors = listOf(Color(0xFF252B3D), Color(0xFF10121A)),
-                        center = Offset(cx, cy),
-                        radius = labelR,
-                    ),
+                    brush = Brush.radialGradient(colors = listOf(Color(0xFF252B3D), Color(0xFF10121A)), center = Offset(cx, cy), radius = labelR),
                     radius = labelR,
                     center = Offset(cx, cy),
                 )
-                drawCircle(
-                    color = Color.White.copy(alpha = 0.16f),
-                    radius = labelR,
-                    center = Offset(cx, cy),
-                    style = Stroke(width = 0.8.dp.toPx()),
-                )
-                // 8dp Center Spindle Hole
+                drawCircle(color = Color.White.copy(alpha = 0.16f), radius = labelR, center = Offset(cx, cy), style = Stroke(width = 0.8.dp.toPx()))
                 val holeR = (r * 0.09f).coerceAtLeast(3.dp.toPx())
                 drawCircle(Color(0xFF06070A), radius = holeR, center = Offset(cx, cy))
-                drawCircle(
-                    color = Color.White.copy(alpha = 0.35f),
-                    radius = holeR,
-                    center = Offset(cx, cy),
-                    style = Stroke(width = 0.8.dp.toPx()),
-                )
+                drawCircle(color = Color.White.copy(alpha = 0.35f), radius = holeR, center = Offset(cx, cy), style = Stroke(width = 0.8.dp.toPx()))
             }
         }
 
-        // Upright Pop-Out Chibi Figurine standing on top of the Vinyl Platter
         if (avatar != null) {
             Image(
                 bitmap = avatar,
                 contentDescription = null,
                 contentScale = ContentScale.Fit,
+                filterQuality = FilterQuality.High,
                 modifier = Modifier
                     .size(discSize * 1.08f)
                     .offset(y = (-4).dp)
@@ -1174,7 +1206,7 @@ fun VizMiniPreviewIcon(
 }
 
 // ============================================================================
-// 5. LIVE 12-BAR MINI EQUALIZER (`#audio-visualizer-bars` on Desktop Now Playing)
+// 5. LIVE 12-BAR MINI EQUALIZER (`#audio-visualizer-bars`)
 // ============================================================================
 
 @Composable
@@ -1194,9 +1226,9 @@ fun LiveMiniEqBars(isPlaying: Boolean, bands48: FloatArray, color: Color) {
         for (i in 0 until bars) {
             val b = bands48[(i * 3 + 2).coerceIn(0, 47)]
             val frac = when {
-                hasFft -> (0.20f + b * 0.85f).coerceIn(0.20f, 1f)
+                hasFft -> (0.18f + b * 0.85f).coerceIn(0.18f, 1f)
                 isPlaying -> 0.24f + 0.72f * (0.5f + 0.5f * sin(t * 2f + i * 0.75f))
-                else -> 0.30f + 0.14f * ((i * 2) % 3)
+                else -> 0.28f + 0.14f * ((i * 2) % 3)
             }
             val barH = (size.height * frac).coerceAtLeast(3f)
             drawRoundRect(
