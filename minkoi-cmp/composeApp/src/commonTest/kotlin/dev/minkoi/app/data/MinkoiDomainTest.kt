@@ -96,4 +96,82 @@ class MinkoiDomainTest {
         assertEquals(ZenBreathingPhase.TailHold, LyricsEngine.computeZenBreathing(breatheDoc, 12_200L).phase)
         assertEquals(ZenBreathingPhase.BreathingOut, LyricsEngine.computeZenBreathing(breatheDoc, 12_500L).phase)
     }
+
+    @Test fun elrc_multi_word_span_preserves_word_tokens_and_whitespace() {
+        val track = MinkoiCatalog.tracks.first()
+        val elrc = "[00:12.00]<00:12.00>Hello world<00:13.50>"
+        val doc = LyricsEngine.parseAuto(elrc, track, "custom-elrc")
+        val tokens = doc.lines.single().tokens
+        assertEquals(3, tokens.size)
+
+        val hello = tokens[0]
+        val space = tokens[1]
+        val world = tokens[2]
+        assertEquals("Hello", hello.text)
+        assertFalse(hello.isWhitespace)
+        assertEquals(12_000L, hello.startMs)
+        assertEquals(13_500L, hello.endMs)
+
+        assertEquals(" ", space.text)
+        assertTrue(space.isWhitespace)
+        assertNull(space.startMs)
+        assertNull(space.endMs)
+
+        assertEquals("world", world.text)
+        assertFalse(world.isWhitespace)
+        assertEquals(12_000L, world.startMs)
+        assertEquals(13_500L, world.endMs)
+
+        val exported = LyricsEngine.exportLrc(doc)
+        val reparsed = LyricsEngine.parseAuto(exported, track, "custom-elrc")
+        assertEquals(listOf("Hello", "world"), reparsed.lines.single().tokens.filter { !it.isWhitespace }.map { it.text })
+        assertTrue(reparsed.lines.single().tokens.filter { !it.isWhitespace }.all { it.startMs == 12_000L && it.endMs == 13_500L })
+    }
+
+    @Test fun json_reader_rejects_trailing_non_whitespace_so_bracketed_lrc_is_not_misdetected_as_json() {
+        val track = MinkoiCatalog.tracks.first()
+        val bracketedLrc = "[0]\n[00:12.00] Line one"
+        assertEquals("lrc", LyricsEngine.detectFormat(bracketedLrc))
+        val doc = LyricsEngine.parseAuto(bracketedLrc, track, "custom-lrc")
+        assertEquals(LyricsSyncLevel.Line, doc.syncLevel)
+        assertEquals(12_000L, doc.lines.single().startMs)
+        assertEquals("Line one", doc.lines.single().romaji)
+
+        val trailingJson = """{ "lines": [] } trailing"""
+        assertEquals("plain", LyricsEngine.detectFormat(trailingJson))
+    }
+
+    @Test fun token_derived_line_timing_sorts_and_propagates_next_line_boundary_end_ms() {
+        val track = MinkoiCatalog.tracks.first()
+        val ttml = """<tt xmlns="http://www.w3.org/ns/ttml"><body><div><p><span begin="00:10.00" end="00:12.00">B</span></p><p><span begin="00:05.00">A1</span><span begin="00:06.00">A2</span></p></div></body></tt>"""
+        val ttmlDoc = LyricsEngine.parseAuto(ttml, track, "custom-ttml")
+        assertTrue(ttmlDoc.syncLevel == LyricsSyncLevel.Syllable || ttmlDoc.syncLevel == LyricsSyncLevel.Word)
+        assertEquals(2, ttmlDoc.lines.size)
+        val firstTtml = ttmlDoc.lines[0]
+        val secondTtml = ttmlDoc.lines[1]
+        assertEquals(5_000L, firstTtml.startMs)
+        assertEquals(10_000L, firstTtml.endMs)
+        assertEquals("next-line-boundary", firstTtml.endTimingSource)
+        assertFalse(firstTtml.hasExplicitEnd)
+        assertEquals(10_000L, firstTtml.tokens.last().endMs)
+        assertEquals(10_000L, secondTtml.startMs)
+        assertEquals(12_000L, secondTtml.endMs)
+
+        val json = """
+            {
+              "lines": [
+                { "tokens": [ { "text": "Two", "startMs": 8000, "endMs": 9500 } ] },
+                { "tokens": [ { "text": "One", "startMs": 3000 } ] }
+              ]
+            }
+        """.trimIndent()
+        val jsonDoc = LyricsEngine.parseAuto(json, track, "custom-json")
+        assertEquals(LyricsSyncLevel.Word, jsonDoc.syncLevel)
+        assertEquals(3_000L, jsonDoc.lines[0].startMs)
+        assertEquals(8_000L, jsonDoc.lines[0].endMs)
+        assertEquals("next-line-boundary", jsonDoc.lines[0].endTimingSource)
+        assertEquals(8_000L, jsonDoc.lines[0].tokens.single().endMs)
+        assertEquals(8_000L, jsonDoc.lines[1].startMs)
+        assertEquals(9_500L, jsonDoc.lines[1].endMs)
+    }
 }

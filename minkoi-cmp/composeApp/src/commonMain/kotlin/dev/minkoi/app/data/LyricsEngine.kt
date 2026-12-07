@@ -162,7 +162,7 @@ object LyricsEngine {
         val trimmed = raw.removePrefix("\uFEFF").trim()
         if (trimmed.isEmpty()) return "plain"
         if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
-            val parsed = runCatching { JsonReader(trimmed).readValue() }.getOrNull()
+            val parsed = runCatching { JsonReader(trimmed).readDocument() }.getOrNull()
             if (parsed is List<*> || (parsed is Map<*, *> && parsed["lines"] is List<*>)) {
                 return "json"
             }
@@ -227,11 +227,16 @@ object LyricsEngine {
             if (line.tokens.isNotEmpty() && isTokenSynced) {
                 val body = StringBuilder()
                 var lastEndMs: Long? = null
+                var lastEmittedStartMs: Long? = null
                 for (tok in line.tokens) {
                     if (tok.isWhitespace) {
                         body.append(tok.text)
                     } else if (tok.startMs != null) {
-                        body.append('<').append(formatLrcTimestamp(tok.startMs)).append('>').append(tok.text)
+                        if (tok.startMs != lastEmittedStartMs) {
+                            body.append('<').append(formatLrcTimestamp(tok.startMs)).append('>')
+                            lastEmittedStartMs = tok.startMs
+                        }
+                        body.append(tok.text)
                         if (tok.endMs != null) lastEndMs = tok.endMs
                     } else {
                         body.append(tok.text)
@@ -688,14 +693,7 @@ object LyricsEngine {
         val tokens = mutableListOf<LyricToken>()
         if (matches[0].first > 0) {
             val lead = bodyText.substring(0, matches[0].first)
-            if (lead.isNotEmpty()) {
-                tokens += LyricToken(
-                    text = lead,
-                    startMs = lineStartMs,
-                    endMs = matches[0].third,
-                    isWhitespace = WHITESPACE_ONLY_RE.matches(lead),
-                )
-            }
+            appendTimedSliceTokens(tokens, lead, lineStartMs, matches[0].third)
         }
 
         var explicitEndMs: Long? = null
@@ -718,33 +716,7 @@ object LyricsEngine {
                 continue
             }
 
-            val parts = TOKEN_SPLIT_RE.findAll(textSlice).map { it.value }.toList().ifEmpty { listOf(textSlice) }
-            if (parts.size == 1) {
-                val p = parts[0]
-                tokens += LyricToken(
-                    text = p,
-                    startMs = cur.third,
-                    endMs = next?.third,
-                    isWhitespace = WHITESPACE_ONLY_RE.matches(p),
-                )
-            } else {
-                var assigned = false
-                for (part in parts) {
-                    if (WHITESPACE_ONLY_RE.matches(part)) {
-                        tokens += LyricToken(text = part, startMs = null, endMs = null, isWhitespace = true)
-                    } else if (!assigned) {
-                        assigned = true
-                        tokens += LyricToken(text = part, startMs = cur.third, endMs = next?.third, isWhitespace = false)
-                    } else {
-                        val lastIdx = tokens.lastIndex
-                        val prev = tokens[lastIdx]
-                        tokens[lastIdx] = prev.copy(
-                            text = prev.text + part,
-                            endMs = next?.third ?: prev.endMs,
-                        )
-                    }
-                }
-            }
+            appendTimedSliceTokens(tokens, textSlice, cur.third, next?.third)
         }
 
         for (i in tokens.indices) {
@@ -758,6 +730,23 @@ object LyricsEngine {
 
         if (tokens.none { !it.isWhitespace && it.startMs != null }) return null
         return ElrcParseResult(tokens = tokens, explicitEndMs = explicitEndMs)
+    }
+
+    private fun appendTimedSliceTokens(
+        tokens: MutableList<LyricToken>,
+        slice: String,
+        startMs: Long,
+        endMs: Long?,
+    ) {
+        if (slice.isEmpty()) return
+        val parts = TOKEN_SPLIT_RE.findAll(slice).map { it.value }.toList().ifEmpty { listOf(slice) }
+        for (part in parts) {
+            if (WHITESPACE_ONLY_RE.matches(part)) {
+                tokens += LyricToken(text = part, startMs = null, endMs = null, isWhitespace = true)
+            } else {
+                tokens += LyricToken(text = part, startMs = startMs, endMs = endMs, isWhitespace = false)
+            }
+        }
     }
 
     private fun parseTtml(xmlString: String, track: MinkoiTrack, source: String): LyricsDocument {
@@ -1048,7 +1037,7 @@ object LyricsEngine {
         track: MinkoiTrack,
         sourceOverride: String?,
     ): LyricsDocument {
-        val rootVal = JsonReader(rawJson).readValue()
+        val rootVal = JsonReader(rawJson).readDocument()
         val obj: Map<String, Any?> = when (rootVal) {
             is List<*> -> mapOf("lines" to rootVal)
             is Map<*, *> -> rootVal as Map<String, Any?>
@@ -1162,6 +1151,18 @@ object LyricsEngine {
         val endTimingSource: String = "",
     )
 
+    private data class Stage1Line(
+        val startMs: Long?,
+        val endMs: Long?,
+        val jp: String,
+        val romaji: String,
+        val vi: String,
+        val tokens: List<LyricToken>,
+        val isInterlude: Boolean,
+        val hasExplicitEnd: Boolean,
+        val endTimingSource: String,
+    )
+
     private fun buildNormalizedDocument(
         track: MinkoiTrack,
         trackIdOverride: Int = track.id,
@@ -1179,55 +1180,75 @@ object LyricsEngine {
         timingStatus: String,
         reviewNotes: List<String>,
     ): LyricsDocument {
-        val allTimed = rawLines.isNotEmpty() && rawLines.all { it.startMs != null && it.startMs >= 0L }
-        val sortedRaw = if (allTimed) rawLines.sortedBy { it.startMs ?: 0L } else rawLines
-
-        val prepared = ArrayList<LyricLine>(sortedRaw.size)
-        for (i in sortedRaw.indices) {
-            val raw = sortedRaw[i]
-            val start = raw.startMs?.coerceAtLeast(0L)
-            var end = raw.endMs?.coerceAtLeast(0L)
-            var endSrc = raw.endTimingSource
-            var explicitEnd: Boolean
-
-            if (start != null) {
-                if (end == null) {
-                    explicitEnd = false
-                    val nextStart = (i + 1 until sortedRaw.size)
-                        .firstNotNullOfOrNull { j -> sortedRaw[j].startMs?.takeIf { it > start } }
-                    if (nextStart != null) {
-                        end = nextStart
-                        if (endSrc.isEmpty()) endSrc = "next-line-boundary"
-                    } else if (track.durationMs > start) {
-                        end = track.durationMs
-                        if (endSrc.isEmpty()) endSrc = "estimated"
-                    } else {
-                        end = start + 4000L
-                        if (endSrc.isEmpty()) endSrc = "estimated"
-                    }
-                } else {
-                    explicitEnd = raw.hasExplicitEnd ?: (end > start && endSrc != "estimated" && endSrc != "next-line-boundary")
-                    if (explicitEnd && endSrc.isEmpty()) endSrc = "explicit"
-                }
-            } else {
-                explicitEnd = false
+        // Phase 1: normalize tokens and infer line startMs/endMs from timed tokens when line-level timestamps are absent.
+        val stage1 = rawLines.map { raw ->
+            var lineEnd = raw.endMs?.coerceAtLeast(0L)
+            val normalizedTokens = normalizeTokens(raw.tokens, lineEnd)
+            val lineStart = raw.startMs?.coerceAtLeast(0L)
+                ?: normalizedTokens.firstOrNull { !it.isWhitespace && it.startMs != null }?.startMs
+            if (lineEnd == null) {
+                lineEnd = normalizedTokens.lastOrNull { !it.isWhitespace && it.startMs != null }?.endMs
             }
 
-            val normalizedTokens = normalizeTokens(raw.tokens, end)
-            val resolvedStart = start
-                ?: normalizedTokens.firstOrNull { it.startMs != null }?.startMs
-                ?: -1L
-            val resolvedEnd = end
-                ?: normalizedTokens.lastOrNull { it.endMs != null }?.endMs
+            var endSrc = raw.endTimingSource
+            val explicitEnd = if (lineStart != null && lineEnd != null) {
+                raw.hasExplicitEnd ?: (lineEnd > lineStart && endSrc != "estimated" && endSrc != "next-line-boundary")
+            } else {
+                false
+            }
+            if (explicitEnd && endSrc.isEmpty()) endSrc = "explicit"
 
-            prepared += LyricLine(
-                startMs = resolvedStart,
-                endMs = resolvedEnd,
+            Stage1Line(
+                startMs = lineStart,
+                endMs = lineEnd,
                 jp = raw.jp,
                 romaji = raw.romaji,
                 vi = raw.vi,
                 tokens = normalizedTokens,
                 isInterlude = raw.isInterlude,
+                hasExplicitEnd = explicitEnd,
+                endTimingSource = endSrc,
+            )
+        }
+
+        // Phase 2: determine allTimed after token-derived inference, sort monotonically,
+        // propagate next-line-boundary/estimated endMs, and backfill trailing token endMs.
+        val allTimed = stage1.isNotEmpty() && stage1.all { it.startMs != null && it.startMs >= 0L }
+        val ordered = if (allTimed) stage1.sortedBy { it.startMs ?: 0L } else stage1
+
+        val prepared = ArrayList<LyricLine>(ordered.size)
+        for (i in ordered.indices) {
+            val item = ordered[i]
+            val start = item.startMs
+            var end = item.endMs
+            var endSrc = item.endTimingSource
+            var explicitEnd = item.hasExplicitEnd
+
+            if (allTimed && start != null && end == null) {
+                explicitEnd = false
+                val nextStart = (i + 1 until ordered.size)
+                    .firstNotNullOfOrNull { j -> ordered[j].startMs?.takeIf { it > start } }
+                if (nextStart != null) {
+                    end = nextStart
+                    if (endSrc.isEmpty()) endSrc = "next-line-boundary"
+                } else if (track.durationMs > start) {
+                    end = track.durationMs
+                    if (endSrc.isEmpty()) endSrc = "estimated"
+                } else {
+                    end = start + 4000L
+                    if (endSrc.isEmpty()) endSrc = "estimated"
+                }
+            }
+
+            val finalTokens = normalizeTokens(item.tokens, end)
+            prepared += LyricLine(
+                startMs = start ?: -1L,
+                endMs = end,
+                jp = item.jp,
+                romaji = item.romaji,
+                vi = item.vi,
+                tokens = finalTokens,
+                isInterlude = item.isInterlude,
                 hasExplicitEnd = explicitEnd,
                 endTimingSource = endSrc,
             )
@@ -1272,9 +1293,11 @@ object LyricsEngine {
             if (tok.isWhitespace || tok.startMs == null) continue
             var tEnd = tok.endMs
             if (tEnd == null) {
-                val nextStart = (i + 1 until out.size).firstNotNullOfOrNull { out[it].startMs }
+                val nextStart = (i + 1 until out.size).firstNotNullOfOrNull { idx ->
+                    out[idx].startMs?.takeIf { s -> s > tok.startMs }
+                }
                 tEnd = when {
-                    nextStart != null && nextStart >= tok.startMs -> nextStart
+                    nextStart != null -> nextStart
                     lineEndMs != null && lineEndMs >= tok.startMs -> lineEndMs
                     else -> null
                 }
@@ -1333,7 +1356,16 @@ object LyricsEngine {
 private class JsonReader(private val input: String) {
     private var pos = 0
 
-    fun readValue(): Any? {
+    fun readDocument(): Any? {
+        val value = readValue()
+        skipWs()
+        if (pos < input.length) {
+            throw IllegalArgumentException("Unexpected trailing char '${input[pos]}' at $pos")
+        }
+        return value
+    }
+
+    private fun readValue(): Any? {
         skipWs()
         if (pos >= input.length) throw IllegalArgumentException("Unexpected end of JSON")
         return when (val ch = input[pos]) {
