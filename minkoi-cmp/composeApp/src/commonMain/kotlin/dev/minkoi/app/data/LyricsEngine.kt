@@ -719,15 +719,6 @@ object LyricsEngine {
             appendTimedSliceTokens(tokens, textSlice, cur.third, next?.third)
         }
 
-        for (i in tokens.indices) {
-            if (!tokens[i].isWhitespace && tokens[i].endMs == null) {
-                val nextStart = (i + 1 until tokens.size).firstNotNullOfOrNull { tokens[it].startMs }
-                if (nextStart != null) {
-                    tokens[i] = tokens[i].copy(endMs = nextStart)
-                }
-            }
-        }
-
         if (tokens.none { !it.isWhitespace && it.startMs != null }) return null
         return ElrcParseResult(tokens = tokens, explicitEndMs = explicitEndMs)
     }

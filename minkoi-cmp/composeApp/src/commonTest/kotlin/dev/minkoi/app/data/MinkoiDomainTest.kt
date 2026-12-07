@@ -174,4 +174,19 @@ class MinkoiDomainTest {
         assertEquals(8_000L, jsonDoc.lines[1].startMs)
         assertEquals(9_500L, jsonDoc.lines[1].endMs)
     }
+
+    @Test fun elrc_trailing_multi_word_span_without_closing_tag_backfills_line_end() {
+        val track = MinkoiCatalog.tracks.first()
+        val withNextLine = "[00:12.00]<00:12.00>Hello world\n[00:15.00]Next line"
+        val docNext = LyricsEngine.parseAuto(withNextLine, track, "custom-elrc")
+        val lineWords = docNext.lines[0].tokens.filter { !it.isWhitespace }
+        assertEquals(listOf("Hello", "world"), lineWords.map { it.text })
+        assertTrue(lineWords.all { it.startMs == 12_000L && it.endMs == 15_000L })
+
+        val singleTrailing = "[00:12.00]<00:12.00>Hello world"
+        val docSingle = LyricsEngine.parseAuto(singleTrailing, track, "custom-elrc")
+        val singleWords = docSingle.lines.single().tokens.filter { !it.isWhitespace }
+        assertEquals(listOf("Hello", "world"), singleWords.map { it.text })
+        assertTrue(singleWords.all { it.startMs == 12_000L && it.endMs == track.durationMs })
+    }
 }
