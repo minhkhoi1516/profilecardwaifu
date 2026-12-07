@@ -24,6 +24,11 @@ kotlin {
                     }
                 }
             }
+            testTask {
+                useKarma {
+                    useChromeHeadless()
+                }
+            }
         }
         binaries.executable()
     }
@@ -37,6 +42,9 @@ kotlin {
             implementation(libs.backdrop)
             implementation(libs.kyant.shapes)
             implementation(libs.kotlinx.coroutines.core)
+        }
+        commonTest.dependencies {
+            implementation(kotlin("test"))
         }
         val wasmJsMain by getting {
             dependencies {

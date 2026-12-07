@@ -1,70 +1,56 @@
 package dev.minkoi.app.data
 
-import androidx.compose.runtime.Immutable
-import androidx.compose.ui.graphics.Color
+import kotlin.math.floor
 
-@Immutable
 data class MinkoiPersona(
     val id: Int,
     val key: String,
     val name: String,
-    val shortName: String,
     val role: String,
     val title: String,
     val avatarPath: String,
-    val pcBannerCount: Int,
-    val phoneBannerCount: Int,
-    val defaultPcBannerIndex: Int = 1,
-    val accent: Color,
-    val accentSecondary: Color,
-    val accentHex: String,
-    val accentSecondaryHex: String,
+    val pcBanners: List<String>,
+    val phoneBanners: List<String>,
+    val accentHex: Long,
+    val accentSecondaryHex: Long,
     val particleTheme: String,
-    val quote: String,
-) {
-    fun bannerPath(isDesktop: Boolean, oneBasedIndex: Int): String {
-        val count = (if (isDesktop) pcBannerCount else phoneBannerCount).coerceAtLeast(1)
-        val idx = ((oneBasedIndex - 1) % count + count) % count + 1
-        val num = if (idx < 10) "0$idx" else "$idx"
-        val role = if (isDesktop) "pc" else "phone"
-        return "assets/banners/$key/$role/$num.webp"
-    }
-}
+    val quotes: List<String>,
+)
 
-@Immutable
 data class MinkoiTrack(
     val id: Int,
     val personaKey: String,
     val name: String,
     val artist: String,
+    val version: String,
     val filePath: String,
     val durationLabel: String,
-    val durationSec: Float,
+    val durationMs: Long,
+    val versionLabel: String? = null,
+    val spotifyTrackId: String? = null,
+    val album: String? = null,
 )
 
-@Immutable
 data class EqPreset(
     val id: String,
     val name: String,
-    val description: String,
+    val iconGlyph: String,
+    val desc: String,
     val gains: List<Float>,
 )
 
-@Immutable
 data class SpeedPreset(
     val rate: Float,
     val label: String,
-    val subtitle: String,
+    val toast: String,
 )
 
-@Immutable
 data class SleepOption(
-    val minutes: Int,
+    val id: String,
     val label: String,
-    val subtitle: String,
+    val minutes: Int?,
 )
 
-@Immutable
 data class SocialLink(
     val key: String,
     val name: String,
@@ -72,172 +58,245 @@ data class SocialLink(
     val url: String,
 )
 
-/**
- * Exact 1-to-1 read-only mirror of MINKOI 5.5 `js/config.js` (8 Waifu personas with full banner pools,
- * exact `particleTheme` per persona, 34 tracks with Japanese + Romaji titles, 6 real 5-band EQ presets,
- * 7 speed presets, social links). Leaves all legacy 5.5 files completely untouched.
- */
 object MinkoiCatalog {
+    val eqBandFreqsHz: IntArray = intArrayOf(60, 250, 1000, 4000, 12000)
+    val eqBandLabels: List<String> = listOf("60Hz", "250Hz", "1kHz", "4kHz", "12kHz")
+
+    private fun numberedBanners(key: String, role: String, count: Int): List<String> =
+        List(count) { idx ->
+            val num = (idx + 1).toString().padStart(2, '0')
+            "assets/banners/$key/$role/$num.webp"
+        }
+
     val personas: List<MinkoiPersona> = listOf(
         MinkoiPersona(
-            id = 0, key = "alya", name = "Alya Kujou", shortName = "Alya",
-            role = "Solitary Princess", title = "Alya Sometimes Hides Her Feelings in Russian",
+            id = 0,
+            key = "alya",
+            name = "Alya Kujou",
+            role = "Solitary Princess",
+            title = "Alya Sometimes Hides Her Feelings in Russian",
             avatarPath = "assets/avatar_alya.png",
-            pcBannerCount = 15, phoneBannerCount = 18, defaultPcBannerIndex = 1,
-            accent = Color(0xFF38BDF8), accentSecondary = Color(0xFFF43F5E),
-            accentHex = "#38bdf8", accentSecondaryHex = "#f43f5e",
+            pcBanners = numberedBanners("alya", "pc", 15),
+            phoneBanners = numberedBanners("alya", "phone", 18),
+            accentHex = 0xFF38BDF8L,
+            accentSecondaryHex = 0xFFF43F5EL,
             particleTheme = "snow",
-            quote = "Было бы неплохо... (Nếu như vậy thì tốt biết mấy...)",
+            quotes = listOf(
+                "Было бы неплохо... (Nếu như vậy thì tốt biết mấy...)",
+                "Ku-ku-ku, đồ ngốc Masachika!",
+                "Tớ chỉ nói tiếng Nga khi không muốn ai hiểu thôi nha!",
+            ),
         ),
         MinkoiPersona(
-            id = 1, key = "mahiru", name = "Shiina Mahiru", shortName = "Mahiru",
-            role = "Angel of Light", title = "The Angel Next Door",
+            id = 1,
+            key = "mahiru",
+            name = "Shiina Mahiru",
+            role = "Angel of Light",
+            title = "The Angel Next Door",
             avatarPath = "assets/avatar_mahiru.png",
-            pcBannerCount = 12, phoneBannerCount = 11, defaultPcBannerIndex = 2,
-            accent = Color(0xFFFBBF24), accentSecondary = Color(0xFFF59E0B),
-            accentHex = "#fbbf24", accentSecondaryHex = "#f59e0b",
+            pcBanners = numberedBanners("mahiru", "pc", 12),
+            phoneBanners = numberedBanners("mahiru", "phone", 11),
+            accentHex = 0xFFFBBF24L,
+            accentSecondaryHex = 0xFFF59E0BL,
             particleTheme = "stardust",
-            quote = "Một tách trà ấm và vài giai điệu dịu êm cho ngày dài nhé, Amane-kun.",
+            quotes = listOf(
+                "Cậu lại lười biếng rồi à, Amane-kun?",
+                "Một tách trà ấm cho ngày dài nhé?",
+                "Thiên sứ sao? Tớ chỉ là một cô gái bình thường thôi mà.",
+            ),
         ),
         MinkoiPersona(
-            id = 2, key = "kaoruko", name = "Waguri Kaoruko", shortName = "Kaoruko",
-            role = "Blooming Camellia", title = "The Fragrant Flower Blooms with Dignity",
+            id = 2,
+            key = "kaoruko",
+            name = "Waguri Kaoruko",
+            role = "Blooming Camellia",
+            title = "The Fragrant Flower Blooms with Dignity",
             avatarPath = "assets/avatar_kaoruko.png",
-            pcBannerCount = 10, phoneBannerCount = 10, defaultPcBannerIndex = 2,
-            accent = Color(0xFFFB7185), accentSecondary = Color(0xFFFDA4AF),
-            accentHex = "#fb7185", accentSecondaryHex = "#fda4af",
+            pcBanners = numberedBanners("kaoruko", "pc", 10),
+            phoneBanners = numberedBanners("kaoruko", "phone", 10),
+            accentHex = 0xFFFB7185L,
+            accentSecondaryHex = 0xFFFDA4AFL,
             particleTheme = "sakura",
-            quote = "Bánh ngọt ở tiệm bánh của tớ thơm ngon lắm đấy! Cùng nghe một bản nhạc nhé.",
+            quotes = listOf(
+                "Bánh ngọt ở tiệm bánh của tớ thơm ngon lắm đấy!",
+                "Nụ cười của cậu làm một ngày của tớ sáng bừng lên!",
+                "Rintaro-kun, hôm nay cùng nhau cố gắng nhé!",
+            ),
         ),
         MinkoiPersona(
-            id = 3, key = "sakuramiku", name = "Sakura Miku", shortName = "Sakura Miku",
-            role = "Blossoming Childhood Friend", title = "Aishiteru Game wo Owarasetai",
+            id = 3,
+            key = "sakuramiku",
+            name = "Sakura Miku",
+            role = "Blossoming Childhood Friend",
+            title = "Aishiteru Game wo Owarasetai",
             avatarPath = "assets/avatar_sakuramiku.png",
-            pcBannerCount = 9, phoneBannerCount = 8, defaultPcBannerIndex = 1,
-            accent = Color(0xFFF472B6), accentSecondary = Color(0xFFFB7185),
-            accentHex = "#f472b6", accentSecondaryHex = "#fb7185",
+            pcBanners = numberedBanners("sakuramiku", "pc", 9),
+            phoneBanners = numberedBanners("sakuramiku", "phone", 8),
+            accentHex = 0xFFF472B6L,
+            accentSecondaryHex = 0xFFFB7185L,
             particleTheme = "sakura",
-            quote = "Chỉ cần ở cạnh cậu, ngày thường cũng hóa thành mùa xuân rồi.",
+            quotes = listOf(
+                "Trò chơi tình yêu này, tớ nhất định sẽ là người kết thúc nó!",
+                "Yukiya này... cậu có biết mình đã thua từ lúc nào không?",
+                "Chỉ cần ở cạnh cậu, ngày thường cũng hóa thành mùa xuân rồi.",
+            ),
         ),
         MinkoiPersona(
-            id = 4, key = "shinobu", name = "Shinobu Uzuki", shortName = "Shinobu",
-            role = "Midnight Announcer", title = "Tune In to the Midnight Heart",
+            id = 4,
+            key = "shinobu",
+            name = "Shinobu Uzuki",
+            role = "Midnight Announcer",
+            title = "Tune In to the Midnight Heart",
             avatarPath = "assets/avatar_shinobu.png",
-            pcBannerCount = 5, phoneBannerCount = 5, defaultPcBannerIndex = 1,
-            accent = Color(0xFFA855F7), accentSecondary = Color(0xFF818CF8),
-            accentHex = "#a855f7", accentSecondaryHex = "#818cf8",
+            pcBanners = numberedBanners("shinobu", "pc", 5),
+            phoneBanners = numberedBanners("shinobu", "phone", 5),
+            accentHex = 0xFFA855F7L,
+            accentSecondaryHex = 0xFF818CF8L,
             particleTheme = "twilight",
-            quote = "Moshi moshi~ Cậu có đang lắng nghe giai điệu đêm nay không?",
+            quotes = listOf(
+                "Trăng đêm nay đẹp lắm đúng không?",
+                "Độc dược hay liều thuốc chữa lành, ranh giới thật mong manh.",
+                "Moshi mosh~ Cậu có đang lắng nghe giai điệu này không?",
+            ),
         ),
         MinkoiPersona(
-            id = 5, key = "hinako", name = "Konohana Hinako", shortName = "Hinako",
-            role = "Midnight Storyteller", title = "Saijo no Osewa",
+            id = 5,
+            key = "hinako",
+            name = "Konohana Hinako",
+            role = "Midnight Storyteller",
+            title = "Saijo no Osewa",
             avatarPath = "assets/avatar_hinako.png",
-            pcBannerCount = 9, phoneBannerCount = 10, defaultPcBannerIndex = 1,
-            accent = Color(0xFFF9A8D4), accentSecondary = Color(0xFFFB7185),
-            accentHex = "#f9a8d4", accentSecondaryHex = "#fb7185",
+            pcBanners = numberedBanners("hinako", "pc", 9),
+            phoneBanners = numberedBanners("hinako", "phone", 10),
+            accentHex = 0xFFF9A8D4L,
+            accentSecondaryHex = 0xFFFB7185L,
             particleTheme = "twilight",
-            quote = "Hãy để sự tĩnh lặng và tách trà thảo mộc này xoa dịu tâm hồn cậu.",
+            quotes = listOf(
+                "Cuốn sách này ẩn chứa một câu chuyện rất đặc biệt...",
+                "Hãy để sự tĩnh lặng này xoa dịu tâm hồn cậu.",
+                "Tách trà thảo mộc này thơm dịu lắm, cậu thử một ngụm nhé?",
+            ),
         ),
         MinkoiPersona(
-            id = 6, key = "umi", name = "Asanagi Umi", shortName = "Umi",
-            role = "Tide of Dawn", title = "I Made Friends with the Second Prettiest Girl in My Class",
+            id = 6,
+            key = "umi",
+            name = "Asanagi Umi",
+            role = "Tide of Dawn",
+            title = "I Made Friends with the Second Prettiest Girl in My Class",
             avatarPath = "assets/avatar_umi.png",
-            pcBannerCount = 12, phoneBannerCount = 11, defaultPcBannerIndex = 1,
-            accent = Color(0xFF22D3EE), accentSecondary = Color(0xFF0EA5E9),
-            accentHex = "#22d3ee", accentSecondaryHex = "#0ea5e9",
+            pcBanners = numberedBanners("umi", "pc", 12),
+            phoneBanners = numberedBanners("umi", "phone", 11),
+            accentHex = 0xFF22D3EEL,
+            accentSecondaryHex = 0xFF0EA5E9L,
             particleTheme = "ocean",
-            quote = "Từng đợt sóng sớm mai như đang ngân nga giai điệu của riêng nó vậy.",
+            quotes = listOf(
+                "Biển sớm mai luôn mang lại cảm giác bình yên nhất...",
+                "Đi dạo bờ cát ngắm hoàng hôn với tớ một chút không?",
+                "Từng đợt sóng vỗ như đang ngân nga giai điệu của riêng nó vậy.",
+            ),
         ),
         MinkoiPersona(
-            id = 7, key = "nakanomiku", name = "Nakano Miku", shortName = "Nakano Miku",
-            role = "No. 3 Sister · Headphones", title = "The Quintessential Quintuplets",
+            id = 7,
+            key = "nakanomiku",
+            name = "Nakano Miku",
+            role = "No. 3 Sister · Headphones",
+            title = "The Quintessential Quintuplets",
             avatarPath = "assets/avatar_nakanomiku.png",
-            pcBannerCount = 10, phoneBannerCount = 15, defaultPcBannerIndex = 1,
-            accent = Color(0xFF3B82F6), accentSecondary = Color(0xFF60A5FA),
-            accentHex = "#3b82f6", accentSecondaryHex = "#60a5fa",
+            pcBanners = numberedBanners("nakanomiku", "pc", 10),
+            phoneBanners = numberedBanners("nakanomiku", "phone", 15),
+            accentHex = 0xFF3B82F6L,
+            accentSecondaryHex = 0xFF60A5FAL,
             particleTheme = "sakura",
-            quote = "Đeo tai nghe, ngắm mây trôi và nghe lại giai điệu thân quen cũng bình yên lắm.",
+            quotes = listOf(
+                "Đợi tớ một chút... nếu là cậu thì lúc nào tớ cũng sẵn sàng lắng nghe.",
+                "Đeo tai nghe, ngắm mây trôi và nghe lại giai điệu thân quen cũng bình yên lắm.",
+                "Không cần vội vàng đâu, từng bước một thôi miễn là mình vẫn đi cùng nhau.",
+            ),
         ),
     )
 
     val tracks: List<MinkoiTrack> = listOf(
-        // Alya (4)
-        MinkoiTrack(1, "alya", "可愛くてごめん (Kawaikute Gomen)", "Alya Kujou", "music/alya_01_Kawaikute_Gomen.mp3", "3:35", 215.7f),
-        MinkoiTrack(2, "alya", "小さな恋のうた (Chiisana Koi no Uta)", "Alya Kujou", "music/alya_02_Chiisana_Koi_no_Uta.mp3", "4:09", 249.5f),
-        MinkoiTrack(3, "alya", "ワールドイズマイン (World is Mine)", "Alya Kujou", "music/alya_03_World_is_Mine.mp3", "4:12", 252.6f),
-        MinkoiTrack(4, "alya", "CHE.R.RY", "Alya Kujou", "music/CHE.R.RY.mp3", "3:29", 209.8f),
-        // Mahiru (10)
-        MinkoiTrack(5, "mahiru", "小さな恋のうた (Chiisana Koi no Uta)", "椎名真昼 (CV.石見舞菜香)", "music/angel_01_Chiisana_Koi_no_Uta.mp3", "5:00", 300.8f),
-        MinkoiTrack(6, "mahiru", "うれしい! たのしい! 大好き!", "椎名真昼 (CV.石見舞菜香)", "music/angel_02_Ai_Uta.mp3", "3:35", 215.1f),
-        MinkoiTrack(32, "mahiru", "ギフト (Gift)", "椎名真昼 (CV.石見舞菜香)", "music/ギフト 椎名真昼(CV.石見舞菜香).mp3", "5:33", 333.8f),
-        MinkoiTrack(33, "mahiru", "バレンタイン・キッス (Valentine Kiss)", "椎名真昼 (CV.石見舞菜香)", "music/バレンタイン・キッス 椎名真昼(CV.石見舞菜香).mp3", "3:35", 215.2f),
-        MinkoiTrack(34, "mahiru", "君に届け (Kimi ni Todoke)", "椎名真昼 (CV.石見舞菜香)", "music/君に届け 椎名真昼(CV.石見舞菜香).mp3", "5:10", 310.9f),
-        MinkoiTrack(7, "mahiru", "小さな恋のうた (Inst.)", "椎名真昼 (CV.石見舞菜香)", "music/angel_03_Chiisana_Koi_no_Uta_Inst.mp3", "4:24", 264.8f),
-        MinkoiTrack(8, "mahiru", "うれしい! たのしい! 大好き! (Inst.)", "椎名真昼 (CV.石見舞菜香)", "music/angel_04_Ai_Uta_Inst.mp3", "3:33", 213.2f),
-        MinkoiTrack(9, "mahiru", "Kimi ni Todoke (Inst.)", "Iwami Manaka", "music/angel_05_Kimi_ni_Todoke_Inst.mp3", "5:10", 311.0f),
-        MinkoiTrack(10, "mahiru", "Valentine Kiss (Inst.)", "Iwami Manaka", "music/angel_06_Valentine_Kiss_Inst.mp3", "3:35", 215.3f),
-        MinkoiTrack(11, "mahiru", "Gift (Inst.)", "Iwami Manaka", "music/angel_07_Gift_Inst.mp3", "5:28", 328.8f),
-        // Kaoruko (4)
-        MinkoiTrack(12, "kaoruko", "ハレの日に (Hare no Hi ni)", "汐れいら (Reira Ushio)", "music/kaoruko_01_Hare_no_Hi_ni.mp3", "4:37", 277.4f),
-        MinkoiTrack(13, "kaoruko", "まなざしは光 (Manazashi wa Hikari)", "キタニタツヤ (Tatsuya Kitani)", "music/kaoruko_02_Manazashi_wa_Hikari.mp3", "3:27", 207.5f),
-        MinkoiTrack(14, "kaoruko", "ひとひら (Hitohira)", "原田萌喜 (Kaoru Hana OST)", "music/kaoruko_03_Hitohira.mp3", "4:42", 282.4f),
-        MinkoiTrack(15, "kaoruko", "凛太郎と薫子 (Rintaro to Kaoruko)", "原田萌喜 (Kaoru Hana OST)", "music/kaoruko_04_Rintaro_to_Kaoruko.mp3", "1:38", 98.0f),
-        // Sakura Miku (2)
-        MinkoiTrack(16, "sakuramiku", "君のせいで愛してる (Kimi no Sei de Aishiteru)", "CHiCO with HoneyWorks", "music/sakuramiku_01_Kimi_no_Sei_de_Aishiteru.mp3", "3:51", 231.2f),
-        MinkoiTrack(17, "sakuramiku", "リトルワールド (Little World)", "PompadollS", "music/sakuramiku_02_Little_World.mp3", "3:08", 188.3f),
-        // Shinobu (2)
-        MinkoiTrack(18, "shinobu", "月に向かって撃て (Tsuki ni Mukatte Ute)", "星街すいせい (Hoshimachi Suisei)", "music/shinobu_01_Tsuki_ni_Mukatte_Ute.mp3", "3:15", 196.0f),
-        MinkoiTrack(19, "shinobu", "声の軌跡 (Koe no Kiseki)", "Soala", "music/shinobu_02_Koe_no_Kiseki.mp3", "3:19", 199.2f),
-        // Hinako (2)
-        MinkoiTrack(20, "hinako", "最最最高級のお世話して (Saikoukyuu no Osewa Shite)", "angela", "music/hinako_01_Saikoukyuu_no_Osewa_Shite.mp3", "3:14", 194.2f),
-        MinkoiTrack(21, "hinako", "完璧じゃないわたし (Kanpeki ja Nai Watashi)", "前島亜美 (Ami Maeshima)", "music/hinako_02_Kanpeki_ja_Nai_Watashi.mp3", "3:36", 216.8f),
-        // Umi (2)
-        MinkoiTrack(22, "umi", "Submarine Youth (サブマリンユース)", "reGretGirl", "music/Submarine_Youth.mp3", "3:27", 207.2f),
-        MinkoiTrack(23, "umi", "ずっと1番にしてね (Zutto Ichibanni Shitene)", "コレサワ (Koresawa)", "music/Zutto_Ichibanni_Shitene.mp3", "3:33", 213.2f),
-        // Nakano Miku (8)
-        MinkoiTrack(24, "nakanomiku", "五等分の気持ち (Gotoubun no Kimochi)", "中野家の五つ子 (Nakanoke no Itsutsugo)", "music/五等分の気持ち.mp3", "3:42", 222.3f),
-        MinkoiTrack(25, "nakanomiku", "五等分のカタチ (Gotoubun no Katachi)", "中野家の五つ子", "music/五等分のカタチ.mp3", "4:03", 243.8f),
-        MinkoiTrack(26, "nakanomiku", "はつこい (Hatsukoi)", "中野家の五つ子 (Nakanoke no Itsutsugo)", "music/はつこい.mp3", "5:14", 314.6f),
-        MinkoiTrack(27, "nakanomiku", "五等分の花嫁～ありがとうの花～", "中野家の五つ子 (Nakanoke no Itsutsugo)", "music/五等分の花嫁～ありがとうの花～.mp3", "3:31", 211.1f),
-        MinkoiTrack(28, "nakanomiku", "Lovely Music ～三週間前までは白かった～", "中野三玖 (CV: 伊藤美来)", "music/Lovely music～三週間前までは白かった～_.mp3", "4:02", 242.7f),
-        MinkoiTrack(29, "nakanomiku", "Memories", "中野家の五つ子", "music/Memories.mp3", "4:01", 241.0f),
-        MinkoiTrack(30, "nakanomiku", "たからもの (Takaramono)", "中野家の五つ子 (Nakanoke no Itsutsugo)", "music/たからもの.mp3", "3:27", 207.3f),
-        MinkoiTrack(31, "nakanomiku", "五等分の未来 (Gotoubun no Mirai)", "中野家の五つ子 (Nakanoke no Itsutsugo)", "music/五等分の未来.mp3", "3:39", 219.7f),
+        // --- ALYA KUJOU (4) ---
+        MinkoiTrack(1, "alya", "可愛くてごめん (Kawaikute Gomen)", "Alya Kujou", "cover", "music/alya_01_Kawaikute_Gomen.mp3", "3:35", 215700L, spotifyTrackId = "65ryGOIrCmHQeA2PicsaG1"),
+        MinkoiTrack(2, "alya", "小さな恋のうた (Chiisana Koi no Uta)", "Alya Kujou", "cover", "music/alya_02_Chiisana_Koi_no_Uta.mp3", "4:09", 249500L, spotifyTrackId = "6avvVNDCKYVIIxrZ7TaFKd"),
+        MinkoiTrack(3, "alya", "ワールドイズマイン (World is Mine)", "Alya Kujou", "cover", "music/alya_03_World_is_Mine.mp3", "4:12", 252600L, spotifyTrackId = "3iCXXsLMo4ssBOC2Sw5KUO"),
+        MinkoiTrack(4, "alya", "CHE.R.RY", "Alya Kujou", "cover", "music/CHE.R.RY.mp3", "3:29", 209800L, spotifyTrackId = "1zNDgdjkZojamiEZQOhI96"),
+
+        // --- SHIINA MAHIRU (7 original entries + 3 appended vocals = 10) ---
+        MinkoiTrack(5, "mahiru", "小さな恋のうた (Chiisana Koi no Uta)", "椎名真昼 (CV.石見舞菜香)", "cover", "music/angel_01_Chiisana_Koi_no_Uta.mp3", "5:00", 300800L, spotifyTrackId = "66apUbHsEuKh7IqkKK7OKa"),
+        MinkoiTrack(6, "mahiru", "うれしい! たのしい! 大好き!", "椎名真昼 (CV.石見舞菜香)", "cover", "music/angel_02_Ai_Uta.mp3", "3:35", 215100L, spotifyTrackId = "6endW8r32Uli0oS4ze3BZM"),
+        MinkoiTrack(7, "mahiru", "小さな恋のうた (Inst.)", "椎名真昼 (CV.石見舞菜香)", "instrumental", "music/angel_03_Chiisana_Koi_no_Uta_Inst.mp3", "4:24", 264800L, spotifyTrackId = "3sySfIp6t41oxCmTnPsAvB"),
+        MinkoiTrack(8, "mahiru", "うれしい! たのしい! 大好き! (Inst.)", "椎名真昼 (CV.石見舞菜香)", "instrumental", "music/angel_04_Ai_Uta_Inst.mp3", "3:33", 213200L, spotifyTrackId = "4ybYQiICGwCe2hbMlnQMCP"),
+        MinkoiTrack(9, "mahiru", "Kimi ni Todoke (Inst.)", "Iwami Manaka", "instrumental", "music/angel_05_Kimi_ni_Todoke_Inst.mp3", "5:10", 311000L),
+        MinkoiTrack(10, "mahiru", "Valentine Kiss (Inst.)", "Iwami Manaka", "instrumental", "music/angel_06_Valentine_Kiss_Inst.mp3", "3:35", 215300L),
+        MinkoiTrack(11, "mahiru", "Gift (Inst.)", "Iwami Manaka", "instrumental", "music/angel_07_Gift_Inst.mp3", "5:28", 328800L),
+
+        // --- WAGURI KAORUKO (4) ---
+        MinkoiTrack(12, "kaoruko", "ハレの日に (Hare no Hi ni)", "汐れいら (Reira Ushio)", "original", "music/kaoruko_01_Hare_no_Hi_ni.mp3", "4:37", 277400L, spotifyTrackId = "41bU6Anbt3NPBdGLzpEcal", album = "ハレの日に - Harenohini"),
+        MinkoiTrack(13, "kaoruko", "まなざしは光 (Manazashi wa Hikari)", "キタニタツヤ (Tatsuya Kitani)", "original", "music/kaoruko_02_Manazashi_wa_Hikari.mp3", "3:27", 207500L, spotifyTrackId = "0HI4lUmOWpFzxPB5NMlAXW", album = "まなざしは光"),
+        MinkoiTrack(14, "kaoruko", "ひとひら (Hitohira)", "原田萌喜 (Kaoru Hana OST)", "instrumental", "music/kaoruko_03_Hitohira.mp3", "4:42", 282400L, spotifyTrackId = "4JIUxHpkvZWNzhQX84fd8q", album = "薫る花は凛と咲く Music Collection"),
+        MinkoiTrack(15, "kaoruko", "凛太郎と薫子 (Rintaro to Kaoruko)", "原田萌喜 (Kaoru Hana OST)", "instrumental", "music/kaoruko_04_Rintaro_to_Kaoruko.mp3", "1:38", 98000L, spotifyTrackId = "0OZlguQeZGqf56prXBmKEM", album = "薫る花は凛と咲く Music Collection"),
+
+        // --- SAKURA MIKU (2) ---
+        MinkoiTrack(16, "sakuramiku", "君のせいで愛してる (Kimi no Sei de Aishiteru)", "CHiCO with HoneyWorks", "original", "music/sakuramiku_01_Kimi_no_Sei_de_Aishiteru.mp3", "3:51", 231200L, spotifyTrackId = "1SsnLip8KKG2aYsXlGH29n"),
+        MinkoiTrack(17, "sakuramiku", "リトルワールド (Little World)", "PompadollS", "original", "music/sakuramiku_02_Little_World.mp3", "3:08", 188300L, spotifyTrackId = "1cflsQcGcOcL7gkZaPyiYm", album = "リトルワールド"),
+
+        // --- SHINOBU UZUKI (2) ---
+        MinkoiTrack(18, "shinobu", "月に向かって撃て (Tsuki ni Mukatte Ute)", "星街すいせい (Hoshimachi Suisei)", "original", "music/shinobu_01_Tsuki_ni_Mukatte_Ute.mp3", "3:15", 196000L, spotifyTrackId = "2aQpmTVc26tkNVChUYzZcS", album = "月に向かって撃て"),
+        MinkoiTrack(19, "shinobu", "声の軌跡 (Koe no Kiseki)", "Soala", "original", "music/shinobu_02_Koe_no_Kiseki.mp3", "3:19", 199200L, spotifyTrackId = "0N5YLuTIySy1APi9rmSGfj", album = "声の軌跡"),
+
+        // --- KONOHANA HINAKO (2) ---
+        MinkoiTrack(20, "hinako", "最最最高級のお世話して (Saishuu Saikoukyuu no Osewa Shite)", "angela", "original", "music/hinako_01_Saikoukyuu_no_Osewa_Shite.mp3", "3:14", 194200L, spotifyTrackId = "1YorQpcRAhINKp06fy1Kcc"),
+        MinkoiTrack(21, "hinako", "完璧じゃないわたし (Kanpeki ja Nai Watashi)", "前島亜美 (Ami Maeshima)", "original", "music/hinako_02_Kanpeki_ja_Nai_Watashi.mp3", "3:36", 216800L, spotifyTrackId = "2guDoM8CAJKx1cQwNFSPW5"),
+
+        // --- ASANAGI UMI (2) ---
+        MinkoiTrack(22, "umi", "Submarine Youth (サブマリンユース)", "reGretGirl", "original", "music/Submarine_Youth.mp3", "3:27", 207200L, spotifyTrackId = "3EAaR5AFd8T1HmAP3dPIXG", album = "サブマリンユース"),
+        MinkoiTrack(23, "umi", "ずっと1番にしてね (Zutto Ichibanni Shitene)", "コレサワ (Koresawa)", "original", "music/Zutto_Ichibanni_Shitene.mp3", "3:33", 213200L, spotifyTrackId = "3ri04N6NuypwN9Ol75erjh", album = "Zutto Ichibanni Shitene"),
+
+        // --- NAKANO MIKU / GOTOUBUN NO HANAYOME (8) ---
+        MinkoiTrack(24, "nakanomiku", "五等分の気持ち (Gotoubun no Kimochi)", "中野家の五つ子 (Nakanoke no Itsutsugo)", "original", "music/五等分の気持ち.mp3", "3:42", 222300L, spotifyTrackId = "1eAA4GuypDccaOjlbt6HbR"),
+        MinkoiTrack(25, "nakanomiku", "五等分のカタチ (Gotoubun no Katachi)", "中野家の五つ子", "original", "music/五等分のカタチ.mp3", "4:03", 243800L, spotifyTrackId = "65PuzBFJgF95D4PqYOqghD", album = "Gotobun no Katachi / Hatsukoi"),
+        MinkoiTrack(26, "nakanomiku", "はつこい (Hatsukoi)", "中野家の五つ子 (Nakanoke no Itsutsugo)", "original", "music/はつこい.mp3", "5:14", 314600L, spotifyTrackId = "7FYUMfQhtdm5AJRfU699sB"),
+        MinkoiTrack(27, "nakanomiku", "五等分の花嫁～ありがとうの花～", "中野家の五つ子 (Nakanoke no Itsutsugo)", "original", "music/五等分の花嫁～ありがとうの花～.mp3", "3:31", 211100L, spotifyTrackId = "4K6HYm0ZSWCZLGDun4d3eO"),
+        MinkoiTrack(28, "nakanomiku", "Lovely Music ～三週間前までは白かった～", "中野三玖 (CV: 伊藤美来)", "original", "music/Lovely music～三週間前までは白かった～_.mp3", "4:02", 242700L, spotifyTrackId = "4qfOkZAA93DYXVtoX3HvQq", album = "\"Gotoubun no Hanayome\" Character Song Mini Album"),
+        MinkoiTrack(29, "nakanomiku", "Memories", "中野家の五つ子", "original", "music/Memories.mp3", "4:01", 241000L, spotifyTrackId = "06rAZ8mIHj3zZw1AHnY5PA", album = "Quintuplets' smiles EP"),
+        MinkoiTrack(30, "nakanomiku", "たからもの (Takaramono)", "中野家の五つ子 (Nakanoke no Itsutsugo)", "original", "music/たからもの.mp3", "3:27", 207300L, spotifyTrackId = "2bBLhWh9r1weUROfi5ccfZ"),
+        MinkoiTrack(31, "nakanomiku", "五等分の未来 (Gotoubun no Mirai)", "中野家の五つ子 (Nakanoke no Itsutsugo)", "original", "music/五等分の未来.mp3", "3:39", 219700L, spotifyTrackId = "12h3LPkwdUHCyx68fHVG1t"),
+
+        // --- APPENDED MAHIRU VOCAL COVERS (3) ---
+        MinkoiTrack(32, "mahiru", "ギフト (Gift)", "椎名真昼(CV.石見舞菜香)", "cover", "music/ギフト 椎名真昼(CV.石見舞菜香).mp3", "5:33", 333793L, versionLabel = "Vocal Cover"),
+        MinkoiTrack(33, "mahiru", "バレンタイン・キッス (Valentine Kiss)", "椎名真昼(CV.石見舞菜香)", "cover", "music/バレンタイン・キッス 椎名真昼(CV.石見舞菜香).mp3", "3:35", 215184L, versionLabel = "Vocal Cover"),
+        MinkoiTrack(34, "mahiru", "君に届け (Kimi ni Todoke)", "椎名真昼(CV.石見舞菜香)", "cover", "music/君に届け 椎名真昼(CV.石見舞菜香).mp3", "5:10", 310883L, versionLabel = "Vocal Cover"),
     )
 
-    /** Exact set of 28 tracks with `js/lyrics/data/track-<id>.json` files (prevents 404s on instrumentals). */
-    private val trackIdsWithLyrics: Set<Int> = setOf(
-        1, 2, 3, 4, 5, 6, 12, 13, 14, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34,
-    )
-
-    fun hasLyrics(trackId: Int): Boolean = trackId in trackIdsWithLyrics
-
-    val eqPresets: List<EqPreset> = listOf(
-        EqPreset("hifi", "Studio Reference", "Cân bằng phẳng tiêu chuẩn (Flat Bypass)", listOf(0f, 0f, 0f, 0f, 0f)),
-        EqPreset("bass", "Super Bass Boost", "Tăng cường âm trầm & lực kick (+7dB)", listOf(7f, 4f, 0f, 1f, 2f)),
-        EqPreset("vocal", "Anime Idol Vocal", "Tôn giọng hát trong trẻo ngọt ngào (+5dB Mid)", listOf(1f, -1f, 5f, 4f, 2f)),
-        EqPreset("acoustic", "Acoustic & Piano", "Dịu êm, mộc mạc cho nhạc cụ hòa tấu", listOf(2f, 3f, 0f, 3f, 4f)),
-        EqPreset("nightcore", "Crystal Treble", "Âm bổng trong vắt, sắc nét & sôi động", listOf(-3f, 0f, 2f, 6f, 7f)),
-        EqPreset("lofi", "Lo-Fi Vintage Tape", "Ấm áp, cắt tần số chói hoài niệm", listOf(-2f, 4f, 2f, -4f, -8f)),
-    )
+    val displayPlaylist: List<MinkoiTrack> = orderPlaylistForDisplay(tracks)
 
     val speedPresets: List<SpeedPreset> = listOf(
-        SpeedPreset(0.5f, "0.5x", "Super Slowed"),
-        SpeedPreset(0.75f, "0.75x", "Lo-Fi Slowed"),
-        SpeedPreset(1.0f, "1.0x", "Bình thường"),
-        SpeedPreset(1.25f, "1.25x", "Nightcore Mode"),
-        SpeedPreset(1.5f, "1.5x", "Super Fast"),
-        SpeedPreset(1.75f, "1.75x", "Hyper Pop"),
-        SpeedPreset(2.0f, "2.0x", "Max Speed"),
+        SpeedPreset(0.5f, "0.5x", "Tốc độ: 0.5x (Super Slowed)"),
+        SpeedPreset(0.75f, "0.75x", "Tốc độ: 0.75x (Lo-Fi Slowed)"),
+        SpeedPreset(1.0f, "1.0x", "Tốc độ: 1.0x (Bình thường)"),
+        SpeedPreset(1.25f, "1.25x", "Tốc độ: 1.25x (Nightcore Mode)"),
+        SpeedPreset(1.5f, "1.5x", "Tốc độ: 1.5x (Super Fast)"),
+        SpeedPreset(1.75f, "1.75x", "Tốc độ: 1.75x (Hyper Pop)"),
+        SpeedPreset(2.0f, "2.0x", "Tốc độ: 2.0x (Max Speed)"),
+    )
+
+    val eqPresets: List<EqPreset> = listOf(
+        EqPreset("hifi", "Studio Reference", "fa-headphones", "Cân bằng phẳng tiêu chuẩn (Flat Bypass)", listOf(0f, 0f, 0f, 0f, 0f)),
+        EqPreset("bass", "Super Bass Boost", "fa-bolt", "Tăng cường âm trầm & lực đập kick (+7dB)", listOf(7f, 4f, 0f, 1f, 2f)),
+        EqPreset("vocal", "Anime Idol Vocal", "fa-microphone", "Tôn giọng hát trong trẻo ngọt ngào (+5dB Mid)", listOf(1f, -1f, 5f, 4f, 2f)),
+        EqPreset("acoustic", "Acoustic & Piano", "fa-guitar", "Dịu êm, mộc mạc cho nhạc cụ hòa tấu", listOf(2f, 3f, 0f, 3f, 4f)),
+        EqPreset("nightcore", "Crystal Treble", "fa-sparkles", "Âm bổng trong vắt, sắc nét & sôi động", listOf(-3f, 0f, 2f, 6f, 7f)),
+        EqPreset("lofi", "Lo-Fi Vintage Tape", "fa-record-vinyl", "Ấm áp, cắt bớt tần số chói phong cách hoài niệm", listOf(-2f, 4f, 2f, -4f, -8f)),
     )
 
     val sleepOptions: List<SleepOption> = listOf(
-        SleepOption(0, "Tắt hẹn giờ", "Phát liên tục không tắt"),
-        SleepOption(15, "15 phút", "Tự dừng nhạc sau 15 phút"),
-        SleepOption(30, "30 phút", "Tự dừng nhạc sau 30 phút"),
-        SleepOption(45, "45 phút", "Tự dừng nhạc sau 45 phút"),
-        SleepOption(60, "60 phút", "Tự dừng nhạc sau 1 giờ"),
+        SleepOption("off", "Tắt hẹn giờ", null),
+        SleepOption("15", "15 phút", 15),
+        SleepOption("30", "30 phút", 30),
+        SleepOption("45", "45 phút", 45),
+        SleepOption("60", "60 phút", 60),
+        SleepOption("track", "Hết bài hiện tại", null),
     )
 
     val socialLinks: List<SocialLink> = listOf(
@@ -246,17 +305,45 @@ object MinkoiCatalog {
         SocialLink("tiktok", "TikTok", "@minhkhoi_141209", "https://www.tiktok.com/@minhkhoi_141209"),
     )
 
-    fun tracksForPersona(key: String): List<MinkoiTrack> =
-        tracks.filter { it.personaKey == key }
+    private fun orderPlaylistForDisplay(source: List<MinkoiTrack>): List<MinkoiTrack> {
+        val mahiru = source.filter { it.personaKey == "mahiru" }
+        val orderedMahiru = mahiru.filter { it.version != "instrumental" } +
+            mahiru.filter { it.version == "instrumental" }
+
+        val ordered = ArrayList<MinkoiTrack>(source.size)
+        var insertedMahiru = false
+        for (track in source) {
+            if (track.personaKey != "mahiru") {
+                ordered.add(track)
+            } else if (!insertedMahiru) {
+                ordered.addAll(orderedMahiru)
+                insertedMahiru = true
+            }
+        }
+        return ordered
+    }
+
+    fun findPersonaByKey(key: String): MinkoiPersona? =
+        personas.firstOrNull { it.key == key }
 
     fun personaByKey(key: String): MinkoiPersona =
-        personas.firstOrNull { it.key == key } ?: personas.first()
-}
+        findPersonaByKey(key) ?: personas.first()
 
-fun formatTimeSec(seconds: Float): String {
-    val total = seconds.toInt().coerceAtLeast(0)
-    val mins = total / 60
-    val secs = total % 60
-    val secStr = if (secs < 10) "0$secs" else "$secs"
-    return "$mins:$secStr"
+    fun filteredTracks(filterKey: String, favoriteIds: Set<Int>): List<MinkoiTrack> =
+        when (filterKey) {
+            "all" -> displayPlaylist
+            "favorites" -> displayPlaylist.filter { it.id in favoriteIds }
+            else -> displayPlaylist.filter { it.personaKey == filterKey }
+        }
+
+    fun resolveActiveFilterAfterFavoriteRemoval(currentFilter: String, remainingFavCount: Int): String =
+        if (currentFilter == "favorites" && remainingFavCount <= 0) "all" else currentFilter
+
+    fun formatTimeSec(sec: Double): String {
+        if (!sec.isFinite() || sec < 0.0) return "0:00"
+        val totalSeconds = floor(sec).toLong()
+        val mins = totalSeconds / 60L
+        val secs = totalSeconds % 60L
+        return "$mins:${secs.toString().padStart(2, '0')}"
+    }
 }
