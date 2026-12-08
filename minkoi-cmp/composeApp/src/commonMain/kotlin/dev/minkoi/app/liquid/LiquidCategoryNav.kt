@@ -59,6 +59,7 @@ import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInParent
@@ -67,6 +68,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.constrainHeight
+import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.fastCoerceIn
@@ -263,7 +267,7 @@ fun LiquidCategoryNavBar(
     val offsetAnimation = remember { Animatable(0f) }
     var dragCenterPx by remember { mutableFloatStateOf(0f) }
 
-    val panelOffset by remember(density, metrics) {
+    val panelOffsetState = remember(density, metrics) {
         derivedStateOf {
             metrics.revision
             val totalSpan = metrics.totalSpanPx()
@@ -347,25 +351,23 @@ fun LiquidCategoryNavBar(
         }
     }
 
-    val currentPillBounds by remember(metrics) {
+    val currentPillBoundsState = remember(metrics) {
         derivedStateOf {
             metrics.revision
             metrics.fractionalIndexToBounds(dampedDragAnimation.value)
         }
     }
-    val pillLeftPx = currentPillBounds.first
-    val pillWidthPx = currentPillBounds.second
-    val latestPillBounds by rememberUpdatedState(currentPillBounds)
+    val latestPillBoundsState by rememberUpdatedState(currentPillBoundsState)
 
     val activeAccent = tabs.getOrNull(currentIndex)?.accentColor?.takeIf { it.isSpecified } ?: accentColor
 
-    val interactiveHighlight = remember(animationScope) {
+    val interactiveHighlight = remember(animationScope, currentPillBoundsState, panelOffsetState) {
         InteractiveHighlight(
             animationScope = animationScope,
             position = { size, _ ->
-                val (l, w) = latestPillBounds
+                val (l, w) = currentPillBoundsState.value
                 Offset(
-                    x = l + w * 0.5f + panelOffset,
+                    x = l + w * 0.5f + panelOffsetState.value,
                     y = size.height / 2f,
                 )
             },
@@ -468,7 +470,7 @@ fun LiquidCategoryNavBar(
 
                         // If pointer landed on the active Liquid Glass pill -> yield 100% to Kiểu 1
                         val contentX = down.position.x + scrollState.value
-                        val (curLeft, curWidth) = latestPillBounds
+                        val (curLeft, curWidth) = latestPillBoundsState.value
                         if (contentX in (curLeft - 6f)..(curLeft + curWidth + 6f)) {
                             return@awaitEachGesture
                         }
@@ -555,7 +557,7 @@ fun LiquidCategoryNavBar(
                         .clearAndSetSemantics {}
                         .alpha(0f)
                         .layerBackdrop(tabsBackdrop)
-                        .graphicsLayer { translationX = panelOffset }
+                        .graphicsLayer { translationX = panelOffsetState.value }
                         .drawBackdrop(
                             backdrop = backdrop,
                             shape = { outerCapsuleShape },
@@ -588,7 +590,7 @@ fun LiquidCategoryNavBar(
                 // Visible Natural-Width Category Tabs (ZERO truncation!)
                 Row(
                     modifier = Modifier
-                        .graphicsLayer { translationX = panelOffset }
+                        .graphicsLayer { translationX = panelOffsetState.value }
                         .then(interactiveHighlight.drawModifier)
                         .height(46.dp),
                     horizontalArrangement = Arrangement.spacedBy(2.dp),
@@ -628,7 +630,7 @@ fun LiquidCategoryNavBar(
                 Box(
                     modifier = Modifier
                         .graphicsLayer {
-                            translationX = pillLeftPx + panelOffset
+                            translationX = currentPillBoundsState.value.first + panelOffsetState.value
                         }
                         .pointerHoverIcon(PointerIcon.Hand)
                         .then(interactiveHighlight.gestureModifier)
@@ -675,8 +677,15 @@ fun LiquidCategoryNavBar(
                                 )
                             },
                         )
-                        .width(with(density) { pillWidthPx.coerceAtLeast(64f).toDp() })
-                        .height(38.dp),
+                        .layout { measurable, constraints ->
+                            val rawWidthPx = currentPillBoundsState.value.second.coerceAtLeast(64f).fastRoundToInt()
+                            val widthPx = constraints.constrainWidth(rawWidthPx)
+                            val heightPx = constraints.constrainHeight(38.dp.roundToPx())
+                            val placeable = measurable.measure(Constraints.fixed(widthPx, heightPx))
+                            layout(widthPx, heightPx) {
+                                placeable.place(0, 0)
+                            }
+                        },
                 )
             }
         }

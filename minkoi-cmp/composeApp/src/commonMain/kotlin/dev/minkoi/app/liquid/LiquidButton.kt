@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -102,8 +104,12 @@ fun LiquidButton(
         LiquidButtonStyle.Tinted -> Color.Unspecified
     }
 
-    val isLiveBackdrop = alwaysLiveBackdrop ||
-        (enabled && (interactiveHighlight.pressProgress > 0.01f || interactiveHighlight.hoverProgress > 0.01f))
+    val isLiveBackdrop by remember(alwaysLiveBackdrop, enabled, interactiveHighlight) {
+        derivedStateOf {
+            alwaysLiveBackdrop ||
+                (enabled && (interactiveHighlight.pressProgress > 0.01f || interactiveHighlight.hoverProgress > 0.01f))
+        }
+    }
 
     val backdropOrRestingModifier = if (isLiveBackdrop) {
         Modifier.drawBackdrop(

@@ -1,5 +1,13 @@
 package dev.minkoi.app.liquid
 
+import androidx.compose.runtime.MonotonicFrameClock
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlin.coroutines.Continuation
+import kotlin.coroutines.resume
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -105,5 +113,76 @@ class LiquidGeometryTest {
 
         // Non-finite drag distance does not spuriously crash or match
         assertFalse(CategoryNavDragDecision.shouldCancelTabClick(totalDragPx = Float.NaN, slopPx = slopPx))
+    }
+
+    @Test
+    fun damped_drag_sync_external_value_preserves_active_tap_spring_without_snapping() {
+        val frameClock = StepFrameClock()
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined + frameClock)
+        try {
+            val drag = DampedDragAnimation(
+                animationScope = scope,
+                initialValue = 0f,
+                initialValueRange = -12f..12f,
+                visibilityThreshold = 0.02f,
+                initialScale = 1f,
+                pressedScale = 1.38f,
+                consumeAxis = true,
+                isVertical = true,
+                onDragStarted = {},
+                onDragStopped = {},
+                onDrag = { _, _ -> },
+            )
+
+            // Small tap (+2.4 dB is 10% of the 24 dB span, inside the 15% snap threshold)
+            drag.updateValue(2.4f)
+            // Immediate external sync in the same frame must not snap-cancel the started spring
+            drag.syncExternalValue(2.4f)
+            assertEquals(0f, drag.value, 0.001f)
+
+            // Frame 0 latches start time; Frame 1 (16ms) advances partway along the spring
+            frameClock.stepFrame(16_000_000L)
+            frameClock.stepFrame(32_000_000L)
+            val midFlight = drag.value
+            assertTrue(midFlight in 0.05f..2.35f, "Expected active spring mid-flight, got $midFlight")
+
+            // Pointer-up external sync with same target must NOT snap-cancel the active spring
+            drag.syncExternalValue(2.4f)
+            assertEquals(midFlight, drag.value, 0.001f)
+
+            // Spring continues smoothly to settle at 2.4f
+            var nowNs = 48_000_000L
+            repeat(30) {
+                frameClock.stepFrame(nowNs)
+                nowNs += 16_000_000L
+            }
+            assertEquals(2.4f, drag.value, 0.03f)
+
+            // Genuine external value change (e.g., preset update) still applies once idle
+            drag.syncExternalValue(3.2f)
+            assertEquals(3.2f, drag.value, 0.001f)
+        } finally {
+            scope.cancel()
+        }
+    }
+}
+
+private class StepFrameClock : MonotonicFrameClock {
+    private val waiters = mutableListOf<Pair<Continuation<Any?>, (Long) -> Any?>>()
+
+    @Suppress("UNCHECKED_CAST")
+    override suspend fun <R> withFrameNanos(onFrame: (Long) -> R): R =
+        suspendCancellableCoroutine { cont ->
+            val entry = (cont as Continuation<Any?>) to (onFrame as (Long) -> Any?)
+            waiters += entry
+            cont.invokeOnCancellation { waiters.remove(entry) }
+        }
+
+    fun stepFrame(frameTimeNanos: Long) {
+        val snapshot = waiters.toList()
+        waiters.clear()
+        for ((cont, cb) in snapshot) {
+            cont.resume(cb(frameTimeNanos))
+        }
     }
 }

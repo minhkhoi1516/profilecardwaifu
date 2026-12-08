@@ -239,14 +239,20 @@ class DampedDragAnimation(
     fun updateValue(value: Float) {
         val target = value.coerceIn(dynamicValueRange)
         animationScope.launch {
-            launch { valueAnimation.animateTo(target, valueAnimationSpec) { updateVelocity() } }
+            valueAnimation.animateTo(target, valueAnimationSpec) { updateVelocity() }
         }
     }
 
     /** External playback / state sync: glides value without triggering drag-velocity wobble or press swell. */
     fun syncExternalValue(value: Float) {
         val target = value.coerceIn(dynamicValueRange)
+        if (valueAnimation.isRunning && abs(valueAnimation.targetValue - target) <= visibilityThreshold) {
+            return
+        }
         animationScope.launch {
+            if (valueAnimation.isRunning && abs(valueAnimation.targetValue - target) <= visibilityThreshold) {
+                return@launch
+            }
             val span = dynamicValueRange.endInclusive - dynamicValueRange.start
             if (span > 0f && abs(valueAnimation.value - target) > span * 0.15f) {
                 valueAnimation.animateTo(target, valueAnimationSpec)

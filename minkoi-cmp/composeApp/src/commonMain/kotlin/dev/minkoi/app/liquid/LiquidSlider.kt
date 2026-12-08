@@ -29,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -167,6 +168,7 @@ fun LiquidSlider(
         val isLtr = LocalLayoutDirection.current == LayoutDirection.Ltr
         val animationScope = rememberCoroutineScope()
 
+        val latestValue by rememberUpdatedState(value)
         val latestRange by rememberUpdatedState(valueRange)
         val latestTrackWidth by rememberUpdatedState(trackWidth)
         val latestIsLtr by rememberUpdatedState(isLtr)
@@ -217,10 +219,14 @@ fun LiquidSlider(
             dampedDragAnimation.dynamicValueRange = valueRange
         }
 
-        val externalValue = value().coerceIn(valueRange)
-        LaunchedEffect(externalValue, valueRange) {
-            if (!dampedDragAnimation.isDragging) {
-                dampedDragAnimation.syncExternalValue(externalValue)
+        LaunchedEffect(dampedDragAnimation) {
+            snapshotFlow {
+                val range = latestRange
+                latestValue().coerceIn(range) to dampedDragAnimation.isDragging
+            }.collect { (externalValue, dragging) ->
+                if (!dragging) {
+                    dampedDragAnimation.syncExternalValue(externalValue)
+                }
             }
         }
 
@@ -424,6 +430,7 @@ fun LiquidVerticalSlider(
         }
         val animationScope = rememberCoroutineScope()
 
+        val latestValue by rememberUpdatedState(value)
         val latestRange by rememberUpdatedState(valueRange)
         val latestTrackHeight by rememberUpdatedState(trackHeight)
         val latestOnValueChange by rememberUpdatedState(onValueChange)
@@ -470,10 +477,14 @@ fun LiquidVerticalSlider(
             dampedDragAnimation.dynamicValueRange = valueRange
         }
 
-        val externalValue = value().coerceIn(valueRange)
-        LaunchedEffect(externalValue, valueRange) {
-            if (!dampedDragAnimation.isDragging) {
-                dampedDragAnimation.syncExternalValue(externalValue)
+        LaunchedEffect(dampedDragAnimation) {
+            snapshotFlow {
+                val range = latestRange
+                latestValue().coerceIn(range) to dampedDragAnimation.isDragging
+            }.collect { (externalValue, dragging) ->
+                if (!dragging) {
+                    dampedDragAnimation.syncExternalValue(externalValue)
+                }
             }
         }
 
