@@ -7,6 +7,8 @@ import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotSame
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 class CouiRk4HighHzTest {
@@ -128,5 +130,42 @@ class CouiRk4HighHzTest {
         val squircle = CouiSquircleShape(14.dp)
         assertEquals(14.dp, squircle.cornerRadius)
         assertEquals(0.6f, squircle.smoothing)
+    }
+
+    @Test
+    fun rim_path_cache_reuses_identical_squircle_and_capsule_paths_across_frames() {
+        var buildCount = 0
+        val cache = CouiGeometryCache<String>(maxEntries = 3)
+
+        val card1 = cache.getOrCreate(width = 640f, height = 420f, radiusPx = 56f, smoothing = 0.6f) {
+            "path-${++buildCount}"
+        }
+        val card2 = cache.getOrCreate(width = 640f, height = 420f, radiusPx = 56f, smoothing = 0.6f) {
+            "path-${++buildCount}"
+        }
+        assertSame(card1, card2)
+        assertEquals(1, buildCount)
+
+        // Add two more distinct shapes (fills capacity=3), then touch card1 to promote it as MRU.
+        val capsule = cache.getOrCreate(width = 240f, height = 44f, radiusPx = 22f, smoothing = 1f) {
+            "path-${++buildCount}"
+        }
+        cache.getOrCreate(width = 330f, height = 280f, radiusPx = 26f, smoothing = 0.6f) {
+            "path-${++buildCount}"
+        }
+        assertNotSame(card1, capsule)
+        assertSame(card1, cache.getOrCreate(640f, 420f, 56f, 0.6f) { "path-${++buildCount}" })
+        assertEquals(3, buildCount)
+
+        // Adding a 4th entry evicts the LRU entry (capsule), while keeping card1 hot.
+        cache.getOrCreate(width = 440f, height = 520f, radiusPx = 26f, smoothing = 0.6f) {
+            "path-${++buildCount}"
+        }
+        assertSame(card1, cache.getOrCreate(640f, 420f, 56f, 0.6f) { "path-${++buildCount}" })
+        assertEquals(4, buildCount)
+
+        val rebuiltCapsule = cache.getOrCreate(240f, 44f, 22f, 1f) { "path-${++buildCount}" }
+        assertNotSame(capsule, rebuiltCapsule)
+        assertEquals(5, buildCount)
     }
 }

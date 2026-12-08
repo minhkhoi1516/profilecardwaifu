@@ -362,43 +362,48 @@ fun Modifier.couiTouchMotion(
                 val tracker = VelocityTracker()
                 tracker.addPosition(down.uptimeMillis, down.position)
                 var activeId: PointerId = down.id
-                state.touching = true
-                currentOnHaptic?.invoke()
-                with(state) { down(down.position, scope) }
                 var cancelled = false
-                while (true) {
-                    val event = awaitPointerEvent(PointerEventPass.Final)
-                    val newcomer = event.changes.firstOrNull { it.pressed && !it.previousPressed && it.id != activeId }
-                    if (newcomer != null) {
-                        activeId = newcomer.id
-                        state.switchPointer(newcomer.position)
-                        tracker.resetTracking()
-                        tracker.addPosition(newcomer.uptimeMillis, newcomer.position)
-                        continue
-                    }
-                    val active = event.changes.firstOrNull { it.id == activeId }
-                    if (active == null || !active.pressed) {
-                        val next = event.changes.firstOrNull { it.pressed && it.id != activeId }
-                        if (next != null) {
-                            activeId = next.id
-                            state.switchPointer(next.position)
+                var completedNormally = false
+                try {
+                    state.touching = true
+                    currentOnHaptic?.invoke()
+                    with(state) { down(down.position, scope) }
+                    while (true) {
+                        val event = awaitPointerEvent(PointerEventPass.Final)
+                        val newcomer = event.changes.firstOrNull { it.pressed && !it.previousPressed && it.id != activeId }
+                        if (newcomer != null) {
+                            activeId = newcomer.id
+                            state.switchPointer(newcomer.position)
                             tracker.resetTracking()
-                            tracker.addPosition(next.uptimeMillis, next.position)
+                            tracker.addPosition(newcomer.uptimeMillis, newcomer.position)
                             continue
                         }
-                        active?.let { tracker.addPosition(it.uptimeMillis, it.position) }
-                        break
+                        val active = event.changes.firstOrNull { it.id == activeId }
+                        if (active == null || !active.pressed) {
+                            val next = event.changes.firstOrNull { it.pressed && it.id != activeId }
+                            if (next != null) {
+                                activeId = next.id
+                                state.switchPointer(next.position)
+                                tracker.resetTracking()
+                                tracker.addPosition(next.uptimeMillis, next.position)
+                                continue
+                            }
+                            active?.let { tracker.addPosition(it.uptimeMillis, it.position) }
+                            break
+                        }
+                        if (active.positionChangedIgnoreConsumed() && active.isConsumed) {
+                            cancelled = true
+                            break
+                        }
+                        tracker.addPosition(active.uptimeMillis, active.position)
+                        with(state) { move(active.position, scope) }
                     }
-                    if (active.positionChangedIgnoreConsumed() && active.isConsumed) {
-                        cancelled = true
-                        break
-                    }
-                    tracker.addPosition(active.uptimeMillis, active.position)
-                    with(state) { move(active.position, scope) }
+                    completedNormally = true
+                } finally {
+                    state.touching = false
+                    val velocity = if (!completedNormally || cancelled) null else tracker.calculateVelocity()
+                    with(state) { release(velocity?.x ?: 0f, velocity?.y ?: 0f, scope) }
                 }
-                state.touching = false
-                val velocity = if (cancelled) null else tracker.calculateVelocity()
-                with(state) { release(velocity?.x ?: 0f, velocity?.y ?: 0f, scope) }
             }
         }
         .graphicsLayer {

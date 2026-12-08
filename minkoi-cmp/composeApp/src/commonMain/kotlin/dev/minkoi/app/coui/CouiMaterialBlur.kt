@@ -133,96 +133,156 @@ object CouiMaterialBlurDefaults {
     }
 }
 
+internal class CouiGeometryCache<V>(private val maxEntries: Int = 16) {
+    class Entry<V>(
+        val width: Float,
+        val height: Float,
+        val radiusPx: Float,
+        val smoothing: Float,
+        val value: V,
+    ) {
+        fun matches(w: Float, h: Float, r: Float, s: Float): Boolean =
+            width == w && height == h && radiusPx == r && smoothing == s
+    }
+
+    private val entries = ArrayList<Entry<V>>(maxEntries)
+
+    inline fun getOrCreate(
+        width: Float,
+        height: Float,
+        radiusPx: Float,
+        smoothing: Float,
+        build: () -> V,
+    ): Entry<V> {
+        for (i in entries.lastIndex downTo 0) {
+            val candidate = entries[i]
+            if (candidate.matches(width, height, radiusPx, smoothing)) {
+                if (i != entries.lastIndex) {
+                    entries.removeAt(i)
+                    entries.add(candidate)
+                }
+                return candidate
+            }
+        }
+        val created = Entry(
+            width = width,
+            height = height,
+            radiusPx = radiusPx,
+            smoothing = smoothing,
+            value = build(),
+        )
+        if (entries.size >= maxEntries) {
+            entries.removeAt(0)
+        }
+        entries.add(created)
+        return created
+    }
+}
+
+private object CouiRimPathCache {
+    private val cache = CouiGeometryCache<Path>(maxEntries = 16)
+
+    fun getOrCreate(width: Float, height: Float, radiusPx: Float, smoothing: Float): CouiGeometryCache.Entry<Path> =
+        cache.getOrCreate(width, height, radiusPx, smoothing) {
+            Path().apply { addCouiSquircleRect(width, height, radiusPx, smoothing) }
+        }
+}
+
 fun Modifier.couiMaterialBlur(
     backdrop: Backdrop,
     style: CouiMaterialBlurStyle,
     shape: Shape,
-    cornerRadius: Dp = 26.dp,
+    cornerRadius: Dp = (shape as? CouiSquircleShape)?.cornerRadius ?: 26.dp,
     smoothing: Float = (shape as? CouiSquircleShape)?.smoothing ?: CouiSquircleDefaults.Weight,
     fraction: Float = 1f,
-): Modifier = this.drawBackdrop(
-    backdrop = backdrop,
-    shape = { shape },
-    effects = {
-        val strength = fraction.coerceIn(0f, 1f)
-        val couiRadiusPx = (style.blurRadiusPx * strength).roundToInt().toFloat()
-        val radiusPx = CouiMaterialBlurDefaults.kawaseToBlurRadiusPx(couiRadiusPx, density)
-        if (radiusPx > 0f) {
-            blur(radiusPx)
-        }
-        runtimeShaderEffect(
-            key = "COUIMaterialBlend",
-            shaderString = COUI_MATERIAL_BLEND_SHADER,
-            uniformShaderName = "child",
-        ) {
-            val mix = style.mixColor
-            val blend = style.blendColor
-            setFloatUniform("uMixColor", mix.red, mix.green, mix.blue, mix.alpha * strength)
-            setFloatUniform("uBlendColor", blend.red, blend.green, blend.blue, blend.alpha * strength)
-            val dodge = style.blendMode == CouiMaterialBlendMode.ColorDodge ||
-                style.blendMode == CouiMaterialBlendMode.GlowColorDodge
-            val glow = style.blendMode == CouiMaterialBlendMode.GlowOverlay ||
-                style.blendMode == CouiMaterialBlendMode.GlowColorDodge
-            setFloatUniform("uColorDodge", if (dodge) 1f else 0f)
-            setFloatUniform("uLuminosity", if (glow) 1f else 0f)
-        }
-    },
-    onDrawSurface = {
-        if (style.surfaceTint.alpha > 0f) {
-            drawRect(style.surfaceTint)
-        }
-        // Subtle 155deg diagonal Aether glass sheen
-        if (style.diagonalSheenColor.alpha > 0f) {
-            drawRect(
-                brush = Brush.linearGradient(
-                    colorStops = arrayOf(
-                        0.0f to style.diagonalSheenColor,
-                        0.38f to style.diagonalSheenColor.copy(alpha = style.diagonalSheenColor.alpha * 0.25f),
-                        0.66f to Color.Transparent,
-                    ),
-                    start = Offset.Zero,
-                    end = Offset(size.width * 0.65f, size.height),
-                ),
-            )
-        }
-        // Subtle centered top specular crest line
-        if (style.topCrestColor.alpha > 0f && size.width > 120f) {
-            val left = size.width * 0.14f
-            val right = size.width * 0.86f
-            drawLine(
-                brush = Brush.horizontalGradient(
-                    colorStops = arrayOf(
-                        0.0f to Color.Transparent,
-                        0.30f to style.topCrestColor.copy(alpha = style.topCrestColor.alpha * 0.45f),
-                        0.50f to style.topCrestColor,
-                        0.70f to style.topCrestColor.copy(alpha = style.topCrestColor.alpha * 0.45f),
-                        1.0f to Color.Transparent,
-                    ),
-                    startX = left,
-                    endX = right,
-                ),
-                start = Offset(left, 0.75.dp.toPx()),
-                end = Offset(right, 0.75.dp.toPx()),
-                strokeWidth = 1.dp.toPx(),
-            )
-        }
-        if (style.rimColor.alpha > 0f && size.width > 0f && size.height > 0f) {
-            val resolvedRadiusPx = when {
-                cornerRadius == Dp.Unspecified -> 0f
-                cornerRadius >= CouiSquircleDefaults.FullRadius -> min(size.width, size.height) * 0.5f
-                else -> cornerRadius.toPx().coerceAtLeast(0f)
+): Modifier {
+    var lastRimEntry: CouiGeometryCache.Entry<Path>? = null
+    return this.drawBackdrop(
+        backdrop = backdrop,
+        shape = { shape },
+        effects = {
+            val strength = fraction.coerceIn(0f, 1f)
+            val couiRadiusPx = (style.blurRadiusPx * strength).roundToInt().toFloat()
+            val radiusPx = CouiMaterialBlurDefaults.kawaseToBlurRadiusPx(couiRadiusPx, density)
+            if (radiusPx > 0f) {
+                blur(radiusPx)
             }
-            val rimPath = Path().apply {
-                addCouiSquircleRect(size.width, size.height, resolvedRadiusPx, smoothing)
+            runtimeShaderEffect(
+                key = "COUIMaterialBlend",
+                shaderString = COUI_MATERIAL_BLEND_SHADER,
+                uniformShaderName = "child",
+            ) {
+                val mix = style.mixColor
+                val blend = style.blendColor
+                setFloatUniform("uMixColor", mix.red, mix.green, mix.blue, mix.alpha * strength)
+                setFloatUniform("uBlendColor", blend.red, blend.green, blend.blue, blend.alpha * strength)
+                val dodge = style.blendMode == CouiMaterialBlendMode.ColorDodge ||
+                    style.blendMode == CouiMaterialBlendMode.GlowColorDodge
+                val glow = style.blendMode == CouiMaterialBlendMode.GlowOverlay ||
+                    style.blendMode == CouiMaterialBlendMode.GlowColorDodge
+                setFloatUniform("uColorDodge", if (dodge) 1f else 0f)
+                setFloatUniform("uLuminosity", if (glow) 1f else 0f)
             }
-            drawPath(
-                path = rimPath,
-                color = style.rimColor,
-                style = Stroke(width = 1.dp.toPx()),
-            )
-        }
-    },
-)
+        },
+        onDrawSurface = {
+            if (style.surfaceTint.alpha > 0f) {
+                drawRect(style.surfaceTint)
+            }
+            // Subtle 155deg diagonal Aether glass sheen
+            if (style.diagonalSheenColor.alpha > 0f) {
+                drawRect(
+                    brush = Brush.linearGradient(
+                        colorStops = arrayOf(
+                            0.0f to style.diagonalSheenColor,
+                            0.38f to style.diagonalSheenColor.copy(alpha = style.diagonalSheenColor.alpha * 0.25f),
+                            0.66f to Color.Transparent,
+                        ),
+                        start = Offset.Zero,
+                        end = Offset(size.width * 0.65f, size.height),
+                    ),
+                )
+            }
+            // Subtle centered top specular crest line
+            if (style.topCrestColor.alpha > 0f && size.width > 120f) {
+                val left = size.width * 0.14f
+                val right = size.width * 0.86f
+                drawLine(
+                    brush = Brush.horizontalGradient(
+                        colorStops = arrayOf(
+                            0.0f to Color.Transparent,
+                            0.30f to style.topCrestColor.copy(alpha = style.topCrestColor.alpha * 0.45f),
+                            0.50f to style.topCrestColor,
+                            0.70f to style.topCrestColor.copy(alpha = style.topCrestColor.alpha * 0.45f),
+                            1.0f to Color.Transparent,
+                        ),
+                        startX = left,
+                        endX = right,
+                    ),
+                    start = Offset(left, 0.75.dp.toPx()),
+                    end = Offset(right, 0.75.dp.toPx()),
+                    strokeWidth = 1.dp.toPx(),
+                )
+            }
+            if (style.rimColor.alpha > 0f && size.width > 0f && size.height > 0f) {
+                val resolvedRadiusPx = when {
+                    cornerRadius == Dp.Unspecified -> 0f
+                    cornerRadius >= CouiSquircleDefaults.FullRadius -> min(size.width, size.height) * 0.5f
+                    else -> cornerRadius.toPx().let { if (it.isFinite()) it.coerceAtLeast(0f) else 0f }
+                }
+                val entry = lastRimEntry?.takeIf {
+                    it.matches(size.width, size.height, resolvedRadiusPx, smoothing)
+                } ?: CouiRimPathCache.getOrCreate(size.width, size.height, resolvedRadiusPx, smoothing).also {
+                    lastRimEntry = it
+                }
+                drawPath(
+                    path = entry.value,
+                    color = style.rimColor,
+                    style = Stroke(width = 1.dp.toPx()),
+                )
+            }
+        },
+    )
+}
 
 /** Exact ColorOS 17 `libhwui.so` material blend shader from `suqi8/coui/coui-blur/MaterialBlur.kt`. */
 private const val COUI_MATERIAL_BLEND_SHADER = """

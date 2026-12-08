@@ -8,8 +8,10 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -82,12 +84,13 @@ fun Modifier.couiRubberSheetStretch(
 ): Modifier {
     val scope = rememberCoroutineScope()
     val pullY = remember { Animatable(0f) }
+    val currentEnabled by rememberUpdatedState(enabled)
 
     return this
         .pointerInput(maxPullPx) {
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false)
-                if (!enabled()) return@awaitEachGesture
+                if (!currentEnabled()) return@awaitEachGesture
                 var totalX = 0f
                 var totalY = 0f
                 var lockedVertical = false
@@ -112,7 +115,7 @@ fun Modifier.couiRubberSheetStretch(
                         }
                     }
                 } finally {
-                    if (abs(pullY.value) > 0.5f) {
+                    if (lockedVertical || abs(pullY.value) > 0.5f) {
                         scope.launch {
                             pullY.animateTo(
                                 targetValue = 0f,

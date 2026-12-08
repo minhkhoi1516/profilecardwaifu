@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -104,7 +105,7 @@ fun couiDarkColorScheme(primary: Color, primarySecondary: Color): CouiColors {
     )
 }
 
-val LocalCouiColors = staticCompositionLocalOf {
+val LocalCouiColors = compositionLocalOf {
     couiDarkColorScheme(Color(0xFF38BDF8), Color(0xFFF43F5E))
 }
 
@@ -144,10 +145,12 @@ fun MinkoiHybridTheme(
         label = "waifuSecondary",
     )
 
-    val couiColors = if (isDark) {
-        couiDarkColorScheme(animatedPrimary, animatedSecondary)
-    } else {
-        couiLightColorScheme(animatedPrimary, animatedSecondary)
+    val couiColors = remember(isDark, animatedPrimary, animatedSecondary) {
+        if (isDark) {
+            couiDarkColorScheme(animatedPrimary, animatedSecondary)
+        } else {
+            couiLightColorScheme(animatedPrimary, animatedSecondary)
+        }
     }
 
     val miuixColors = if (isDark) {
