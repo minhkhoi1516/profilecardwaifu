@@ -38,13 +38,16 @@ class WebMediaBridge : MinkoiMediaBridge {
     private var cachedFontPack: MinkoiFontPack? = null
     private var zenWakeLockRequested = false
     private var wakeLockSentinel: JsAny? = null
+    private var wakeLockGeneration = 0L
     private var wakeLockVisibilityRegistered = false
 
     private var keyboardHandler: ((String, Boolean, Boolean, Boolean) -> Boolean)? = null
     private var keyboardListenerInstalled = false
 
     private val audioState: JsAny = jsCreateAudioState {
-        trackEndedFlag = true
+        if (crossfadeTimerId == 0) {
+            trackEndedFlag = true
+        }
     }
 
     init {
@@ -480,6 +483,7 @@ class WebMediaBridge : MinkoiMediaBridge {
 
     override fun setZenWakeLock(enabled: Boolean) {
         zenWakeLockRequested = enabled
+        wakeLockGeneration += 1L
         if (!wakeLockVisibilityRegistered) {
             wakeLockVisibilityRegistered = true
             jsRegisterVisibilityChange { hidden ->
@@ -502,16 +506,24 @@ class WebMediaBridge : MinkoiMediaBridge {
     }
 
     private fun requestWakeLockInternal() {
+        val requestGen = wakeLockGeneration
         jsRequestWakeLock(
             onAcquired = { sentinel ->
-                if (zenWakeLockRequested) {
+                if (sentinel == null) return@jsRequestWakeLock
+                if (zenWakeLockRequested && requestGen == wakeLockGeneration) {
+                    val previous = wakeLockSentinel
                     wakeLockSentinel = sentinel
-                } else if (sentinel != null) {
+                    if (previous != null && !jsIsSameRef(previous, sentinel)) {
+                        jsReleaseWakeLock(previous)
+                    }
+                } else {
                     jsReleaseWakeLock(sentinel)
                 }
             },
-            onReleased = {
-                wakeLockSentinel = null
+            onReleased = { releasedSentinel ->
+                if (jsIsSameRef(wakeLockSentinel, releasedSentinel)) {
+                    wakeLockSentinel = null
+                }
             },
         )
     }
@@ -1031,18 +1043,20 @@ private fun jsFetchDiscordPresence(
 
 private fun jsRequestWakeLock(
     onAcquired: (JsAny?) -> Unit,
-    onReleased: () -> Unit,
+    onReleased: (JsAny) -> Unit,
 ): Unit = js(
     """(() => {
         try {
             if (!('wakeLock' in navigator)) return;
             navigator.wakeLock.request('screen').then((sentinel) => {
-                sentinel.addEventListener('release', () => { onReleased(); });
+                sentinel.addEventListener('release', () => { onReleased(sentinel); });
                 onAcquired(sentinel);
             }).catch(() => {});
         } catch (_) {}
     })()""",
 )
+
+private fun jsIsSameRef(a: JsAny?, b: JsAny?): Boolean = js("a === b")
 
 private fun jsReleaseWakeLock(sentinel: JsAny): Unit = js(
     """(() => {
@@ -1276,7 +1290,8 @@ private fun jsUpdateMediaSession(
         if (!('mediaSession' in navigator)) return;
         try {
             const absArt = new URL(artworkPath || 'assets/avatar_alya.png', window.location.href).href;
-            if (!navigator.mediaSession.metadata || navigator.mediaSession.metadata.title !== title) {
+            const meta = navigator.mediaSession.metadata;
+            if (!meta || meta.title !== title || meta.artist !== artist || meta.album !== album) {
                 navigator.mediaSession.metadata = new MediaMetadata({
                     title: title,
                     artist: artist,
