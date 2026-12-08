@@ -345,10 +345,11 @@ private fun ZenAmbientLyricsBand(
     val fonts = CouiTheme.fonts
     val latestCurrentTimeMs by rememberUpdatedState(currentTimeMs)
 
-    val breathing by remember(lyricsDoc, userOffsetSec) {
+    val breathing by remember(lyricsDoc, userOffsetSec, showZenLyrics) {
         derivedStateOf {
+            if (!showZenLyrics) return@derivedStateOf ZenBreathingState(-1, ZenBreathingPhase.Hidden, 0L)
             val doc = lyricsDoc ?: return@derivedStateOf ZenBreathingState(-1, ZenBreathingPhase.Hidden, 0L)
-            val userOffMs = (userOffsetSec.toDouble() * 1000.0).roundToLong()
+            val userOffMs = if (userOffsetSec.isFinite()) (userOffsetSec.toDouble() * 1000.0).roundToLong() else 0L
             val effectiveMs = maxOf(0L, latestCurrentTimeMs() + doc.offsetMs + userOffMs)
             LyricsEngine.computeZenBreathing(doc, effectiveMs)
         }
@@ -356,15 +357,11 @@ private fun ZenAmbientLyricsBand(
 
     var heldLine by remember(lyricsDoc) { mutableStateOf<LyricLine?>(null) }
     val activeLine = lyricsDoc?.lines?.getOrNull(breathing.lineIndex)
-    if (activeLine != null) {
-        heldLine = activeLine
-    }
-
     val isVisiblePhase = breathing.phase == ZenBreathingPhase.Visible ||
         breathing.phase == ZenBreathingPhase.TailHold
     val shouldShow = showZenLyrics && isVisiblePhase && activeLine != null
 
-    val breathingAlpha by animateFloatAsState(
+    val breathingAlphaState = animateFloatAsState(
         targetValue = if (shouldShow) 1f else 0f,
         animationSpec = tween(
             durationMillis = if (shouldShow) 300 else 420,
@@ -372,21 +369,31 @@ private fun ZenAmbientLyricsBand(
         ),
         label = "zenLyricBreathingAlpha",
     )
-    val breathingShiftDp by animateFloatAsState(
+    val isLyricsVisible by remember(shouldShow) {
+        derivedStateOf { shouldShow || breathingAlphaState.value > 0.005f }
+    }
+    val breathingShiftDpState = animateFloatAsState(
         targetValue = when {
             shouldShow -> 0f
+            !isLyricsVisible -> 6f
             breathing.phase == ZenBreathingPhase.BreathingOut -> -4f
             else -> 6f
         },
         animationSpec = tween(
-            durationMillis = if (shouldShow) 300 else 420,
+            durationMillis = if (shouldShow) 300 else if (!isLyricsVisible) 1 else 420,
             easing = FastOutSlowInEasing,
         ),
         label = "zenLyricBreathingY",
     )
 
-    val displayLine = activeLine ?: heldLine
-    if (displayLine == null) return
+    if (shouldShow && activeLine != null) {
+        heldLine = activeLine
+    } else if (!isLyricsVisible && heldLine != null) {
+        heldLine = null
+    }
+
+    val displayLine = if (shouldShow) activeLine else heldLine
+    if (!isLyricsVisible || displayLine == null) return
 
     // PURE BORDERLESS CONTAINER: ZERO background, ZERO blur box, ZERO border card!
     Box(
@@ -394,8 +401,8 @@ private fun ZenAmbientLyricsBand(
             .widthIn(max = if (isMobile) 356.dp else 680.dp)
             .padding(horizontal = 10.dp)
             .graphicsLayer {
-                alpha = breathingAlpha
-                translationY = breathingShiftDp.dp.toPx()
+                alpha = breathingAlphaState.value
+                translationY = breathingShiftDpState.value.dp.toPx()
             },
         contentAlignment = Alignment.Center,
     ) {

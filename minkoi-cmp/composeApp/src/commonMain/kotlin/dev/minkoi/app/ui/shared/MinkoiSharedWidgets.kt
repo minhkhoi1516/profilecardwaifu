@@ -124,6 +124,7 @@ fun WaifuPersonaCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .defaultMinSize(minHeight = 54.dp)
                 .then(if (selectedWash.alpha > 0f) Modifier.background(selectedWash) else Modifier)
                 .padding(horizontal = 10.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(9.dp),
@@ -212,6 +213,7 @@ fun NewPersonaPlaceholderCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .defaultMinSize(minHeight = 54.dp)
                 .drawBehind {
                     val strokePx = 1.dp.toPx()
                     val half = strokePx * 0.5f
@@ -551,10 +553,10 @@ fun MinkoiFooter(
                 .background(colors.divider),
         )
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-            if (maxWidth >= 520.dp) {
+            if (maxWidth >= 720.dp) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
@@ -565,6 +567,8 @@ fun MinkoiFooter(
                         letterSpacing = 0.4.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
+                        textAlign = TextAlign.Start,
+                        modifier = Modifier.weight(1f),
                     )
                     Text(
                         text = "Personal Waifu Music Archive · V5.5 Living Soundstage",
