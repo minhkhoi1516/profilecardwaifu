@@ -1,0 +1,947 @@
+package dev.minkoi.app.ui.zen
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow as TextShadow
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.util.fastCoerceAtMost
+import androidx.compose.ui.util.lerp
+import com.kyant.backdrop.Backdrop
+import com.kyant.backdrop.drawBackdrop
+import com.kyant.backdrop.effects.blur
+import com.kyant.backdrop.effects.lens
+import com.kyant.backdrop.effects.vibrancy
+import com.kyant.backdrop.highlight.Highlight
+import com.kyant.backdrop.shadow.Shadow
+import com.kyant.shapes.Capsule
+import dev.minkoi.app.coui.CouiTheme
+import dev.minkoi.app.data.LyricLine
+import dev.minkoi.app.data.LyricsDocument
+import dev.minkoi.app.data.LyricsEngine
+import dev.minkoi.app.data.LyricsLayerMode
+import dev.minkoi.app.data.MinkoiPersona
+import dev.minkoi.app.data.MinkoiTrack
+import dev.minkoi.app.data.ZenBreathingPhase
+import dev.minkoi.app.data.ZenBreathingState
+import dev.minkoi.app.liquid.InteractiveHighlight
+import dev.minkoi.app.liquid.LiquidButton
+import dev.minkoi.app.liquid.LiquidButtonStyle
+import dev.minkoi.app.ui.shared.FaIcon
+import dev.minkoi.app.ui.shared.MinkoiIcons
+import dev.minkoi.app.ui.shared.pickTextFont
+import top.yukonga.miuix.kmp.basic.Text
+import kotlin.math.abs
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.roundToLong
+import kotlin.math.sin
+import kotlin.math.tanh
+
+/**
+ * Exact 3-phase spatial morph parameters shared across main card, brand header,
+ * live banner stage, and Zen mini dock (ported verbatim from MINKOI 5.5 `js/features.js:175-205`).
+ */
+@Immutable
+data class ZenMorphState(
+    val cardAlpha: Float,
+    val cardTranslateYDp: Float,
+    val cardScale: Float,
+    val headerAlpha: Float,
+    val headerTranslateYDp: Float,
+    val headerScale: Float,
+    val bannerScale: Float,
+    val dockAlpha: Float,
+    val dockTranslateYDp: Float,
+    val dockScale: Float,
+)
+
+private fun easeOutQuad(t: Float): Float = t * (2f - t)
+
+/**
+ * Computes MINKOI 5.5's exact 3-phase Player <-> Zen spatial choreography for spring progress [f] in `[0, 1]`:
+ * - Phase 1 (`0.00 -> 0.56`): card & header fade out (`easeOutQuad`) while sliding and subtly scaling.
+ * - Phase 2 (`0.32 -> 1.00`): Zen dock rises from `+18dp` and scales `0.94 -> 1.0` with `easeOutQuad` alpha.
+ * - Continuous (`0.00 -> 1.00`): wallpaper banner eases smoothly into `1.018x` ambient drift handoff.
+ */
+fun computeZenMorphState(f: Float): ZenMorphState {
+    val clamped = if (f.isNaN()) 0f else f.coerceIn(0f, 1f)
+    val cardFade = easeOutQuad(1f - (clamped / 0.56f).coerceIn(0f, 1f))
+    val dockProgress = ((clamped - 0.32f) / 0.68f).coerceIn(0f, 1f)
+    val dockAlpha = easeOutQuad(dockProgress)
+    return ZenMorphState(
+        cardAlpha = cardFade,
+        cardTranslateYDp = 18f * clamped,
+        cardScale = 1f - 0.034f * clamped,
+        headerAlpha = cardFade,
+        headerTranslateYDp = -12f * clamped,
+        headerScale = 1f - 0.014f * clamped,
+        bannerScale = 1f + 0.018f * clamped,
+        dockAlpha = dockAlpha,
+        dockTranslateYDp = (1f - dockProgress) * 18f,
+        dockScale = 0.94f + 0.06f * dockProgress,
+    )
+}
+
+/**
+ * 100% Pure AndroidLiquidGlass Zen Mode Overlay + Borderless [ZenInkText] Lyrics:
+ * - Unmounts completely (zero UI nodes, zero hit-testing, zero GPU cost) when `!isZenMode && zenProgress() <= 0.005f`.
+ * - Reads `zenProgress()`, `progressFraction()`, and `currentTimeMs()` inside `graphicsLayer` / `Canvas` / `derivedStateOf`
+ *   to achieve zero per-frame root recompositions.
+ * - [ZenInkText] renders **borderless glyphs + crisp outline stroke + soft drop shadow** directly over the anime wallpaper:
+ *   ZERO blur box, ZERO translucent pill, ZERO dark background rectangle, ZERO border card!
+ * - `#zen-mini-dock` and all dock controls are 100% pure AndroidLiquidGlass (`drawBackdrop(vibrancy + blur + lens)`,
+ *   `LiquidButton(..., alwaysLiveBackdrop = true)`, and interactive `tanh` fluid drag swell via [InteractiveHighlight]).
+ */
+@Composable
+fun ZenModeOverlay(
+    zenProgress: () -> Float,
+    isZenMode: Boolean,
+    isMobile: Boolean,
+    track: MinkoiTrack,
+    persona: MinkoiPersona,
+    isPlaying: Boolean,
+    progressFraction: () -> Float,
+    lyricsDoc: LyricsDocument?,
+    currentTimeMs: () -> Long,
+    userOffsetSec: Float,
+    layerMode: LyricsLayerMode,
+    showZenLyrics: Boolean,
+    stageBackdrop: Backdrop,
+    onPrev: () -> Unit,
+    onTogglePlay: () -> Unit,
+    onNext: () -> Unit,
+    onToggleZenLyrics: () -> Unit,
+    onExitZen: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val latestZenProgress by rememberUpdatedState(zenProgress)
+    val isMounted by remember(isZenMode) {
+        derivedStateOf { isZenMode || latestZenProgress() > 0.005f }
+    }
+    if (!isMounted) return
+
+    val fonts = CouiTheme.fonts
+    val personaAccent = remember(persona.accentHex) { Color(persona.accentHex) }
+    val personaAccentSecondary = remember(persona.accentSecondaryHex) { Color(persona.accentSecondaryHex) }
+    val backdropDismissInteraction = remember { MutableInteractionSource() }
+    val hintInteraction = remember { MutableInteractionSource() }
+
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .then(
+                if (isZenMode) {
+                    Modifier.clickable(
+                        interactionSource = backdropDismissInteraction,
+                        indication = null,
+                        onClick = onExitZen,
+                    )
+                } else {
+                    Modifier
+                },
+            ),
+    ) {
+        // 1. Top Floating Pure AndroidLiquidGlass Exit Hint Pill (`.zen-hint-toast`)
+        Row(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(top = 20.dp, start = 16.dp, end = 16.dp)
+                .widthIn(max = if (isMobile) 320.dp else 520.dp)
+                .graphicsLayer {
+                    val morph = computeZenMorphState(latestZenProgress())
+                    alpha = morph.dockAlpha
+                    translationY = -morph.dockTranslateYDp.dp.toPx()
+                    scaleX = morph.dockScale
+                    scaleY = morph.dockScale
+                }
+                .pointerHoverIcon(PointerIcon.Hand)
+                .clickable(
+                    interactionSource = hintInteraction,
+                    indication = null,
+                    onClick = onExitZen,
+                )
+                .drawBackdrop(
+                    backdrop = stageBackdrop,
+                    shape = { Capsule() },
+                    effects = {
+                        vibrancy()
+                        blur(8.dp.toPx())
+                        lens(12.dp.toPx(), 16.dp.toPx())
+                    },
+                    highlight = { Highlight.Default.copy(alpha = 0.72f) },
+                    shadow = { Shadow(radius = 12.dp, color = Color.Black.copy(alpha = 0.28f)) },
+                    onDrawSurface = {
+                        drawRect(Color(0x6E10141E))
+                    },
+                )
+                .clip(Capsule())
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(7.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            FaIcon(
+                glyph = MinkoiIcons.Sparkles,
+                family = fonts.faSolid,
+                size = 12.dp,
+                tint = personaAccent,
+            )
+            Text(
+                text = "Nhấn phím Z, Esc hoặc chạm bất kỳ đâu để quay lại",
+                color = Color(0xFFF3F5FA),
+                fontFamily = fonts.sans,
+                fontSize = if (isMobile) 11.sp else 11.5.sp,
+                fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.Center,
+            )
+        }
+
+        // 2. Bottom Stack: PURE BORDERLESS ZEN INK LYRICS + Elastic AndroidLiquidGlass `#zen-mini-dock`
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(
+                    horizontal = if (isMobile) 12.dp else 20.dp,
+                    vertical = if (isMobile) 18.dp else 26.dp,
+                )
+                .fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(18.dp),
+        ) {
+            // Borderless Zen Ink Lyrics (ZERO background, ZERO blur box, ZERO card!)
+            Box(
+                modifier = Modifier.graphicsLayer {
+                    val morph = computeZenMorphState(latestZenProgress())
+                    alpha = morph.dockAlpha
+                    translationY = (morph.dockTranslateYDp * 0.6f).dp.toPx()
+                },
+                contentAlignment = Alignment.Center,
+            ) {
+                ZenAmbientLyricsBand(
+                    isMobile = isMobile,
+                    lyricsDoc = lyricsDoc,
+                    currentTimeMs = currentTimeMs,
+                    userOffsetSec = userOffsetSec,
+                    layerMode = layerMode,
+                    showZenLyrics = showZenLyrics,
+                )
+            }
+
+            // Pure AndroidLiquidGlass Mini Dock with 3-phase morph transform
+            Box(
+                modifier = Modifier.graphicsLayer {
+                    val morph = computeZenMorphState(latestZenProgress())
+                    alpha = morph.dockAlpha
+                    translationY = morph.dockTranslateYDp.dp.toPx()
+                    scaleX = morph.dockScale
+                    scaleY = morph.dockScale
+                },
+                contentAlignment = Alignment.Center,
+            ) {
+                if (isMobile) {
+                    MobileZenLiquidDock(
+                        stageBackdrop = stageBackdrop,
+                        track = track,
+                        accentPrimary = personaAccent,
+                        accentSecondary = personaAccentSecondary,
+                        isPlaying = isPlaying,
+                        progressFraction = progressFraction,
+                        showZenLyrics = showZenLyrics,
+                        onPrev = onPrev,
+                        onTogglePlay = onTogglePlay,
+                        onNext = onNext,
+                        onToggleZenLyrics = onToggleZenLyrics,
+                        onExitZen = onExitZen,
+                    )
+                } else {
+                    DesktopZenLiquidDock(
+                        stageBackdrop = stageBackdrop,
+                        track = track,
+                        accentPrimary = personaAccent,
+                        accentSecondary = personaAccentSecondary,
+                        isPlaying = isPlaying,
+                        progressFraction = progressFraction,
+                        showZenLyrics = showZenLyrics,
+                        onPrev = onPrev,
+                        onTogglePlay = onTogglePlay,
+                        onNext = onNext,
+                        onToggleZenLyrics = onToggleZenLyrics,
+                        onExitZen = onExitZen,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Driven by [LyricsEngine.computeZenBreathing] inside `derivedStateOf` so it only recomposes
+ * when `(lineIndex, phase)` actually transitions — never per frame while `currentTimeMs` advances.
+ *
+ * Strictly borderless: renders ONLY [ZenInkText] glyphs floating directly over the artwork.
+ */
+@Composable
+private fun ZenAmbientLyricsBand(
+    isMobile: Boolean,
+    lyricsDoc: LyricsDocument?,
+    currentTimeMs: () -> Long,
+    userOffsetSec: Float,
+    layerMode: LyricsLayerMode,
+    showZenLyrics: Boolean,
+) {
+    val fonts = CouiTheme.fonts
+    val latestCurrentTimeMs by rememberUpdatedState(currentTimeMs)
+
+    val breathing by remember(lyricsDoc, userOffsetSec) {
+        derivedStateOf {
+            val doc = lyricsDoc ?: return@derivedStateOf ZenBreathingState(-1, ZenBreathingPhase.Hidden, 0L)
+            val userOffMs = (userOffsetSec.toDouble() * 1000.0).roundToLong()
+            val effectiveMs = maxOf(0L, latestCurrentTimeMs() + doc.offsetMs + userOffMs)
+            LyricsEngine.computeZenBreathing(doc, effectiveMs)
+        }
+    }
+
+    var heldLine by remember(lyricsDoc) { mutableStateOf<LyricLine?>(null) }
+    val activeLine = lyricsDoc?.lines?.getOrNull(breathing.lineIndex)
+    if (activeLine != null) {
+        heldLine = activeLine
+    }
+
+    val isVisiblePhase = breathing.phase == ZenBreathingPhase.Visible ||
+        breathing.phase == ZenBreathingPhase.TailHold
+    val shouldShow = showZenLyrics && isVisiblePhase && activeLine != null
+
+    val breathingAlpha by animateFloatAsState(
+        targetValue = if (shouldShow) 1f else 0f,
+        animationSpec = tween(
+            durationMillis = if (shouldShow) 300 else 420,
+            easing = FastOutSlowInEasing,
+        ),
+        label = "zenLyricBreathingAlpha",
+    )
+    val breathingShiftDp by animateFloatAsState(
+        targetValue = when {
+            shouldShow -> 0f
+            breathing.phase == ZenBreathingPhase.BreathingOut -> -4f
+            else -> 6f
+        },
+        animationSpec = tween(
+            durationMillis = if (shouldShow) 300 else 420,
+            easing = FastOutSlowInEasing,
+        ),
+        label = "zenLyricBreathingY",
+    )
+
+    val displayLine = activeLine ?: heldLine
+    if (displayLine == null) return
+
+    // PURE BORDERLESS CONTAINER: ZERO background, ZERO blur box, ZERO border card!
+    Box(
+        modifier = Modifier
+            .widthIn(max = if (isMobile) 356.dp else 680.dp)
+            .padding(horizontal = 10.dp)
+            .graphicsLayer {
+                alpha = breathingAlpha
+                translationY = breathingShiftDp.dp.toPx()
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        AnimatedContent(
+            targetState = displayLine,
+            transitionSpec = { fadeIn(tween(280)) togetherWith fadeOut(tween(200)) },
+            label = "zenLyricCrossfade",
+        ) { line ->
+            val showJp = layerMode.showJp && line.jp.isNotBlank()
+            val showRomaji = layerMode.showRomaji && line.romaji.isNotBlank()
+            val showVi = layerMode.showVi && line.vi.isNotBlank()
+            val hasAnyEnabledText = showJp || showRomaji || showVi
+
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                if (showJp) {
+                    ZenInkText(
+                        text = line.jp,
+                        color = Color(0xFFFAFBFF),
+                        fontFamily = pickTextFont(line.jp, fonts.display, fonts.jp),
+                        fontSize = if (isMobile) 18.sp else 23.sp,
+                        fontWeight = FontWeight.Bold,
+                        strokeDp = 3.2.dp,
+                    )
+                }
+                if (showRomaji) {
+                    ZenInkText(
+                        text = line.romaji,
+                        color = Color(0xFFF2F4FA),
+                        fontFamily = pickTextFont(line.romaji, fonts.sans, fonts.jp),
+                        fontSize = if (isMobile) 12.5.sp else 14.5.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        strokeDp = 2.4.dp,
+                    )
+                }
+                if (showVi) {
+                    ZenInkText(
+                        text = line.vi,
+                        color = Color(0xFFEEF1F8),
+                        fontFamily = pickTextFont(line.vi, fonts.sans, fonts.jp),
+                        fontSize = if (isMobile) 12.5.sp else 14.sp,
+                        fontWeight = FontWeight.Medium,
+                        strokeDp = 2.4.dp,
+                    )
+                }
+                if (!hasAnyEnabledText) {
+                    val fallbackText = line.jp.ifBlank { line.romaji }.ifBlank { line.vi }
+                    if (fallbackText.isNotBlank()) {
+                        ZenInkText(
+                            text = fallbackText,
+                            color = Color(0xFFFAFBFF),
+                            fontFamily = pickTextFont(fallbackText, fonts.display, fonts.jp),
+                            fontSize = if (isMobile) 17.sp else 21.sp,
+                            fontWeight = FontWeight.Bold,
+                            strokeDp = 3.0.dp,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Exact Compose equivalent of MINKOI 5.5 `css/lyrics-trilingual.css:96-106` & `js/lyrics/zen-ink.js`:
+ * `-webkit-text-stroke + paint-order: stroke fill + soft dual drop shadow`.
+ *
+ * CRITICAL: ZERO blur box, ZERO translucent pill, ZERO dark background rectangle, ZERO border card —
+ * purely borderless glyphs + crisp outline stroke + soft drop shadow directly over the anime wallpaper.
+ */
+@Composable
+private fun ZenInkText(
+    text: String,
+    color: Color,
+    fontFamily: FontFamily?,
+    fontSize: TextUnit,
+    fontWeight: FontWeight,
+    strokeDp: Dp,
+) {
+    val density = LocalDensity.current
+    val strokePx = with(density) { strokeDp.toPx() }
+    val strokeShadow = TextShadow(
+        color = Color(0xDE0C0F15),
+        offset = Offset(0f, 2f),
+        blurRadius = 6f,
+    )
+    val fillShadow = TextShadow(
+        color = Color(0xBD0C0F15),
+        offset = Offset(0f, 1.5f),
+        blurRadius = 4f,
+    )
+    Box(contentAlignment = Alignment.Center) {
+        // Outline stroke pass behind fill (`paint-order: stroke fill`)
+        Text(
+            text = text,
+            style = TextStyle(
+                color = Color(0xEA11141B),
+                fontFamily = fontFamily,
+                fontSize = fontSize,
+                fontWeight = fontWeight,
+                textAlign = TextAlign.Center,
+                drawStyle = Stroke(width = strokePx, join = StrokeJoin.Round),
+                shadow = strokeShadow,
+            ),
+        )
+        // Crisp luminous foreground fill directly over stroke
+        Text(
+            text = text,
+            style = TextStyle(
+                color = color,
+                fontFamily = fontFamily,
+                fontSize = fontSize,
+                fontWeight = fontWeight,
+                textAlign = TextAlign.Center,
+                shadow = fillShadow,
+            ),
+        )
+    }
+}
+
+/**
+ * LTPO idle-parking spinning disc icon: runs `withFrameNanos` ONLY while `isPlaying`,
+ * applying rotation inside `graphicsLayer` with zero Compose recompositions per frame.
+ */
+@Composable
+private fun ZenDockDiscIcon(
+    isPlaying: Boolean,
+    tint: Color,
+) {
+    val fonts = CouiTheme.fonts
+    val spinDeg = remember { mutableFloatStateOf(0f) }
+    val latestIsPlaying by rememberUpdatedState(isPlaying)
+
+    LaunchedEffect(isPlaying) {
+        if (!latestIsPlaying) return@LaunchedEffect
+        var lastNanos = 0L
+        while (latestIsPlaying) {
+            withFrameNanos { now ->
+                if (lastNanos != 0L) {
+                    val dt = ((now - lastNanos) / 1_000_000_000f).coerceIn(0.002f, 0.05f)
+                    spinDeg.floatValue = (spinDeg.floatValue + dt * (360f / 6f)) % 360f
+                }
+                lastNanos = now
+            }
+        }
+    }
+
+    Box(
+        modifier = Modifier
+            .size(36.dp)
+            .graphicsLayer {
+                rotationZ = spinDeg.floatValue
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        FaIcon(
+            glyph = MinkoiIcons.CompactDisc,
+            family = fonts.faSolid,
+            size = 26.dp,
+            tint = tint,
+        )
+    }
+}
+
+@Composable
+private fun DesktopZenLiquidDock(
+    stageBackdrop: Backdrop,
+    track: MinkoiTrack,
+    accentPrimary: Color,
+    accentSecondary: Color,
+    isPlaying: Boolean,
+    progressFraction: () -> Float,
+    showZenLyrics: Boolean,
+    onPrev: () -> Unit,
+    onTogglePlay: () -> Unit,
+    onNext: () -> Unit,
+    onToggleZenLyrics: () -> Unit,
+    onExitZen: () -> Unit,
+) {
+    val fonts = CouiTheme.fonts
+    val scope = rememberCoroutineScope()
+    val dockHighlight = remember(scope) { InteractiveHighlight(animationScope = scope) }
+    val dockShape = remember { Capsule() }
+    val absorbTapInteraction = remember { MutableInteractionSource() }
+
+    Box(
+        modifier = Modifier
+            .widthIn(max = 580.dp)
+            .fillMaxWidth()
+            .pointerHoverIcon(PointerIcon.Hand)
+            .then(dockHighlight.gestureModifier)
+            .clickable(
+                interactionSource = absorbTapInteraction,
+                indication = null,
+                onClick = {},
+            )
+            .drawBackdrop(
+                backdrop = stageBackdrop,
+                shape = { dockShape },
+                effects = {
+                    val p = dockHighlight.pressProgress
+                    vibrancy()
+                    blur(10.dp.toPx())
+                    lens(
+                        refractionHeight = 20.dp.toPx() + 5.dp.toPx() * p,
+                        refractionAmount = 24.dp.toPx() + 8.dp.toPx() * p,
+                        chromaticAberration = true,
+                    )
+                },
+                highlight = { Highlight.Default.copy(alpha = 0.85f + 0.15f * dockHighlight.pressProgress) },
+                shadow = { Shadow(radius = 22.dp, color = Color.Black.copy(alpha = 0.42f)) },
+                layerBlock = {
+                    val width = size.width.coerceAtLeast(1f)
+                    val height = size.height.coerceAtLeast(1f)
+                    val p = dockHighlight.pressProgress
+                    val swell = lerp(1f, 1.032f, p)
+                    val maxOff = size.minDimension.coerceAtLeast(1f)
+                    val off = dockHighlight.offset
+                    translationX = maxOff * tanh(0.06f * off.x / maxOff)
+                    translationY = maxOff * tanh(0.06f * off.y / maxOff)
+                    val ang = atan2(off.y, off.x)
+                    val maxStretch = 4.dp.toPx() / height
+                    scaleX = swell +
+                        maxStretch * abs(cos(ang) * off.x / size.maxDimension.coerceAtLeast(1f)) *
+                        (width / height).fastCoerceAtMost(1f)
+                    scaleY = swell +
+                        maxStretch * abs(sin(ang) * off.y / size.maxDimension.coerceAtLeast(1f)) *
+                        (height / width).fastCoerceAtMost(1f)
+                },
+                onDrawSurface = { drawRect(Color(0x64121622)) },
+            )
+            .clip(dockShape)
+            .then(dockHighlight.drawModifier),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 14.dp, end = 10.dp, top = 10.dp, bottom = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            ZenDockDiscIcon(isPlaying = isPlaying, tint = accentPrimary)
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(1.dp),
+            ) {
+                Text(
+                    text = track.name,
+                    color = Color.White,
+                    fontFamily = pickTextFont(track.name, fonts.display, fonts.jp),
+                    fontSize = 13.5.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = track.artist,
+                    color = accentPrimary,
+                    fontFamily = pickTextFont(track.artist, fonts.sans, fonts.jp),
+                    fontSize = 11.5.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                ZenDockControls(
+                    stageBackdrop = stageBackdrop,
+                    accentPrimary = accentPrimary,
+                    isPlaying = isPlaying,
+                    showZenLyrics = showZenLyrics,
+                    btnSize = 36.dp,
+                    playSize = 40.dp,
+                    iconSize = 15.dp,
+                    onPrev = onPrev,
+                    onTogglePlay = onTogglePlay,
+                    onNext = onNext,
+                    onToggleZenLyrics = onToggleZenLyrics,
+                    onExitZen = onExitZen,
+                )
+            }
+        }
+
+        ZenDockProgressRail(
+            progressFraction = progressFraction,
+            accentPrimary = accentPrimary,
+            accentSecondary = accentSecondary,
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .padding(horizontal = 26.dp),
+        )
+    }
+}
+
+@Composable
+private fun MobileZenLiquidDock(
+    stageBackdrop: Backdrop,
+    track: MinkoiTrack,
+    accentPrimary: Color,
+    accentSecondary: Color,
+    isPlaying: Boolean,
+    progressFraction: () -> Float,
+    showZenLyrics: Boolean,
+    onPrev: () -> Unit,
+    onTogglePlay: () -> Unit,
+    onNext: () -> Unit,
+    onToggleZenLyrics: () -> Unit,
+    onExitZen: () -> Unit,
+) {
+    val fonts = CouiTheme.fonts
+    val dockShape = remember { RoundedCornerShape(24.dp) }
+    val scope = rememberCoroutineScope()
+    val dockHighlight = remember(scope) { InteractiveHighlight(animationScope = scope) }
+    val absorbTapInteraction = remember { MutableInteractionSource() }
+
+    Box(
+        modifier = Modifier
+            .widthIn(max = 366.dp)
+            .fillMaxWidth()
+            .pointerHoverIcon(PointerIcon.Hand)
+            .then(dockHighlight.gestureModifier)
+            .clickable(
+                interactionSource = absorbTapInteraction,
+                indication = null,
+                onClick = {},
+            )
+            .drawBackdrop(
+                backdrop = stageBackdrop,
+                shape = { dockShape },
+                effects = {
+                    val p = dockHighlight.pressProgress
+                    vibrancy()
+                    blur(10.dp.toPx())
+                    lens(
+                        refractionHeight = 16.dp.toPx() + 5.dp.toPx() * p,
+                        refractionAmount = 20.dp.toPx() + 8.dp.toPx() * p,
+                        chromaticAberration = true,
+                    )
+                },
+                highlight = { Highlight.Default.copy(alpha = 0.82f + 0.16f * dockHighlight.pressProgress) },
+                shadow = { Shadow(radius = 20.dp, color = Color.Black.copy(alpha = 0.44f)) },
+                layerBlock = {
+                    val p = dockHighlight.pressProgress
+                    val swell = lerp(1f, 1.032f, p)
+                    val maxOff = size.minDimension.coerceAtLeast(1f)
+                    val off = dockHighlight.offset
+                    translationX = maxOff * tanh(0.06f * off.x / maxOff)
+                    translationY = maxOff * tanh(0.06f * off.y / maxOff)
+                    scaleX = swell
+                    scaleY = swell
+                },
+                onDrawSurface = { drawRect(Color(0x6E121622)) },
+            )
+            .clip(dockShape)
+            .then(dockHighlight.drawModifier),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 14.dp, end = 14.dp, top = 11.dp, bottom = 14.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(9.dp),
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(1.dp),
+            ) {
+                Text(
+                    text = track.name,
+                    color = Color.White,
+                    fontFamily = pickTextFont(track.name, fonts.display, fonts.jp),
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center,
+                )
+                Text(
+                    text = track.artist,
+                    color = accentPrimary,
+                    fontFamily = pickTextFont(track.artist, fonts.sans, fonts.jp),
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center,
+                )
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                ZenDockControls(
+                    stageBackdrop = stageBackdrop,
+                    accentPrimary = accentPrimary,
+                    isPlaying = isPlaying,
+                    showZenLyrics = showZenLyrics,
+                    btnSize = 42.dp,
+                    playSize = 46.dp,
+                    iconSize = 16.dp,
+                    onPrev = onPrev,
+                    onTogglePlay = onTogglePlay,
+                    onNext = onNext,
+                    onToggleZenLyrics = onToggleZenLyrics,
+                    onExitZen = onExitZen,
+                )
+            }
+        }
+
+        ZenDockProgressRail(
+            progressFraction = progressFraction,
+            accentPrimary = accentPrimary,
+            accentSecondary = accentSecondary,
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .padding(horizontal = 20.dp),
+        )
+    }
+}
+
+@Composable
+private fun ZenDockControls(
+    stageBackdrop: Backdrop,
+    accentPrimary: Color,
+    isPlaying: Boolean,
+    showZenLyrics: Boolean,
+    btnSize: Dp,
+    playSize: Dp,
+    iconSize: Dp,
+    onPrev: () -> Unit,
+    onTogglePlay: () -> Unit,
+    onNext: () -> Unit,
+    onToggleZenLyrics: () -> Unit,
+    onExitZen: () -> Unit,
+) {
+    val fonts = CouiTheme.fonts
+    LiquidButton(
+        onClick = onPrev,
+        backdrop = stageBackdrop,
+        isDark = true,
+        style = LiquidButtonStyle.Transparent,
+        minWidth = btnSize,
+        minHeight = btnSize,
+        contentPadding = PaddingValues(0.dp),
+        alwaysLiveBackdrop = true,
+    ) {
+        FaIcon(MinkoiIcons.BackwardStep, fonts.faSolid, size = iconSize, tint = Color.White)
+    }
+    LiquidButton(
+        onClick = onTogglePlay,
+        backdrop = stageBackdrop,
+        isDark = true,
+        style = LiquidButtonStyle.Tinted,
+        tint = accentPrimary,
+        minWidth = playSize,
+        minHeight = playSize,
+        contentPadding = PaddingValues(0.dp),
+        alwaysLiveBackdrop = true,
+    ) {
+        FaIcon(
+            glyph = if (isPlaying) MinkoiIcons.Pause else MinkoiIcons.Play,
+            family = fonts.faSolid,
+            size = iconSize + 1.dp,
+            tint = Color.White,
+        )
+    }
+    LiquidButton(
+        onClick = onNext,
+        backdrop = stageBackdrop,
+        isDark = true,
+        style = LiquidButtonStyle.Transparent,
+        minWidth = btnSize,
+        minHeight = btnSize,
+        contentPadding = PaddingValues(0.dp),
+        alwaysLiveBackdrop = true,
+    ) {
+        FaIcon(MinkoiIcons.ForwardStep, fonts.faSolid, size = iconSize, tint = Color.White)
+    }
+    LiquidButton(
+        onClick = onToggleZenLyrics,
+        backdrop = stageBackdrop,
+        isDark = true,
+        style = if (showZenLyrics) LiquidButtonStyle.Tinted else LiquidButtonStyle.Transparent,
+        tint = accentPrimary,
+        minWidth = btnSize,
+        minHeight = btnSize,
+        contentPadding = PaddingValues(0.dp),
+        alwaysLiveBackdrop = true,
+    ) {
+        FaIcon(MinkoiIcons.ClosedCaptioning, fonts.faSolid, size = iconSize, tint = Color.White)
+    }
+    LiquidButton(
+        onClick = onExitZen,
+        backdrop = stageBackdrop,
+        isDark = true,
+        style = LiquidButtonStyle.Transparent,
+        minWidth = btnSize,
+        minHeight = btnSize,
+        contentPadding = PaddingValues(0.dp),
+        alwaysLiveBackdrop = true,
+    ) {
+        FaIcon(MinkoiIcons.Compress, fonts.faSolid, size = iconSize, tint = Color.White)
+    }
+}
+
+/**
+ * Draws the playback progress rail inside [Canvas] so updating `progressFraction()` triggers
+ * draw-only invalidation with zero Compose recompositions per tick.
+ */
+@Composable
+private fun ZenDockProgressRail(
+    progressFraction: () -> Float,
+    accentPrimary: Color,
+    accentSecondary: Color,
+    modifier: Modifier = Modifier,
+) {
+    val latestProgress by rememberUpdatedState(progressFraction)
+    Canvas(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(3.dp),
+    ) {
+        val raw = latestProgress()
+        val frac = if (raw.isFinite()) raw.coerceIn(0f, 1f) else 0f
+        val r = size.height * 0.5f
+        val corner = CornerRadius(r, r)
+        drawRoundRect(
+            color = Color.White.copy(alpha = 0.14f),
+            cornerRadius = corner,
+        )
+        if (frac > 0.001f) {
+            drawRoundRect(
+                brush = Brush.horizontalGradient(listOf(accentPrimary, accentSecondary)),
+                size = Size(size.width * frac, size.height),
+                cornerRadius = corner,
+            )
+        }
+    }
+}
