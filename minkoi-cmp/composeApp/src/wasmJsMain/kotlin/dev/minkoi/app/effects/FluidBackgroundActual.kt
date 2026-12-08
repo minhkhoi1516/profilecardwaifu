@@ -7,11 +7,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -165,23 +163,27 @@ actual fun FluidBackgroundShaderLayer(
     val latestIsZenMode by rememberUpdatedState(isZenMode)
     val latestIsDocumentHidden by rememberUpdatedState(isDocumentHidden)
 
-    var visibilityResumeEpoch by remember { mutableIntStateOf(0) }
+    val visibilityResumeEpoch = rememberDocumentVisibilityEpoch()
+    val shaderBuilder = remember(effect) {
+        effect?.let { runCatching { RuntimeShaderBuilder(it) }.getOrNull() }
+    }
+
+    DisposableEffect(effect, shaderBuilder) {
+        onDispose {
+            shaderBuilder?.close()
+            effect?.close()
+        }
+    }
 
     DisposableEffect(Unit) {
-        val listener = jsRegisterFluidVisibilityListener { hidden ->
-            if (!hidden) {
-                visibilityResumeEpoch += 1
-            }
-        }
         onDispose {
-            jsUnregisterFluidVisibilityListener(listener)
             surfaceCache.dispose()
             offscreenPaint.close()
             skiaPaint.close()
         }
     }
 
-    LaunchedEffect(isZenMode, visibilityResumeEpoch, reactivityStore, isDocumentHidden()) {
+    LaunchedEffect(isZenMode, visibilityResumeEpoch, reactivityStore) {
         if (latestIsZenMode || latestIsDocumentHidden()) return@LaunchedEffect
         var lastNanos = 0L
         var keepRunning = true
@@ -221,60 +223,66 @@ actual fun FluidBackgroundShaderLayer(
         val scaledW = (size.width * FLUID_RENDER_SCALE).roundToInt().coerceAtLeast(2)
         val scaledH = (size.height * FLUID_RENDER_SCALE).roundToInt().coerceAtLeast(2)
 
-        if (effect != null) {
+        if (effect != null && shaderBuilder != null) {
             val primary = latestAccentPrimary
             val secondary = latestAccentSecondary
-            val builder = RuntimeShaderBuilder(effect).apply {
+            shaderBuilder.apply {
                 uniform("u_resolution", scaledW.toFloat(), scaledH.toFloat())
                 uniform("u_time", animState.elapsedSec)
                 uniform("u_bass", animState.smoothBass)
                 uniform("u_accent", primary.red, primary.green, primary.blue)
                 uniform("u_accentSecondary", secondary.red, secondary.green, secondary.blue)
             }
-            val skiaShader = builder.makeShader()
-            drawIntoCanvas { canvas ->
-                val skCanvas = canvas.skiaCanvas
-                val targetSurface = surfaceCache.obtain(skCanvas, scaledW, scaledH)
-                if (targetSurface != null) {
-                    val offscreenCanvas = targetSurface.canvas
-                    offscreenCanvas.clear(0)
-                    offscreenPaint.shader = skiaShader
-                    offscreenPaint.alpha = 255
-                    offscreenPaint.blendMode = SkiaBlendMode.SRC
-                    offscreenCanvas.drawRect(
-                        SkiaRect.makeWH(scaledW.toFloat(), scaledH.toFloat()),
-                        offscreenPaint,
-                    )
-                    offscreenPaint.shader = null
+            val skiaShader = shaderBuilder.makeShader()
+            try {
+                drawIntoCanvas { canvas ->
+                    val skCanvas = canvas.skiaCanvas
+                    val targetSurface = surfaceCache.obtain(skCanvas, scaledW, scaledH)
+                    if (targetSurface != null) {
+                        val offscreenCanvas = targetSurface.canvas
+                        offscreenCanvas.clear(0)
+                        offscreenPaint.shader = skiaShader
+                        offscreenPaint.alpha = 255
+                        offscreenPaint.blendMode = SkiaBlendMode.SRC
+                        offscreenCanvas.drawRect(
+                            SkiaRect.makeWH(scaledW.toFloat(), scaledH.toFloat()),
+                            offscreenPaint,
+                        )
+                        offscreenPaint.shader = null
 
-                    val snapshot = targetSurface.makeImageSnapshot()
-                    skiaPaint.shader = null
-                    skiaPaint.alpha = (layerAlpha * 255f).toInt().coerceIn(0, 255)
-                    skiaPaint.blendMode = if (dark) SkiaBlendMode.SCREEN else SkiaBlendMode.SRC_OVER
-                    skCanvas.drawImageRect(
-                        snapshot,
-                        SkiaRect.makeWH(scaledW.toFloat(), scaledH.toFloat()),
-                        SkiaRect.makeWH(size.width, size.height),
-                        SamplingMode.LINEAR,
-                        skiaPaint,
-                        false,
-                    )
-                    snapshot.close()
-                } else {
-                    skiaPaint.shader = skiaShader
-                    skiaPaint.alpha = (layerAlpha * 255f).toInt().coerceIn(0, 255)
-                    skiaPaint.blendMode = if (dark) SkiaBlendMode.SCREEN else SkiaBlendMode.SRC_OVER
-                    skCanvas.save()
-                    skCanvas.scale(size.width / scaledW.toFloat(), size.height / scaledH.toFloat())
-                    skCanvas.drawRect(
-                        SkiaRect.makeWH(scaledW.toFloat(), scaledH.toFloat()),
-                        skiaPaint,
-                    )
-                    skCanvas.restore()
-                    skiaPaint.shader = null
+                        val snapshot = targetSurface.makeImageSnapshot()
+                        try {
+                            skiaPaint.shader = null
+                            skiaPaint.alpha = (layerAlpha * 255f).toInt().coerceIn(0, 255)
+                            skiaPaint.blendMode = if (dark) SkiaBlendMode.SCREEN else SkiaBlendMode.SRC_OVER
+                            skCanvas.drawImageRect(
+                                snapshot,
+                                SkiaRect.makeWH(scaledW.toFloat(), scaledH.toFloat()),
+                                SkiaRect.makeWH(size.width, size.height),
+                                SamplingMode.LINEAR,
+                                skiaPaint,
+                                false,
+                            )
+                        } finally {
+                            snapshot.close()
+                        }
+                    } else {
+                        skiaPaint.shader = skiaShader
+                        skiaPaint.alpha = (layerAlpha * 255f).toInt().coerceIn(0, 255)
+                        skiaPaint.blendMode = if (dark) SkiaBlendMode.SCREEN else SkiaBlendMode.SRC_OVER
+                        skCanvas.save()
+                        skCanvas.scale(size.width / scaledW.toFloat(), size.height / scaledH.toFloat())
+                        skCanvas.drawRect(
+                            SkiaRect.makeWH(scaledW.toFloat(), scaledH.toFloat()),
+                            skiaPaint,
+                        )
+                        skCanvas.restore()
+                        skiaPaint.shader = null
+                    }
                 }
+            } finally {
+                skiaShader.close()
             }
-            skiaShader.close()
         } else {
             drawRect(
                 brush = Brush.radialGradient(
@@ -284,24 +292,3 @@ actual fun FluidBackgroundShaderLayer(
         }
     }
 }
-
-private fun jsRegisterFluidVisibilityListener(onChange: (Boolean) -> Unit): JsAny? = js(
-    """(() => {
-        try {
-            if (typeof document === 'undefined' || !document.addEventListener) return null;
-            const fn = () => { onChange(Boolean(document.hidden)); };
-            document.addEventListener('visibilitychange', fn);
-            return fn;
-        } catch (_) { return null; }
-    })()""",
-)
-
-private fun jsUnregisterFluidVisibilityListener(listener: JsAny?): Unit = js(
-    """(() => {
-        try {
-            if (listener && typeof document !== 'undefined' && document.removeEventListener) {
-                document.removeEventListener('visibilitychange', listener);
-            }
-        } catch (_) {}
-    })()""",
-)

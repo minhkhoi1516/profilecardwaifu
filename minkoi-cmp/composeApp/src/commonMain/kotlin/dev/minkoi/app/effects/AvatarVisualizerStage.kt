@@ -573,13 +573,15 @@ fun AvatarVisualizerStage(
     val latestOnStagePositioned by rememberUpdatedState(onStagePositioned)
     val latestOnVizButtonPositioned by rememberUpdatedState(onVizButtonPositioned)
 
+    val visibilityEpoch = rememberDocumentVisibilityEpoch()
+
     LaunchedEffect(
         isPlaying,
         visualizerStyle,
         vizIntensity,
         vizReactivity,
         reactivityStore,
-        mediaBridge.isDocumentHidden(),
+        visibilityEpoch,
     ) {
         if (latestMediaBridge.isDocumentHidden()) return@LaunchedEffect
         if (!latestIsPlaying &&

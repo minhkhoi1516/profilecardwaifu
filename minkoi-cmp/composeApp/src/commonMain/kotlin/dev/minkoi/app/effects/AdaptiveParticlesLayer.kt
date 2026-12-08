@@ -178,7 +178,9 @@ fun AdaptiveParticlesLayer(
     val latestIsDark by rememberUpdatedState(isDark)
     val latestIsDocumentHidden by rememberUpdatedState(isDocumentHidden)
 
-    LaunchedEffect(particleTheme, maxPoolSize, isDocumentHidden()) {
+    val visibilityEpoch = rememberDocumentVisibilityEpoch()
+
+    LaunchedEffect(particleTheme, maxPoolSize, visibilityEpoch) {
         if (latestIsDocumentHidden()) return@LaunchedEffect
         var lastNanos = 0L
         var keepRunning = true

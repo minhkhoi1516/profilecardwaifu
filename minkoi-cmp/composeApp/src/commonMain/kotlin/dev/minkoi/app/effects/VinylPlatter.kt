@@ -61,7 +61,9 @@ fun VinylPlatter(
     val latestIsDark by rememberUpdatedState(isDark)
     val latestIsDocumentHidden by rememberUpdatedState(isDocumentHidden)
 
-    LaunchedEffect(isPlaying, reactivityStore, isDocumentHidden()) {
+    val visibilityEpoch = rememberDocumentVisibilityEpoch()
+
+    LaunchedEffect(isPlaying, reactivityStore, visibilityEpoch) {
         if (!latestIsPlaying || latestIsDocumentHidden()) {
             anim.smoothBass = 0f
             anim.bouncePhase = 0f
