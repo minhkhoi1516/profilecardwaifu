@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="color-scheme" content="dark light" />
-    <title>MINKOI — Hybrid Wasm Studio (Ruột UI)</title>
-    <link rel="icon" type="image/png" href="/assets/avatar_alya.png" />
+    <title>MINKOI — Hybrid Wasm Studio</title>
+    <link rel="icon" type="image/png" href="assets/avatar_alya.png" />
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
         html, body, #compose-root {
@@ -14,7 +14,7 @@
             font-family: system-ui, -apple-system, sans-serif;
         }
         @media (prefers-color-scheme: light) {
-            html, body, #compose-root { background: #f0f1f2; }
+            html, body, #compose-root { background: #eae7df; }
         }
         #boot-placeholder {
             position: fixed; inset: 0; z-index: 20;
@@ -27,7 +27,7 @@
 </head>
 <body>
     <div id="compose-root"></div>
-    <div id="boot-placeholder">Đang khởi động lõi Skiko Wasm (Màn hình loading Kawaii sẽ gắn sau cùng)...</div>
+    <div id="boot-placeholder">Đang khởi động MINKOI Hybrid Wasm Studio...</div>
     <script>
         window.__MINKOI_ON_APP_MOUNTED__ = function () {
             var el = document.getElementById('boot-placeholder');

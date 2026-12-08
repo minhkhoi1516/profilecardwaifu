@@ -1,0 +1,1567 @@
+package dev.minkoi.app.ui
+
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.dp
+import com.kyant.backdrop.backdrops.layerBackdrop
+import com.kyant.backdrop.backdrops.rememberLayerBackdrop
+import dev.minkoi.app.bridge.AudioReactivityStore
+import dev.minkoi.app.bridge.DiscordPresenceState
+import dev.minkoi.app.bridge.MinkoiFontPack
+import dev.minkoi.app.bridge.MinkoiMediaBridge
+import dev.minkoi.app.bridge.isValidDiscordUserId
+import dev.minkoi.app.coui.MinkoiHybridTheme
+import dev.minkoi.app.data.BannerShuffleBag
+import dev.minkoi.app.data.LyricLine
+import dev.minkoi.app.data.LyricsDiagnosticsResult
+import dev.minkoi.app.data.LyricsDocument
+import dev.minkoi.app.data.LyricsEngine
+import dev.minkoi.app.data.LyricsLayerMode
+import dev.minkoi.app.data.LyricsSyncLevel
+import dev.minkoi.app.data.MinkoiBannerMasters
+import dev.minkoi.app.data.MinkoiCatalog
+import dev.minkoi.app.data.MinkoiPersona
+import dev.minkoi.app.data.MinkoiTrack
+import dev.minkoi.app.effects.AdaptiveParticlesLayer
+import dev.minkoi.app.effects.FluidBackgroundShaderLayer
+import dev.minkoi.app.effects.normalizeVisualizerStyleId
+import dev.minkoi.app.effects.rememberDocumentVisibilityEpoch
+import dev.minkoi.app.miuix.MinkoiOverlayId
+import dev.minkoi.app.miuix.rememberOverlayCoordinator
+import dev.minkoi.app.ui.desktop.DesktopPopoverHost
+import dev.minkoi.app.ui.desktop.MinkoiDesktopLayout
+import dev.minkoi.app.ui.mobile.MinkoiMobileLayout
+import dev.minkoi.app.ui.mobile.MobileSheetHost
+import dev.minkoi.app.ui.shared.MinkoiIcons
+import dev.minkoi.app.ui.shared.MinkoiToastHost
+import dev.minkoi.app.ui.shared.MinkoiUiActions
+import dev.minkoi.app.ui.shared.MinkoiUiState
+import dev.minkoi.app.ui.zen.ZenModeOverlay
+import dev.minkoi.app.ui.zen.computeZenMorphState
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import top.yukonga.miuix.kmp.basic.Scaffold
+import kotlin.math.roundToInt
+import kotlin.math.roundToLong
+import kotlin.random.Random
+
+private const val KEY_THEME = "minkoi_theme"
+private const val KEY_THEME_LEGACY = "mahikari_theme"
+private const val KEY_FAV_TRACKS = "minkoi_fav_tracks"
+private const val KEY_PLAYER_FILTER = "minkoi_player_filter"
+private const val KEY_PLAYER_SHUFFLE = "minkoi_player_shuffle"
+private const val KEY_PLAYER_REPEAT = "minkoi_player_repeat"
+private const val KEY_PLAYER_SPEED_IDX = "minkoi_player_speed_idx"
+private const val KEY_AUDIO_FX = "mahikari_audio_fx"
+private const val KEY_EQ_CUSTOM_GAINS = "minkoi_eq_custom_gains"
+private const val KEY_CROSSFADE = "minkoi_crossfade"
+private const val KEY_VIZ_STYLE = "minkoi_visualizer_style"
+private const val KEY_VIZ_INTENSITY = "minkoi_visualizer_intensity"
+private const val KEY_VIZ_REACTIVITY = "minkoi_visualizer_reactivity"
+private const val KEY_LYRICS_MODE = "minkoi_lyrics_mode"
+private const val KEY_LYRICS_LAYERS = "minkoi_lyrics_layers"
+private const val KEY_ZEN_LYRICS_VISIBLE = "minkoi_zen_lyrics_visible"
+private const val KEY_SFX = "minkoi_sfx"
+private const val KEY_HAPTIC = "minkoi_haptic"
+private const val KEY_IQOO_DISMISSED = "minkoi_iqoo_dismissed"
+private const val KEY_IQOO_DISMISSED_LEGACY = "minkoi_hide_iqoo_tip"
+private const val KEY_LYRICS_CUSTOM_PREFIX = "minkoi_lyrics_custom_"
+private const val KEY_LYRICS_OFFSET_PREFIX = "minkoi_lyrics_offset_"
+
+private const val PROFILE_PUBLIC_URL = "https://pro5-waifu-minkoi.vercel.app"
+private const val DISCORD_USER_ID = "" // Dormant by default — zero Lanyard HTTP requests when empty
+private const val BANNER_CACHE_MAX_SIZE = 16
+
+@Immutable
+private data class DisplayedBanner(
+    val url: String,
+    val bitmap: ImageBitmap?,
+)
+
+private fun parseIntSet(raw: String?): Set<Int> {
+    if (raw.isNullOrBlank()) return emptySet()
+    val result = LinkedHashSet<Int>()
+    var cur = 0
+    var inNum = false
+    for (ch in raw) {
+        if (ch in '0'..'9') {
+            cur = cur * 10 + (ch - '0')
+            inNum = true
+        } else if (inNum) {
+            result.add(cur)
+            cur = 0
+            inNum = false
+        }
+    }
+    if (inNum) result.add(cur)
+    return result
+}
+
+private fun serializeIntSet(ids: Set<Int>): String =
+    ids.joinToString(prefix = "[", postfix = "]", separator = ",")
+
+private fun parseEqCustomGains(raw: String?): List<Float>? {
+    if (raw.isNullOrBlank()) return null
+    val parts = raw.split(',').mapNotNull { it.trim().toFloatOrNull()?.takeIf(Float::isFinite)?.coerceIn(-12f, 12f) }
+    return if (parts.size == 5) parts else null
+}
+
+private fun serializeEqGains(gains: List<Float>): String =
+    (0..4).joinToString(",") { idx -> (gains.getOrNull(idx) ?: 0f).coerceIn(-12f, 12f).toString() }
+
+private fun buildFallbackLyricsDocument(track: MinkoiTrack): LyricsDocument {
+    val isInst = track.id == 14 || track.version.equals("instrumental", ignoreCase = true)
+    val doc = LyricsDocument(
+        trackId = track.id,
+        title = track.name,
+        artist = track.artist,
+        syncLevel = if (isInst) LyricsSyncLevel.Instrumental else LyricsSyncLevel.Unavailable,
+        source = "minkoi-curated-meta",
+        confidence = "none",
+        durationMs = track.durationMs,
+        isInstrumental = isInst,
+        isCustomImported = false,
+        lines = emptyList(),
+        status = "verified",
+    )
+    return LyricsEngine.applyTrack14PolicyGuard(track, doc)
+}
+
+/**
+ * Root State Orchestration for the MINKOI 5.5 Hybrid Wasm Studio:
+ * - Strict Desktop (`>= 861dp`) vs Mobile (`< 861dp`) layout & wallpaper pool separation.
+ * - Wrapped in Miuix [Scaffold] so Miuix `OverlayBottomSheet` (`MiuixPopupHost`) works cleanly.
+ * - Zero 30fps root recomposition: [AudioReactivityStore] is NEVER read in composition, `zenAnim`
+ *   is read strictly inside `graphicsLayer` / lambda getters, coarse playback polls every `250ms`
+ *   ONLY while playing (zero timers when paused), and Desktop ICT clock pauses when hidden/Zen/Mobile.
+ */
+@Composable
+fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val isDesktop = maxWidth >= 861.dp
+        val isMobile = !isDesktop
+        val viewportHeightDp = maxHeight
+        val density = LocalDensity.current
+        val scope = rememberCoroutineScope()
+        val visibilityEpoch = rememberDocumentVisibilityEpoch()
+
+        // ------------------------------------------------------------------
+        // 1. High-Frequency & Imperative Holders (ZERO root recomposition)
+        // ------------------------------------------------------------------
+        val reactivityStore = remember { AudioReactivityStore() }
+        val overlayCoordinator = rememberOverlayCoordinator()
+        val scrollState = rememberScrollState()
+        val stageBackdrop = rememberLayerBackdrop()
+        val zenAnim = remember { Animatable(0f) }
+        val zenSpringSpec = remember {
+            spring<Float>(
+                dampingRatio = 0.88f,
+                stiffness = 300f,
+                visibilityThreshold = 0.001f,
+            )
+        }
+        val bannerBags = remember { HashMap<String, BannerShuffleBag>() }
+        val recentMastersByPersona = remember { HashMap<String, MutableList<String>>() }
+        val bannerBitmapCache = remember { LinkedHashMap<String, ImageBitmap>() }
+
+        // ------------------------------------------------------------------
+        // 2. Restored Persistent State (all MINKOI 5.5 localStorage keys)
+        // ------------------------------------------------------------------
+        var fonts by remember { mutableStateOf(MinkoiFontPack()) }
+
+        var isDark by remember {
+            val saved = mediaBridge.readStorage(KEY_THEME) ?: mediaBridge.readStorage(KEY_THEME_LEGACY)
+            mutableStateOf(saved != "light")
+        }
+        var currentPersona by remember { mutableStateOf(MinkoiCatalog.personas.first()) }
+
+        var favoriteIds by remember {
+            val parsed = parseIntSet(mediaBridge.readStorage(KEY_FAV_TRACKS))
+            mutableStateOf(parsed)
+        }
+        var activeFilter by remember {
+            val raw = mediaBridge.readStorage(KEY_PLAYER_FILTER)
+            val candidate = when {
+                raw == "all" -> "all"
+                raw == "favorites" -> MinkoiCatalog.resolveActiveFilterAfterFavoriteRemoval("favorites", favoriteIds.size)
+                raw != null && MinkoiCatalog.findPersonaByKey(raw) != null -> raw
+                else -> currentPersona.key
+            }
+            mutableStateOf(candidate)
+        }
+        var isShuffle by remember {
+            mutableStateOf(mediaBridge.readStorage(KEY_PLAYER_SHUFFLE) == "true")
+        }
+        var repeatMode by remember {
+            val saved = mediaBridge.readStorage(KEY_PLAYER_REPEAT)
+            mutableStateOf(if (saved == "one" || saved == "none" || saved == "all") saved else "all")
+        }
+        var speedIndex by remember {
+            val idx = mediaBridge.readStorage(KEY_PLAYER_SPEED_IDX)?.toIntOrNull() ?: 2
+            mutableIntStateOf(idx.coerceIn(0, MinkoiCatalog.speedPresets.lastIndex))
+        }
+        var eqPresetId by remember {
+            val saved = mediaBridge.readStorage(KEY_AUDIO_FX)
+            val valid = saved == "custom" || MinkoiCatalog.eqPresets.any { it.id == saved }
+            mutableStateOf(if (valid && saved != null) saved else "hifi")
+        }
+        var eqGains by remember {
+            val initial = if (eqPresetId == "custom") {
+                parseEqCustomGains(mediaBridge.readStorage(KEY_EQ_CUSTOM_GAINS)) ?: listOf(0f, 0f, 0f, 0f, 0f)
+            } else {
+                MinkoiCatalog.eqPresets.firstOrNull { it.id == eqPresetId }?.gains ?: listOf(0f, 0f, 0f, 0f, 0f)
+            }
+            mutableStateOf(initial)
+        }
+        var isCrossfadeEnabled by remember {
+            mutableStateOf(mediaBridge.readStorage(KEY_CROSSFADE) != "false")
+        }
+        var visualizerStyle by remember {
+            val saved = mediaBridge.readStorage(KEY_VIZ_STYLE) ?: "crown"
+            mutableStateOf(normalizeVisualizerStyleId(saved))
+        }
+        var vizIntensity by remember {
+            val saved = mediaBridge.readStorage(KEY_VIZ_INTENSITY)?.toFloatOrNull()?.takeIf(Float::isFinite) ?: 1.0f
+            mutableFloatStateOf(saved.coerceIn(0.55f, 1.40f))
+        }
+        var vizReactivity by remember {
+            val saved = mediaBridge.readStorage(KEY_VIZ_REACTIVITY)?.toFloatOrNull()?.takeIf(Float::isFinite) ?: 1.0f
+            mutableFloatStateOf(saved.coerceIn(0.45f, 1.45f))
+        }
+        var lyricsViewMode by remember {
+            val saved = mediaBridge.readStorage(KEY_LYRICS_MODE)
+            mutableStateOf(if (saved.equals("full", ignoreCase = true)) "full" else "karaoke")
+        }
+        var lyricsLayerMode by remember {
+            mutableStateOf(LyricsLayerMode.fromKey(mediaBridge.readStorage(KEY_LYRICS_LAYERS)))
+        }
+        var showZenLyrics by remember {
+            val saved = mediaBridge.readStorage(KEY_ZEN_LYRICS_VISIBLE)
+            mutableStateOf(saved != "0" && saved != "false")
+        }
+        var sfxEnabled by remember {
+            mutableStateOf(mediaBridge.readStorage(KEY_SFX) != "false")
+        }
+        var hapticEnabled by remember {
+            mutableStateOf(mediaBridge.readStorage(KEY_HAPTIC) != "false")
+        }
+        var iqooNoticeDismissed by remember {
+            val saved = mediaBridge.readStorage(KEY_IQOO_DISMISSED)
+                ?: mediaBridge.readStorage(KEY_IQOO_DISMISSED_LEGACY)
+            mutableStateOf(saved == "true" || saved == "1")
+        }
+
+        // ------------------------------------------------------------------
+        // 3. Playback, Lyrics, Sleep Timer, Zen, Banners, Clock & Toast State
+        // ------------------------------------------------------------------
+        val filteredTracks = remember(activeFilter, favoriteIds) {
+            MinkoiCatalog.filteredTracks(activeFilter, favoriteIds)
+        }
+        val navList = remember(filteredTracks) {
+            filteredTracks.ifEmpty { MinkoiCatalog.displayPlaylist }
+        }
+
+        var currentTrack by remember {
+            mutableStateOf(navList.firstOrNull() ?: MinkoiCatalog.displayPlaylist.first())
+        }
+        var isPlaying by remember { mutableStateOf(false) }
+        var isScrubbing by remember { mutableStateOf(false) }
+        var currentTimeSec by remember { mutableStateOf(0.0) }
+        var durationSec by remember { mutableStateOf(currentTrack.durationMs / 1000.0) }
+        var isRemainingTimeMode by remember { mutableStateOf(false) }
+        var volumePercent by remember { mutableIntStateOf(45) }
+        var isMuted by remember { mutableStateOf(false) }
+        var playlistSearchQuery by remember { mutableStateOf("") }
+
+        var sleepMode by remember { mutableStateOf("off") }
+        var sleepRemainingSec by remember { mutableStateOf<Int?>(null) }
+        var sleepFadeTriggered by remember { mutableStateOf(false) }
+        var sleepSessionId by remember { mutableIntStateOf(0) }
+
+        var lyricsDoc by remember { mutableStateOf<LyricsDocument?>(null) }
+        var lyricsDiagnostics by remember { mutableStateOf<LyricsDiagnosticsResult?>(null) }
+        var lyricsOffsetSec by remember { mutableFloatStateOf(0f) }
+        var isTapSyncMode by remember { mutableStateOf(false) }
+        var isLyricsEditorOpen by remember { mutableStateOf(false) }
+        var lyricsEditorDraft by remember { mutableStateOf("") }
+        var lyricsEditorPreviewMsg by remember { mutableStateOf<String?>(null) }
+        var lyricsReloadEpoch by remember { mutableIntStateOf(0) }
+
+        var isZenMode by remember { mutableStateOf(false) }
+        var clockText by remember { mutableStateOf(mediaBridge.getCurrentClockText()) }
+        var discordPresence by remember { mutableStateOf<DiscordPresenceState?>(null) }
+        var avatarBitmaps by remember { mutableStateOf<Map<String, ImageBitmap>>(emptyMap()) }
+
+        var toastMessage by remember { mutableStateOf<String?>(null) }
+        var toastIcon by remember { mutableStateOf<String?>(null) }
+        var toastSeq by remember { mutableIntStateOf(0) }
+
+        fun showToast(message: String, iconGlyph: String = MinkoiIcons.Sparkles) {
+            toastMessage = message
+            toastIcon = iconGlyph
+            toastSeq += 1
+        }
+
+        fun playSfxIfEnabled(kind: String) {
+            if (sfxEnabled) mediaBridge.playUiSfx(kind)
+        }
+
+        fun triggerHapticIfEnabled(durationMs: Int = 10) {
+            if (hapticEnabled) mediaBridge.triggerHaptic(durationMs)
+        }
+
+        fun pickNextBanner(persona: MinkoiPersona, mobile: Boolean, excludeUrl: String?): String {
+            val pool = if (mobile) persona.phoneBanners else persona.pcBanners
+            if (pool.isEmpty()) return ""
+            val bagKey = "${persona.key}:${if (mobile) "phone" else "pc"}"
+            val bag = bannerBags.getOrPut(bagKey) {
+                BannerShuffleBag(pool = pool, masterOf = MinkoiBannerMasters::masterOf)
+            }
+            val recentMasters = recentMastersByPersona.getOrPut(persona.key) { mutableListOf() }
+            val excluded = if (excludeUrl != null && pool.size > 1) setOf(excludeUrl) else emptySet()
+            val pick = bag.peek(recentMasters = recentMasters, excluded = excluded)
+                ?: bag.peek(recentMasters = emptyList(), excluded = emptySet())
+            if (pick != null) {
+                bag.commit(pick)
+                val master = MinkoiBannerMasters.masterOf(pick.src)
+                recentMasters.remove(master)
+                recentMasters.add(0, master)
+                if (recentMasters.size > 4) {
+                    recentMasters.subList(4, recentMasters.size).clear()
+                }
+                return pick.src
+            }
+            return pool.first()
+        }
+
+        var activeBannerUrl by remember {
+            mutableStateOf(pickNextBanner(currentPersona, isMobile, null))
+        }
+        var displayedBanner by remember {
+            mutableStateOf(DisplayedBanner(url = activeBannerUrl, bitmap = null))
+        }
+        var lastBannerMobileMode by remember { mutableStateOf(isMobile) }
+
+        // ------------------------------------------------------------------
+        // 4. Core Domain Operations
+        // ------------------------------------------------------------------
+        fun syncMediaSession(track: MinkoiTrack = currentTrack, playing: Boolean = isPlaying) {
+            mediaBridge.updateMediaSession(
+                track = track,
+                persona = MinkoiCatalog.personaByKey(track.personaKey),
+                isPlaying = playing,
+            )
+        }
+
+        fun switchTrack(track: MinkoiTrack, autoPlay: Boolean, crossfade: Boolean) {
+            if (sleepFadeTriggered) {
+                mediaBridge.cancelActiveFade()
+                sleepFadeTriggered = false
+                sleepMode = "off"
+                sleepRemainingSec = null
+            }
+            currentTrack = track
+            currentTimeSec = 0.0
+            durationSec = (track.durationMs / 1000.0).coerceAtLeast(1.0)
+            isScrubbing = false
+            isPlaying = autoPlay
+            isTapSyncMode = false
+            isLyricsEditorOpen = false
+            lyricsEditorPreviewMsg = null
+            mediaBridge.loadTrack(
+                url = track.filePath,
+                autoPlay = autoPlay,
+                crossfade = crossfade && isCrossfadeEnabled,
+            )
+            syncMediaSession(track, autoPlay)
+        }
+
+        fun togglePlayPause() {
+            if (isPlaying) {
+                isPlaying = false
+                mediaBridge.pause()
+                currentTimeSec = mediaBridge.getCurrentTimeSec()
+                if (sleepFadeTriggered) {
+                    sleepFadeTriggered = false
+                    sleepMode = "off"
+                    sleepRemainingSec = null
+                }
+                syncMediaSession(currentTrack, false)
+            } else {
+                if (sleepFadeTriggered) {
+                    sleepFadeTriggered = false
+                    sleepMode = "off"
+                    sleepRemainingSec = null
+                }
+                isPlaying = true
+                mediaBridge.play()
+                syncMediaSession(currentTrack, true)
+            }
+            playSfxIfEnabled("selection")
+            triggerHapticIfEnabled(10)
+        }
+
+        fun nextTrack(fromEnded: Boolean = false) {
+            val list = navList
+            if (list.isEmpty()) return
+            if (isShuffle && list.size > 1) {
+                val candidates = list.filter { it.id != currentTrack.id }
+                if (candidates.isNotEmpty()) {
+                    val next = candidates[Random.nextInt(candidates.size)]
+                    switchTrack(next, autoPlay = true, crossfade = !fromEnded && isPlaying)
+                    return
+                }
+            }
+            val curIdx = list.indexOfFirst { it.id == currentTrack.id }
+            if (fromEnded && repeatMode == "none" && curIdx == list.lastIndex) {
+                isPlaying = false
+                mediaBridge.pause()
+                currentTimeSec = 0.0
+                syncMediaSession(currentTrack, false)
+                return
+            }
+            val nextIdx = if (curIdx < 0) 0 else (curIdx + 1) % list.size
+            switchTrack(list[nextIdx], autoPlay = true, crossfade = !fromEnded && isPlaying)
+        }
+
+        fun prevTrack() {
+            val liveSec = if (isPlaying) mediaBridge.getCurrentTimeSec() else currentTimeSec
+            if (liveSec > 3.0) {
+                mediaBridge.seekTo(0.0)
+                currentTimeSec = 0.0
+                return
+            }
+            val list = navList
+            if (list.isEmpty()) return
+            val curIdx = list.indexOfFirst { it.id == currentTrack.id }
+            val prevIdx = if (curIdx < 0) 0 else (curIdx - 1 + list.size) % list.size
+            switchTrack(list[prevIdx], autoPlay = true, crossfade = isPlaying)
+        }
+
+        fun handleTrackEnded() {
+            if (sleepMode == "track") {
+                sleepMode = "off"
+                sleepRemainingSec = null
+                sleepFadeTriggered = false
+                isPlaying = false
+                mediaBridge.pause()
+                syncMediaSession(currentTrack, false)
+                showToast("Hẹn giờ: Đã dừng phát sau khi hết bài", MinkoiIcons.Moon)
+                return
+            }
+            if (repeatMode == "one") {
+                mediaBridge.seekTo(0.0)
+                currentTimeSec = 0.0
+                mediaBridge.play()
+                isPlaying = true
+                syncMediaSession(currentTrack, true)
+                return
+            }
+            nextTrack(fromEnded = true)
+        }
+
+        fun selectPersonaByKey(personaKey: String) {
+            if (personaKey == currentPersona.key) {
+                val nextUrl = pickNextBanner(currentPersona, isMobile, activeBannerUrl)
+                if (nextUrl.isNotBlank()) {
+                    activeBannerUrl = nextUrl
+                }
+                playSfxIfEnabled("selection")
+                triggerHapticIfEnabled(10)
+                showToast("Đổi hình nền · ${currentPersona.name}", MinkoiIcons.Sparkles)
+            } else {
+                val nextPersona = MinkoiCatalog.personaByKey(personaKey)
+                currentPersona = nextPersona
+                val nextUrl = pickNextBanner(nextPersona, isMobile, null)
+                if (nextUrl.isNotBlank()) {
+                    activeBannerUrl = nextUrl
+                }
+                playSfxIfEnabled("persona")
+                triggerHapticIfEnabled(12)
+                showToast("Visual Theme: ${nextPersona.name}", MinkoiIcons.WandMagicSparkles)
+            }
+        }
+
+        fun setZenModeEnabled(enabled: Boolean) {
+            if (isZenMode == enabled) return
+            overlayCoordinator.closeAll()
+            isZenMode = enabled
+            if (enabled) {
+                playSfxIfEnabled("chime")
+            }
+            triggerHapticIfEnabled(10)
+        }
+
+        fun toggleMute() {
+            val next = !isMuted
+            isMuted = next
+            mediaBridge.setMuted(next)
+            playSfxIfEnabled("selection")
+            showToast(if (next) "Đã tắt tiếng" else "Đã bật âm thanh", if (next) MinkoiIcons.VolumeXmark else MinkoiIcons.VolumeHigh)
+        }
+
+        fun toggleShuffle() {
+            val next = !isShuffle
+            isShuffle = next
+            mediaBridge.writeStorage(KEY_PLAYER_SHUFFLE, next.toString())
+            playSfxIfEnabled("selection")
+            triggerHapticIfEnabled(8)
+            showToast(if (next) "Phát ngẫu nhiên: Bật" else "Phát ngẫu nhiên: Tắt", MinkoiIcons.Shuffle)
+        }
+
+        fun cycleRepeat() {
+            val next = when (repeatMode) {
+                "all" -> "one"
+                "one" -> "none"
+                else -> "all"
+            }
+            repeatMode = next
+            mediaBridge.writeStorage(KEY_PLAYER_REPEAT, next)
+            playSfxIfEnabled("selection")
+            triggerHapticIfEnabled(8)
+            val msg = when (next) {
+                "one" -> "Lặp lại: 1 bài hiện tại"
+                "none" -> "Lặp lại: Tắt"
+                else -> "Lặp lại: Toàn bộ danh sách"
+            }
+            showToast(msg, MinkoiIcons.Repeat)
+        }
+
+        fun seekRelative(deltaSec: Double) {
+            val effDur = if (durationSec.isFinite() && durationSec > 0.0) durationSec else (currentTrack.durationMs / 1000.0).coerceAtLeast(1.0)
+            val base = if (isPlaying) mediaBridge.getCurrentTimeSec() else currentTimeSec
+            val target = (base + deltaSec).coerceIn(0.0, effDur)
+            mediaBridge.seekTo(target)
+            currentTimeSec = target
+        }
+
+        // ------------------------------------------------------------------
+        // 5. Lifecycle Effects (Bootstrap, Fonts, Avatars, Banners, Timers)
+        // ------------------------------------------------------------------
+        // Initial audio DSP + track bootstrap + async Font Pack + 8 Persona Avatars
+        LaunchedEffect(mediaBridge) {
+            mediaBridge.setVolume(volumePercent)
+            mediaBridge.setMuted(isMuted)
+            mediaBridge.setPlaybackRate(MinkoiCatalog.speedPresets[speedIndex].rate)
+            mediaBridge.setEqGains(eqGains)
+            mediaBridge.setCrossfadeEnabled(isCrossfadeEnabled)
+            mediaBridge.loadTrack(currentTrack.filePath, autoPlay = false, crossfade = false)
+            syncMediaSession(currentTrack, false)
+
+            coroutineScope {
+                launch {
+                    fonts = mediaBridge.loadFonts()
+                }
+                // Load active persona avatar first for instant visual polish, then remaining 7 in parallel
+                launch {
+                    val primaryPath = currentPersona.avatarPath
+                    val primaryBmp = mediaBridge.loadImageBitmap(primaryPath)
+                    if (primaryBmp != null) {
+                        avatarBitmaps = avatarBitmaps + (primaryPath to primaryBmp)
+                    }
+                    val rest = MinkoiCatalog.personas
+                        .filter { it.avatarPath != primaryPath }
+                        .map { p -> async { p.avatarPath to mediaBridge.loadImageBitmap(p.avatarPath) } }
+                    val loaded = LinkedHashMap<String, ImageBitmap>(avatarBitmaps)
+                    for (deferred in rest) {
+                        val (path, bmp) = deferred.await()
+                        if (bmp != null) loaded[path] = bmp
+                    }
+                    avatarBitmaps = loaded
+                }
+            }
+        }
+
+        // Breakpoint switch (`>= 861dp` <-> `< 861dp`): swap pcBanners <-> phoneBanners & close overlays
+        LaunchedEffect(isMobile) {
+            if (lastBannerMobileMode != isMobile) {
+                lastBannerMobileMode = isMobile
+                overlayCoordinator.closeAll()
+                val nextUrl = pickNextBanner(currentPersona, isMobile, null)
+                if (nextUrl.isNotBlank()) {
+                    activeBannerUrl = nextUrl
+                }
+            }
+        }
+
+        // Async Wallpaper loader with bounded LRU cache (never flashes blank during swap)
+        LaunchedEffect(activeBannerUrl) {
+            if (activeBannerUrl.isBlank()) return@LaunchedEffect
+            val cached = bannerBitmapCache.remove(activeBannerUrl)
+            if (cached != null) {
+                bannerBitmapCache[activeBannerUrl] = cached
+                displayedBanner = DisplayedBanner(activeBannerUrl, cached)
+                return@LaunchedEffect
+            }
+            val loaded = mediaBridge.loadImageBitmap(activeBannerUrl)
+            if (loaded != null) {
+                bannerBitmapCache[activeBannerUrl] = loaded
+                while (bannerBitmapCache.size > BANNER_CACHE_MAX_SIZE) {
+                    val oldestKey = bannerBitmapCache.keys.firstOrNull() ?: break
+                    bannerBitmapCache.remove(oldestKey)
+                }
+                displayedBanner = DisplayedBanner(activeBannerUrl, loaded)
+            }
+        }
+
+        // Coarse playback polling (250ms ONLY while playing -> ZERO timers while paused for LTPO!)
+        val latestHandleTrackEnded by rememberUpdatedState(::handleTrackEnded)
+        LaunchedEffect(isPlaying, currentTrack.id) {
+            if (!isPlaying) return@LaunchedEffect
+            while (true) {
+                if (mediaBridge.consumeTrackEnded()) {
+                    latestHandleTrackEnded()
+                    delay(250L)
+                    continue
+                }
+                if (!isScrubbing) {
+                    val livePos = mediaBridge.getCurrentTimeSec()
+                    if (livePos.isFinite() && livePos >= 0.0) {
+                        currentTimeSec = livePos
+                    }
+                }
+                val liveDur = mediaBridge.getDurationSec()
+                if (liveDur.isFinite() && liveDur > 0.0) {
+                    durationSec = liveDur
+                }
+                delay(250L)
+            }
+        }
+
+        // Desktop ICT Live Clock (1000ms ONLY on Desktop when not Zen and tab visible)
+        LaunchedEffect(isDesktop, isZenMode, visibilityEpoch) {
+            if (!isDesktop || isZenMode || mediaBridge.isDocumentHidden()) return@LaunchedEffect
+            while (!mediaBridge.isDocumentHidden()) {
+                clockText = mediaBridge.getCurrentClockText()
+                delay(1000L)
+            }
+        }
+
+        // Async Lyrics V2 loader + Track 14 Policy Guard (ALWAYS enforced on playback load)
+        LaunchedEffect(currentTrack.id, lyricsReloadEpoch) {
+            val track = currentTrack
+            val savedOffset = mediaBridge.readStorage("$KEY_LYRICS_OFFSET_PREFIX${track.id}")
+                ?.toFloatOrNull()
+                ?.takeIf(Float::isFinite)
+                ?.coerceIn(-10f, 10f) ?: 0f
+            lyricsOffsetSec = savedOffset
+
+            val customRaw = mediaBridge.readStorage("$KEY_LYRICS_CUSTOM_PREFIX${track.id}")
+                ?.takeIf { it.isNotBlank() }
+
+            val resolvedDoc: LyricsDocument = if (customRaw != null) {
+                val parsed = LyricsEngine.parseAuto(customRaw, track, source = "custom-storage")
+                    .copy(isCustomImported = true)
+                LyricsEngine.applyTrack14PolicyGuard(track, parsed)
+            } else {
+                lyricsDoc = null
+                lyricsDiagnostics = null
+                val rawJson = mediaBridge.fetchText("js/lyrics/data/track-${track.id}.json")
+                if (!rawJson.isNullOrBlank()) {
+                    val parsed = LyricsEngine.parseRepositoryTrackJson(rawJson, track)
+                    LyricsEngine.applyTrack14PolicyGuard(track, parsed)
+                } else {
+                    buildFallbackLyricsDocument(track)
+                }
+            }
+
+            lyricsDoc = resolvedDoc
+            lyricsDiagnostics = LyricsEngine.analyzeDiagnostics(
+                doc = resolvedDoc,
+                track = track,
+                audioDurationSec = durationSec.takeIf { it.isFinite() && it > 0.0 },
+            )
+        }
+
+        // Sleep Timer countdown (`15/30/45/60` min) + 5s gentle fadeOutAndPause
+        LaunchedEffect(sleepMode, sleepSessionId) {
+            val mins = MinkoiCatalog.sleepOptions.firstOrNull { it.id == sleepMode }?.minutes ?: return@LaunchedEffect
+            var remaining = sleepRemainingSec ?: (mins * 60)
+            sleepRemainingSec = remaining
+            while (remaining > 0) {
+                if (remaining <= 5 && !sleepFadeTriggered) {
+                    sleepFadeTriggered = true
+                    val fadeDurationSec = remaining.coerceAtLeast(1).toFloat()
+                    showToast("Hẹn giờ: Đang giảm dần âm lượng và tắt nhạc", MinkoiIcons.Moon)
+                    mediaBridge.fadeOutAndPause(fadeDurationSec) {
+                        isPlaying = false
+                        sleepMode = "off"
+                        sleepRemainingSec = null
+                        sleepFadeTriggered = false
+                        syncMediaSession(currentTrack, false)
+                    }
+                }
+                delay(1000L)
+                remaining -= 1
+                sleepRemainingSec = remaining.coerceAtLeast(0)
+            }
+        }
+
+        // Dormant Lanyard Discord Presence poller (ZERO HTTP requests when DISCORD_USER_ID is empty!)
+        LaunchedEffect(visibilityEpoch) {
+            if (!isValidDiscordUserId(DISCORD_USER_ID)) return@LaunchedEffect
+            while (true) {
+                if (!mediaBridge.isDocumentHidden()) {
+                    val fetched = mediaBridge.fetchDiscordPresence(DISCORD_USER_ID)
+                    if (fetched != null) {
+                        discordPresence = fetched
+                    }
+                }
+                delay(30_000L)
+            }
+        }
+
+        // Zen Mode 3-phase interruptible Miuix spring (`0f <-> 1f`)
+        LaunchedEffect(isZenMode) {
+            zenAnim.animateTo(
+                targetValue = if (isZenMode) 1f else 0f,
+                animationSpec = zenSpringSpec,
+            )
+        }
+
+        // Zen Screen Wake Lock + automatic re-acquire on tab visibility resume
+        LaunchedEffect(isZenMode, visibilityEpoch) {
+            if (isZenMode && !mediaBridge.isDocumentHidden()) {
+                mediaBridge.setZenWakeLock(true)
+            } else if (!isZenMode) {
+                mediaBridge.setZenWakeLock(false)
+            }
+        }
+        DisposableEffect(mediaBridge) {
+            onDispose {
+                mediaBridge.setZenWakeLock(false)
+            }
+        }
+
+        // Toast auto-dismiss timer
+        LaunchedEffect(toastSeq) {
+            if (toastSeq == 0 || toastMessage.isNullOrBlank()) return@LaunchedEffect
+            delay(2600L)
+            toastMessage = null
+        }
+
+        // Global Keyboard Shortcuts (always fresh via rememberUpdatedState)
+        val pageStepPx = remember(viewportHeightDp, density) {
+            with(density) { (viewportHeightDp * 0.78f).roundToPx().coerceAtLeast(240) }
+        }
+        val latestKeyboardDispatch by rememberUpdatedState(
+            fun(key: String, shift: Boolean, ctrlOrMeta: Boolean, inInput: Boolean): Boolean {
+                if (ctrlOrMeta) return false
+                if (key == "Escape") {
+                    return when {
+                        isLyricsEditorOpen -> {
+                            isLyricsEditorOpen = false
+                            lyricsEditorPreviewMsg = null
+                            true
+                        }
+                        overlayCoordinator.active != MinkoiOverlayId.None -> {
+                            overlayCoordinator.closeAll()
+                            true
+                        }
+                        isZenMode -> {
+                            setZenModeEnabled(false)
+                            true
+                        }
+                        else -> false
+                    }
+                }
+                if (inInput) return false
+
+                return when (key) {
+                    " ", "Spacebar" -> {
+                        togglePlayPause()
+                        true
+                    }
+                    "z", "Z" -> {
+                        setZenModeEnabled(!isZenMode)
+                        true
+                    }
+                    "m", "M" -> {
+                        toggleMute()
+                        true
+                    }
+                    "j", "J" -> {
+                        prevTrack()
+                        true
+                    }
+                    "k", "K" -> {
+                        nextTrack(fromEnded = false)
+                        true
+                    }
+                    "s", "S" -> {
+                        toggleShuffle()
+                        true
+                    }
+                    "r", "R" -> {
+                        cycleRepeat()
+                        true
+                    }
+                    "ArrowLeft" -> {
+                        if (shift) prevTrack() else seekRelative(-5.0)
+                        true
+                    }
+                    "ArrowRight" -> {
+                        if (shift) nextTrack(fromEnded = false) else seekRelative(5.0)
+                        true
+                    }
+                    "1", "2", "3", "4", "5", "6", "7", "8" -> {
+                        val idx = key[0] - '1'
+                        MinkoiCatalog.personas.getOrNull(idx)?.let { persona ->
+                            selectPersonaByKey(persona.key)
+                            true
+                        } ?: false
+                    }
+                    "PageDown" -> {
+                        if (isDesktop && !isZenMode && overlayCoordinator.active == MinkoiOverlayId.None) {
+                            scope.launch {
+                                scrollState.animateScrollTo((scrollState.value + pageStepPx).coerceAtMost(scrollState.maxValue))
+                            }
+                            true
+                        } else {
+                            false
+                        }
+                    }
+                    "PageUp" -> {
+                        if (isDesktop && !isZenMode && overlayCoordinator.active == MinkoiOverlayId.None) {
+                            scope.launch {
+                                scrollState.animateScrollTo((scrollState.value - pageStepPx).coerceAtLeast(0))
+                            }
+                            true
+                        } else {
+                            false
+                        }
+                    }
+                    "Home" -> {
+                        if (isDesktop && !isZenMode && overlayCoordinator.active == MinkoiOverlayId.None) {
+                            scope.launch { scrollState.animateScrollTo(0) }
+                            true
+                        } else {
+                            false
+                        }
+                    }
+                    "End" -> {
+                        if (isDesktop && !isZenMode && overlayCoordinator.active == MinkoiOverlayId.None) {
+                            scope.launch { scrollState.animateScrollTo(scrollState.maxValue) }
+                            true
+                        } else {
+                            false
+                        }
+                    }
+                    else -> false
+                }
+            },
+        )
+        DisposableEffect(mediaBridge) {
+            mediaBridge.registerKeyboardHandler { key, shift, ctrlOrMeta, inInput ->
+                latestKeyboardDispatch(key, shift, ctrlOrMeta, inInput)
+            }
+            onDispose {
+                mediaBridge.registerKeyboardHandler { _, _, _, _ -> false }
+            }
+        }
+
+        // ------------------------------------------------------------------
+        // 6. Snapshot State & Typed Actions for Desktop / Mobile Shells
+        // ------------------------------------------------------------------
+        val trackIndexInList = remember(currentTrack.id, navList) {
+            val idx = navList.indexOfFirst { it.id == currentTrack.id }
+            if (idx >= 0) idx + 1 else (MinkoiCatalog.displayPlaylist.indexOfFirst { it.id == currentTrack.id }.coerceAtLeast(0) + 1)
+        }
+        val uiState = MinkoiUiState(
+            isDark = isDark,
+            currentPersona = currentPersona,
+            currentTrack = currentTrack,
+            trackIndexDisplay = trackIndexInList,
+            totalTracksCount = navList.size,
+            isPlaying = isPlaying,
+            currentTimeSec = currentTimeSec,
+            durationSec = durationSec,
+            isRemainingTimeMode = isRemainingTimeMode,
+            volumePercent = volumePercent,
+            isMuted = isMuted,
+            speedIndex = speedIndex,
+            isShuffle = isShuffle,
+            repeatMode = repeatMode,
+            activeFilter = activeFilter,
+            favoriteIds = favoriteIds,
+            filteredTracks = filteredTracks,
+            eqPresetId = eqPresetId,
+            eqGains = eqGains,
+            isCrossfadeEnabled = isCrossfadeEnabled,
+            sleepMode = sleepMode,
+            sleepRemainingSec = sleepRemainingSec,
+            visualizerStyle = visualizerStyle,
+            vizIntensity = vizIntensity,
+            vizReactivity = vizReactivity,
+            lyricsDoc = lyricsDoc,
+            lyricsDiagnostics = lyricsDiagnostics,
+            lyricsLayerMode = lyricsLayerMode,
+            lyricsViewMode = lyricsViewMode,
+            lyricsOffsetSec = lyricsOffsetSec,
+            isTapSyncMode = isTapSyncMode,
+            isLyricsEditorOpen = isLyricsEditorOpen,
+            lyricsEditorDraft = lyricsEditorDraft,
+            lyricsEditorPreviewMsg = lyricsEditorPreviewMsg,
+            playlistSearchQuery = playlistSearchQuery,
+            clockText = clockText,
+            discordPresence = discordPresence,
+            sfxEnabled = sfxEnabled,
+            hapticEnabled = hapticEnabled,
+            iqooNoticeDismissed = iqooNoticeDismissed,
+            avatarBitmaps = avatarBitmaps,
+        )
+
+        val uiActions = MinkoiUiActions(
+            onTogglePlay = ::togglePlayPause,
+            onPrevTrack = ::prevTrack,
+            onNextTrack = { nextTrack(fromEnded = false) },
+            onSeekPreview = { sec ->
+                isScrubbing = true
+                currentTimeSec = sec.coerceAtLeast(0.0)
+            },
+            onSeekCommit = { sec ->
+                isScrubbing = false
+                val target = sec.coerceAtLeast(0.0)
+                mediaBridge.seekTo(target)
+                currentTimeSec = target
+            },
+            onToggleRemainingTime = {
+                isRemainingTimeMode = !isRemainingTimeMode
+                playSfxIfEnabled("selection")
+            },
+            onVolumeChange = { pct ->
+                val clamped = pct.coerceIn(0, 100)
+                volumePercent = clamped
+                if (isMuted && clamped > 0) {
+                    isMuted = false
+                    mediaBridge.setMuted(false)
+                }
+                mediaBridge.setVolume(clamped)
+            },
+            onToggleMute = ::toggleMute,
+            onCycleSpeed = {
+                val nextIdx = (speedIndex + 1) % MinkoiCatalog.speedPresets.size
+                speedIndex = nextIdx
+                val preset = MinkoiCatalog.speedPresets[nextIdx]
+                mediaBridge.setPlaybackRate(preset.rate)
+                mediaBridge.writeStorage(KEY_PLAYER_SPEED_IDX, nextIdx.toString())
+                playSfxIfEnabled("selection")
+                triggerHapticIfEnabled(8)
+                showToast(preset.toast, MinkoiIcons.Bolt)
+            },
+            onToggleShuffle = ::toggleShuffle,
+            onCycleRepeat = ::cycleRepeat,
+            onSelectFilter = { filterId ->
+                activeFilter = filterId
+                mediaBridge.writeStorage(KEY_PLAYER_FILTER, filterId)
+                playSfxIfEnabled("tab")
+                triggerHapticIfEnabled(8)
+                val nextList = MinkoiCatalog.filteredTracks(filterId, favoriteIds)
+                if (nextList.isNotEmpty() && nextList.none { it.id == currentTrack.id }) {
+                    switchTrack(nextList.first(), autoPlay = isPlaying, crossfade = isPlaying)
+                }
+            },
+            onSelectTrack = { track ->
+                playSfxIfEnabled("selection")
+                triggerHapticIfEnabled(10)
+                switchTrack(track, autoPlay = true, crossfade = isPlaying)
+            },
+            onToggleFavorite = { trackId ->
+                val wasFav = trackId in favoriteIds
+                val nextFavs = if (wasFav) favoriteIds - trackId else favoriteIds + trackId
+                favoriteIds = nextFavs
+                mediaBridge.writeStorage(KEY_FAV_TRACKS, serializeIntSet(nextFavs))
+                val resolvedFilter = MinkoiCatalog.resolveActiveFilterAfterFavoriteRemoval(activeFilter, nextFavs.size)
+                if (resolvedFilter != activeFilter) {
+                    activeFilter = resolvedFilter
+                    mediaBridge.writeStorage(KEY_PLAYER_FILTER, resolvedFilter)
+                }
+                playSfxIfEnabled("selection")
+                triggerHapticIfEnabled(10)
+                showToast(
+                    message = if (wasFav) "Đã xóa khỏi danh sách yêu thích" else "Đã thêm vào danh sách yêu thích",
+                    iconGlyph = MinkoiIcons.Heart,
+                )
+            },
+            onPlaylistSearchChange = { query ->
+                playlistSearchQuery = query
+            },
+            onCategoryTagClick = {
+                val ownerKey = currentTrack.personaKey
+                activeFilter = ownerKey
+                mediaBridge.writeStorage(KEY_PLAYER_FILTER, ownerKey)
+                overlayCoordinator.open(MinkoiOverlayId.Playlist)
+                playSfxIfEnabled("menu_open")
+            },
+            onSelectPersona = ::selectPersonaByKey,
+            onCycleAvatarPersona = {
+                val nextIdx = (currentPersona.id + 1) % MinkoiCatalog.personas.size
+                selectPersonaByKey(MinkoiCatalog.personas[nextIdx].key)
+            },
+            onAddNewPersonaClick = {
+                playSfxIfEnabled("selection")
+                showToast("Tính năng thêm Waifu Persona tùy chỉnh đang được chuẩn bị ✨", MinkoiIcons.Sparkles)
+            },
+            onEqBandChange = { bandIndex, gainDb ->
+                if (bandIndex in 0..4) {
+                    val clamped = gainDb.coerceIn(-12f, 12f)
+                    val updated = eqGains.toMutableList().apply {
+                        while (size < 5) add(0f)
+                        this[bandIndex] = clamped
+                    }
+                    eqGains = updated
+                    eqPresetId = "custom"
+                    mediaBridge.setEqBandGain(bandIndex, clamped)
+                    mediaBridge.writeStorage(KEY_AUDIO_FX, "custom")
+                    mediaBridge.writeStorage(KEY_EQ_CUSTOM_GAINS, serializeEqGains(updated))
+                }
+            },
+            onSelectEqPreset = { presetId ->
+                val preset = MinkoiCatalog.eqPresets.firstOrNull { it.id == presetId }
+                val gains = preset?.gains ?: listOf(0f, 0f, 0f, 0f, 0f)
+                eqPresetId = preset?.id ?: "hifi"
+                eqGains = gains
+                mediaBridge.setEqGains(gains)
+                mediaBridge.writeStorage(KEY_AUDIO_FX, eqPresetId)
+                playSfxIfEnabled("selection")
+                triggerHapticIfEnabled(8)
+                showToast("Equalizer: ${preset?.name ?: eqPresetId}", MinkoiIcons.Sliders)
+            },
+            onToggleCrossfade = { enabled ->
+                isCrossfadeEnabled = enabled
+                mediaBridge.setCrossfadeEnabled(enabled)
+                mediaBridge.writeStorage(KEY_CROSSFADE, enabled.toString())
+                playSfxIfEnabled("selection")
+                showToast(
+                    message = if (enabled) "Crossfade: Đang bật (0.5s hòa âm)" else "Crossfade: Đã tắt",
+                    iconGlyph = MinkoiIcons.Sliders,
+                )
+            },
+            onSelectSleepMode = { optionId ->
+                mediaBridge.cancelActiveFade()
+                sleepFadeTriggered = false
+                sleepSessionId += 1
+                sleepMode = optionId
+                playSfxIfEnabled("selection")
+                triggerHapticIfEnabled(8)
+                when (optionId) {
+                    "off" -> {
+                        sleepRemainingSec = null
+                        showToast("Đã tắt hẹn giờ", MinkoiIcons.Clock)
+                    }
+                    "track" -> {
+                        sleepRemainingSec = null
+                        showToast("Sẽ dừng sau khi hết bài", MinkoiIcons.Moon)
+                    }
+                    else -> {
+                        val mins = MinkoiCatalog.sleepOptions.firstOrNull { it.id == optionId }?.minutes
+                        if (mins != null) {
+                            sleepRemainingSec = mins * 60
+                            showToast("Hẹn giờ tắt sau $mins phút", MinkoiIcons.Clock)
+                        } else {
+                            sleepMode = "off"
+                            sleepRemainingSec = null
+                        }
+                    }
+                }
+            },
+            onSelectVisualizerStyle = { styleId ->
+                val normalized = normalizeVisualizerStyleId(styleId)
+                visualizerStyle = normalized
+                mediaBridge.writeStorage(KEY_VIZ_STYLE, normalized)
+                playSfxIfEnabled("selection")
+                triggerHapticIfEnabled(8)
+            },
+            onVizIntensityChange = { value ->
+                val clamped = value.coerceIn(0.55f, 1.40f)
+                vizIntensity = clamped
+                mediaBridge.writeStorage(KEY_VIZ_INTENSITY, clamped.toString())
+            },
+            onVizReactivityChange = { value ->
+                val clamped = value.coerceIn(0.45f, 1.45f)
+                vizReactivity = clamped
+                mediaBridge.writeStorage(KEY_VIZ_REACTIVITY, clamped.toString())
+            },
+            onToggleLyricsViewMode = {
+                val next = if (lyricsViewMode.equals("full", ignoreCase = true)) "karaoke" else "full"
+                lyricsViewMode = next
+                mediaBridge.writeStorage(KEY_LYRICS_MODE, next)
+                playSfxIfEnabled("selection")
+            },
+            onSelectLyricsLayerMode = { mode ->
+                lyricsLayerMode = mode
+                mediaBridge.writeStorage(KEY_LYRICS_LAYERS, mode.key)
+                playSfxIfEnabled("selection")
+            },
+            onNudgeLyricsOffset = { delta ->
+                val next = (((lyricsOffsetSec + delta) * 10f).roundToInt() / 10f).coerceIn(-10f, 10f)
+                lyricsOffsetSec = next
+                mediaBridge.writeStorage("$KEY_LYRICS_OFFSET_PREFIX${currentTrack.id}", next.toString())
+                playSfxIfEnabled("slider")
+            },
+            onResetLyricsOffset = {
+                lyricsOffsetSec = 0f
+                mediaBridge.writeStorage("$KEY_LYRICS_OFFSET_PREFIX${currentTrack.id}", "0.0")
+                playSfxIfEnabled("selection")
+                showToast("Đã đặt lại độ lệch lyrics về 0.0s", MinkoiIcons.RotateLeft)
+            },
+            onToggleTapSyncMode = {
+                isTapSyncMode = !isTapSyncMode
+                playSfxIfEnabled("selection")
+                if (isTapSyncMode) {
+                    showToast("Tap to Sync: Chạm đúng câu đang hát để căn chỉnh", MinkoiIcons.Bullseye)
+                }
+            },
+            onSeekToLyricLine = { line: LyricLine, _ ->
+                if (line.startMs >= 0L) {
+                    val docOff = lyricsDoc?.offsetMs ?: 0L
+                    val targetSec = ((line.startMs - docOff) / 1000.0 - lyricsOffsetSec.toDouble()).coerceAtLeast(0.0)
+                    mediaBridge.seekTo(targetSec)
+                    currentTimeSec = targetSec
+                    if (!isPlaying) {
+                        isPlaying = true
+                        mediaBridge.play()
+                        syncMediaSession(currentTrack, true)
+                    }
+                }
+            },
+            onTapSyncLine = { line: LyricLine, _ ->
+                if (line.startMs >= 0L) {
+                    val liveSec = mediaBridge.getCurrentTimeSec()
+                    val computed = LyricsEngine.computeTapToSyncOffsetSec(
+                        lineStartMs = line.startMs,
+                        audioCurrentSec = liveSec,
+                        docOffsetMs = lyricsDoc?.offsetMs ?: 0L,
+                    )
+                    val snapped = ((computed * 10f).roundToInt() / 10f).coerceIn(-10f, 10f)
+                    lyricsOffsetSec = snapped
+                    mediaBridge.writeStorage("$KEY_LYRICS_OFFSET_PREFIX${currentTrack.id}", snapped.toString())
+                    isTapSyncMode = false
+                    playSfxIfEnabled("selection")
+                    val sign = if (snapped >= 0f) "+" else ""
+                    showToast("Tap to Sync: Độ lệch mới ${sign}${snapped}s", MinkoiIcons.Bullseye)
+                }
+            },
+            onOpenLyricsEditor = {
+                lyricsEditorDraft = lyricsDoc?.takeIf { it.lines.isNotEmpty() }
+                    ?.let { LyricsEngine.exportJson(it) }
+                    ?: ""
+                lyricsEditorPreviewMsg = null
+                isLyricsEditorOpen = true
+                playSfxIfEnabled("menu_open")
+            },
+            onCloseLyricsEditor = {
+                isLyricsEditorOpen = false
+                lyricsEditorPreviewMsg = null
+                playSfxIfEnabled("menu_close")
+            },
+            onLyricsEditorDraftChange = { draft ->
+                lyricsEditorDraft = draft
+            },
+            onPreviewLyricsDraft = {
+                if (lyricsEditorDraft.isBlank()) {
+                    lyricsEditorPreviewMsg = "Khung soạn thảo đang trống."
+                } else {
+                    val fmt = LyricsEngine.detectFormat(lyricsEditorDraft)
+                    val parsed = LyricsEngine.parseAuto(lyricsEditorDraft, currentTrack, source = "custom-editor")
+                        .copy(isCustomImported = true)
+                    val diag = LyricsEngine.analyzeDiagnostics(
+                        doc = parsed,
+                        track = currentTrack,
+                        audioDurationSec = durationSec.takeIf { it.isFinite() && it > 0.0 },
+                    )
+                    lyricsEditorPreviewMsg =
+                        "Định dạng: ${fmt.uppercase()} · Sync: ${parsed.syncLevel.wireName} · ${diag.lineCount} dòng / ${diag.timedTokenCount} token · Lỗi: ${diag.errors.size}, Cảnh báo: ${diag.warnings.size}"
+                }
+                playSfxIfEnabled("selection")
+            },
+            onApplyLyricsDraft = {
+                if (lyricsEditorDraft.isBlank()) {
+                    lyricsEditorPreviewMsg = "Không thể áp dụng nội dung trống."
+                } else {
+                    val parsed = LyricsEngine.parseAuto(lyricsEditorDraft, currentTrack, source = "custom-editor")
+                        .copy(isCustomImported = true)
+                    val exported = LyricsEngine.exportJson(parsed)
+                    mediaBridge.writeStorage("$KEY_LYRICS_CUSTOM_PREFIX${currentTrack.id}", exported)
+                    lyricsDoc = parsed
+                    lyricsDiagnostics = LyricsEngine.analyzeDiagnostics(
+                        doc = parsed,
+                        track = currentTrack,
+                        audioDurationSec = durationSec.takeIf { it.isFinite() && it > 0.0 },
+                    )
+                    isLyricsEditorOpen = false
+                    lyricsEditorPreviewMsg = null
+                    playSfxIfEnabled("selection")
+                    showToast("Đã áp dụng lyrics tùy chỉnh (${parsed.lines.size} dòng)", MinkoiIcons.Check)
+                }
+            },
+            onExportLyricsLrc = {
+                val targetDoc = if (isLyricsEditorOpen && lyricsEditorDraft.isNotBlank()) {
+                    LyricsEngine.parseAuto(lyricsEditorDraft, currentTrack, source = "custom-editor")
+                } else {
+                    lyricsDoc
+                }
+                val lrc = targetDoc?.let { LyricsEngine.exportLrc(it) }.orEmpty()
+                if (lrc.isBlank()) {
+                    showToast("Không có dòng lyrics nào để xuất LRC", MinkoiIcons.CircleInfo)
+                } else {
+                    mediaBridge.downloadTextFile("track-${currentTrack.id}.lrc", lrc)
+                    showToast("Đã xuất track-${currentTrack.id}.lrc", MinkoiIcons.Download)
+                }
+            },
+            onExportLyricsJson = {
+                val targetDoc = if (isLyricsEditorOpen && lyricsEditorDraft.isNotBlank()) {
+                    LyricsEngine.parseAuto(lyricsEditorDraft, currentTrack, source = "custom-editor")
+                } else {
+                    lyricsDoc ?: buildFallbackLyricsDocument(currentTrack)
+                }
+                val json = LyricsEngine.exportJson(targetDoc)
+                mediaBridge.downloadTextFile("track-${currentTrack.id}.json", json)
+                showToast("Đã xuất track-${currentTrack.id}.json", MinkoiIcons.Download)
+            },
+            onPickLyricsFile = {
+                mediaBridge.pickTextFile(".json,.ttml,.xml,.lrc,.elrc,.txt") { filename, text ->
+                    lyricsEditorDraft = text
+                    lyricsEditorPreviewMsg = "Đã nạp tệp \"$filename\" (${text.length} ký tự). Nhấn 'Áp dụng cho bài này' để lưu."
+                }
+            },
+            onRestoreDefaultLyrics = {
+                mediaBridge.writeStorage("$KEY_LYRICS_CUSTOM_PREFIX${currentTrack.id}", "")
+                isLyricsEditorOpen = false
+                lyricsEditorPreviewMsg = null
+                lyricsReloadEpoch += 1
+                playSfxIfEnabled("selection")
+                showToast("Đã khôi phục lyrics gốc của hệ thống", MinkoiIcons.RotateLeft)
+            },
+            onLoadTrack14ReferenceTranscript = {
+                // Strictly loads Track 14 reference transcript into Editor draft ONLY —
+                // NEVER mutates active playback unless user clicks `Áp dụng cho bài này`.
+                val requestedTrackId = currentTrack.id
+                scope.launch {
+                    val raw = mediaBridge.fetchText("js/lyrics/data/track-14.json")
+                    if (currentTrack.id != requestedTrackId) return@launch
+                    if (!raw.isNullOrBlank()) {
+                        lyricsEditorDraft = raw
+                        lyricsEditorPreviewMsg =
+                            "Đã nạp transcript tham khảo Track 14 vào khung sửa (chưa áp dụng lên trình phát — nhấn 'Áp dụng cho bài này' nếu muốn dùng thử)."
+                    } else {
+                        lyricsEditorPreviewMsg = "Không thể tải tệp transcript tham khảo Track 14."
+                    }
+                }
+            },
+            onCopyProfileLink = {
+                val ok = mediaBridge.copyToClipboard(PROFILE_PUBLIC_URL)
+                playSfxIfEnabled("selection")
+                showToast(
+                    message = if (ok) "Profile link copied to clipboard" else "Could not copy link",
+                    iconGlyph = if (ok) MinkoiIcons.Link else MinkoiIcons.CircleInfo,
+                )
+            },
+            onShareProfile = {
+                val shared = mediaBridge.shareProfile(
+                    title = "MinKoi — Personal Waifu Music Archive",
+                    text = "dabbling and researching · Tuturu tôi chỉ muốn bình yên ☺",
+                    url = PROFILE_PUBLIC_URL,
+                )
+                if (!shared) {
+                    mediaBridge.copyToClipboard(PROFILE_PUBLIC_URL)
+                    showToast("Link copied for sharing", MinkoiIcons.ArrowUpFromBracket)
+                }
+                playSfxIfEnabled("selection")
+            },
+            onCaptureSnapshotPng = {
+                mediaBridge.captureSnapshotPng(currentPersona, currentTrack)
+                playSfxIfEnabled("selection")
+                showToast("Đang xuất ảnh thẻ PNG 1200×675...", MinkoiIcons.Camera)
+            },
+            onToggleSfx = {
+                val next = !sfxEnabled
+                sfxEnabled = next
+                mediaBridge.writeStorage(KEY_SFX, next.toString())
+                if (next) mediaBridge.playUiSfx("selection")
+                showToast("Âm thanh tương tác: ${if (next) "Bật" else "Tắt"}", MinkoiIcons.VolumeLow)
+            },
+            onToggleHaptic = {
+                val next = !hapticEnabled
+                hapticEnabled = next
+                mediaBridge.writeStorage(KEY_HAPTIC, next.toString())
+                if (next) mediaBridge.triggerHaptic(12)
+                showToast("Rung khi chạm: ${if (next) "Bật" else "Tắt"}", MinkoiIcons.HandPointer)
+            },
+            onToggleTheme = {
+                val nextDark = !isDark
+                isDark = nextDark
+                mediaBridge.writeStorage(KEY_THEME, if (nextDark) "dark" else "light")
+                playSfxIfEnabled("selection")
+                triggerHapticIfEnabled(10)
+                showToast(
+                    message = if (nextDark) "Dark Mode Activated" else "Light Mode Activated",
+                    iconGlyph = if (nextDark) MinkoiIcons.Moon else MinkoiIcons.Sun,
+                )
+            },
+            onEnterZen = { setZenModeEnabled(true) },
+            onDismissIqooNotice = {
+                iqooNoticeDismissed = true
+                mediaBridge.writeStorage(KEY_IQOO_DISMISSED, "true")
+                playSfxIfEnabled("selection")
+                showToast("Đã đóng hướng dẫn iQOO", MinkoiIcons.CircleCheck)
+            },
+            onOpenExternalUrl = { url ->
+                playSfxIfEnabled("selection")
+                mediaBridge.openExternalUrl(url)
+            },
+            onToggleMore = {
+                overlayCoordinator.toggle(MinkoiOverlayId.More)
+                playSfxIfEnabled("menu_open")
+            },
+            onTriggerHaptic = { triggerHapticIfEnabled(10) },
+        )
+
+        val personaAccent = remember(currentPersona.accentHex) { Color(currentPersona.accentHex) }
+        val personaAccentSecondary = remember(currentPersona.accentSecondaryHex) { Color(currentPersona.accentSecondaryHex) }
+
+        // ------------------------------------------------------------------
+        // 7. Unified Hybrid Theme + Miuix Scaffold Root + 5 Visual Layers
+        // ------------------------------------------------------------------
+        MinkoiHybridTheme(
+            isDark = isDark,
+            accentColor = personaAccent,
+            accentSecondary = personaAccentSecondary,
+            fonts = fonts,
+        ) {
+            Scaffold(
+                modifier = Modifier.fillMaxSize(),
+                containerColor = Color.Transparent,
+                contentWindowInsets = WindowInsets(0, 0, 0, 0),
+            ) { _ ->
+                Box(modifier = Modifier.fillMaxSize()) {
+                    // Layer 1: Live Stage captured by `stageBackdrop`
+                    // (Base color + High-quality Wallpaper Crossfade w/ Zen scale + Atmospheric Scrim + Fluid SKSL + Particles)
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .layerBackdrop(stageBackdrop)
+                            .background(if (isDark) Color(0xFF0A0C12) else Color(0xFFEAE7DF)),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .graphicsLayer {
+                                    val s = computeZenMorphState(zenAnim.value).bannerScale
+                                    scaleX = s
+                                    scaleY = s
+                                },
+                        ) {
+                            Crossfade(
+                                targetState = displayedBanner,
+                                animationSpec = tween(durationMillis = 520),
+                                label = "minkoiWallpaperCrossfade",
+                            ) { banner ->
+                                val bmp = banner.bitmap
+                                if (bmp != null) {
+                                    Image(
+                                        bitmap = bmp,
+                                        contentDescription = null,
+                                        contentScale = ContentScale.Crop,
+                                        filterQuality = FilterQuality.High,
+                                        modifier = Modifier.fillMaxSize(),
+                                    )
+                                } else {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .background(
+                                                Brush.radialGradient(
+                                                    colors = listOf(
+                                                        personaAccent.copy(alpha = if (isDark) 0.28f else 0.22f),
+                                                        if (isDark) Color(0xFF0A0C12) else Color(0xFFEAE7DF),
+                                                    ),
+                                                ),
+                                            ),
+                                    )
+                                }
+                            }
+                        }
+
+                        // Atmospheric readability veil (eases away cleanly in Zen Mode so wallpaper shines crisply)
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .graphicsLayer {
+                                    alpha = computeZenMorphState(zenAnim.value).cardAlpha
+                                }
+                                .background(
+                                    Brush.verticalGradient(
+                                        if (isDark) {
+                                            listOf(
+                                                Color(0x4A090B12),
+                                                Color(0x36090B12),
+                                                Color(0x5A07090F),
+                                            )
+                                        } else {
+                                            listOf(
+                                                Color(0x3DF4F1E8),
+                                                Color(0x2AF4F1E8),
+                                                Color(0x46EAE6DC),
+                                            )
+                                        },
+                                    ),
+                                ),
+                        )
+
+                        // Audio-Reactive SKSL Fluid Shader (halts automatically in Zen Mode & hidden tab)
+                        FluidBackgroundShaderLayer(
+                            accentPrimary = personaAccent,
+                            accentSecondary = personaAccentSecondary,
+                            isDark = isDark,
+                            isZenMode = isZenMode,
+                            reactivityStore = reactivityStore,
+                            isDocumentHidden = mediaBridge::isDocumentHidden,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+
+                        // Adaptive 5-Theme Ambient Particles (LTPS Mobile caps + hidden pause)
+                        AdaptiveParticlesLayer(
+                            particleTheme = currentPersona.particleTheme,
+                            accentColor = personaAccent,
+                            isDark = isDark,
+                            isZenMode = isZenMode,
+                            isMobile = isMobile,
+                            isDocumentHidden = mediaBridge::isDocumentHidden,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+
+                    // Layer 2: Dedicated Shell (strict 861dp Desktop vs Mobile separation)
+                    if (isDesktop) {
+                        MinkoiDesktopLayout(
+                            state = uiState,
+                            actions = uiActions,
+                            reactivityStore = reactivityStore,
+                            mediaBridge = mediaBridge,
+                            overlayCoordinator = overlayCoordinator,
+                            scrollState = scrollState,
+                            stageBackdrop = stageBackdrop,
+                            cardBackdrop = stageBackdrop,
+                            zenProgress = { zenAnim.value },
+                            isDocumentHidden = mediaBridge::isDocumentHidden,
+                        )
+                    } else {
+                        MinkoiMobileLayout(
+                            state = uiState,
+                            actions = uiActions,
+                            reactivityStore = reactivityStore,
+                            mediaBridge = mediaBridge,
+                            overlayCoordinator = overlayCoordinator,
+                            scrollState = scrollState,
+                            stageBackdrop = stageBackdrop,
+                            cardBackdrop = stageBackdrop,
+                            zenProgress = { zenAnim.value },
+                            isDocumentHidden = mediaBridge::isDocumentHidden,
+                        )
+                    }
+
+                    // Layer 3: Dedicated Overlay System (Desktop Anchored Popovers vs Mobile Miuix Bottom Sheets)
+                    if (isDesktop) {
+                        DesktopPopoverHost(
+                            state = uiState,
+                            actions = uiActions,
+                            overlayCoordinator = overlayCoordinator,
+                            stageBackdrop = stageBackdrop,
+                        )
+                    } else {
+                        MobileSheetHost(
+                            state = uiState,
+                            actions = uiActions,
+                            overlayCoordinator = overlayCoordinator,
+                            stageBackdrop = stageBackdrop,
+                        )
+                    }
+
+                    // Layer 4: Pure AndroidLiquidGlass Zen Mode Overlay + Borderless ZenInkText Lyrics
+                    ZenModeOverlay(
+                        zenProgress = { zenAnim.value },
+                        isZenMode = isZenMode,
+                        isMobile = isMobile,
+                        track = currentTrack,
+                        persona = currentPersona,
+                        isPlaying = isPlaying,
+                        progressFraction = {
+                            val effDur = if (durationSec.isFinite() && durationSec > 0.0) {
+                                durationSec
+                            } else {
+                                (currentTrack.durationMs / 1000.0).coerceAtLeast(1.0)
+                            }
+                            (currentTimeSec / effDur).toFloat().coerceIn(0f, 1f)
+                        },
+                        lyricsDoc = lyricsDoc,
+                        currentTimeMs = {
+                            if (currentTimeSec.isFinite()) (currentTimeSec * 1000.0).roundToLong() else 0L
+                        },
+                        userOffsetSec = lyricsOffsetSec,
+                        layerMode = lyricsLayerMode,
+                        showZenLyrics = showZenLyrics,
+                        stageBackdrop = stageBackdrop,
+                        onPrev = ::prevTrack,
+                        onTogglePlay = ::togglePlayPause,
+                        onNext = { nextTrack(fromEnded = false) },
+                        onToggleZenLyrics = {
+                            val next = !showZenLyrics
+                            showZenLyrics = next
+                            mediaBridge.writeStorage(KEY_ZEN_LYRICS_VISIBLE, if (next) "1" else "0")
+                            playSfxIfEnabled("selection")
+                        },
+                        onExitZen = { setZenModeEnabled(false) },
+                    )
+
+                    // Layer 5: Floating Luxury COUI Toast Host
+                    MinkoiToastHost(
+                        message = toastMessage,
+                        iconGlyph = toastIcon,
+                        stageBackdrop = stageBackdrop,
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .padding(
+                                bottom = if (isMobile) 22.dp else 28.dp,
+                                start = 16.dp,
+                                end = 16.dp,
+                            ),
+                    )
+                }
+            }
+        }
+    }
+}
