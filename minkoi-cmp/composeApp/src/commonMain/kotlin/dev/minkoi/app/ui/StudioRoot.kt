@@ -74,9 +74,12 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.basic.Scaffold
+import kotlin.math.ceil
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 import kotlin.random.Random
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.TimeSource
 
 private const val KEY_THEME = "minkoi_theme"
 private const val KEY_THEME_LEGACY = "mahikari_theme"
@@ -158,6 +161,25 @@ private fun buildFallbackLyricsDocument(track: MinkoiTrack): LyricsDocument {
         status = "verified",
     )
     return LyricsEngine.applyTrack14PolicyGuard(track, doc)
+}
+
+internal fun parseRepositoryLyricsSafely(rawJson: String?, track: MinkoiTrack): LyricsDocument {
+    val parsed = if (!rawJson.isNullOrBlank()) {
+        runCatching {
+            LyricsEngine.parseRepositoryTrackJson(rawJson, track)
+        }.getOrElse { buildFallbackLyricsDocument(track) }
+    } else {
+        buildFallbackLyricsDocument(track)
+    }
+    return LyricsEngine.applyTrack14PolicyGuard(track, parsed)
+}
+
+internal fun parseCustomLyricsSafely(customRaw: String, track: MinkoiTrack): LyricsDocument {
+    val parsed = runCatching {
+        LyricsEngine.parseAuto(customRaw, track, source = "custom-storage")
+            .copy(isCustomImported = true)
+    }.getOrElse { buildFallbackLyricsDocument(track) }
+    return LyricsEngine.applyTrack14PolicyGuard(track, parsed)
 }
 
 /**
@@ -386,12 +408,18 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
             )
         }
 
-        fun switchTrack(track: MinkoiTrack, autoPlay: Boolean, crossfade: Boolean) {
+        fun clearActiveSleepFadeIfTriggered() {
             if (sleepFadeTriggered) {
-                mediaBridge.cancelActiveFade()
                 sleepFadeTriggered = false
                 sleepMode = "off"
                 sleepRemainingSec = null
+            }
+        }
+
+        fun switchTrack(track: MinkoiTrack, autoPlay: Boolean, crossfade: Boolean) {
+            if (sleepFadeTriggered) {
+                mediaBridge.cancelActiveFade()
+                clearActiveSleepFadeIfTriggered()
             }
             currentTrack = track
             currentTimeSec = 0.0
@@ -414,18 +442,10 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
                 isPlaying = false
                 mediaBridge.pause()
                 currentTimeSec = mediaBridge.getCurrentTimeSec()
-                if (sleepFadeTriggered) {
-                    sleepFadeTriggered = false
-                    sleepMode = "off"
-                    sleepRemainingSec = null
-                }
+                clearActiveSleepFadeIfTriggered()
                 syncMediaSession(currentTrack, false)
             } else {
-                if (sleepFadeTriggered) {
-                    sleepFadeTriggered = false
-                    sleepMode = "off"
-                    sleepRemainingSec = null
-                }
+                clearActiveSleepFadeIfTriggered()
                 isPlaying = true
                 mediaBridge.play()
                 syncMediaSession(currentTrack, true)
@@ -472,14 +492,23 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
         }
 
         fun handleTrackEnded() {
-            if (sleepMode == "track") {
+            if (sleepMode == "track" || sleepFadeTriggered) {
+                val wasTrackMode = sleepMode == "track"
+                mediaBridge.cancelActiveFade()
                 sleepMode = "off"
                 sleepRemainingSec = null
                 sleepFadeTriggered = false
                 isPlaying = false
                 mediaBridge.pause()
                 syncMediaSession(currentTrack, false)
-                showToast("Hẹn giờ: Đã dừng phát sau khi hết bài", MinkoiIcons.Moon)
+                showToast(
+                    message = if (wasTrackMode) {
+                        "Hẹn giờ: Đã dừng phát sau khi hết bài"
+                    } else {
+                        "Hẹn giờ: Đã dừng phát nhạc"
+                    },
+                    iconGlyph = MinkoiIcons.Moon,
+                )
                 return
             }
             if (repeatMode == "one") {
@@ -528,6 +557,7 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
         fun toggleMute() {
             val next = !isMuted
             isMuted = next
+            clearActiveSleepFadeIfTriggered()
             mediaBridge.setMuted(next)
             playSfxIfEnabled("selection")
             showToast(if (next) "Đã tắt tiếng" else "Đã bật âm thanh", if (next) MinkoiIcons.VolumeXmark else MinkoiIcons.VolumeHigh)
@@ -670,7 +700,15 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
             }
         }
 
-        // Async Lyrics V2 loader + Track 14 Policy Guard (ALWAYS enforced on playback load)
+        // Reset Lyrics Editor sub-view whenever the Lyrics overlay is dismissed or switched away
+        LaunchedEffect(overlayCoordinator.active) {
+            if (overlayCoordinator.active != MinkoiOverlayId.Lyrics && isLyricsEditorOpen) {
+                isLyricsEditorOpen = false
+                lyricsEditorPreviewMsg = null
+            }
+        }
+
+        // Async Lyrics V2 loader + Track 14 Policy Guard (ALWAYS enforced on playback load; safe on SPA HTML/malformed input)
         LaunchedEffect(currentTrack.id, lyricsReloadEpoch) {
             val track = currentTrack
             val savedOffset = mediaBridge.readStorage("$KEY_LYRICS_OFFSET_PREFIX${track.id}")
@@ -683,19 +721,12 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
                 ?.takeIf { it.isNotBlank() }
 
             val resolvedDoc: LyricsDocument = if (customRaw != null) {
-                val parsed = LyricsEngine.parseAuto(customRaw, track, source = "custom-storage")
-                    .copy(isCustomImported = true)
-                LyricsEngine.applyTrack14PolicyGuard(track, parsed)
+                parseCustomLyricsSafely(customRaw, track)
             } else {
                 lyricsDoc = null
                 lyricsDiagnostics = null
                 val rawJson = mediaBridge.fetchText("js/lyrics/data/track-${track.id}.json")
-                if (!rawJson.isNullOrBlank()) {
-                    val parsed = LyricsEngine.parseRepositoryTrackJson(rawJson, track)
-                    LyricsEngine.applyTrack14PolicyGuard(track, parsed)
-                } else {
-                    buildFallbackLyricsDocument(track)
-                }
+                parseRepositoryLyricsSafely(rawJson, track)
             }
 
             lyricsDoc = resolvedDoc
@@ -706,15 +737,34 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
             )
         }
 
-        // Sleep Timer countdown (`15/30/45/60` min) + 5s gentle fadeOutAndPause
+        // Sleep Timer countdown (`15/30/45/60` min) anchored to monotonic deadline + 5s gentle fadeOutAndPause
         LaunchedEffect(sleepMode, sleepSessionId) {
             val mins = MinkoiCatalog.sleepOptions.firstOrNull { it.id == sleepMode }?.minutes ?: return@LaunchedEffect
-            var remaining = sleepRemainingSec ?: (mins * 60)
-            sleepRemainingSec = remaining
-            while (remaining > 0) {
-                if (remaining <= 5 && !sleepFadeTriggered) {
+            val startMark = TimeSource.Monotonic.markNow()
+            val totalDuration = mins.minutes
+            while (true) {
+                val remainingMs = (totalDuration - startMark.elapsedNow()).inWholeMilliseconds
+                val remainingSec = if (remainingMs <= 0L) 0 else ceil(remainingMs / 1000.0).toInt()
+                sleepRemainingSec = remainingSec
+
+                if (remainingMs <= 0L) {
+                    if (!sleepFadeTriggered) {
+                        sleepFadeTriggered = true
+                        showToast("Hẹn giờ: Đã dừng phát nhạc", MinkoiIcons.Moon)
+                        mediaBridge.fadeOutAndPause(0f) {
+                            isPlaying = false
+                            sleepMode = "off"
+                            sleepRemainingSec = null
+                            sleepFadeTriggered = false
+                            syncMediaSession(currentTrack, false)
+                        }
+                    }
+                    break
+                }
+
+                if (remainingSec <= 5 && !sleepFadeTriggered) {
                     sleepFadeTriggered = true
-                    val fadeDurationSec = remaining.coerceAtLeast(1).toFloat()
+                    val fadeDurationSec = (remainingMs / 1000.0).toFloat().coerceIn(0.25f, 5f)
                     showToast("Hẹn giờ: Đang giảm dần âm lượng và tắt nhạc", MinkoiIcons.Moon)
                     mediaBridge.fadeOutAndPause(fadeDurationSec) {
                         isPlaying = false
@@ -724,9 +774,9 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
                         syncMediaSession(currentTrack, false)
                     }
                 }
-                delay(1000L)
-                remaining -= 1
-                sleepRemainingSec = remaining.coerceAtLeast(0)
+
+                val nextStepMs = if (remainingMs <= 1000L) remainingMs.coerceAtLeast(50L) else 1000L
+                delay(nextStepMs)
             }
         }
 
@@ -782,7 +832,7 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
                 if (ctrlOrMeta) return false
                 if (key == "Escape") {
                     return when {
-                        isLyricsEditorOpen -> {
+                        isLyricsEditorOpen && overlayCoordinator.isOpen(MinkoiOverlayId.Lyrics) -> {
                             isLyricsEditorOpen = false
                             lyricsEditorPreviewMsg = null
                             true
@@ -965,6 +1015,7 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
             onVolumeChange = { pct ->
                 val clamped = pct.coerceIn(0, 100)
                 volumePercent = clamped
+                clearActiveSleepFadeIfTriggered()
                 if (isMuted && clamped > 0) {
                     isMuted = false
                     mediaBridge.setMuted(false)
@@ -1152,6 +1203,7 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
                     mediaBridge.seekTo(targetSec)
                     currentTimeSec = targetSec
                     if (!isPlaying) {
+                        clearActiveSleepFadeIfTriggered()
                         isPlaying = true
                         mediaBridge.play()
                         syncMediaSession(currentTrack, true)
@@ -1195,16 +1247,20 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
                 if (lyricsEditorDraft.isBlank()) {
                     lyricsEditorPreviewMsg = "Khung soạn thảo đang trống."
                 } else {
-                    val fmt = LyricsEngine.detectFormat(lyricsEditorDraft)
-                    val parsed = LyricsEngine.parseAuto(lyricsEditorDraft, currentTrack, source = "custom-editor")
-                        .copy(isCustomImported = true)
-                    val diag = LyricsEngine.analyzeDiagnostics(
-                        doc = parsed,
-                        track = currentTrack,
-                        audioDurationSec = durationSec.takeIf { it.isFinite() && it > 0.0 },
-                    )
-                    lyricsEditorPreviewMsg =
+                    val result = runCatching {
+                        val fmt = LyricsEngine.detectFormat(lyricsEditorDraft)
+                        val parsed = LyricsEngine.parseAuto(lyricsEditorDraft, currentTrack, source = "custom-editor")
+                            .copy(isCustomImported = true)
+                        val diag = LyricsEngine.analyzeDiagnostics(
+                            doc = parsed,
+                            track = currentTrack,
+                            audioDurationSec = durationSec.takeIf { it.isFinite() && it > 0.0 },
+                        )
                         "Định dạng: ${fmt.uppercase()} · Sync: ${parsed.syncLevel.wireName} · ${diag.lineCount} dòng / ${diag.timedTokenCount} token · Lỗi: ${diag.errors.size}, Cảnh báo: ${diag.warnings.size}"
+                    }
+                    lyricsEditorPreviewMsg = result.getOrElse { err ->
+                        "Không thể phân tích định dạng lyrics: ${err.message ?: "dữ liệu không hợp lệ"}."
+                    }
                 }
                 playSfxIfEnabled("selection")
             },
@@ -1212,45 +1268,69 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
                 if (lyricsEditorDraft.isBlank()) {
                     lyricsEditorPreviewMsg = "Không thể áp dụng nội dung trống."
                 } else {
-                    val parsed = LyricsEngine.parseAuto(lyricsEditorDraft, currentTrack, source = "custom-editor")
-                        .copy(isCustomImported = true)
-                    val exported = LyricsEngine.exportJson(parsed)
-                    mediaBridge.writeStorage("$KEY_LYRICS_CUSTOM_PREFIX${currentTrack.id}", exported)
-                    lyricsDoc = parsed
-                    lyricsDiagnostics = LyricsEngine.analyzeDiagnostics(
-                        doc = parsed,
-                        track = currentTrack,
-                        audioDurationSec = durationSec.takeIf { it.isFinite() && it > 0.0 },
-                    )
-                    isLyricsEditorOpen = false
-                    lyricsEditorPreviewMsg = null
-                    playSfxIfEnabled("selection")
-                    showToast("Đã áp dụng lyrics tùy chỉnh (${parsed.lines.size} dòng)", MinkoiIcons.Check)
+                    val parsedResult = runCatching {
+                        LyricsEngine.parseAuto(lyricsEditorDraft, currentTrack, source = "custom-editor")
+                            .copy(isCustomImported = true)
+                    }
+                    val parsed = parsedResult.getOrNull()
+                    if (parsed == null) {
+                        val reason = parsedResult.exceptionOrNull()?.message ?: "dữ liệu không hợp lệ"
+                        lyricsEditorPreviewMsg = "Lỗi định dạng lyrics ($reason) — không thể áp dụng."
+                        showToast("Lỗi định dạng lyrics, vui lòng kiểm tra lại", MinkoiIcons.CircleInfo)
+                    } else {
+                        val exported = LyricsEngine.exportJson(parsed)
+                        mediaBridge.writeStorage("$KEY_LYRICS_CUSTOM_PREFIX${currentTrack.id}", exported)
+                        lyricsDoc = parsed
+                        lyricsDiagnostics = LyricsEngine.analyzeDiagnostics(
+                            doc = parsed,
+                            track = currentTrack,
+                            audioDurationSec = durationSec.takeIf { it.isFinite() && it > 0.0 },
+                        )
+                        isLyricsEditorOpen = false
+                        lyricsEditorPreviewMsg = null
+                        playSfxIfEnabled("selection")
+                        showToast("Đã áp dụng lyrics tùy chỉnh (${parsed.lines.size} dòng)", MinkoiIcons.Check)
+                    }
                 }
             },
             onExportLyricsLrc = {
-                val targetDoc = if (isLyricsEditorOpen && lyricsEditorDraft.isNotBlank()) {
-                    LyricsEngine.parseAuto(lyricsEditorDraft, currentTrack, source = "custom-editor")
-                } else {
-                    lyricsDoc
+                val targetResult = runCatching {
+                    if (isLyricsEditorOpen && lyricsEditorDraft.isNotBlank()) {
+                        LyricsEngine.parseAuto(lyricsEditorDraft, currentTrack, source = "custom-editor")
+                    } else {
+                        lyricsDoc
+                    }
                 }
-                val lrc = targetDoc?.let { LyricsEngine.exportLrc(it) }.orEmpty()
-                if (lrc.isBlank()) {
-                    showToast("Không có dòng lyrics nào để xuất LRC", MinkoiIcons.CircleInfo)
+                if (targetResult.isFailure) {
+                    lyricsEditorPreviewMsg = "Không thể xuất LRC: định dạng trong khung sửa không hợp lệ."
+                    showToast("Không thể xuất LRC do lỗi định dạng", MinkoiIcons.CircleInfo)
                 } else {
-                    mediaBridge.downloadTextFile("track-${currentTrack.id}.lrc", lrc)
-                    showToast("Đã xuất track-${currentTrack.id}.lrc", MinkoiIcons.Download)
+                    val lrc = targetResult.getOrNull()?.let { LyricsEngine.exportLrc(it) }.orEmpty()
+                    if (lrc.isBlank()) {
+                        showToast("Không có dòng lyrics nào để xuất LRC", MinkoiIcons.CircleInfo)
+                    } else {
+                        mediaBridge.downloadTextFile("track-${currentTrack.id}.lrc", lrc)
+                        showToast("Đã xuất track-${currentTrack.id}.lrc", MinkoiIcons.Download)
+                    }
                 }
             },
             onExportLyricsJson = {
-                val targetDoc = if (isLyricsEditorOpen && lyricsEditorDraft.isNotBlank()) {
-                    LyricsEngine.parseAuto(lyricsEditorDraft, currentTrack, source = "custom-editor")
-                } else {
-                    lyricsDoc ?: buildFallbackLyricsDocument(currentTrack)
+                val targetResult = runCatching {
+                    if (isLyricsEditorOpen && lyricsEditorDraft.isNotBlank()) {
+                        LyricsEngine.parseAuto(lyricsEditorDraft, currentTrack, source = "custom-editor")
+                    } else {
+                        lyricsDoc ?: buildFallbackLyricsDocument(currentTrack)
+                    }
                 }
-                val json = LyricsEngine.exportJson(targetDoc)
-                mediaBridge.downloadTextFile("track-${currentTrack.id}.json", json)
-                showToast("Đã xuất track-${currentTrack.id}.json", MinkoiIcons.Download)
+                val targetDoc = targetResult.getOrNull()
+                if (targetDoc == null) {
+                    lyricsEditorPreviewMsg = "Không thể xuất JSON: định dạng trong khung sửa không hợp lệ."
+                    showToast("Không thể xuất JSON do lỗi định dạng", MinkoiIcons.CircleInfo)
+                } else {
+                    val json = LyricsEngine.exportJson(targetDoc)
+                    mediaBridge.downloadTextFile("track-${currentTrack.id}.json", json)
+                    showToast("Đã xuất track-${currentTrack.id}.json", MinkoiIcons.Download)
+                }
             },
             onPickLyricsFile = {
                 mediaBridge.pickTextFile(".json,.ttml,.xml,.lrc,.elrc,.txt") { filename, text ->
