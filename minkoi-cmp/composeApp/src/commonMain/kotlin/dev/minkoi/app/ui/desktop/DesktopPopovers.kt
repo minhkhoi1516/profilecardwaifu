@@ -32,6 +32,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
@@ -929,21 +930,10 @@ fun PlaylistMenuContent(
         }
 
         // Live Search Input (`BasicTextField` + clear `×`)
-        val searchFieldState = rememberTextFieldState(initialText = state.playlistSearchQuery)
-        val latestSearchQuery by rememberUpdatedState(state.playlistSearchQuery)
-        val latestOnSearchChange by rememberUpdatedState(actions.onPlaylistSearchChange)
-        LaunchedEffect(state.playlistSearchQuery) {
-            if (searchFieldState.text.toString() != state.playlistSearchQuery) {
-                searchFieldState.setTextAndPlaceCursorAtEnd(state.playlistSearchQuery)
-            }
-        }
-        LaunchedEffect(searchFieldState) {
-            snapshotFlow { searchFieldState.text.toString() }.collect { next ->
-                if (next != latestSearchQuery) {
-                    latestOnSearchChange(next)
-                }
-            }
-        }
+        val searchFieldState = rememberSyncedTextFieldState(
+            externalText = state.playlistSearchQuery,
+            onExternalChange = actions.onPlaylistSearchChange,
+        )
 
         Row(
             modifier = Modifier
@@ -999,7 +989,6 @@ fun PlaylistMenuContent(
                             role = Role.Button,
                             onClick = {
                                 searchFieldState.setTextAndPlaceCursorAtEnd("")
-                                actions.onPlaylistSearchChange("")
                             },
                         ),
                     contentAlignment = Alignment.Center,
@@ -2330,21 +2319,10 @@ private fun LyricsEditorSubView(
             }
 
             // Multiline BasicTextField for 3-layer JSON / LRC / ELRC / TTML
-            val editorFieldState = rememberTextFieldState(initialText = state.lyricsEditorDraft)
-            val latestDraft by rememberUpdatedState(state.lyricsEditorDraft)
-            val latestOnDraftChange by rememberUpdatedState(actions.onLyricsEditorDraftChange)
-            LaunchedEffect(state.lyricsEditorDraft) {
-                if (editorFieldState.text.toString() != state.lyricsEditorDraft) {
-                    editorFieldState.setTextAndPlaceCursorAtEnd(state.lyricsEditorDraft)
-                }
-            }
-            LaunchedEffect(editorFieldState) {
-                snapshotFlow { editorFieldState.text.toString() }.collect { next ->
-                    if (next != latestDraft) {
-                        latestOnDraftChange(next)
-                    }
-                }
-            }
+            val editorFieldState = rememberSyncedTextFieldState(
+                externalText = state.lyricsEditorDraft,
+                onExternalChange = actions.onLyricsEditorDraftChange,
+            )
 
             Box(
                 modifier = Modifier
@@ -2685,4 +2663,80 @@ private fun formatSignedTenthsSec(value: Float): String {
     val sign = if (tenths > 0) "+" else "-"
     val absTenths = abs(tenths)
     return "$sign${absTenths / 10}.${absTenths % 10}s"
+}
+
+/**
+ * Pure echo-filtering state machine for bidirectional [TextFieldState] <-> external `String` sync.
+ *
+ * Prevents async `snapshotFlow -> onChange -> recomposition -> LaunchedEffect` echoes from
+ * overwriting newer keystrokes, cancelling active IME composition, or jumping the cursor to end
+ * during rapid typing / Backspace / Vietnamese & Japanese IME input, while immediately applying
+ * genuinely external mutations (`Chọn file`, Track 14 reference load, track switch, clear).
+ */
+internal class TextFieldEchoFilter(
+    initialText: String = "",
+    private val maxPending: Int = 16,
+) {
+    private val pendingEchoes = ArrayDeque<String>(maxPending)
+    private var lastSyncedText: String = initialText
+
+    val pendingCount: Int get() = pendingEchoes.size
+
+    /**
+     * Records a local change observed from `TextFieldState`.
+     * Returns `true` if the value differs from [lastSyncedText] and should be forwarded upstream.
+     */
+    fun consumeLocalChange(newText: String): Boolean {
+        if (newText == lastSyncedText) return false
+        lastSyncedText = newText
+        if (pendingEchoes.size >= maxPending) {
+            pendingEchoes.removeFirst()
+        }
+        pendingEchoes.addLast(newText)
+        return true
+    }
+
+    /**
+     * Decides whether an incoming [externalText] prop should overwrite the live [TextFieldState].
+     * - Matching a pending local echo pops through that index and returns `false`.
+     * - Matching [currentFieldText] clears stale echoes and returns `false`.
+     * - Otherwise clears stale echoes, updates [lastSyncedText], and returns `true`.
+     */
+    fun shouldApplyExternal(externalText: String, currentFieldText: String): Boolean {
+        val matchIdx = pendingEchoes.indexOf(externalText)
+        if (matchIdx >= 0) {
+            repeat(matchIdx + 1) { pendingEchoes.removeFirst() }
+            return false
+        }
+        pendingEchoes.clear()
+        lastSyncedText = externalText
+        return externalText != currentFieldText
+    }
+}
+
+@Composable
+internal fun rememberSyncedTextFieldState(
+    externalText: String,
+    onExternalChange: (String) -> Unit,
+): TextFieldState {
+    val fieldState = rememberTextFieldState(initialText = externalText)
+    val echoFilter = remember(fieldState) { TextFieldEchoFilter(initialText = externalText) }
+    val latestOnChange by rememberUpdatedState(onExternalChange)
+
+    LaunchedEffect(externalText) {
+        val current = fieldState.text.toString()
+        if (echoFilter.shouldApplyExternal(externalText, current)) {
+            fieldState.setTextAndPlaceCursorAtEnd(externalText)
+        }
+    }
+
+    LaunchedEffect(fieldState) {
+        snapshotFlow { fieldState.text.toString() }.collect { next ->
+            if (echoFilter.consumeLocalChange(next)) {
+                latestOnChange(next)
+            }
+        }
+    }
+
+    return fieldState
 }

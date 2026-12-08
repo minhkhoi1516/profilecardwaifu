@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
@@ -159,8 +160,9 @@ fun DesktopScrollbar(
                     try {
                         while (true) {
                             val event = awaitPointerEvent(PointerEventPass.Initial)
+                            val isTouch = event.changes.firstOrNull()?.type == PointerType.Touch
                             when (event.type) {
-                                PointerEventType.Enter, PointerEventType.Move -> isHovered = true
+                                PointerEventType.Enter, PointerEventType.Move -> isHovered = !isTouch
                                 PointerEventType.Exit -> isHovered = false
                             }
                         }

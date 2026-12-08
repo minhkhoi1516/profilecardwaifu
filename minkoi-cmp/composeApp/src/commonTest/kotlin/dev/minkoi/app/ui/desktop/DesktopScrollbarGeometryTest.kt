@@ -6,6 +6,7 @@ import dev.minkoi.app.ui.shared.buildCategoryNavTabs
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -86,5 +87,54 @@ class DesktopScrollbarGeometryTest {
         assertEquals("favorites", withFavs[1].id)
         assertEquals(2, withFavs[1].count)
         assertEquals(2 + MinkoiCatalog.personas.size, withFavs.size)
+    }
+
+    @Test
+    fun textFieldEchoFilterIgnoresStaleLocalEchoesAndBackspaceRaces() {
+        val filter = TextFieldEchoFilter(initialText = "")
+
+        // Initial emission matching initial text does not re-emit upstream.
+        assertFalse(filter.consumeLocalChange(""))
+
+        // Rapid typing: "a" -> "ab" -> "abc" before recomposition echoes arrive.
+        assertTrue(filter.consumeLocalChange("a"))
+        assertTrue(filter.consumeLocalChange("ab"))
+        assertTrue(filter.consumeLocalChange("abc"))
+        assertEquals(3, filter.pendingCount)
+
+        // Stale echo "a" arrives while live field is already "abc": must NOT overwrite!
+        assertFalse(filter.shouldApplyExternal(externalText = "a", currentFieldText = "abc"))
+        assertEquals(2, filter.pendingCount)
+
+        // Skipping intermediate echo: "abc" pops both "ab" and "abc".
+        assertFalse(filter.shouldApplyExternal(externalText = "abc", currentFieldText = "abc"))
+        assertEquals(0, filter.pendingCount)
+
+        // Rapid type "x" then immediate Backspace back to "abc" before "x" recomposes.
+        assertTrue(filter.consumeLocalChange("abcx"))
+        assertTrue(filter.consumeLocalChange("abc"))
+        assertFalse(filter.shouldApplyExternal(externalText = "abcx", currentFieldText = "abc"))
+        assertFalse(filter.shouldApplyExternal(externalText = "abc", currentFieldText = "abc"))
+        assertEquals(0, filter.pendingCount)
+    }
+
+    @Test
+    fun textFieldEchoFilterAppliesGenuineExternalMutationsWithoutLoop() {
+        val filter = TextFieldEchoFilter(initialText = "draft")
+        assertTrue(filter.consumeLocalChange("draft edit"))
+
+        // Genuinely external change (e.g. "Chọn file" or Track 14 transcript load) must apply.
+        val loaded = "[00:12.50] Loaded from file"
+        assertTrue(filter.shouldApplyExternal(externalText = loaded, currentFieldText = "draft edit"))
+        assertEquals(0, filter.pendingCount)
+
+        // Subsequent snapshotFlow observation of the programmatically applied text must NOT bounce upstream.
+        assertFalse(filter.consumeLocalChange(loaded))
+
+        // Bounded queue cap (16) evicts oldest without throwing.
+        repeat(24) { i ->
+            assertTrue(filter.consumeLocalChange("k$i"))
+        }
+        assertEquals(16, filter.pendingCount)
     }
 }
