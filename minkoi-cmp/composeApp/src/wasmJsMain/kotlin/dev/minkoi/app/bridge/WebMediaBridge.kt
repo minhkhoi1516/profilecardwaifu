@@ -398,46 +398,41 @@ class WebMediaBridge : MinkoiMediaBridge {
         cachedFontPack?.let { return it }
 
         val result = coroutineScope {
-            val sg500 = async { loadSkikoFont("fonts/SpaceGrotesk-500.ttf", FontWeight.Medium) }
-            val sg600 = async { loadSkikoFont("fonts/SpaceGrotesk-600.ttf", FontWeight.SemiBold) }
-            val sg700 = async { loadSkikoFont("fonts/SpaceGrotesk-700.ttf", FontWeight.Bold) }
+            val bv400 = async { loadSkikoFont("fonts/BeVietnamPro-400.ttf", FontWeight.Normal) }
+            val bv500 = async { loadSkikoFont("fonts/BeVietnamPro-500.ttf", FontWeight.Medium) }
+            val bv600 = async { loadSkikoFont("fonts/BeVietnamPro-600.ttf", FontWeight.SemiBold) }
+            val bv700 = async { loadSkikoFont("fonts/BeVietnamPro-700.ttf", FontWeight.Bold) }
+            val bv800 = async { loadSkikoFont("fonts/BeVietnamPro-800.ttf", FontWeight.ExtraBold) }
 
-            val pjs400 = async { loadSkikoFont("fonts/PlusJakartaSans-400.ttf", FontWeight.Normal) }
-            val pjs500 = async { loadSkikoFont("fonts/PlusJakartaSans-500.ttf", FontWeight.Medium) }
-            val pjs600 = async { loadSkikoFont("fonts/PlusJakartaSans-600.ttf", FontWeight.SemiBold) }
-            val pjs700 = async { loadSkikoFont("fonts/PlusJakartaSans-700.ttf", FontWeight.Bold) }
-            val pjs800 = async { loadSkikoFont("fonts/PlusJakartaSans-800.ttf", FontWeight.ExtraBold) }
+            val jbm500 = async { loadSkikoFont("fonts/JetBrainsMonoNL-500.ttf", FontWeight.Medium) }
+            val jbm600 = async { loadSkikoFont("fonts/JetBrainsMonoNL-600.ttf", FontWeight.SemiBold) }
+            val jbm700 = async { loadSkikoFont("fonts/JetBrainsMonoNL-700.ttf", FontWeight.Bold) }
 
-            val fc500 = async { loadSkikoFont("fonts/FiraCode-500.ttf", FontWeight.Medium) }
-            val fc600 = async { loadSkikoFont("fonts/FiraCode-600.ttf", FontWeight.SemiBold) }
-            val fc700 = async { loadSkikoFont("fonts/FiraCode-700.ttf", FontWeight.Bold) }
-
-            val jp500 = async { loadSkikoFont("fonts/MPLUS1p-500.ttf", FontWeight.Medium) }
-            val jp700 = async { loadSkikoFont("fonts/MPLUS1p-700.ttf", FontWeight.Bold) }
+            val zmg500 = async { loadSkikoFont("fonts/ZenMaruGothic-500.ttf", FontWeight.Medium) }
+            val zmg700 = async { loadSkikoFont("fonts/ZenMaruGothic-700.ttf", FontWeight.Bold) }
 
             val faSolid = async { loadSkikoFont("fonts/fa-solid-900.ttf", FontWeight.Black) }
             val faRegular = async { loadSkikoFont("fonts/fa-regular-400.ttf", FontWeight.Normal) }
             val faBrands = async { loadSkikoFont("fonts/fa-brands-400.ttf", FontWeight.Normal) }
 
-            val displayFonts = listOfNotNull(sg500.await(), sg600.await(), sg700.await())
-            val sansFonts = listOfNotNull(pjs400.await(), pjs500.await(), pjs600.await(), pjs700.await(), pjs800.await())
-            val monoFonts = listOfNotNull(fc500.await(), fc600.await(), fc700.await())
-            val jpFonts = listOfNotNull(jp500.await(), jp700.await())
+            val beVietnamFonts = listOfNotNull(bv400.await(), bv500.await(), bv600.await(), bv700.await(), bv800.await())
+            val monoFonts = listOfNotNull(jbm500.await(), jbm600.await(), jbm700.await())
+            val jpFonts = listOfNotNull(zmg500.await(), zmg700.await())
             val faSolidFonts = listOfNotNull(faSolid.await())
             val faRegularFonts = listOfNotNull(faRegular.await())
             val faBrandsFonts = listOfNotNull(faBrands.await())
 
-            val allLoaded = displayFonts.size == 3 &&
-                sansFonts.size == 5 &&
+            val allLoaded = beVietnamFonts.size == 5 &&
                 monoFonts.size == 3 &&
                 jpFonts.size == 2 &&
                 faSolidFonts.size == 1 &&
                 faRegularFonts.size == 1 &&
                 faBrandsFonts.size == 1
 
+            val beVietnamFamily = if (beVietnamFonts.isNotEmpty()) FontFamily(beVietnamFonts) else FontFamily.SansSerif
             val pack = MinkoiFontPack(
-                display = if (displayFonts.isNotEmpty()) FontFamily(displayFonts) else FontFamily.SansSerif,
-                sans = if (sansFonts.isNotEmpty()) FontFamily(sansFonts) else FontFamily.SansSerif,
+                display = beVietnamFamily,
+                sans = beVietnamFamily,
                 mono = if (monoFonts.isNotEmpty()) FontFamily(monoFonts) else FontFamily.Monospace,
                 jp = if (jpFonts.isNotEmpty()) FontFamily(jpFonts) else FontFamily.SansSerif,
                 faSolid = if (faSolidFonts.isNotEmpty()) FontFamily(faSolidFonts) else FontFamily.Default,

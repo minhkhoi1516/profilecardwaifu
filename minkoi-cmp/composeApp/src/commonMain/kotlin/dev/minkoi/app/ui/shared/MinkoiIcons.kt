@@ -83,6 +83,7 @@ object MinkoiIcons {
     const val Trash: String = "\uF1F8"
     const val RotateLeft: String = "\uF2EA"
     const val WandMagicSparkles: String = "\uE2CA"
+    const val FaceSmile: String = "\uF118"
 
     /**
      * Sentinel for MINKOI 5.5's `fa-sparkles` (FA Pro glyph): rendered directly as a crisp
@@ -94,6 +95,7 @@ object MinkoiIcons {
     const val Discord: String = "\uF392"
     const val GitHub: String = "\uF09B"
     const val TikTok: String = "\uE07B"
+    const val Spotify: String = "\uF1BC"
 
     /** Maps `MinkoiCatalog.eqPresets` CSS class names to FA 6.5.1 Unicode codepoints. */
     fun eqPresetGlyph(faClassName: String): String = when (faClassName) {
@@ -315,6 +317,36 @@ private fun FallbackVectorGlyph(
             MinkoiIcons.CompactDisc -> {
                 drawCircle(tint, radius = minOf(w, h) * 0.40f, center = Offset(w * 0.5f, h * 0.5f), style = stroke)
                 drawCircle(tint, radius = minOf(w, h) * 0.12f, center = Offset(w * 0.5f, h * 0.5f))
+            }
+            MinkoiIcons.FaceSmile -> {
+                drawCircle(tint, radius = minOf(w, h) * 0.40f, center = Offset(w * 0.5f, h * 0.5f), style = stroke)
+                val eyeR = (minOf(w, h) * 0.06f).coerceAtLeast(1.0f)
+                drawCircle(tint, radius = eyeR, center = Offset(w * 0.37f, h * 0.42f))
+                drawCircle(tint, radius = eyeR, center = Offset(w * 0.63f, h * 0.42f))
+                val smile = Path().apply {
+                    moveTo(w * 0.32f, h * 0.57f)
+                    quadraticTo(w * 0.50f, h * 0.72f, w * 0.68f, h * 0.57f)
+                }
+                drawPath(smile, tint, style = stroke)
+            }
+            MinkoiIcons.Spotify -> {
+                drawCircle(tint, radius = minOf(w, h) * 0.42f, center = Offset(w * 0.5f, h * 0.5f), style = stroke)
+                val waveStroke = Stroke(width = (sw * 0.85f).coerceAtLeast(1.2f), cap = StrokeCap.Round, join = StrokeJoin.Round)
+                val wave1 = Path().apply {
+                    moveTo(w * 0.27f, h * 0.40f)
+                    quadraticTo(w * 0.50f, h * 0.32f, w * 0.73f, h * 0.42f)
+                }
+                val wave2 = Path().apply {
+                    moveTo(w * 0.31f, h * 0.53f)
+                    quadraticTo(w * 0.50f, h * 0.47f, w * 0.69f, h * 0.55f)
+                }
+                val wave3 = Path().apply {
+                    moveTo(w * 0.35f, h * 0.65f)
+                    quadraticTo(w * 0.50f, h * 0.60f, w * 0.65f, h * 0.66f)
+                }
+                drawPath(wave1, tint, style = waveStroke)
+                drawPath(wave2, tint, style = waveStroke)
+                drawPath(wave3, tint, style = waveStroke)
             }
             else -> {
                 drawCircle(
