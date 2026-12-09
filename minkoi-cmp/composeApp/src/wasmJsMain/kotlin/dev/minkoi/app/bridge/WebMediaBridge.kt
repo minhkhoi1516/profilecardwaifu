@@ -20,6 +20,7 @@ import kotlin.math.min
 class WebMediaBridge : MinkoiMediaBridge {
     private val fadeGate = FadeGenerationGate()
     private val reactivityEngine = AudioReactivityEngine()
+    private val playbackEventGate = ExternalPlaybackEventGate()
 
     private var trackEndedFlag = false
     private var volumePercent = 45
@@ -31,6 +32,7 @@ class WebMediaBridge : MinkoiMediaBridge {
     private var crossfadeTimerId = 0
     private var sleepFadeTimerId = 0
     private var sleepFadeIntervalId = 0
+    private var playAttemptGen = 0L
 
     private var freqInts = IntArray(1024)
     private var timeFloats = FloatArray(2048)
@@ -44,11 +46,39 @@ class WebMediaBridge : MinkoiMediaBridge {
     private var keyboardHandler: ((String, Boolean, Boolean, Boolean) -> Boolean)? = null
     private var keyboardListenerInstalled = false
 
-    private val audioState: JsAny = jsCreateAudioState {
-        if (crossfadeTimerId == 0) {
-            trackEndedFlag = true
-        }
-    }
+    private var externalCallbackGen = 0L
+    private var onExternalPlayingChanged: ((Boolean) -> Unit)? = null
+    private var onExternalSeeked: ((Double) -> Unit)? = null
+    private var onExternalPrevTrack: (() -> Unit)? = null
+    private var onExternalNextTrack: (() -> Unit)? = null
+
+    private val audioState: JsAny = jsCreateAudioState(
+        onEnded = {
+            if (crossfadeTimerId == 0 && !playbackEventGate.isSwitchingTrack) {
+                trackEndedFlag = true
+            }
+        },
+        onPlay = {
+            playbackEventGate.isCrossfading = crossfadeTimerId != 0
+            if (playbackEventGate.shouldEmitPlayingChange(playing = true)) {
+                onExternalPlayingChanged?.invoke(true)
+            }
+        },
+        onPause = {
+            playbackEventGate.isCrossfading = crossfadeTimerId != 0
+            if (!trackEndedFlag && !jsIsAudioEnded(audioState) &&
+                playbackEventGate.shouldEmitPlayingChange(playing = false)
+            ) {
+                onExternalPlayingChanged?.invoke(false)
+            }
+        },
+        onSeeked = { sec ->
+            playbackEventGate.isCrossfading = crossfadeTimerId != 0
+            if (playbackEventGate.shouldEmitSeeked(sec)) {
+                onExternalSeeked?.invoke(sec)
+            }
+        },
+    )
 
     init {
         applyVolumeAndGainImmediate()
@@ -74,6 +104,7 @@ class WebMediaBridge : MinkoiMediaBridge {
             jsClearTimeout(crossfadeTimerId)
             crossfadeTimerId = 0
         }
+        playbackEventGate.isCrossfading = false
         if (sleepFadeTimerId != 0) {
             jsClearTimeout(sleepFadeTimerId)
             sleepFadeTimerId = 0
@@ -107,18 +138,34 @@ class WebMediaBridge : MinkoiMediaBridge {
     }
 
     private fun loadTrackImmediate(url: String, autoPlay: Boolean) {
+        playAttemptGen += 1L
         trackEndedFlag = false
         reactivityEngine.reset(trackChange = true)
         val encoded = safeEncodeUrl(url)
-        jsLoadAudioTrack(audioState, encoded, playbackRate.toDouble())
+        playbackEventGate.isSwitchingTrack = true
+        try {
+            jsLoadAudioTrack(audioState, encoded, playbackRate.toDouble())
+        } finally {
+            playbackEventGate.isSwitchingTrack = false
+        }
         if (autoPlay) {
             playInternal()
         }
     }
 
     private fun playInternal() {
+        val attemptGen = ++playAttemptGen
         ensureAudioGraph()
-        jsPlayAudio(audioState, playbackRate.toDouble())
+        jsPlayAudio(audioState, playbackRate.toDouble()) { errName ->
+            if (attemptGen == playAttemptGen &&
+                errName != "AbortError" &&
+                !playbackEventGate.isSwitchingTrack &&
+                crossfadeTimerId == 0 &&
+                !isActuallyPlaying()
+            ) {
+                onExternalPlayingChanged?.invoke(false)
+            }
+        }
     }
 
     override fun loadTrack(url: String, autoPlay: Boolean, crossfade: Boolean) {
@@ -130,10 +177,12 @@ class WebMediaBridge : MinkoiMediaBridge {
         if (canCrossfade) {
             clearFadeTimers()
             val token = fadeGate.beginFade()
+            playbackEventGate.isCrossfading = true
             jsRampGain(audioState, 0.001, 0.48)
             crossfadeTimerId = jsSetTimeout(500) {
                 if (!fadeGate.isCurrent(token)) return@jsSetTimeout
                 crossfadeTimerId = 0
+                playbackEventGate.isCrossfading = false
                 fadeGate.cancelAll()
                 loadTrackImmediate(url, autoPlay)
                 val targetGain = volumeGainTarget()
@@ -155,12 +204,13 @@ class WebMediaBridge : MinkoiMediaBridge {
     }
 
     override fun pause() {
+        playAttemptGen += 1L
         cancelActiveFade()
         jsPauseAudio(audioState)
     }
 
     override fun seekTo(seconds: Double) {
-        if (!seconds.isFinite()) return
+        if (!seconds.isFinite() || crossfadeTimerId != 0) return
         val dur = getDurationSec()
         val clamped = if (dur > 0.0) seconds.coerceIn(0.0, dur) else seconds.coerceAtLeast(0.0)
         jsSetCurrentTime(audioState, clamped)
@@ -181,25 +231,32 @@ class WebMediaBridge : MinkoiMediaBridge {
         if (sleepFadeTimerId != 0 || sleepFadeIntervalId != 0 || crossfadeTimerId == 0) {
             cancelActiveFade()
         } else {
-            // An outgoing crossfade skip is pending: preserve the skip timer and apply mute/volume immediately.
-            jsSetAudioVolume(audioState, volumeRatio())
+            // An outgoing crossfade skip is pending: preserve the skip timer and never jump volume upward mid-fade.
+            val requested = volumeRatio()
+            val currentVol = jsGetAudioVolume(audioState)
             if (isMuted || volumePercent == 0) {
+                jsSetAudioVolume(audioState, 0.0)
                 jsRestoreGainImmediate(audioState, 0.0)
+            } else if (!currentVol.isFinite() || requested < currentVol) {
+                jsSetAudioVolume(audioState, requested)
             }
         }
     }
 
     override fun setPlaybackRate(rate: Float) {
+        if (!rate.isFinite()) return
         playbackRate = rate.coerceIn(0.25f, 4.0f)
         jsSetPlaybackRate(audioState, playbackRate.toDouble())
     }
 
     override fun getCurrentTimeSec(): Double {
+        if (crossfadeTimerId != 0) return 0.0
         val t = jsGetCurrentTime(audioState)
         return if (t.isFinite() && t >= 0.0) t else 0.0
     }
 
     override fun getDurationSec(): Double {
+        if (crossfadeTimerId != 0) return 0.0
         val d = jsGetDuration(audioState)
         return if (d.isFinite() && d >= 0.0) d else 0.0
     }
@@ -213,7 +270,7 @@ class WebMediaBridge : MinkoiMediaBridge {
     }
 
     override fun setEqBandGain(bandIndex: Int, db: Float) {
-        if (bandIndex !in 0..4) return
+        if (bandIndex !in 0..4 || !db.isFinite()) return
         val clamped = db.coerceIn(-12f, 12f)
         eqBandGains[bandIndex] = clamped
         jsSetEqBandGain(audioState, bandIndex, clamped.toDouble(), 0.08)
@@ -221,7 +278,8 @@ class WebMediaBridge : MinkoiMediaBridge {
 
     override fun setEqGains(gains: List<Float>) {
         for (i in 0..4) {
-            val clamped = (gains.getOrNull(i) ?: 0f).coerceIn(-12f, 12f)
+            val raw = gains.getOrNull(i) ?: 0f
+            val clamped = if (raw.isFinite()) raw.coerceIn(-12f, 12f) else 0f
             eqBandGains[i] = clamped
             jsSetEqBandGain(audioState, i, clamped.toDouble(), 0.12)
         }
@@ -406,7 +464,12 @@ class WebMediaBridge : MinkoiMediaBridge {
     override suspend fun loadImageBitmap(url: String): ImageBitmap? {
         val bytes = fetchBytes(safeEncodeUrl(url)) ?: return null
         return try {
-            Image.makeFromEncoded(bytes).toComposeImageBitmap()
+            val skiaImage = Image.makeFromEncoded(bytes)
+            try {
+                skiaImage.toComposeImageBitmap()
+            } finally {
+                skiaImage.close()
+            }
         } catch (_: Throwable) {
             null
         }
@@ -555,9 +618,18 @@ class WebMediaBridge : MinkoiMediaBridge {
             album = album,
             artworkPath = safeEncodeUrl(persona.avatarPath),
             isPlaying = isPlaying,
+            isCrossfading = crossfadeTimerId != 0,
             onPlay = { play() },
             onPause = { pause() },
-            onSeekTo = { sec -> seekTo(sec) },
+            onSeekTo = { sec ->
+                if (sec.isFinite() && crossfadeTimerId == 0) {
+                    seekTo(sec)
+                    val clamped = sec.coerceAtLeast(0.0)
+                    onExternalSeeked?.invoke(clamped)
+                }
+            },
+            onPrevTrack = { onExternalPrevTrack?.invoke() },
+            onNextTrack = { onExternalNextTrack?.invoke() },
         )
     }
 
@@ -599,6 +671,27 @@ class WebMediaBridge : MinkoiMediaBridge {
         }
     }
 
+    override fun setExternalPlaybackCallbacks(
+        onPlayingChanged: (Boolean) -> Unit,
+        onSeeked: (Double) -> Unit,
+        onPrevTrack: () -> Unit,
+        onNextTrack: () -> Unit,
+    ): () -> Unit {
+        val gen = ++externalCallbackGen
+        onExternalPlayingChanged = onPlayingChanged
+        onExternalSeeked = onSeeked
+        onExternalPrevTrack = onPrevTrack
+        onExternalNextTrack = onNextTrack
+        return {
+            if (externalCallbackGen == gen) {
+                onExternalPlayingChanged = null
+                onExternalSeeked = null
+                onExternalPrevTrack = null
+                onExternalNextTrack = null
+            }
+        }
+    }
+
     override fun notifyAppMounted() {
         jsNotifyAppMounted()
     }
@@ -621,11 +714,24 @@ class WebMediaBridge : MinkoiMediaBridge {
     }
 }
 
-private fun jsCreateAudioState(onEnded: () -> Unit): JsAny = js(
+private fun jsCreateAudioState(
+    onEnded: () -> Unit,
+    onPlay: () -> Unit,
+    onPause: () -> Unit,
+    onSeeked: (Double) -> Unit,
+): JsAny = js(
     """(() => {
         const audio = document.createElement('audio');
         audio.preload = 'none';
         audio.addEventListener('ended', () => { onEnded(); });
+        audio.addEventListener('play', () => { onPlay(); });
+        audio.addEventListener('pause', () => {
+            if (!audio.ended) onPause();
+        });
+        audio.addEventListener('seeked', () => {
+            const t = Number(audio.currentTime);
+            if (Number.isFinite(t) && t >= 0) onSeeked(t);
+        });
         return {
             audio: audio,
             ctx: null,
@@ -763,13 +869,21 @@ private fun jsLoadAudioTrack(state: JsAny, url: String, rate: Double): Unit = js
     })()""",
 )
 
-private fun jsPlayAudio(state: JsAny, rate: Double): Unit = js(
+private fun jsPlayAudio(state: JsAny, rate: Double, onRejected: (String) -> Unit): Unit = js(
     """(() => {
         try {
             state.audio.playbackRate = rate;
             const p = state.audio.play();
-            if (p && typeof p.catch === 'function') p.catch(() => {});
-        } catch (_) {}
+            if (p && typeof p.catch === 'function') {
+                p.catch((err) => {
+                    const name = err && err.name ? String(err.name) : 'Error';
+                    onRejected(name);
+                });
+            }
+        } catch (err) {
+            const name = err && err.name ? String(err.name) : 'Error';
+            onRejected(name);
+        }
     })()""",
 )
 
@@ -805,6 +919,9 @@ private fun jsGetAudioVolume(state: JsAny): Double = js("Number(state.audio.volu
 
 private fun jsIsActuallyPlaying(state: JsAny): Boolean =
     js("Boolean(state.audio && !state.audio.paused && !state.audio.ended)")
+
+private fun jsIsAudioEnded(state: JsAny): Boolean =
+    js("Boolean(state.audio && state.audio.ended)")
 
 private fun jsCanCrossfade(state: JsAny): Boolean =
     js("Boolean(state.ready && state.ctx && state.gain && !state.audio.paused && state.audio.currentTime > 0)")
@@ -1282,9 +1399,12 @@ private fun jsUpdateMediaSession(
     album: String,
     artworkPath: String,
     isPlaying: Boolean,
+    isCrossfading: Boolean,
     onPlay: () -> Unit,
     onPause: () -> Unit,
     onSeekTo: (Double) -> Unit,
+    onPrevTrack: () -> Unit,
+    onNextTrack: () -> Unit,
 ): Unit = js(
     """(() => {
         if (!('mediaSession' in navigator)) return;
@@ -1312,11 +1432,14 @@ private fun jsUpdateMediaSession(
             safeAction('pause', () => onPause());
             safeAction('seekto', (details) => {
                 if (details && details.seekTime !== undefined) {
-                    onSeekTo(Number(details.seekTime));
+                    const sec = Number(details.seekTime);
+                    if (Number.isFinite(sec)) onSeekTo(sec);
                 }
             });
+            safeAction('previoustrack', () => onPrevTrack());
+            safeAction('nexttrack', () => onNextTrack());
             const audio = audioState.audio;
-            if ('setPositionState' in navigator.mediaSession && audio && Number.isFinite(audio.duration) && audio.duration > 0) {
+            if (!isCrossfading && 'setPositionState' in navigator.mediaSession && audio && Number.isFinite(audio.duration) && audio.duration > 0) {
                 navigator.mediaSession.setPositionState({
                     duration: audio.duration,
                     playbackRate: audio.playbackRate || 1.0,
@@ -1459,9 +1582,17 @@ private fun jsRegisterKeydown(
 ): Unit = js(
     """(() => {
         window.addEventListener('keydown', (e) => {
-            const active = document.activeElement;
-            const tag = active && active.tagName ? active.tagName.toLowerCase() : '';
-            const inInput = tag === 'input' || tag === 'textarea' || tag === 'select' || Boolean(active && active.isContentEditable);
+            let active = document.activeElement;
+            while (active && active.shadowRoot && active.shadowRoot.activeElement) {
+                active = active.shadowRoot.activeElement;
+            }
+            const path = typeof e.composedPath === 'function' ? e.composedPath() : [];
+            const isEditable = (el) => {
+                if (!el || !el.tagName) return false;
+                const t = el.tagName.toLowerCase();
+                return t === 'input' || t === 'textarea' || t === 'select' || Boolean(el.isContentEditable);
+            };
+            const inInput = isEditable(active) || path.some(isEditable);
             const handled = handler(String(e.key || ''), Boolean(e.shiftKey), Boolean(e.ctrlKey || e.metaKey), inInput);
             if (handled) {
                 e.preventDefault();

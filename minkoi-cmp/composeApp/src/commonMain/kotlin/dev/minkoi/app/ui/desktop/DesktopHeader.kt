@@ -1,11 +1,5 @@
 package dev.minkoi.app.ui.desktop
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -16,7 +10,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -26,7 +19,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.font.FontWeight
@@ -46,6 +38,7 @@ import dev.minkoi.app.ui.shared.FaIcon
 import dev.minkoi.app.ui.shared.MinkoiIcons
 import dev.minkoi.app.ui.shared.MinkoiUiActions
 import dev.minkoi.app.ui.shared.MinkoiUiState
+import dev.minkoi.app.ui.shared.StatusPulseDot
 import top.yukonga.miuix.kmp.basic.Text
 
 private class HeaderAnchorCache {
@@ -68,6 +61,7 @@ fun DesktopHeader(
     modifier: Modifier = Modifier,
     onMoreClick: (() -> Unit)? = null,
     isMoreOpen: Boolean = false,
+    isPulseActive: Boolean = true,
 ) {
     val colors = CouiTheme.colors
     val fonts = CouiTheme.fonts
@@ -77,14 +71,6 @@ fun DesktopHeader(
     val capsuleShape = remember { CouiSquircleShape(CouiSquircleDefaults.FullRadius, CouiSquircleDefaults.CapsuleWeight) }
     val anchorCache = remember { HeaderAnchorCache() }
     val latestOnMorePositioned by rememberUpdatedState(onMorePositioned)
-
-    val pulseInf = rememberInfiniteTransition(label = "desktopStatusPulse")
-    val pulseAlpha = pulseInf.animateFloat(
-        initialValue = 0.52f,
-        targetValue = 1.0f,
-        animationSpec = infiniteRepeatable(tween(1500, easing = LinearEasing), RepeatMode.Reverse),
-        label = "statusDotAlpha",
-    )
 
     val presenceOnline = state.discordPresence?.isOnline ?: true
     val statusLabel = state.discordPresence?.label?.takeIf { it.isNotBlank() }?.uppercase() ?: "AVAILABLE"
@@ -225,12 +211,12 @@ fun DesktopHeader(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(7.dp)
-                        .graphicsLayer { alpha = if (presenceOnline) pulseAlpha.value else 0.7f }
-                        .clip(CircleShape)
-                        .background(if (presenceOnline) Color(0xFF10B981) else colors.labelTertiary),
+                StatusPulseDot(
+                    animate = presenceOnline && isPulseActive,
+                    isOnline = presenceOnline,
+                    size = 7.dp,
+                    offlineColor = colors.labelTertiary,
+                    minAlpha = 0.52f,
                 )
                 Text(
                     text = statusLabel,

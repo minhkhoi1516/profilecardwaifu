@@ -72,8 +72,49 @@ class WebMediaBridgeSmokeTest {
         assertEquals("ok", bridge.readStorage("minkoi_smoke_test_key"))
         assertEquals(8, bridge.getCurrentClockText().length)
         assertFalse(bridge.isActuallyPlaying())
+
+        // External playback callbacks register/unregister cleanly and stay silent during track swaps.
+        var externalPauseCount = 0
+        val unregister = bridge.setExternalPlaybackCallbacks(
+            onPlayingChanged = { playing -> if (!playing) externalPauseCount++ },
+            onSeeked = {},
+            onPrevTrack = {},
+            onNextTrack = {},
+        )
+        bridge.loadTrack(silentWav, autoPlay = false, crossfade = false)
+        assertEquals(0, externalPauseCount)
+        unregister()
+
+        // Shadow DOM keydown piercing detects focus inside open shadow root <textarea> (Compose IME host).
+        var observedKey = ""
+        var observedInInput = false
+        bridge.registerKeyboardHandler { key, _, _, inInput ->
+            observedKey = key
+            observedInInput = inInput
+            false
+        }
+        jsDispatchShadowTextareaKeydown("z")
+        assertEquals("z", observedKey)
+        assertTrue(observedInInput, "Shadow DOM textarea keydown must report inInput = true")
+        bridge.registerKeyboardHandler { _, _, _, _ -> false }
     }
 }
+
+private fun jsDispatchShadowTextareaKeydown(key: String): Unit = js(
+    """(() => {
+        const host = document.createElement('div');
+        const shadow = host.attachShadow({ mode: 'open' });
+        const ta = document.createElement('textarea');
+        shadow.appendChild(ta);
+        document.body.appendChild(host);
+        try {
+            ta.focus();
+            ta.dispatchEvent(new KeyboardEvent('keydown', { key: key, bubbles: true, composed: true }));
+        } finally {
+            host.remove();
+        }
+    })()""",
+)
 
 private fun jsReadMediaSessionArtist(): String? = js(
     """(() => {

@@ -158,4 +158,33 @@ class CrossfadeAndReactivityTest {
         assertFalse(isValidDiscordUserId("12345678901234567a"))
         assertTrue(isValidDiscordUserId("123456789012345678"))
     }
+
+    @Test
+    fun external_playback_event_gate_suppresses_crossfade_and_track_swap_transients() {
+        val gate = ExternalPlaybackEventGate()
+
+        // Idle state: external OS play/pause/seek events pass through.
+        assertTrue(gate.shouldEmitPlayingChange(true))
+        assertTrue(gate.shouldEmitPlayingChange(false))
+        assertTrue(gate.shouldEmitSeeked(42.5))
+        assertFalse(gate.shouldEmitSeeked(Double.NaN))
+        assertFalse(gate.shouldEmitSeeked(-1.0))
+
+        // During intentional track source swap: suppress all transient play/pause/seeked events.
+        gate.isSwitchingTrack = true
+        assertFalse(gate.shouldEmitPlayingChange(true))
+        assertFalse(gate.shouldEmitPlayingChange(false))
+        assertFalse(gate.shouldEmitSeeked(0.0))
+        gate.isSwitchingTrack = false
+
+        // During outgoing crossfade window: suppress outgoing pause & seeked, keep play allowed.
+        gate.isCrossfading = true
+        assertFalse(gate.shouldEmitPlayingChange(false))
+        assertFalse(gate.shouldEmitSeeked(120.0))
+        assertTrue(gate.shouldEmitPlayingChange(true))
+        gate.isCrossfading = false
+
+        assertTrue(gate.shouldEmitPlayingChange(false))
+        assertTrue(gate.shouldEmitSeeked(15.0))
+    }
 }

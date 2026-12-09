@@ -547,6 +547,7 @@ fun AvatarVisualizerStage(
     onOpenVisualizerMenu: () -> Unit,
     onStagePositioned: (AnchorBoundsPx) -> Unit,
     onVizButtonPositioned: (AnchorBoundsPx) -> Unit,
+    isVisible: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
     val colors = CouiTheme.colors
@@ -572,18 +573,20 @@ fun AvatarVisualizerStage(
     val latestMediaBridge by rememberUpdatedState(mediaBridge)
     val latestOnStagePositioned by rememberUpdatedState(onStagePositioned)
     val latestOnVizButtonPositioned by rememberUpdatedState(onVizButtonPositioned)
+    val latestIsVisible by rememberUpdatedState(isVisible)
 
     val visibilityEpoch = rememberDocumentVisibilityEpoch()
 
     LaunchedEffect(
         isPlaying,
+        isVisible,
         visualizerStyle,
         vizIntensity,
         vizReactivity,
         reactivityStore,
         visibilityEpoch,
     ) {
-        if (latestMediaBridge.isDocumentHidden()) return@LaunchedEffect
+        if (!latestIsVisible || latestMediaBridge.isDocumentHidden()) return@LaunchedEffect
         if (!latestIsPlaying &&
             reactivityStore.shouldParkForLtpo() &&
             physics.isParkedFor(latestVizStyle, latestVizIntensity, latestVizReactivity)
@@ -595,7 +598,7 @@ fun AvatarVisualizerStage(
         var keepRunning = true
         while (keepRunning) {
             withFrameNanos { now ->
-                if (latestMediaBridge.isDocumentHidden()) {
+                if (!latestIsVisible || latestMediaBridge.isDocumentHidden()) {
                     keepRunning = false
                     lastNanos = 0L
                     return@withFrameNanos

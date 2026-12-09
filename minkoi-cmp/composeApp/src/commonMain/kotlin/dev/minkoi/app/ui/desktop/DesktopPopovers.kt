@@ -37,6 +37,7 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -49,6 +50,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
@@ -103,6 +105,7 @@ import dev.minkoi.app.ui.shared.MinkoiIcons
 import dev.minkoi.app.ui.shared.MinkoiUiActions
 import dev.minkoi.app.ui.shared.MinkoiUiState
 import dev.minkoi.app.ui.shared.pickTextFont
+import dev.minkoi.app.ui.shared.sanitizeFiniteFloat
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.basic.Text
 import kotlin.math.abs
@@ -601,7 +604,7 @@ fun EqMenuContent(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             MinkoiCatalog.eqBandLabels.forEachIndexed { idx, freqLabel ->
-                val bandGain = state.eqGains.getOrElse(idx) { 0f }.coerceIn(-12f, 12f)
+                val bandGain = sanitizeFiniteFloat(state.eqGains.getOrElse(idx) { 0f }, -12f, 12f, 0f)
                 val roundedDb = bandGain.roundToInt()
                 val dbText = "${if (roundedDb > 0) "+" else ""}${roundedDb}dB"
 
@@ -620,9 +623,9 @@ fun EqMenuContent(
                     )
 
                     LiquidVerticalSlider(
-                        value = { state.eqGains.getOrElse(idx) { 0f }.coerceIn(-12f, 12f) },
+                        value = { sanitizeFiniteFloat(state.eqGains.getOrElse(idx) { 0f }, -12f, 12f, 0f) },
                         onValueChange = { raw ->
-                            val snapped = raw.roundToInt().coerceIn(-12, 12).toFloat()
+                            val snapped = sanitizeFiniteFloat(raw, -12f, 12f, 0f).roundToInt().coerceIn(-12, 12).toFloat()
                             actions.onEqBandChange(idx, snapped)
                         },
                         backdrop = stageBackdrop,
@@ -930,6 +933,10 @@ fun PlaylistMenuContent(
         }
 
         // Live Search Input (`BasicTextField` + clear `×`)
+        val latestOnTextInputFocusChange by rememberUpdatedState(actions.onTextInputFocusChange)
+        DisposableEffect(Unit) {
+            onDispose { latestOnTextInputFocusChange(false) }
+        }
         val searchFieldState = rememberSyncedTextFieldState(
             externalText = state.playlistSearchQuery,
             onExternalChange = actions.onPlaylistSearchChange,
@@ -972,7 +979,9 @@ fun PlaylistMenuContent(
                         fontWeight = FontWeight.Medium,
                     ),
                     cursorBrush = SolidColor(colors.primary),
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .onFocusChanged { latestOnTextInputFocusChange(it.isFocused) },
                 )
             }
             if (searchFieldState.text.isNotEmpty()) {
@@ -1040,7 +1049,7 @@ fun PlaylistMenuContent(
                             append(" · ")
                             append(track.versionLabel)
                         }
-                        if (state.activeFilter == "all") {
+                        if (state.activeFilter == "all" || state.activeFilter == "favorites") {
                             append(" · ")
                             append(owner.name)
                         }
@@ -1301,6 +1310,8 @@ fun VisualizerMenuContent(
         PopoverDivider()
 
         // 2 Horizontal AndroidLiquidGlass Sliders (`Độ nổi bật 55–140%`, `Bám nhạc 45–145%`)
+        val safeVizIntensity = sanitizeFiniteFloat(state.vizIntensity, 0.55f, 1.40f, 1.0f)
+        val safeVizReactivity = sanitizeFiniteFloat(state.vizReactivity, 0.45f, 1.45f, 1.0f)
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Row(
@@ -1316,7 +1327,7 @@ fun VisualizerMenuContent(
                         fontWeight = FontWeight.SemiBold,
                     )
                     Text(
-                        text = "${(state.vizIntensity * 100f).roundToInt()}%",
+                        text = "${(safeVizIntensity * 100f).roundToInt()}%",
                         color = colors.accentInk,
                         fontFamily = fonts.mono,
                         fontSize = 11.sp,
@@ -1324,9 +1335,10 @@ fun VisualizerMenuContent(
                     )
                 }
                 LiquidSlider(
-                    value = { state.vizIntensity.coerceIn(0.55f, 1.40f) },
+                    value = { sanitizeFiniteFloat(state.vizIntensity, 0.55f, 1.40f, 1.0f) },
                     onValueChange = { raw ->
-                        val snapped = ((raw * 20f).roundToInt() / 20f).coerceIn(0.55f, 1.40f)
+                        val safeRaw = sanitizeFiniteFloat(raw, 0.55f, 1.40f, 1.0f)
+                        val snapped = ((safeRaw * 20f).roundToInt() / 20f).coerceIn(0.55f, 1.40f)
                         actions.onVizIntensityChange(snapped)
                     },
                     backdrop = stageBackdrop,
@@ -1354,7 +1366,7 @@ fun VisualizerMenuContent(
                         fontWeight = FontWeight.SemiBold,
                     )
                     Text(
-                        text = "${(state.vizReactivity * 100f).roundToInt()}%",
+                        text = "${(safeVizReactivity * 100f).roundToInt()}%",
                         color = colors.accentInk,
                         fontFamily = fonts.mono,
                         fontSize = 11.sp,
@@ -1362,9 +1374,10 @@ fun VisualizerMenuContent(
                     )
                 }
                 LiquidSlider(
-                    value = { state.vizReactivity.coerceIn(0.45f, 1.45f) },
+                    value = { sanitizeFiniteFloat(state.vizReactivity, 0.45f, 1.45f, 1.0f) },
                     onValueChange = { raw ->
-                        val snapped = ((raw * 20f).roundToInt() / 20f).coerceIn(0.45f, 1.45f)
+                        val safeRaw = sanitizeFiniteFloat(raw, 0.45f, 1.45f, 1.0f)
+                        val snapped = ((safeRaw * 20f).roundToInt() / 20f).coerceIn(0.45f, 1.45f)
                         actions.onVizReactivityChange(snapped)
                     },
                     backdrop = stageBackdrop,
@@ -1832,6 +1845,7 @@ fun LyricsMenuContent(
                             dropdownShape,
                         )
                         .border(1.dp, colors.cardBorder, dropdownShape)
+                        .verticalScroll(rememberScrollState())
                         .padding(6.dp),
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
@@ -2319,6 +2333,10 @@ private fun LyricsEditorSubView(
             }
 
             // Multiline BasicTextField for 3-layer JSON / LRC / ELRC / TTML
+            val latestOnTextInputFocusChange by rememberUpdatedState(actions.onTextInputFocusChange)
+            DisposableEffect(Unit) {
+                onDispose { latestOnTextInputFocusChange(false) }
+            }
             val editorFieldState = rememberSyncedTextFieldState(
                 externalText = state.lyricsEditorDraft,
                 onExternalChange = actions.onLyricsEditorDraftChange,
@@ -2355,7 +2373,8 @@ private fun LyricsEditorSubView(
                     cursorBrush = SolidColor(colors.primary),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .defaultMinSize(minHeight = 104.dp),
+                        .defaultMinSize(minHeight = 104.dp)
+                        .onFocusChanged { latestOnTextInputFocusChange(it.isFocused) },
                 )
             }
 

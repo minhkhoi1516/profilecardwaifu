@@ -91,6 +91,27 @@ class FadeGenerationGate {
     }
 }
 
+/**
+ * Pure gate deciding whether raw `<audio>` DOM events (`play`, `pause`, `seeked`) should be
+ * forwarded to UI state, suppressing transient pauses/seeks caused by active crossfades
+ * or intentional `loadTrack` source swaps.
+ */
+internal class ExternalPlaybackEventGate {
+    var isSwitchingTrack: Boolean = false
+    var isCrossfading: Boolean = false
+
+    fun shouldEmitPlayingChange(playing: Boolean): Boolean {
+        if (isSwitchingTrack) return false
+        if (!playing && isCrossfading) return false
+        return true
+    }
+
+    fun shouldEmitSeeked(seconds: Double): Boolean {
+        if (isSwitchingTrack || isCrossfading) return false
+        return seconds.isFinite() && seconds >= 0.0
+    }
+}
+
 fun isValidDiscordUserId(discordId: String): Boolean =
     discordId.length == 18 && discordId.all(Char::isDigit)
 
@@ -489,5 +510,11 @@ interface MinkoiMediaBridge {
     fun registerKeyboardHandler(
         handler: (key: String, shift: Boolean, ctrlOrMeta: Boolean, inInput: Boolean) -> Boolean,
     )
+    fun setExternalPlaybackCallbacks(
+        onPlayingChanged: (Boolean) -> Unit,
+        onSeeked: (Double) -> Unit,
+        onPrevTrack: () -> Unit,
+        onNextTrack: () -> Unit,
+    ): () -> Unit = {}
     fun notifyAppMounted()
 }

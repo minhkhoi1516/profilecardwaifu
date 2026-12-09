@@ -136,7 +136,32 @@ data class MinkoiUiActions(
     val onOpenExternalUrl: (String) -> Unit,
     val onToggleMore: () -> Unit = {},
     val onTriggerHaptic: () -> Unit = {},
+    val onTextInputFocusChange: (Boolean) -> Unit = {},
 )
+
+/**
+ * Clamps [value] to `[min, max]`, substituting [fallback] (also clamped) when [value] is `NaN` or infinite.
+ * Prevents `IllegalArgumentException` on subsequent `.roundToInt()` or broken slider states.
+ */
+internal fun sanitizeFiniteFloat(
+    value: Float,
+    min: Float,
+    max: Float,
+    fallback: Float = min,
+): Float {
+    val safeFallback = if (fallback.isFinite()) fallback.coerceIn(min, max) else min
+    return if (value.isFinite()) value.coerceIn(min, max) else safeFallback
+}
+
+internal fun sanitizeFiniteDouble(
+    value: Double,
+    min: Double,
+    max: Double = Double.MAX_VALUE,
+    fallback: Double = min,
+): Double {
+    val safeFallback = if (fallback.isFinite()) fallback.coerceIn(min, max) else min
+    return if (value.isFinite()) value.coerceIn(min, max) else safeFallback
+}
 
 /**
  * Builds the exact MINKOI 5.5 `#audio-category-nav` tab list (`All`, optional `Yêu thích`,

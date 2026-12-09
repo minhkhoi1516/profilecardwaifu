@@ -1,6 +1,11 @@
 package dev.minkoi.app.ui.shared
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -28,10 +33,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -44,6 +46,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.layout.ContentScale
@@ -55,6 +58,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kyant.backdrop.Backdrop
@@ -82,6 +86,47 @@ internal fun pickTextFont(
     primary: FontFamily,
     jp: FontFamily,
 ): FontFamily = if (LyricsEngine.containsJapanese(text)) jp else primary
+
+/**
+ * LTPO-safe status pulse indicator: ONLY mounts `rememberInfiniteTransition` when [animate] is `true`
+ * (online, visible outside Zen Mode, and document visible). Renders a static dot with zero VSync wakeups
+ * whenever offline, hidden in Zen Mode, or document hidden.
+ */
+@Composable
+fun StatusPulseDot(
+    animate: Boolean,
+    isOnline: Boolean,
+    size: Dp,
+    offlineColor: Color,
+    minAlpha: Float = 0.52f,
+    modifier: Modifier = Modifier,
+) {
+    val dotColor = if (isOnline) Color(0xFF10B981) else offlineColor
+    if (animate && isOnline) {
+        val pulseInf = rememberInfiniteTransition(label = "statusDotPulse")
+        val pulseAlpha = pulseInf.animateFloat(
+            initialValue = minAlpha,
+            targetValue = 1.0f,
+            animationSpec = infiniteRepeatable(tween(1500, easing = LinearEasing), RepeatMode.Reverse),
+            label = "statusDotAlpha",
+        )
+        Box(
+            modifier = modifier
+                .size(size)
+                .graphicsLayer { alpha = pulseAlpha.value }
+                .clip(CircleShape)
+                .background(dotColor),
+        )
+    } else {
+        Box(
+            modifier = modifier
+                .size(size)
+                .graphicsLayer { alpha = if (isOnline) 1.0f else 0.7f }
+                .clip(CircleShape)
+                .background(dotColor),
+        )
+    }
+}
 
 /**
  * 100% Pure COUI 17 Waifu Persona Selector Card:
@@ -439,6 +484,7 @@ fun TrackMetaStage(
                         accentColor = personaAccent,
                         isPlaying = isPlaying,
                         reactivityStore = reactivityStore,
+                        isDocumentHidden = isDocumentHidden,
                     )
                 }
             }
@@ -608,6 +654,11 @@ fun MinkoiFooter(
     }
 }
 
+private class ToastRenderHolder {
+    var message: String = ""
+    var iconGlyph: String = MinkoiIcons.Sparkles
+}
+
 /**
  * Floating luxury toast host (`css/style-card.css:518-565`) rendered with pure COUI 17 material blur.
  * Preserves the last visible message during exit animation so fade-out never flashes empty content.
@@ -623,11 +674,10 @@ fun MinkoiToastHost(
     val fonts = CouiTheme.fonts
     val toastShape = remember { CouiSquircleShape(16.dp, CouiSquircleDefaults.Weight) }
 
-    var renderedMessage by remember { mutableStateOf("") }
-    var renderedGlyph by remember { mutableStateOf(MinkoiIcons.Sparkles) }
+    val holder = remember { ToastRenderHolder() }
     if (!message.isNullOrBlank()) {
-        renderedMessage = message
-        renderedGlyph = iconGlyph?.takeIf { it.isNotBlank() } ?: MinkoiIcons.Sparkles
+        holder.message = message
+        holder.iconGlyph = iconGlyph?.takeIf { it.isNotBlank() } ?: MinkoiIcons.Sparkles
     }
 
     AnimatedVisibility(
@@ -650,15 +700,15 @@ fun MinkoiToastHost(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             FaIcon(
-                glyph = renderedGlyph,
+                glyph = holder.iconGlyph,
                 family = fonts.faSolid,
                 size = 14.dp,
                 tint = colors.accentInk,
             )
             Text(
-                text = renderedMessage,
+                text = holder.message,
                 color = colors.labelPrimary,
-                fontFamily = pickTextFont(renderedMessage, fonts.sans, fonts.jp),
+                fontFamily = pickTextFont(holder.message, fonts.sans, fonts.jp),
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Medium,
                 maxLines = 2,

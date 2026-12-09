@@ -28,11 +28,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -77,6 +75,7 @@ import dev.minkoi.app.data.MinkoiPersona
 import dev.minkoi.app.data.MinkoiTrack
 import dev.minkoi.app.data.ZenBreathingPhase
 import dev.minkoi.app.data.ZenBreathingState
+import dev.minkoi.app.effects.rememberDocumentVisibilityEpoch
 import dev.minkoi.app.liquid.InteractiveHighlight
 import dev.minkoi.app.liquid.LiquidButton
 import dev.minkoi.app.liquid.LiquidButtonStyle
@@ -166,6 +165,7 @@ fun ZenModeOverlay(
     onNext: () -> Unit,
     onToggleZenLyrics: () -> Unit,
     onExitZen: () -> Unit,
+    isDocumentHidden: () -> Boolean = { false },
     modifier: Modifier = Modifier,
 ) {
     val latestZenProgress by rememberUpdatedState(zenProgress)
@@ -173,6 +173,10 @@ fun ZenModeOverlay(
         derivedStateOf { isZenMode || latestZenProgress() > 0.005f }
     }
     if (!isMounted) return
+
+    val isDockVisible by remember {
+        derivedStateOf { latestZenProgress() > 0.32f }
+    }
 
     val fonts = CouiTheme.fonts
     val personaAccent = remember(persona.accentHex) { Color(persona.accentHex) }
@@ -313,6 +317,8 @@ fun ZenModeOverlay(
                         accentPrimary = personaAccent,
                         accentSecondary = personaAccentSecondary,
                         isPlaying = isPlaying,
+                        isDockVisible = isDockVisible,
+                        isDocumentHidden = isDocumentHidden,
                         progressFraction = progressFraction,
                         showZenLyrics = showZenLyrics,
                         onPrev = onPrev,
@@ -325,6 +331,10 @@ fun ZenModeOverlay(
             }
         }
     }
+}
+
+private class HeldLineHolder {
+    var value: LyricLine? = null
 }
 
 /**
@@ -355,7 +365,7 @@ private fun ZenAmbientLyricsBand(
         }
     }
 
-    var heldLine by remember(lyricsDoc) { mutableStateOf<LyricLine?>(null) }
+    val heldLineHolder = remember(lyricsDoc) { HeldLineHolder() }
     val activeLine = lyricsDoc?.lines?.getOrNull(breathing.lineIndex)
     val isVisiblePhase = breathing.phase == ZenBreathingPhase.Visible ||
         breathing.phase == ZenBreathingPhase.TailHold
@@ -386,13 +396,13 @@ private fun ZenAmbientLyricsBand(
         label = "zenLyricBreathingY",
     )
 
-    if (shouldShow && activeLine != null) {
-        heldLine = activeLine
-    } else if (!isLyricsVisible && heldLine != null) {
-        heldLine = null
+    if (shouldShow) {
+        heldLineHolder.value = activeLine
+    } else if (!isLyricsVisible) {
+        heldLineHolder.value = null
     }
 
-    val displayLine = if (shouldShow) activeLine else heldLine
+    val displayLine = if (shouldShow) activeLine else heldLineHolder.value
     if (!isLyricsVisible || displayLine == null) return
 
     // PURE BORDERLESS CONTAINER: ZERO background, ZERO blur box, ZERO border card!
@@ -526,23 +536,34 @@ private fun ZenInkText(
 }
 
 /**
- * LTPO idle-parking spinning disc icon: runs `withFrameNanos` ONLY while `isPlaying`,
+ * LTPO idle-parking spinning disc icon: runs `withFrameNanos` ONLY while `isPlaying && isVisible && !isDocumentHidden()`,
  * applying rotation inside `graphicsLayer` with zero Compose recompositions per frame.
  */
 @Composable
 private fun ZenDockDiscIcon(
     isPlaying: Boolean,
+    isVisible: Boolean,
+    isDocumentHidden: () -> Boolean,
     tint: Color,
 ) {
     val fonts = CouiTheme.fonts
     val spinDeg = remember { mutableFloatStateOf(0f) }
     val latestIsPlaying by rememberUpdatedState(isPlaying)
+    val latestIsVisible by rememberUpdatedState(isVisible)
+    val latestIsDocumentHidden by rememberUpdatedState(isDocumentHidden)
+    val visibilityEpoch = rememberDocumentVisibilityEpoch()
 
-    LaunchedEffect(isPlaying) {
-        if (!latestIsPlaying) return@LaunchedEffect
+    LaunchedEffect(isPlaying, isVisible, visibilityEpoch) {
+        if (!latestIsPlaying || !latestIsVisible || latestIsDocumentHidden()) return@LaunchedEffect
         var lastNanos = 0L
-        while (latestIsPlaying) {
+        var keepRunning = true
+        while (keepRunning) {
             withFrameNanos { now ->
+                if (!latestIsPlaying || !latestIsVisible || latestIsDocumentHidden()) {
+                    keepRunning = false
+                    lastNanos = 0L
+                    return@withFrameNanos
+                }
                 if (lastNanos != 0L) {
                     val dt = ((now - lastNanos) / 1_000_000_000f).coerceIn(0.002f, 0.05f)
                     spinDeg.floatValue = (spinDeg.floatValue + dt * (360f / 6f)) % 360f
@@ -576,6 +597,8 @@ private fun DesktopZenLiquidDock(
     accentPrimary: Color,
     accentSecondary: Color,
     isPlaying: Boolean,
+    isDockVisible: Boolean,
+    isDocumentHidden: () -> Boolean,
     progressFraction: () -> Float,
     showZenLyrics: Boolean,
     onPrev: () -> Unit,
@@ -646,7 +669,12 @@ private fun DesktopZenLiquidDock(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ZenDockDiscIcon(isPlaying = isPlaying, tint = accentPrimary)
+            ZenDockDiscIcon(
+                isPlaying = isPlaying,
+                isVisible = isDockVisible,
+                isDocumentHidden = isDocumentHidden,
+                tint = accentPrimary,
+            )
 
             Column(
                 modifier = Modifier.weight(1f),

@@ -52,6 +52,7 @@ import dev.minkoi.app.data.LyricsEngine
 import dev.minkoi.app.data.MinkoiCatalog
 import dev.minkoi.app.data.MinkoiPersona
 import dev.minkoi.app.effects.AvatarVisualizerStage
+import dev.minkoi.app.effects.rememberDocumentVisibilityEpoch
 import dev.minkoi.app.liquid.LiquidButton
 import dev.minkoi.app.liquid.LiquidButtonStyle
 import dev.minkoi.app.liquid.LiquidCategoryNavBar
@@ -72,6 +73,7 @@ import dev.minkoi.app.ui.shared.VerifiedCheckBadge
 import dev.minkoi.app.ui.shared.WaifuPersonaCard
 import dev.minkoi.app.ui.shared.buildCategoryNavTabs
 import dev.minkoi.app.ui.shared.pickTextFont
+import dev.minkoi.app.ui.shared.sanitizeFiniteFloat
 import dev.minkoi.app.ui.zen.computeZenMorphState
 import top.yukonga.miuix.kmp.basic.Text
 import kotlin.math.roundToInt
@@ -130,10 +132,15 @@ fun MinkoiDesktopLayout(
     val cardShape = remember { CouiSquircleShape(cardRadius, CouiSquircleDefaults.Weight) }
     val cardBlur = remember(state.isDark) { CouiMaterialBlurDefaults.card(state.isDark) }
     val latestZenProgress by rememberUpdatedState(zenProgress)
+    val visibilityEpoch = rememberDocumentVisibilityEpoch()
+    val isPageVisible = remember(visibilityEpoch, isDocumentHidden) { !isDocumentHidden() }
 
-    // Recompose at most once on Zen threshold crossing — zero per-frame recompositions during spring morph.
+    // Recompose at most once on Zen threshold crossings — zero per-frame recompositions during spring morph.
     val isZenScrollLocked by remember {
         derivedStateOf { latestZenProgress() > 0.05f }
+    }
+    val isCardVisible by remember {
+        derivedStateOf { latestZenProgress() < 0.56f }
     }
 
     Box(modifier = modifier.fillMaxSize()) {
@@ -160,8 +167,9 @@ fun MinkoiDesktopLayout(
                     actions = actions,
                     stageBackdrop = stageBackdrop,
                     onMorePositioned = { overlayCoordinator.registerAnchor("more", it) },
-                    onMoreClick = { overlayCoordinator.toggle(MinkoiOverlayId.More) },
+                    onMoreClick = actions.onToggleMore,
                     isMoreOpen = overlayCoordinator.isOpen(MinkoiOverlayId.More),
+                    isPulseActive = isCardVisible && isPageVisible,
                     modifier = Modifier.graphicsLayer {
                         val morph = computeZenMorphState(latestZenProgress())
                         alpha = morph.headerAlpha
@@ -197,6 +205,7 @@ fun MinkoiDesktopLayout(
                             mediaBridge = mediaBridge,
                             overlayCoordinator = overlayCoordinator,
                             cardBackdrop = cardBackdrop,
+                            isCardVisible = isCardVisible,
                             modifier = Modifier
                                 .width(352.dp)
                                 .padding(horizontal = 24.dp, vertical = 22.dp),
@@ -226,6 +235,7 @@ fun MinkoiDesktopLayout(
                             reactivityStore = reactivityStore,
                             overlayCoordinator = overlayCoordinator,
                             cardBackdrop = cardBackdrop,
+                            isCardVisible = isCardVisible,
                             isDocumentHidden = isDocumentHidden,
                             modifier = Modifier
                                 .weight(1f)
@@ -256,6 +266,7 @@ private fun DesktopLeftColumn(
     mediaBridge: MinkoiMediaBridge,
     overlayCoordinator: OverlayCoordinator,
     cardBackdrop: Backdrop,
+    isCardVisible: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val colors = CouiTheme.colors
@@ -274,7 +285,7 @@ private fun DesktopLeftColumn(
             accentColor = colors.primary,
             accentSecondary = colors.primarySecondary,
             isDark = state.isDark,
-            isPlaying = state.isPlaying,
+            isPlaying = state.isPlaying && isCardVisible,
             visualizerStyle = state.visualizerStyle,
             vizIntensity = state.vizIntensity,
             vizReactivity = state.vizReactivity,
@@ -286,6 +297,7 @@ private fun DesktopLeftColumn(
             onOpenVisualizerMenu = { overlayCoordinator.toggle(MinkoiOverlayId.Visualizer) },
             onStagePositioned = { overlayCoordinator.registerAnchor("avatarStage", it) },
             onVizButtonPositioned = { overlayCoordinator.registerAnchor("vizBtn", it) },
+            isVisible = isCardVisible,
         )
 
         // Creator Identity Header (`MinKoi ✓`, `@minkoi`, Role · Title)
@@ -445,6 +457,7 @@ private fun DesktopRightColumn(
     reactivityStore: AudioReactivityStore,
     overlayCoordinator: OverlayCoordinator,
     cardBackdrop: Backdrop,
+    isCardVisible: Boolean,
     isDocumentHidden: () -> Boolean,
     modifier: Modifier = Modifier,
 ) {
@@ -554,7 +567,7 @@ private fun DesktopRightColumn(
             persona = trackOwner,
             albumBitmap = state.avatarBitmaps[trackOwner.avatarPath],
             isFavorite = state.currentTrack.id in state.favoriteIds,
-            isPlaying = state.isPlaying,
+            isPlaying = state.isPlaying && isCardVisible,
             reactivityStore = reactivityStore,
             isDocumentHidden = isDocumentHidden,
             stageBackdrop = cardBackdrop,
@@ -691,11 +704,16 @@ private fun DesktopRightColumn(
                 )
             }
 
+            val maxDurFloat = sanitizeFiniteFloat(effectiveDurationSec.toFloat(), 1f, Float.MAX_VALUE, 1f)
             LiquidSlider(
-                value = { state.currentTimeSec.toFloat().coerceIn(0f, effectiveDurationSec.toFloat()) },
-                onValueChange = { actions.onSeekPreview(it.toDouble()) },
-                onValueChangeFinished = { actions.onSeekCommit(it.toDouble()) },
-                valueRange = 0f..effectiveDurationSec.toFloat(),
+                value = { sanitizeFiniteFloat(state.currentTimeSec.toFloat(), 0f, maxDurFloat, 0f) },
+                onValueChange = { raw ->
+                    if (raw.isFinite()) actions.onSeekPreview(raw.toDouble())
+                },
+                onValueChangeFinished = { raw ->
+                    if (raw.isFinite()) actions.onSeekCommit(raw.toDouble())
+                },
+                valueRange = 0f..maxDurFloat,
                 visibilityThreshold = 0.05f,
                 backdrop = cardBackdrop,
                 accentColor = colors.primary,
@@ -852,8 +870,12 @@ private fun DesktopRightColumn(
             }
 
             LiquidSlider(
-                value = { effectiveVol.toFloat() },
-                onValueChange = { actions.onVolumeChange(it.roundToInt().coerceIn(0, 100)) },
+                value = { sanitizeFiniteFloat(effectiveVol.toFloat(), 0f, 100f, 0f) },
+                onValueChange = { raw ->
+                    actions.onVolumeChange(
+                        sanitizeFiniteFloat(raw, 0f, 100f, effectiveVol.toFloat()).roundToInt().coerceIn(0, 100),
+                    )
+                },
                 valueRange = 0f..100f,
                 visibilityThreshold = 0.5f,
                 backdrop = cardBackdrop,

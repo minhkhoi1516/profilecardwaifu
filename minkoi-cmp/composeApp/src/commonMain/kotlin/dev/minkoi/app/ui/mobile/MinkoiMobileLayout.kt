@@ -52,6 +52,7 @@ import dev.minkoi.app.data.LyricsEngine
 import dev.minkoi.app.data.MinkoiCatalog
 import dev.minkoi.app.data.MinkoiPersona
 import dev.minkoi.app.effects.AvatarVisualizerStage
+import dev.minkoi.app.effects.rememberDocumentVisibilityEpoch
 import dev.minkoi.app.liquid.LiquidButton
 import dev.minkoi.app.liquid.LiquidButtonStyle
 import dev.minkoi.app.liquid.LiquidCategoryNavBar
@@ -71,6 +72,7 @@ import dev.minkoi.app.ui.shared.VerifiedCheckBadge
 import dev.minkoi.app.ui.shared.WaifuPersonaCard
 import dev.minkoi.app.ui.shared.buildCategoryNavTabs
 import dev.minkoi.app.ui.shared.pickTextFont
+import dev.minkoi.app.ui.shared.sanitizeFiniteFloat
 import dev.minkoi.app.ui.zen.computeZenMorphState
 import top.yukonga.miuix.kmp.basic.Text
 import kotlin.math.roundToInt
@@ -109,8 +111,13 @@ fun MinkoiMobileLayout(
     val capsuleShape = remember { CouiSquircleShape(CouiSquircleDefaults.FullRadius, CouiSquircleDefaults.CapsuleWeight) }
 
     val latestZenProgress by rememberUpdatedState(zenProgress)
+    val visibilityEpoch = rememberDocumentVisibilityEpoch()
+    val isPageVisible = remember(visibilityEpoch, isDocumentHidden) { !isDocumentHidden() }
     val isZenScrollLocked by remember {
         derivedStateOf { latestZenProgress() > 0.05f }
+    }
+    val isCardVisible by remember {
+        derivedStateOf { latestZenProgress() < 0.56f }
     }
 
     val curSpeed = MinkoiCatalog.speedPresets.getOrElse(state.speedIndex) { MinkoiCatalog.speedPresets[2] }
@@ -159,7 +166,8 @@ fun MinkoiMobileLayout(
                     state = state,
                     actions = actions,
                     stageBackdrop = stageBackdrop,
-                    onOpenMore = { overlayCoordinator.toggle(MinkoiOverlayId.More) },
+                    onOpenMore = actions.onToggleMore,
+                    isPulseActive = isCardVisible && isPageVisible,
                     modifier = Modifier.graphicsLayer {
                         val morph = computeZenMorphState(latestZenProgress())
                         alpha = morph.headerAlpha
@@ -196,7 +204,7 @@ fun MinkoiMobileLayout(
                         accentColor = colors.primary,
                         accentSecondary = colors.primarySecondary,
                         isDark = state.isDark,
-                        isPlaying = state.isPlaying,
+                        isPlaying = state.isPlaying && isCardVisible,
                         visualizerStyle = state.visualizerStyle,
                         vizIntensity = state.vizIntensity,
                         vizReactivity = state.vizReactivity,
@@ -208,6 +216,7 @@ fun MinkoiMobileLayout(
                         onOpenVisualizerMenu = { overlayCoordinator.toggle(MinkoiOverlayId.Visualizer) },
                         onStagePositioned = {},
                         onVizButtonPositioned = {},
+                        isVisible = isCardVisible,
                     )
 
                     Column(
@@ -407,7 +416,7 @@ fun MinkoiMobileLayout(
                             persona = trackOwner,
                             albumBitmap = state.avatarBitmaps[trackOwner.avatarPath],
                             isFavorite = state.currentTrack.id in state.favoriteIds,
-                            isPlaying = state.isPlaying,
+                            isPlaying = state.isPlaying && isCardVisible,
                             reactivityStore = reactivityStore,
                             isDocumentHidden = isDocumentHidden,
                             stageBackdrop = cardBackdrop,
@@ -540,11 +549,16 @@ fun MinkoiMobileLayout(
                                 )
                             }
 
+                            val maxDurFloat = sanitizeFiniteFloat(effectiveDurationSec.toFloat(), 1f, Float.MAX_VALUE, 1f)
                             LiquidSlider(
-                                value = { state.currentTimeSec.toFloat().coerceIn(0f, effectiveDurationSec.toFloat()) },
-                                onValueChange = { actions.onSeekPreview(it.toDouble()) },
-                                onValueChangeFinished = { actions.onSeekCommit(it.toDouble()) },
-                                valueRange = 0f..effectiveDurationSec.toFloat(),
+                                value = { sanitizeFiniteFloat(state.currentTimeSec.toFloat(), 0f, maxDurFloat, 0f) },
+                                onValueChange = { raw ->
+                                    if (raw.isFinite()) actions.onSeekPreview(raw.toDouble())
+                                },
+                                onValueChangeFinished = { raw ->
+                                    if (raw.isFinite()) actions.onSeekCommit(raw.toDouble())
+                                },
+                                valueRange = 0f..maxDurFloat,
                                 visibilityThreshold = 0.05f,
                                 backdrop = cardBackdrop,
                                 accentColor = colors.primary,
@@ -701,8 +715,12 @@ fun MinkoiMobileLayout(
                             }
 
                             LiquidSlider(
-                                value = { effectiveVol.toFloat() },
-                                onValueChange = { actions.onVolumeChange(it.roundToInt().coerceIn(0, 100)) },
+                                value = { sanitizeFiniteFloat(effectiveVol.toFloat(), 0f, 100f, 0f) },
+                                onValueChange = { raw ->
+                                    actions.onVolumeChange(
+                                        sanitizeFiniteFloat(raw, 0f, 100f, effectiveVol.toFloat()).roundToInt().coerceIn(0, 100),
+                                    )
+                                },
                                 valueRange = 0f..100f,
                                 visibilityThreshold = 0.5f,
                                 backdrop = cardBackdrop,

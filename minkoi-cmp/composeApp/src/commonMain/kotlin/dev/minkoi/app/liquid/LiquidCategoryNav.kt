@@ -261,9 +261,7 @@ fun LiquidCategoryNavBar(
     val animationScope = rememberCoroutineScope()
 
     var currentIndex by remember { mutableIntStateOf(selectedIndex.coerceIn(0, tabs.lastIndex)) }
-    if (currentIndex > tabs.lastIndex) {
-        currentIndex = tabs.lastIndex
-    }
+    val safeCurrentIndex = currentIndex.coerceIn(0, tabs.lastIndex)
     val offsetAnimation = remember { Animatable(0f) }
     var dragCenterPx by remember { mutableFloatStateOf(0f) }
 
@@ -336,7 +334,7 @@ fun LiquidCategoryNavBar(
     }
 
     // Center active tab smoothly when selection changes externally (without interrupting Kiểu 2 panning)
-    LaunchedEffect(selectedIndex, viewportWidthPx, metrics.ready) {
+    LaunchedEffect(selectedIndex, tabs.size, viewportWidthPx, metrics.ready) {
         val clamped = selectedIndex.coerceIn(0, tabs.lastIndex)
         if (currentIndex != clamped) {
             currentIndex = clamped
@@ -359,7 +357,7 @@ fun LiquidCategoryNavBar(
     }
     val latestPillBoundsState by rememberUpdatedState(currentPillBoundsState)
 
-    val activeAccent = tabs.getOrNull(currentIndex)?.accentColor?.takeIf { it.isSpecified } ?: accentColor
+    val activeAccent = tabs.getOrNull(safeCurrentIndex)?.accentColor?.takeIf { it.isSpecified } ?: accentColor
 
     val interactiveHighlight = remember(animationScope, currentPillBoundsState, panelOffsetState) {
         InteractiveHighlight(
@@ -451,8 +449,10 @@ fun LiquidCategoryNavBar(
                                 val wheelPx = (delta.y + delta.x) * stepPx
                                 if (abs(wheelPx) > 0.1f) {
                                     kieu2State.flingJob?.cancel()
-                                    scrollState.dispatchRawDelta(wheelPx)
-                                    event.changes.forEach { it.consume() }
+                                    val consumed = scrollState.dispatchRawDelta(wheelPx)
+                                    if (abs(consumed) > 0.1f) {
+                                        event.changes.forEach { it.consume() }
+                                    }
                                 }
                             }
                         }
@@ -600,7 +600,7 @@ fun LiquidCategoryNavBar(
                     tabs.forEachIndexed { idx, tab ->
                         CategoryTabLabelCell(
                             tab = tab,
-                            selected = idx == currentIndex,
+                            selected = idx == safeCurrentIndex,
                             fallbackAccent = accentColor,
                             isDark = isDark,
                             pressScale = { lerp(1f, 1.05f, dampedDragAnimation.pressProgress) },

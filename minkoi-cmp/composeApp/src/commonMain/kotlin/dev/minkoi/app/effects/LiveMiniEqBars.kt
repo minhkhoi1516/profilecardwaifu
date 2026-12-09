@@ -33,15 +33,18 @@ fun LiveMiniEqBars(
     accentColor: Color,
     isPlaying: Boolean,
     reactivityStore: AudioReactivityStore,
+    isDocumentHidden: () -> Boolean = { false },
     modifier: Modifier = Modifier,
 ) {
     val anim = remember { MiniEqAnimState() }
     val drawTick = remember { mutableLongStateOf(0L) }
     val latestIsPlaying by rememberUpdatedState(isPlaying)
     val latestAccentColor by rememberUpdatedState(accentColor)
+    val latestIsDocumentHidden by rememberUpdatedState(isDocumentHidden)
+    val visibilityEpoch = rememberDocumentVisibilityEpoch()
 
-    LaunchedEffect(isPlaying, reactivityStore) {
-        if (!latestIsPlaying) {
+    LaunchedEffect(isPlaying, reactivityStore, visibilityEpoch) {
+        if (!latestIsPlaying || latestIsDocumentHidden()) {
             drawTick.longValue += 1L
             return@LaunchedEffect
         }
@@ -49,7 +52,7 @@ fun LiveMiniEqBars(
         var keepRunning = true
         while (keepRunning) {
             withFrameNanos { now ->
-                if (!latestIsPlaying) {
+                if (!latestIsPlaying || latestIsDocumentHidden()) {
                     keepRunning = false
                     lastNanos = 0L
                     return@withFrameNanos

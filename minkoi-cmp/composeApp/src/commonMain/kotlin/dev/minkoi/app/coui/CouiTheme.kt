@@ -153,10 +153,12 @@ fun MinkoiHybridTheme(
         }
     }
 
-    val miuixColors = if (isDark) {
-        miuixDarkColorScheme(primary = animatedPrimary)
-    } else {
-        miuixLightColorScheme(primary = animatedPrimary)
+    val miuixColors = remember(isDark, animatedPrimary) {
+        if (isDark) {
+            miuixDarkColorScheme(primary = animatedPrimary)
+        } else {
+            miuixLightColorScheme(primary = animatedPrimary)
+        }
     }
 
     val defaultUiFont = fonts.sans

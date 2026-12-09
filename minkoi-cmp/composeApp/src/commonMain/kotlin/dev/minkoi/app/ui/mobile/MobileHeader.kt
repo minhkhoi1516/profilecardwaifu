@@ -1,11 +1,5 @@
 package dev.minkoi.app.ui.mobile
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -16,7 +10,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -24,7 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -41,6 +33,7 @@ import dev.minkoi.app.ui.shared.FaIcon
 import dev.minkoi.app.ui.shared.MinkoiIcons
 import dev.minkoi.app.ui.shared.MinkoiUiActions
 import dev.minkoi.app.ui.shared.MinkoiUiState
+import dev.minkoi.app.ui.shared.StatusPulseDot
 import top.yukonga.miuix.kmp.basic.Text
 
 /**
@@ -57,6 +50,7 @@ fun MobileHeader(
     stageBackdrop: Backdrop,
     onOpenMore: () -> Unit,
     modifier: Modifier = Modifier,
+    isPulseActive: Boolean = true,
 ) {
     val colors = CouiTheme.colors
     val fonts = CouiTheme.fonts
@@ -64,14 +58,6 @@ fun MobileHeader(
     val blurStyle = remember(state.isDark) { CouiMaterialBlurDefaults.header(state.isDark) }
     val monoShape = remember { CouiSquircleShape(10.dp, CouiSquircleDefaults.Weight) }
     val capsuleShape = remember { CouiSquircleShape(CouiSquircleDefaults.FullRadius, CouiSquircleDefaults.CapsuleWeight) }
-
-    val pulseInf = rememberInfiniteTransition(label = "mobileStatusPulse")
-    val pulseAlpha = pulseInf.animateFloat(
-        initialValue = 0.50f,
-        targetValue = 1.0f,
-        animationSpec = infiniteRepeatable(tween(1500, easing = LinearEasing), RepeatMode.Reverse),
-        label = "mobileStatusDotAlpha",
-    )
 
     val presenceOnline = state.discordPresence?.isOnline ?: true
     val statusLabel = state.discordPresence?.label?.takeIf { it.isNotBlank() }?.uppercase() ?: "AVAILABLE"
@@ -158,12 +144,12 @@ fun MobileHeader(
                     horizontalArrangement = Arrangement.spacedBy(5.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(6.dp)
-                            .graphicsLayer { alpha = if (presenceOnline) pulseAlpha.value else 0.7f }
-                            .clip(CircleShape)
-                            .background(if (presenceOnline) Color(0xFF10B981) else colors.labelTertiary),
+                    StatusPulseDot(
+                        animate = presenceOnline && isPulseActive,
+                        isOnline = presenceOnline,
+                        size = 6.dp,
+                        offlineColor = colors.labelTertiary,
+                        minAlpha = 0.50f,
                     )
                     Text(
                         text = statusLabel,
