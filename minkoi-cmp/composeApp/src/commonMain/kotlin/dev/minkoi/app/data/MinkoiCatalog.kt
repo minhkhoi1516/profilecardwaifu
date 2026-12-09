@@ -1,6 +1,13 @@
 package dev.minkoi.app.data
 
+import androidx.compose.runtime.Immutable
 import kotlin.math.floor
+
+@Immutable
+data class ChibiOpticalMetrics(
+    val heightDp: Float,
+    val bottomOffsetDp: Float,
+)
 
 data class MinkoiPersona(
     val id: Int,
@@ -61,6 +68,15 @@ data class SocialLink(
 object MinkoiCatalog {
     val eqBandFreqsHz: IntArray = intArrayOf(60, 250, 1000, 4000, 12000)
     val eqBandLabels: List<String> = listOf("60Hz", "250Hz", "1kHz", "4kHz", "12kHz")
+
+    /** Exact 27 track IDs that have bundled `js/lyrics/data/track-<id>.json` files (excludes 7, 8, 9, 10, 11, 14, 15). */
+    val lyricsSourceTrackIds: Set<Int> = setOf(
+        1, 2, 3, 4, 5, 6,
+        12, 13,
+        16, 17, 18, 19, 20, 21, 22, 23,
+        24, 25, 26, 27, 28, 29, 30, 31,
+        32, 33, 34,
+    )
 
     private fun numberedBanners(key: String, role: String, count: Int): List<String> =
         List(count) { idx ->
@@ -334,6 +350,38 @@ object MinkoiCatalog {
             "all" -> displayPlaylist
             "favorites" -> displayPlaylist.filter { it.id in favoriteIds }
             else -> displayPlaylist.filter { it.personaKey == filterKey }
+        }
+
+    fun spotifyUrlFor(track: MinkoiTrack): String? {
+        val id = track.spotifyTrackId?.trim()
+        return if (id.isNullOrEmpty()) null else "https://open.spotify.com/track/$id"
+    }
+
+    /**
+     * Matches legacy `js/music.js:722-732` `navigationList()` semantics:
+     * - Empty filtered list falls back to full `displayPlaylist`.
+     * - Persona filter that does not contain `currentTrack` falls back to `displayPlaylist`
+     *   so Next/Prev continues cleanly without jumping back to index 0.
+     */
+    fun navigationListForFilter(
+        activeFilter: String,
+        currentTrack: MinkoiTrack,
+        favoriteIds: Set<Int>,
+    ): List<MinkoiTrack> {
+        val filtered = filteredTracks(activeFilter, favoriteIds)
+        if (filtered.isEmpty()) return displayPlaylist
+        if (activeFilter != "all" && activeFilter != "favorites" && filtered.none { it.id == currentTrack.id }) {
+            return displayPlaylist
+        }
+        return filtered
+    }
+
+    fun chibiOpticalMetrics(personaKey: String): ChibiOpticalMetrics =
+        when (personaKey) {
+            "sakuramiku" -> ChibiOpticalMetrics(heightDp = 182f, bottomOffsetDp = -8f)
+            "nakanomiku" -> ChibiOpticalMetrics(heightDp = 167f, bottomOffsetDp = -6f)
+            "hinako", "kaoruko" -> ChibiOpticalMetrics(heightDp = 150f, bottomOffsetDp = 0f)
+            else -> ChibiOpticalMetrics(heightDp = 148f, bottomOffsetDp = 2f)
         }
 
     fun resolveActiveFilterAfterFavoriteRemoval(currentFilter: String, remainingFavCount: Int): String =

@@ -1,5 +1,6 @@
 package dev.minkoi.app.data
 
+import androidx.compose.runtime.Immutable
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 
@@ -74,6 +75,35 @@ data class LyricsDocument(
     val reviewNotes: List<String> = emptyList(),
 )
 
+@Immutable
+data class LyricsInterludeGap(
+    val afterLineIndex: Int,
+    val startMs: Long,
+    val endMs: Long,
+    val durationMs: Long,
+)
+
+@Immutable
+data class ActiveLyricsInterlude(
+    val afterLineIndex: Int,
+    val startMs: Long,
+    val endMs: Long,
+    val progress: Float,
+)
+
+sealed interface LyricsPresentationRow {
+    @Immutable
+    data class LineRow(
+        val lineIndex: Int,
+        val line: LyricLine,
+    ) : LyricsPresentationRow
+
+    @Immutable
+    data class InterludeRow(
+        val gap: LyricsInterludeGap,
+    ) : LyricsPresentationRow
+}
+
 data class LyricsDiagnosticsResult(
     val status: String,
     val errors: List<String>,
@@ -84,6 +114,7 @@ data class LyricsDiagnosticsResult(
     val missingRomaji: Int,
     val missingVi: Int,
     val durationCoverage: Float,
+    val longGaps: List<LyricsInterludeGap> = emptyList(),
 )
 
 enum class ZenBreathingPhase {
@@ -100,6 +131,10 @@ data class ZenBreathingState(
 )
 
 object LyricsEngine {
+    const val MIN_OFFSET_SEC: Float = -15f
+    const val MAX_OFFSET_SEC: Float = 15f
+    const val LONG_INTERLUDE_GAP_MS: Long = 14_000L
+    const val ACTIVE_INTERLUDE_MIN_GAP_MS: Long = 6_000L
     const val ZEN_BREATHE_MIN_GAP_MS: Long = 1800L
     const val ZEN_TAIL_HOLD_MS: Long = 350L
 
@@ -315,6 +350,7 @@ object LyricsEngine {
     ): LyricsDiagnosticsResult {
         val warnings = mutableListOf<String>()
         val errors = mutableListOf<String>()
+        val longGaps = mutableListOf<LyricsInterludeGap>()
 
         var timedTokenCount = 0
         var maxTimestampMs = 0L
@@ -342,6 +378,27 @@ object LyricsEngine {
                     if (line.startMs > maxTimestampMs) maxTimestampMs = line.startMs
                     if (i > 0 && doc.lines[i - 1].startMs >= 0L && line.startMs < doc.lines[i - 1].startMs) {
                         errors += "Dòng #${i + 1} (${line.startMs}ms) nhỏ hơn dòng trước (${doc.lines[i - 1].startMs}ms)"
+                    }
+                    if (i > 0) {
+                        val prev = doc.lines[i - 1]
+                        if (prev.startMs >= 0L && !prev.isInterlude && !line.isInterlude) {
+                            val prevEnd = prev.endMs
+                            val gapStart = if (prevEnd != null && prevEnd > 0L && prevEnd >= prev.startMs) {
+                                prevEnd
+                            } else {
+                                prev.startMs
+                            }
+                            val gapEnd = line.startMs
+                            val durationMs = gapEnd - gapStart
+                            if (durationMs >= LONG_INTERLUDE_GAP_MS) {
+                                longGaps += LyricsInterludeGap(
+                                    afterLineIndex = i - 1,
+                                    startMs = gapStart,
+                                    endMs = gapEnd,
+                                    durationMs = durationMs,
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -412,6 +469,7 @@ object LyricsEngine {
             missingRomaji = missingRomaji,
             missingVi = missingVi,
             durationCoverage = durationCoverage,
+            longGaps = longGaps,
         )
     }
 
@@ -577,9 +635,183 @@ object LyricsEngine {
         audioCurrentSec: Double,
         docOffsetMs: Long,
     ): Float {
-        val curAudioMs = if (audioCurrentSec.isFinite()) audioCurrentSec * 1000.0 else 0.0
+        val curAudioMs = if (audioCurrentSec.isFinite()) {
+            (audioCurrentSec * 1000.0).let { if (it.isFinite()) it else 0.0 }
+        } else {
+            0.0
+        }
         val diffSec = (lineStartMs.toDouble() - curAudioMs - docOffsetMs.toDouble()) / 1000.0
-        return diffSec.toFloat().coerceIn(-10f, 10f)
+        return if (diffSec.isFinite()) {
+            diffSec.toFloat().coerceIn(MIN_OFFSET_SEC, MAX_OFFSET_SEC)
+        } else {
+            0f
+        }
+    }
+
+    /**
+     * Matches legacy `js/lyrics/sync-engine.js:233-249`:
+     * when no lyric line is active (`activeLineIndex == -1`), checks whether `currentTimeMs`
+     * falls strictly inside an adjacent interlude gap of at least `6_000L` ms.
+     */
+    fun findActiveInterlude(doc: LyricsDocument?, currentTimeMs: Long): ActiveLyricsInterlude? {
+        if (doc == null || doc.isInstrumental || currentTimeMs < 0L) return null
+        if (doc.syncLevel == LyricsSyncLevel.Plain ||
+            doc.syncLevel == LyricsSyncLevel.Instrumental ||
+            doc.syncLevel == LyricsSyncLevel.Unavailable ||
+            doc.syncLevel == LyricsSyncLevel.Restricted
+        ) {
+            return null
+        }
+        val lines = doc.lines
+        if (lines.size < 2 || lines[0].startMs < 0L) return null
+        if (findActiveLineIndex(lines, currentTimeMs) != -1) return null
+
+        for (i in 0 until lines.lastIndex) {
+            val cur = lines[i]
+            val nxt = lines[i + 1]
+            if (cur.startMs < 0L || nxt.startMs < 0L) continue
+            val curEnd = cur.endMs
+            val gapStart = if (curEnd != null && curEnd > 0L && curEnd >= cur.startMs) {
+                curEnd
+            } else {
+                cur.startMs
+            }
+            val gapEnd = nxt.startMs
+            val durationMs = gapEnd - gapStart
+            if (durationMs >= ACTIVE_INTERLUDE_MIN_GAP_MS && currentTimeMs > gapStart && currentTimeMs < gapEnd) {
+                val progress = ((currentTimeMs - gapStart).toFloat() / durationMs.toFloat()).coerceIn(0f, 1f)
+                return ActiveLyricsInterlude(
+                    afterLineIndex = i,
+                    startMs = gapStart,
+                    endMs = gapEnd,
+                    progress = progress,
+                )
+            }
+        }
+        return null
+    }
+
+    /**
+     * Builds UI-only presentation rows by interleaving `InterludeRow` entries immediately after
+     * their corresponding `LineRow(afterLineIndex)` without mutating `doc.lines`.
+     */
+    fun buildPresentationRows(
+        doc: LyricsDocument,
+        longGaps: List<LyricsInterludeGap>,
+    ): List<LyricsPresentationRow> {
+        if (doc.lines.isEmpty()) return emptyList()
+        val gapsByAfterIndex = if (longGaps.isEmpty()) {
+            emptyMap()
+        } else {
+            longGaps.associateBy { it.afterLineIndex }
+        }
+        val rows = ArrayList<LyricsPresentationRow>(doc.lines.size + longGaps.size)
+        for (idx in doc.lines.indices) {
+            rows += LyricsPresentationRow.LineRow(lineIndex = idx, line = doc.lines[idx])
+            gapsByAfterIndex[idx]?.let { gap ->
+                rows += LyricsPresentationRow.InterludeRow(gap = gap)
+            }
+        }
+        return rows
+    }
+
+    fun lineIndexToPresentationRow(
+        rows: List<LyricsPresentationRow>,
+        activeLineIndex: Int,
+    ): Int {
+        if (activeLineIndex < 0) return -1
+        for (i in rows.indices) {
+            val row = rows[i]
+            if (row is LyricsPresentationRow.LineRow && row.lineIndex == activeLineIndex) {
+                return i
+            }
+        }
+        return -1
+    }
+
+    fun findOverlappingLineIndices(
+        doc: LyricsDocument?,
+        currentTimeMs: Long,
+        activeLineIndex: Int,
+    ): Set<Int> {
+        if (doc == null || doc.isInstrumental || currentTimeMs < 0L) return emptySet()
+        if (doc.syncLevel == LyricsSyncLevel.Plain ||
+            doc.syncLevel == LyricsSyncLevel.Instrumental ||
+            doc.syncLevel == LyricsSyncLevel.Unavailable ||
+            doc.syncLevel == LyricsSyncLevel.Restricted
+        ) {
+            return emptySet()
+        }
+        val lines = doc.lines
+        if (lines.isEmpty()) return emptySet()
+        val result = LinkedHashSet<Int>()
+        for (idx in lines.indices) {
+            if (idx == activeLineIndex) continue
+            val line = lines[idx]
+            val endMs = line.endMs ?: continue
+            if (line.startMs >= 0L && endMs > line.startMs && currentTimeMs in line.startMs..endMs) {
+                result += idx
+            }
+        }
+        return result
+    }
+
+    fun exportExtensionFor(doc: LyricsDocument): String =
+        if (doc.syncLevel == LyricsSyncLevel.Word || doc.syncLevel == LyricsSyncLevel.Syllable) {
+            "elrc"
+        } else {
+            "lrc"
+        }
+
+    fun legacyV2TrackKey(track: MinkoiTrack): String =
+        "v2::${track.id}::${track.version}::${track.filePath}"
+
+    /**
+     * Parses legacy 5.5 `minkoi_lyrics_offsets_v2` JSON map (`js/lyrics/cache.js:108-117`),
+     * preferring the composite `v2::id::version::filePath` key before falling back to `track.id`.
+     */
+    fun parseLegacyV2Offset(rawJson: String?, track: MinkoiTrack): Float? {
+        if (rawJson.isNullOrBlank()) return null
+        val root = runCatching {
+            JsonReader(rawJson.removePrefix("\uFEFF")).readDocument()
+        }.getOrNull() as? Map<*, *> ?: return null
+        val compositeKey = legacyV2TrackKey(track)
+        val rawValue = if (root.containsKey(compositeKey)) {
+            root[compositeKey]
+        } else {
+            root[track.id.toString()]
+        } ?: return null
+        val numeric = when (rawValue) {
+            is Number -> rawValue.toDouble()
+            is String -> rawValue.trim().toDoubleOrNull()
+            else -> null
+        } ?: return null
+        if (!numeric.isFinite()) return null
+        return numeric.toFloat().coerceIn(MIN_OFFSET_SEC, MAX_OFFSET_SEC)
+    }
+
+    /**
+     * Parses legacy 5.5 `minkoi_lyrics_custom_v2` JSON map (`js/lyrics/cache.js:131-155`),
+     * preferring the composite `v2::id::version::filePath` key before falling back to `track.id`.
+     * Extracts non-blank `rawText` from stored objects or raw strings; never throws on malformed JSON.
+     */
+    fun parseLegacyV2Custom(rawJson: String?, track: MinkoiTrack): String? {
+        if (rawJson.isNullOrBlank()) return null
+        val root = runCatching {
+            JsonReader(rawJson.removePrefix("\uFEFF")).readDocument()
+        }.getOrNull() as? Map<*, *> ?: return null
+        val compositeKey = legacyV2TrackKey(track)
+        val entry = if (root.containsKey(compositeKey)) {
+            root[compositeKey]
+        } else {
+            root[track.id.toString()]
+        } ?: return null
+        val extracted = when (entry) {
+            is String -> entry
+            is Map<*, *> -> entry["rawText"] as? String
+            else -> null
+        }
+        return extracted?.takeIf { it.isNotBlank() }
     }
 
     // ------------------------------------------------------------------

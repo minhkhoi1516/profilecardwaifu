@@ -71,8 +71,16 @@ class MinkoiDomainTest {
     }
 
     @Test fun tap_to_sync_diagnostics_and_zen_breathing_match_55_formulas() {
+        assertEquals(-15f, LyricsEngine.MIN_OFFSET_SEC)
+        assertEquals(15f, LyricsEngine.MAX_OFFSET_SEC)
         val offset = LyricsEngine.computeTapToSyncOffsetSec(lineStartMs = 15_000L, audioCurrentSec = 14.2, docOffsetMs = 0L)
         assertEquals(0.8f, offset, 0.01f)
+        val widePositive = LyricsEngine.computeTapToSyncOffsetSec(lineStartMs = 24_000L, audioCurrentSec = 10.0, docOffsetMs = 0L)
+        assertEquals(14.0f, widePositive, 0.01f)
+        val clampedHigh = LyricsEngine.computeTapToSyncOffsetSec(lineStartMs = 40_000L, audioCurrentSec = 10.0, docOffsetMs = 0L)
+        assertEquals(15.0f, clampedHigh, 0.01f)
+        val clampedLow = LyricsEngine.computeTapToSyncOffsetSec(lineStartMs = 5_000L, audioCurrentSec = 35.0, docOffsetMs = 0L)
+        assertEquals(-15.0f, clampedLow, 0.01f)
         val track = MinkoiCatalog.tracks.first()
         val badDoc = LyricsDocument(
             trackId = 1, title = track.name, artist = track.artist,
