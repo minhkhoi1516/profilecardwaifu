@@ -1310,7 +1310,8 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
                             audioCurrentSec = liveSec,
                             docOffsetMs = lyricsDoc?.offsetMs ?: 0L,
                         )
-                        val snapped = sanitizeFiniteFloat((computed * 10f).roundToInt() / 10f, -10f, 10f, 0f)
+                        val safeComputed = sanitizeFiniteFloat(computed, -10f, 10f, 0f)
+                        val snapped = ((safeComputed * 10f).roundToInt() / 10f).coerceIn(-10f, 10f)
                         lyricsOffsetSec = snapped
                         mediaBridge.writeStorage("$KEY_LYRICS_OFFSET_PREFIX${currentTrack.id}", snapped.toString())
                         isTapSyncMode = false

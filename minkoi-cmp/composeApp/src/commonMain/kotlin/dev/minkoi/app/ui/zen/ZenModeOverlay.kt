@@ -25,6 +25,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -396,13 +397,14 @@ private fun ZenAmbientLyricsBand(
         label = "zenLyricBreathingY",
     )
 
-    if (shouldShow) {
-        heldLineHolder.value = activeLine
-    } else if (!isLyricsVisible) {
-        heldLineHolder.value = null
-    }
-
     val displayLine = if (shouldShow) activeLine else heldLineHolder.value
+    SideEffect {
+        if (shouldShow) {
+            heldLineHolder.value = activeLine
+        } else if (!isLyricsVisible) {
+            heldLineHolder.value = null
+        }
+    }
     if (!isLyricsVisible || displayLine == null) return
 
     // PURE BORDERLESS CONTAINER: ZERO background, ZERO blur box, ZERO border card!

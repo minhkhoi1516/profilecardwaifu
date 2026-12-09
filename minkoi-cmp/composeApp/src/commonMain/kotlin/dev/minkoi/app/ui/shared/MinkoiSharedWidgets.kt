@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -675,13 +676,22 @@ fun MinkoiToastHost(
     val toastShape = remember { CouiSquircleShape(16.dp, CouiSquircleDefaults.Weight) }
 
     val holder = remember { ToastRenderHolder() }
-    if (!message.isNullOrBlank()) {
-        holder.message = message
-        holder.iconGlyph = iconGlyph?.takeIf { it.isNotBlank() } ?: MinkoiIcons.Sparkles
+    val hasMessage = !message.isNullOrBlank()
+    val displayMessage = if (hasMessage) message else holder.message
+    val displayGlyph = if (hasMessage) {
+        iconGlyph?.takeIf { it.isNotBlank() } ?: MinkoiIcons.Sparkles
+    } else {
+        holder.iconGlyph
+    }
+    SideEffect {
+        if (hasMessage) {
+            holder.message = displayMessage
+            holder.iconGlyph = displayGlyph
+        }
     }
 
     AnimatedVisibility(
-        visible = !message.isNullOrBlank(),
+        visible = hasMessage,
         enter = fadeIn(tween(220)) + slideInVertically(tween(240)) { it / 2 },
         exit = fadeOut(tween(180)) + slideOutVertically(tween(200)) { it / 2 },
         modifier = modifier,
@@ -700,15 +710,15 @@ fun MinkoiToastHost(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             FaIcon(
-                glyph = holder.iconGlyph,
+                glyph = displayGlyph,
                 family = fonts.faSolid,
                 size = 14.dp,
                 tint = colors.accentInk,
             )
             Text(
-                text = holder.message,
+                text = displayMessage,
                 color = colors.labelPrimary,
-                fontFamily = pickTextFont(holder.message, fonts.sans, fonts.jp),
+                fontFamily = pickTextFont(displayMessage, fonts.sans, fonts.jp),
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Medium,
                 maxLines = 2,
