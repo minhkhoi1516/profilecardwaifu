@@ -1,10 +1,13 @@
 package dev.minkoi.app.ui.desktop
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -51,7 +54,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.SolidColor
@@ -82,10 +87,13 @@ import dev.minkoi.app.coui.CouiSquircleDefaults
 import dev.minkoi.app.coui.CouiSquircleShape
 import dev.minkoi.app.coui.CouiTheme
 import dev.minkoi.app.coui.couiTouchMotion
+import dev.minkoi.app.data.ActiveLyricsInterlude
 import dev.minkoi.app.data.LyricLine
 import dev.minkoi.app.data.LyricsDocument
 import dev.minkoi.app.data.LyricsEngine
+import dev.minkoi.app.data.LyricsInterludeGap
 import dev.minkoi.app.data.LyricsLayerMode
+import dev.minkoi.app.data.LyricsPresentationRow
 import dev.minkoi.app.data.LyricsSyncLevel
 import dev.minkoi.app.ui.zen.ZenLyricColorPreset
 import dev.minkoi.app.data.MinkoiCatalog
@@ -1462,11 +1470,33 @@ fun LyricsMenuContent(
         }
     }
 
-    LaunchedEffect(activeLineIndex, isFullView, userScrolledAway) {
+    // UI-only instrumental interlude rows: `doc.lines` itself is never mutated (Task 2 contract).
+    val presentationRows = remember(doc, state.lyricsDiagnostics) {
+        if (doc == null) {
+            emptyList()
+        } else {
+            LyricsEngine.buildPresentationRows(doc, state.lyricsDiagnostics?.longGaps ?: emptyList())
+        }
+    }
+    val activeRowIndex = remember(presentationRows, activeLineIndex) {
+        if (activeLineIndex < 0 || presentationRows.isEmpty()) {
+            activeLineIndex
+        } else {
+            LyricsEngine.lineIndexToPresentationRow(presentationRows, activeLineIndex)
+        }
+    }
+    val activeInterlude = remember(doc, effectiveMs) {
+        LyricsEngine.findActiveInterlude(doc, effectiveMs)
+    }
+
+    LaunchedEffect(activeRowIndex, activeLineIndex, isFullView, userScrolledAway) {
         if (activeLineIndex >= 0 && !isFullView && !userScrolledAway) {
-            val vh = listState.layoutInfo.viewportSize.height
-            val centerOffset = if (vh > 0) -(vh / 3) else -80
-            listState.animateScrollToItem(activeLineIndex, scrollOffset = centerOffset)
+            val targetRow = if (presentationRows.isEmpty()) activeLineIndex else activeRowIndex
+            if (targetRow >= 0) {
+                val vh = listState.layoutInfo.viewportSize.height
+                val centerOffset = if (vh > 0) -(vh / 3) else -80
+                listState.animateScrollToItem(targetRow, scrollOffset = centerOffset)
+            }
         }
     }
 
@@ -1728,76 +1758,98 @@ fun LyricsMenuContent(
                         contentPadding = PaddingValues(top = 6.dp, bottom = 46.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        itemsIndexed(doc.lines, key = { idx, line -> "${idx}_${line.startMs}" }) { idx, line ->
-                            val isActive = idx == activeLineIndex
-                            val isPast = activeLineIndex >= 0 && idx < activeLineIndex
-                            val rowAlpha = when {
-                                isActive -> 1f
-                                isFullView -> 0.88f
-                                isPast -> 0.44f
-                                else -> 0.64f
-                            }
-                            val clickableLine = line.startMs >= 0L
-                            val rowInteraction = remember { MutableInteractionSource() }
+                        itemsIndexed(
+                            presentationRows,
+                            key = { _, row ->
+                                when (row) {
+                                    is LyricsPresentationRow.LineRow -> "l_${row.lineIndex}_${row.line.startMs}"
+                                    is LyricsPresentationRow.InterludeRow -> "g_${row.gap.afterLineIndex}"
+                                }
+                            },
+                        ) { _, row ->
+                            when (row) {
+                                is LyricsPresentationRow.InterludeRow -> {
+                                    LyricsInterludeRow(
+                                        gap = row.gap,
+                                        activeInterlude = activeInterlude,
+                                        isFullView = isFullView,
+                                    )
+                                }
 
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .alpha(rowAlpha)
-                                    .then(if (clickableLine) Modifier.pointerHoverIcon(PointerIcon.Hand) else Modifier)
-                                    .clip(lineShape)
-                                    .background(
-                                        if (isActive) colors.primary.copy(alpha = if (colors.isDark) 0.16f else 0.11f)
-                                        else Color.Transparent,
-                                        lineShape,
-                                    )
-                                    .border(
-                                        width = if (isActive) 0.9.dp else 0.dp,
-                                        color = if (isActive) colors.primary.copy(alpha = 0.42f) else Color.Transparent,
-                                        shape = lineShape,
-                                    )
-                                    .then(
-                                        if (clickableLine) {
-                                            Modifier.clickable(
-                                                interactionSource = rowInteraction,
-                                                indication = null,
-                                                role = Role.Button,
-                                                onClick = {
-                                                    if (state.isTapSyncMode) {
-                                                        actions.onTapSyncLine(line, idx)
-                                                    } else {
-                                                        userScrolledAway = false
-                                                        actions.onSeekToLyricLine(line, idx)
-                                                    }
+                                is LyricsPresentationRow.LineRow -> {
+                                    val idx = row.lineIndex
+                                    val line = row.line
+                                    val isActive = idx == activeLineIndex
+                                    val isPast = activeLineIndex >= 0 && idx < activeLineIndex
+                                    val rowAlpha = when {
+                                        isActive -> 1f
+                                        isFullView -> 0.88f
+                                        isPast -> 0.44f
+                                        else -> 0.64f
+                                    }
+                                    val clickableLine = line.startMs >= 0L
+                                    val rowInteraction = remember { MutableInteractionSource() }
+
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .alpha(rowAlpha)
+                                            .then(if (clickableLine) Modifier.pointerHoverIcon(PointerIcon.Hand) else Modifier)
+                                            .clip(lineShape)
+                                            .background(
+                                                if (isActive) colors.primary.copy(alpha = if (colors.isDark) 0.16f else 0.11f)
+                                                else Color.Transparent,
+                                                lineShape,
+                                            )
+                                            .border(
+                                                width = if (isActive) 0.9.dp else 0.dp,
+                                                color = if (isActive) colors.primary.copy(alpha = 0.42f) else Color.Transparent,
+                                                shape = lineShape,
+                                            )
+                                            .then(
+                                                if (clickableLine) {
+                                                    Modifier.clickable(
+                                                        interactionSource = rowInteraction,
+                                                        indication = null,
+                                                        role = Role.Button,
+                                                        onClick = {
+                                                            if (state.isTapSyncMode) {
+                                                                actions.onTapSyncLine(line, idx)
+                                                            } else {
+                                                                userScrolledAway = false
+                                                                actions.onSeekToLyricLine(line, idx)
+                                                            }
+                                                        },
+                                                    )
+                                                } else {
+                                                    Modifier
                                                 },
                                             )
-                                        } else {
-                                            Modifier
-                                        },
-                                    )
-                                    .padding(horizontal = 10.dp, vertical = 8.dp),
-                                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                verticalAlignment = Alignment.Top,
-                            ) {
-                                Text(
-                                    text = if (line.startMs >= 0L) MinkoiCatalog.formatTimeSec(line.startMs / 1000.0) else "••",
-                                    color = if (isActive) colors.accentInk else colors.labelTertiary,
-                                    fontFamily = fonts.mono,
-                                    fontSize = 10.sp,
-                                    fontWeight = if (isActive) FontWeight.Bold else FontWeight.Medium,
-                                    modifier = Modifier
-                                        .width(34.dp)
-                                        .padding(top = 2.dp),
-                                )
+                                            .padding(horizontal = 10.dp, vertical = 8.dp),
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                        verticalAlignment = Alignment.Top,
+                                    ) {
+                                        Text(
+                                            text = if (line.startMs >= 0L) MinkoiCatalog.formatTimeSec(line.startMs / 1000.0) else "••",
+                                            color = if (isActive) colors.accentInk else colors.labelTertiary,
+                                            fontFamily = fonts.mono,
+                                            fontSize = 10.sp,
+                                            fontWeight = if (isActive) FontWeight.Bold else FontWeight.Medium,
+                                            modifier = Modifier
+                                                .width(34.dp)
+                                                .padding(top = 2.dp),
+                                        )
 
-                                LyricLineLayersColumn(
-                                    line = line,
-                                    layerMode = state.lyricsLayerMode,
-                                    isActive = isActive,
-                                    isWordMode = isWordMode,
-                                    effectiveMs = effectiveMs,
-                                    modifier = Modifier.weight(1f),
-                                )
+                                        LyricLineLayersColumn(
+                                            line = line,
+                                            layerMode = state.lyricsLayerMode,
+                                            isActive = isActive,
+                                            isWordMode = isWordMode,
+                                            effectiveMs = effectiveMs,
+                                            modifier = Modifier.weight(1f),
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
@@ -1998,6 +2050,80 @@ fun LyricsMenuContent(
             }
         }
     }
+}
+
+/**
+ * UI-only instrumental interlude row (`Nhạc dạo · Xs`) with a leaf `Canvas` progress bar.
+ *
+ * This row exists ONLY in the presentation list built by
+ * `LyricsEngine.buildPresentationRows(...)` — `LyricsDocument.lines` is never mutated (Task 2
+ * contract), so native `isInterlude` lines are never duplicated.
+ */
+@Composable
+private fun LyricsInterludeRow(
+    gap: LyricsInterludeGap,
+    activeInterlude: ActiveLyricsInterlude?,
+    isFullView: Boolean,
+) {
+    val colors = CouiTheme.colors
+    val fonts = CouiTheme.fonts
+    val seconds = gap.durationMs.coerceAtLeast(0L) / 1000.0
+    val label = "Nhạc dạo · " + formatInterludeSeconds(seconds) + "s"
+    val liveProgress = if (activeInterlude != null &&
+        activeInterlude.afterLineIndex == gap.afterLineIndex &&
+        activeInterlude.startMs == gap.startMs
+    ) {
+        activeInterlude.progress
+    } else {
+        0f
+    }
+    val animatedProgress by animateFloatAsState(
+        targetValue = liveProgress.coerceIn(0f, 1f),
+        animationSpec = tween(durationMillis = 180),
+        label = "zenInterludeProgress",
+    )
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .alpha(if (isFullView) 0.92f else 0.72f)
+            .padding(horizontal = 10.dp, vertical = 6.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(
+            text = label,
+            color = colors.labelTertiary,
+            fontFamily = fonts.mono,
+            fontSize = 10.sp,
+            fontWeight = FontWeight.Medium,
+            maxLines = 1,
+        )
+        Canvas(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(3.dp),
+        ) {
+            val radius = size.height / 2f
+            drawRoundRect(
+                color = colors.labelTertiary.copy(alpha = 0.18f),
+                cornerRadius = CornerRadius(radius, radius),
+            )
+            if (animatedProgress > 0f) {
+                drawRoundRect(
+                    color = colors.accentInk.copy(alpha = 0.85f),
+                    size = Size(size.width * animatedProgress, size.height),
+                    cornerRadius = CornerRadius(radius, radius),
+                )
+            }
+        }
+    }
+}
+
+private fun formatInterludeSeconds(seconds: Double): String {
+    if (!seconds.isFinite() || seconds < 0.0) return "0.0"
+    val whole = seconds.toInt()
+    val tenths = ((seconds - whole) * 10).toInt().coerceIn(0, 9)
+    return "$whole.$tenths"
 }
 
 @Composable
