@@ -249,9 +249,11 @@ internal class VisualizerPhysicsState {
         sceneOpacity += (targetOpacity - sceneOpacity) * (1f - exp(-dt / fadeTau))
 
         // 1. 48 logarithmic spectrum springs
+        // `reactivity` sensitivity is already applied pre-compression inside AudioReactivityEngine,
+        // so band levels must NOT be multiplied by `visualReactivity` again here.
         for (i in 0 until 48) {
             targets[i] = if (live) {
-                (finiteOrZero(store.bands48[i]) * visualReactivity).coerceIn(0f, 1.15f)
+                finiteOrZero(store.bands48[i]).coerceIn(0f, 1.15f)
             } else {
                 0f
             }
@@ -610,7 +612,11 @@ fun AvatarVisualizerStage(
                 }
                 lastNanos = now
 
-                latestMediaBridge.sampleAudioReactivityInto(reactivityStore, now / 1_000_000.0)
+                latestMediaBridge.sampleAudioReactivityInto(
+                    store = reactivityStore,
+                    nowMs = now / 1_000_000.0,
+                    reactivity = latestVizReactivity,
+                )
                 val physicsActive = physics.step(
                     dtSec = dt,
                     store = reactivityStore,

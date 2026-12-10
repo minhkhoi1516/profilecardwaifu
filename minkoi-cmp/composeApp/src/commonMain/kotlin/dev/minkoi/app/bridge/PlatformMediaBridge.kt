@@ -6,6 +6,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.text.font.FontFamily
 import dev.minkoi.app.data.MinkoiPersona
 import dev.minkoi.app.data.MinkoiTrack
+import dev.minkoi.app.perf.HardwareCapabilityProfile
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.exp
@@ -27,7 +28,17 @@ data class MinkoiFontPack(
     val faSolid: FontFamily = FontFamily.Default,
     val faRegular: FontFamily = FontFamily.Default,
     val faBrands: FontFamily = FontFamily.Default,
+    /** `true` only after the Stage-2 Japanese (`Zen Maru Gothic`) pack has resolved. */
+    val isJpLoaded: Boolean = false,
 )
+
+/** Lightweight `<audio>` runtime state readable from draw/caption code without root recomposition. */
+enum class AudioRuntimeStatus {
+    IDLE,
+    BUFFERING,
+    PLAYING,
+    SUSPENDED,
+}
 
 @Immutable
 data class DiscordPresenceState(
@@ -49,8 +60,64 @@ class AudioReactivityStore {
     var kick: Float = 0f
     var isPlaying: Boolean = false
     var sceneOpacity: Float = 0f
+    var audioStatus: AudioRuntimeStatus = AudioRuntimeStatus.IDLE
+
+    /**
+     * Timestamped 16-slot ring buffer of `bands48` history in seconds, populated by
+     * [AudioReactivityEngine] every frame so [delayed] can sample a time-matched past band
+     * without any extra bridge call or recomposition.
+     */
+    private val historyBands = FloatArray(HISTORY_SLOTS * BAND_COUNT)
+    private val historyTimes = FloatArray(HISTORY_SLOTS)
+    private var historyHead = 0
+    private var historyCount = 0
 
     fun shouldParkForLtpo(): Boolean = !isPlaying && sceneOpacity < 0.005f
+
+    /** Pushes the current 48-band snapshot into the timestamped delay ring buffer. */
+    fun pushBandHistory(nowSec: Float, bands: FloatArray) {
+        if (!nowSec.isFinite() || bands.size < BAND_COUNT) return
+        val slot = historyHead
+        val base = slot * BAND_COUNT
+        for (i in 0 until BAND_COUNT) {
+            val v = bands[i]
+            historyBands[base + i] = if (v.isFinite()) v else 0f
+        }
+        historyTimes[slot] = nowSec
+        historyHead = (slot + 1) % HISTORY_SLOTS
+        if (historyCount < HISTORY_SLOTS) historyCount += 1
+    }
+
+    /**
+     * Returns `bandIdx` as it was perceived ~`delaySec` seconds ago (time-matched against the
+     * actual sampled frame timestamps, so 60Hz and 240Hz step rates agree), or `0f` when the
+     * requested history window is not available yet.
+     */
+    fun delayed(bandIdx: Int, delaySec: Float): Float {
+        if (bandIdx < 0 || bandIdx >= BAND_COUNT) return 0f
+        if (!delaySec.isFinite() || delaySec < 0f) return 0f
+        if (historyCount == 0) return 0f
+        if (delaySec == 0f) {
+            val latest = (historyHead - 1 + HISTORY_SLOTS) % HISTORY_SLOTS
+            return historyBands[latest * BAND_COUNT + bandIdx]
+        }
+        val latestIdx = (historyHead - 1 + HISTORY_SLOTS) % HISTORY_SLOTS
+        val target = historyTimes[latestIdx] - delaySec
+        var bestIdx = -1
+        var bestScore = Float.MAX_VALUE
+        for (k in 0 until historyCount) {
+            val idx = (historyHead - 1 - k + HISTORY_SLOTS * 2) % HISTORY_SLOTS
+            val delta = historyTimes[idx] - target
+            // Samples older than the target are preferred over "future" ones (delta > 0).
+            val score = if (delta <= 0f) -delta else delta * 3f
+            if (score < bestScore) {
+                bestScore = score
+                bestIdx = idx
+            }
+        }
+        if (bestIdx < 0) return 0f
+        return historyBands[bestIdx * BAND_COUNT + bandIdx]
+    }
 
     fun resetToIdle() {
         isPlaying = false
@@ -61,14 +128,20 @@ class AudioReactivityStore {
         envelope = 0f
         onset = 0f
         kick = 0f
+        audioStatus = AudioRuntimeStatus.IDLE
         bands48.fill(0f)
         wave64.fill(0f)
+        historyBands.fill(0f)
+        historyTimes.fill(0f)
+        historyHead = 0
+        historyCount = 0
         frameTick = 0L
     }
 
     companion object {
         const val BAND_COUNT = 48
         const val WAVE_COUNT = 64
+        const val HISTORY_SLOTS = 16
     }
 }
 
@@ -116,6 +189,137 @@ fun isValidDiscordUserId(discordId: String): Boolean =
     discordId.length == 18 && discordId.all(Char::isDigit)
 
 /**
+ * Pure generation gate for the `<audio>` `'error'` listener.
+ *
+ * A source swap deliberately clears `src` first, which makes the browser emit a bogus error for
+ * the empty element. Only errors belonging to the *current* load generation AND carrying a real
+ * `src` may surface to the user, so no stale error toast can ever appear mid-skip.
+ */
+@Stable
+class AudioElementErrorGate {
+    var currentGeneration: Long = 0L
+        private set
+
+    private var lastEncodedUrl: String = ""
+
+    fun beginLoad(encodedUrl: String): Long {
+        currentGeneration += 1L
+        lastEncodedUrl = encodedUrl
+        return currentGeneration
+    }
+
+    fun shouldHandleError(generation: Long, currentSrc: String): Boolean {
+        if (generation != currentGeneration) return false
+        return currentSrc.isNotBlank()
+    }
+
+    /**
+     * One-shot raw-URL auto-retry guard: only for the current generation, only when the raw URL
+     * actually differs from the encoded one (otherwise the retry would repeat the identical 404).
+     */
+    fun shouldRetryRawUrl(
+        generation: Long,
+        rawUrl: String,
+        encodedUrl: String,
+        alreadyRetried: Boolean,
+    ): Boolean {
+        if (generation != currentGeneration) return false
+        if (alreadyRetried) return false
+        if (rawUrl.isBlank()) return false
+        return rawUrl != encodedUrl
+    }
+
+    fun lastLoadedUrl(): String = lastEncodedUrl
+}
+
+/**
+ * Pure, platform-free response validation for the hardened `minkoi-assets-v2` Cache Storage layer.
+ *
+ * Guarantees the cache can never be poisoned by an SPA `200 text/html` fallback, a `206 Partial
+ * Content` slice, or an opaque cross-origin response, and provides cheap magic-byte sniffing so
+ * truncated/HTML payloads are rejected before `cache.put`.
+ */
+object MinkoiAssetCachePolicy {
+    fun isHtmlContentType(contentType: String?): Boolean {
+        val normalized = contentType?.trim()?.lowercase() ?: return false
+        return normalized.contains("text/html")
+    }
+
+    /** Sniffs an SPA `index.html` body that a static host returned instead of the real asset. */
+    fun looksLikeHtml(text: String): Boolean {
+        val trimmed = text.trimStart()
+        if (trimmed.isEmpty() || trimmed[0] != '<') return false
+        val head = trimmed.take(256).lowercase()
+        return head.contains("<html") ||
+            head.contains("<!doctype html") ||
+            head.contains("<body") ||
+            head.contains("<head") ||
+            head.startsWith("<?xml") && head.contains("html")
+    }
+
+    fun isStorableAssetResponse(status: Int, type: String, contentType: String?): Boolean {
+        if (status != 200) return false
+        if (type.equals("opaque", ignoreCase = true)) return false
+        if (isHtmlContentType(contentType)) return false
+        return true
+    }
+
+    fun hasFontMagic(bytes: ByteArray): Boolean {
+        if (bytes.size >= 4) {
+            if (bytes[0] == 0x00.toByte() &&
+                bytes[1] == 0x01.toByte() &&
+                bytes[2] == 0x00.toByte() &&
+                bytes[3] == 0x00.toByte()
+            ) {
+                return true
+            }
+            if (matchesAscii(bytes, 0, "OTTO") ||
+                matchesAscii(bytes, 0, "wOF2") ||
+                matchesAscii(bytes, 0, "wOFF") ||
+                matchesAscii(bytes, 0, "true") ||
+                matchesAscii(bytes, 0, "ttcf")
+            ) {
+                return true
+            }
+        }
+        return false
+    }
+
+    fun hasImageMagic(bytes: ByteArray): Boolean {
+        if (bytes.size >= 4 &&
+            bytes[0] == 0x89.toByte() &&
+            bytes[1] == 0x50.toByte() &&
+            bytes[2] == 0x4E.toByte() &&
+            bytes[3] == 0x47.toByte()
+        ) {
+            return true
+        }
+        if (bytes.size >= 3 &&
+            bytes[0] == 0xFF.toByte() &&
+            bytes[1] == 0xD8.toByte() &&
+            bytes[2] == 0xFF.toByte()
+        ) {
+            return true
+        }
+        if (bytes.size >= 12 && matchesAscii(bytes, 0, "RIFF") && matchesAscii(bytes, 8, "WEBP")) {
+            return true
+        }
+        if (bytes.size >= 6 && (matchesAscii(bytes, 0, "GIF87a") || matchesAscii(bytes, 0, "GIF89a"))) {
+            return true
+        }
+        return false
+    }
+
+    private fun matchesAscii(bytes: ByteArray, offset: Int, magic: String): Boolean {
+        if (offset < 0 || bytes.size < offset + magic.length) return false
+        for (i in magic.indices) {
+            if (bytes[offset + i].toInt() != magic[i].code) return false
+        }
+        return true
+    }
+}
+
+/**
  * Pure-Kotlin port of MINKOI 5.5 `js/audio-reactivity.js`:
  * 48 log bands (`40..14000Hz`), 75th-percentile rolling AGC, spectral flux onset/kick,
  * 64-pt positive-zero-crossing PCM waveform, and elapsed-time (`dt.coerceIn(0.002f, 0.05f)`) smoothing.
@@ -128,6 +332,7 @@ class AudioReactivityEngine {
     private val means = FloatArray(AudioReactivityStore.BAND_COUNT) { 0.006f }
     private val statistics = FloatArray(96) { -32f }
     private val sorted = FloatArray(96)
+    private val bandSquares = FloatArray(AudioReactivityStore.BAND_COUNT)
 
     private var statisticsHead = 0
     private var statisticsCount = 0
@@ -216,6 +421,108 @@ class AudioReactivityEngine {
         val rawMid = bandEnergy(freqBytes, 220f, 4000f)
         val rawTreble = bandEnergy(freqBytes, 4000f, upper)
 
+        for (i in 0 until AudioReactivityStore.BAND_COUNT) {
+            var p = 0f
+            val sIdx = starts[i]
+            val eIdx = ends[i]
+            for (j in sIdx until eIdx) {
+                val a = amplitude[freqBytes[j].coerceIn(0, 255)]
+                p += a * a
+            }
+            bandSquares[i] = p
+        }
+
+        integrateBands(
+            store = store,
+            dt = dt,
+            isPlaying = isPlaying,
+            rms = rms,
+            rawBass = rawBass,
+            rawMid = rawMid,
+            rawTreble = rawTreble,
+            bandSquares = bandSquares,
+            reactivity = reactivity,
+        )
+
+        readWaveform(rms, dt, timeDomain, store.wave64)
+    }
+
+    /**
+     * Consumes the single packed `Float32Array(116)` produced by the JS analyser:
+     * `[0..47]` raw log-spaced band squared-energy sums, `[48..50]` raw macro band amplitudes,
+     * `[51..114]` 64 raw un-gained decimated PCM wave bin averages, `[115]` raw PCM RMS.
+     *
+     * Eliminates the 2,048-call `timeBuf` JS↔Wasm bridge loop while keeping 100% of the stateful
+     * DSP math (AGC, onset flux, pre-compression reactivity, `dt` smoothing) in `commonMain`.
+     */
+    fun samplePackedFrame(
+        packed: FloatArray,
+        dtSec: Float,
+        reactivity: Float,
+        store: AudioReactivityStore,
+    ) {
+        samplePackedFrame(packed, dtSec, reactivity, store, isPlaying = true)
+    }
+
+    fun samplePackedFrame(
+        packed: FloatArray,
+        dtSec: Float,
+        reactivity: Float,
+        store: AudioReactivityStore,
+        isPlaying: Boolean,
+    ) {
+        val dt = if (dtSec.isFinite() && dtSec > 0f) dtSec.coerceIn(0.002f, 0.05f) else 1f / 60f
+        if (packed.size < PACKED_FRAME_SIZE) {
+            applyDecay(store, dt, isPlaying)
+            return
+        }
+
+        clock += dt
+        holdOnsets = max(0f, holdOnsets - dt)
+
+        val rms = finiteNonNegative(packed[115])
+        for (i in 0 until AudioReactivityStore.BAND_COUNT) {
+            bandSquares[i] = finiteNonNegative(packed[i])
+        }
+
+        integrateBands(
+            store = store,
+            dt = dt,
+            isPlaying = isPlaying,
+            rms = rms,
+            rawBass = finiteNonNegative(packed[48]),
+            rawMid = finiteNonNegative(packed[49]),
+            rawTreble = finiteNonNegative(packed[50]),
+            bandSquares = bandSquares,
+            reactivity = reactivity,
+        )
+
+        // Packed wave bins are already decimated raw PCM averages: only AGC gain + `dt` smoothing.
+        val gain = 1f / max(max(rms * 1.7f, reference * 0.2f), 0.001f)
+        val smoothing = 1f - exp(-dt / 0.045f)
+        for (i in 0 until AudioReactivityStore.WAVE_COUNT) {
+            val raw = packed[51 + i]
+            val scaled = (if (raw.isFinite()) raw else 0f) * gain
+            val clamped = if (scaled > 1f) 1f else if (scaled < -1f) -1f else scaled
+            store.wave64[i] += (clamped - store.wave64[i]) * smoothing
+        }
+    }
+
+    /**
+     * Shared DSP core: 75th-percentile AGC reference, envelope, macro bands, 48 log-band springs,
+     * spectral-flux onset/kick, scene opacity, runtime status, and timestamped delay history.
+     */
+    private fun integrateBands(
+        store: AudioReactivityStore,
+        dt: Float,
+        isPlaying: Boolean,
+        rms: Float,
+        rawBass: Float,
+        rawMid: Float,
+        rawTreble: Float,
+        bandSquares: FloatArray,
+        reactivity: Float,
+    ) {
         val audible = rms > 0.00025f
         silenceTime = if (audible) 0f else silenceTime + dt
         silent = silenceTime > 0.12f
@@ -240,14 +547,7 @@ class AudioReactivityEngine {
         var flux = 0f
         var lowFlux = 0f
         for (i in 0 until AudioReactivityStore.BAND_COUNT) {
-            var p = 0f
-            val sIdx = starts[i]
-            val eIdx = ends[i]
-            for (j in sIdx until eIdx) {
-                val a = amplitude[freqBytes[j].coerceIn(0, 255)]
-                p += a * a
-            }
-            val value = sqrt(p)
+            val value = sqrt(max(0f, bandSquares[i]))
             val positive = max(0f, value - previous[i])
             flux += positive
             if (i < 14) lowFlux += positive
@@ -279,13 +579,17 @@ class AudioReactivityEngine {
         fluxMean += difference * historyWeight
         fluxVariance += (difference * difference - fluxVariance) * historyWeight
 
-        readWaveform(rms, dt, timeDomain, store.wave64)
-
         val activeVisible = isPlaying && !silent
         store.isPlaying = isPlaying
         val fade = 1f - exp(-dt / (if (activeVisible) 0.1f else 0.25f))
         store.sceneOpacity += ((if (activeVisible) 1f else 0f) - store.sceneOpacity) * fade
         store.frameTick += 1L
+        if (isPlaying) {
+            store.audioStatus = AudioRuntimeStatus.PLAYING
+        } else if (store.audioStatus == AudioRuntimeStatus.PLAYING) {
+            store.audioStatus = AudioRuntimeStatus.SUSPENDED
+        }
+        store.pushBandHistory(clock, store.bands48)
     }
 
     fun sampleDecay(
@@ -299,6 +603,11 @@ class AudioReactivityEngine {
 
     private fun applyDecay(store: AudioReactivityStore, dt: Float, isPlaying: Boolean) {
         store.isPlaying = isPlaying
+        if (isPlaying) {
+            store.audioStatus = AudioRuntimeStatus.PLAYING
+        } else if (store.audioStatus == AudioRuntimeStatus.PLAYING) {
+            store.audioStatus = AudioRuntimeStatus.SUSPENDED
+        }
         if (store.shouldParkForLtpo() && isSettledZero(store)) {
             return
         }
@@ -459,8 +768,11 @@ class AudioReactivityEngine {
 
     private companion object {
         const val LN_5 = 1.6094379124341003
+        const val PACKED_FRAME_SIZE = 116
     }
 }
+
+private fun finiteNonNegative(value: Float): Float = if (value.isFinite() && value > 0f) value else 0f
 
 interface MinkoiMediaBridge {
     // Audio
@@ -482,12 +794,39 @@ interface MinkoiMediaBridge {
     fun setCrossfadeEnabled(enabled: Boolean)
     fun fadeOutAndPause(durationSec: Float, onPaused: () -> Unit)
     fun cancelActiveFade()
-    fun sampleAudioReactivityInto(store: AudioReactivityStore, nowMs: Double)
+
+    /**
+     * Fills [store] from the platform analyser. `reactivity` is the pre-compression visual
+     * sensitivity (`0.45f..1.45f`) applied inside [AudioReactivityEngine] so UI code never
+     * multiplies post-compression levels again.
+     */
+    fun sampleAudioReactivityInto(
+        store: AudioReactivityStore,
+        nowMs: Double,
+        reactivity: Float = 1.0f,
+    )
 
     // Assets & Lyrics
-    suspend fun loadFonts(): MinkoiFontPack
-    suspend fun loadImageBitmap(url: String): ImageBitmap?
+    /** Stage-1 core fonts (latin/VI/mono/icon). */
+    suspend fun loadCoreFonts(): MinkoiFontPack = MinkoiFontPack()
+
+    /** Stage-2 Japanese pack built on top of [base]; a failed Stage 2 never freezes Stage 1. */
+    suspend fun loadJpFonts(base: MinkoiFontPack): MinkoiFontPack = base
+
+    /** Backwards-compatible combined two-stage load. */
+    suspend fun loadFonts(): MinkoiFontPack = loadJpFonts(loadCoreFonts())
+
+    /** Viewport-capped decode; the physical pixel cap defaults to 2048. */
+    suspend fun loadImageBitmap(url: String): ImageBitmap? =
+        loadImageBitmap(url, DEFAULT_MAX_PHYSICAL_PX)
+
+    suspend fun loadImageBitmap(url: String, maxPhysicalPx: Int): ImageBitmap?
+
     suspend fun fetchText(url: String): String?
+
+    /** Network-first lyrics JSON with hardened Cache Storage fallback. */
+    suspend fun fetchLyricsJson(url: String): String? = fetchText(url)
+
     fun pickTextFile(accept: String, onLoaded: (filename: String, text: String) -> Unit)
     fun downloadTextFile(filename: String, content: String)
 
@@ -497,6 +836,17 @@ interface MinkoiMediaBridge {
     suspend fun fetchDiscordPresence(discordId: String): DiscordPresenceState?
     fun setZenWakeLock(enabled: Boolean)
     fun captureSnapshotPng(persona: MinkoiPersona, track: MinkoiTrack)
+
+    /** Async snapshot capture reporting success plus a user-facing notice. */
+    fun captureSnapshotPng(
+        persona: MinkoiPersona,
+        track: MinkoiTrack,
+        onResult: (success: Boolean, message: String) -> Unit,
+    ) {
+        captureSnapshotPng(persona, track)
+        onResult(true, "")
+    }
+
     fun updateMediaSession(track: MinkoiTrack, persona: MinkoiPersona, isPlaying: Boolean)
     fun copyToClipboard(text: String): Boolean
 
@@ -507,6 +857,35 @@ interface MinkoiMediaBridge {
     fun triggerHaptic(durationMs: Int)
     fun isDocumentHidden(): Boolean
     fun getCurrentClockText(): String
+
+    // Silent hardware / environment probe (capability flags stay strictly internal)
+    /** Silent WebGL/CPU/RAM probe. Hardware strings must NEVER reach UI text. */
+    fun probeHardwareProfile(): HardwareCapabilityProfile = HardwareCapabilityProfile()
+
+    fun isReducedMotionPreferred(): Boolean = false
+    fun observeReducedMotion(onChange: (Boolean) -> Unit): () -> Unit = { }
+    fun isHapticSupported(): Boolean = false
+    fun isFinePointerDesktop(): Boolean = false
+    fun isSystemLightMode(): Boolean = false
+
+    // Document chrome
+    fun setDocumentTitle(title: String) {}
+    fun setThemeColor(hexColor: String) {}
+
+    /** Returns the canonical share URL, or [fallbackUrl] on `file://`/loopback hosts. */
+    fun getShareUrl(fallbackUrl: String): String = fallbackUrl
+
+    // Connection-gated prefetch & repeat-one lifecycle
+    fun prefetchNextAudio(url: String) {}
+    fun restartForRepeatOne() {}
+    fun cancelPendingRepeatSeek() {}
+
+    /** Registers an `<audio>` error/clear callback; the returned lambda unregisters it. */
+    fun setAudioErrorCallback(
+        onError: (code: Int, message: String) -> Unit,
+        onCleared: () -> Unit,
+    ): () -> Unit = { }
+
     fun registerKeyboardHandler(
         handler: (key: String, shift: Boolean, ctrlOrMeta: Boolean, inInput: Boolean) -> Boolean,
     )
@@ -517,4 +896,9 @@ interface MinkoiMediaBridge {
         onNextTrack: () -> Unit,
     ): () -> Unit = {}
     fun notifyAppMounted()
+
+    companion object {
+        const val DEFAULT_MAX_PHYSICAL_PX = 2048
+        const val AVATAR_MAX_PHYSICAL_PX = 384
+    }
 }

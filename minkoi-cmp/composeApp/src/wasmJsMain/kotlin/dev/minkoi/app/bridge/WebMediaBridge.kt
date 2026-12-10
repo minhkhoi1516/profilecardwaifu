@@ -10,11 +10,20 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.platform.Font as SkikoFont
 import dev.minkoi.app.data.MinkoiPersona
 import dev.minkoi.app.data.MinkoiTrack
+import dev.minkoi.app.perf.HardwareCapabilityProfile
+import dev.minkoi.app.perf.classifyLegacyOrWeakGpu
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.suspendCancellableCoroutine
 import org.jetbrains.skia.Image
+import org.jetbrains.skia.Rect
+import org.jetbrains.skia.Surface
 import kotlin.coroutines.resume
+import kotlin.math.ceil
 import kotlin.math.min
 
 class WebMediaBridge : MinkoiMediaBridge {
@@ -34,9 +43,6 @@ class WebMediaBridge : MinkoiMediaBridge {
     private var sleepFadeIntervalId = 0
     private var playAttemptGen = 0L
 
-    private var freqInts = IntArray(1024)
-    private var timeFloats = FloatArray(2048)
-
     private var cachedFontPack: MinkoiFontPack? = null
     private var zenWakeLockRequested = false
     private var wakeLockSentinel: JsAny? = null
@@ -51,6 +57,23 @@ class WebMediaBridge : MinkoiMediaBridge {
     private var onExternalSeeked: ((Double) -> Unit)? = null
     private var onExternalPrevTrack: (() -> Unit)? = null
     private var onExternalNextTrack: (() -> Unit)? = null
+
+    private val audioErrorGate = AudioElementErrorGate()
+    private val bridgeScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val inflightImages = mutableMapOf<String, Deferred<ImageBitmap?>>()
+    private val imageLru = LinkedHashMap<String, ImageBitmap>()
+    private var onAudioError: ((Int, String) -> Unit)? = null
+    private var onAudioCleared: (() -> Unit)? = null
+    private var audioErrorCallbackGen = 0L
+    private var browserBuffering = false
+    private var repeatSeekTimerId = 0
+    private var repeatRestartGen = 0L
+    private var cachedHardwareProfile: HardwareCapabilityProfile? = null
+    private var lastPackedSampleMs = Double.NaN
+    private var packedFft = FloatArray(PACKED_FRAME_SIZE)
+    private var autoRetriedRawUrl = false
+    private var currentLoadEncodedUrl = ""
+    private var currentLoadRawUrl = ""
 
     private val audioState: JsAny = jsCreateAudioState(
         onEnded = {
@@ -76,6 +99,28 @@ class WebMediaBridge : MinkoiMediaBridge {
             playbackEventGate.isCrossfading = crossfadeTimerId != 0
             if (playbackEventGate.shouldEmitSeeked(sec)) {
                 onExternalSeeked?.invoke(sec)
+            }
+        },
+        onWaiting = { browserBuffering = true },
+        onPlayingNow = { browserBuffering = false },
+        onCleared = { onAudioCleared?.invoke() },
+        onError = { code, message ->
+            val generation = audioErrorGate.currentGeneration
+            val src = jsAudioCurrentSrc(audioState)
+            if (audioErrorGate.shouldHandleError(generation, src)) {
+                val canRetry = audioErrorGate.shouldRetryRawUrl(
+                    generation = generation,
+                    rawUrl = currentLoadRawUrl,
+                    encodedUrl = currentLoadEncodedUrl,
+                    alreadyRetried = autoRetriedRawUrl,
+                )
+                if (canRetry) {
+                    autoRetriedRawUrl = true
+                    jsLoadAudioTrack(audioState, currentLoadRawUrl, playbackRate.toDouble())
+                } else {
+                    browserBuffering = false
+                    onAudioError?.invoke(code, message)
+                }
             }
         },
     )
@@ -140,8 +185,18 @@ class WebMediaBridge : MinkoiMediaBridge {
     private fun loadTrackImmediate(url: String, autoPlay: Boolean) {
         playAttemptGen += 1L
         trackEndedFlag = false
+        repeatRestartGen += 1L
+        if (repeatSeekTimerId != 0) {
+            jsClearTimeout(repeatSeekTimerId)
+            repeatSeekTimerId = 0
+        }
         reactivityEngine.reset(trackChange = true)
         val encoded = safeEncodeUrl(url)
+        currentLoadRawUrl = url
+        currentLoadEncodedUrl = encoded
+        autoRetriedRawUrl = false
+        browserBuffering = false
+        audioErrorGate.beginLoad(encoded)
         playbackEventGate.isSwitchingTrack = true
         try {
             jsLoadAudioTrack(audioState, encoded, playbackRate.toDouble())
@@ -348,53 +403,47 @@ class WebMediaBridge : MinkoiMediaBridge {
         applyVolumeAndGainImmediate()
     }
 
-    override fun sampleAudioReactivityInto(store: AudioReactivityStore, nowMs: Double) {
+    override fun sampleAudioReactivityInto(
+        store: AudioReactivityStore,
+        nowMs: Double,
+        reactivity: Float,
+    ) {
         val playing = isActuallyPlaying()
-        if (playing && jsSampleAnalyser(audioState)) {
-            val freqLen = jsGetFreqBufferLength(audioState)
-            val timeLen = jsGetTimeBufferLength(audioState)
-            if (freqLen > 0 && timeLen > 0) {
-                if (freqInts.size != freqLen) freqInts = IntArray(freqLen)
-                if (timeFloats.size != timeLen) timeFloats = FloatArray(timeLen)
-
-                val freqBuf = jsGetFreqBuffer(audioState)
-                val timeBuf = jsGetTimeBuffer(audioState)
-                if (freqBuf != null && timeBuf != null) {
-                    var i = 0
-                    val aligned = freqLen and 3.inv()
-                    while (i < aligned) {
-                        val packed = jsReadUint8Packed4(freqBuf, i)
-                        freqInts[i] = packed and 0xff
-                        freqInts[i + 1] = (packed ushr 8) and 0xff
-                        freqInts[i + 2] = (packed ushr 16) and 0xff
-                        freqInts[i + 3] = (packed ushr 24) and 0xff
-                        i += 4
-                    }
-                    while (i < freqLen) {
-                        freqInts[i] = jsReadUint8At(freqBuf, i)
-                        i++
-                    }
-                    for (j in 0 until timeLen) {
-                        timeFloats[j] = jsReadFloat32At(timeBuf, j)
-                    }
-                    reactivityEngine.sampleFrame(
-                        store = store,
-                        nowMs = nowMs,
-                        isPlaying = true,
-                        sampleRate = jsGetSampleRate(audioState).toFloat(),
-                        freqBytes = freqInts,
-                        timeDomain = timeFloats,
-                        minDb = jsGetMinDecibels(audioState).toFloat(),
-                        maxDb = jsGetMaxDecibels(audioState).toFloat(),
-                    )
-                    return
+        if (playing && jsSamplePackedAnalyser(audioState)) {
+            val packedBuffer = jsGetPackedBuffer(audioState)
+            if (packedBuffer != null) {
+                for (i in 0 until PACKED_FRAME_SIZE) {
+                    packedFft[i] = jsReadFloat32At(packedBuffer, i)
                 }
+                val dt = if (lastPackedSampleMs.isFinite() && nowMs >= lastPackedSampleMs) {
+                    ((nowMs - lastPackedSampleMs) / 1000.0).toFloat()
+                } else {
+                    1f / 60f
+                }
+                lastPackedSampleMs = nowMs
+                reactivityEngine.samplePackedFrame(
+                    packed = packedFft,
+                    dtSec = dt,
+                    reactivity = reactivity,
+                    store = store,
+                    isPlaying = true,
+                )
+                store.audioStatus = if (browserBuffering) {
+                    AudioRuntimeStatus.BUFFERING
+                } else {
+                    AudioRuntimeStatus.PLAYING
+                }
+                return
             }
         }
+        lastPackedSampleMs = Double.NaN
         reactivityEngine.sampleDecay(store = store, nowMs = nowMs, isPlaying = playing)
+        if (browserBuffering) {
+            store.audioStatus = AudioRuntimeStatus.BUFFERING
+        }
     }
 
-    override suspend fun loadFonts(): MinkoiFontPack {
+    override suspend fun loadCoreFonts(): MinkoiFontPack {
         cachedFontPack?.let { return it }
 
         val result = coroutineScope {
@@ -408,23 +457,18 @@ class WebMediaBridge : MinkoiMediaBridge {
             val jbm600 = async { loadSkikoFont("fonts/JetBrainsMonoNL-600.ttf", FontWeight.SemiBold) }
             val jbm700 = async { loadSkikoFont("fonts/JetBrainsMonoNL-700.ttf", FontWeight.Bold) }
 
-            val zmg500 = async { loadSkikoFont("fonts/ZenMaruGothic-500.ttf", FontWeight.Medium) }
-            val zmg700 = async { loadSkikoFont("fonts/ZenMaruGothic-700.ttf", FontWeight.Bold) }
-
             val faSolid = async { loadSkikoFont("fonts/fa-solid-900.ttf", FontWeight.Black) }
             val faRegular = async { loadSkikoFont("fonts/fa-regular-400.ttf", FontWeight.Normal) }
             val faBrands = async { loadSkikoFont("fonts/fa-brands-400.ttf", FontWeight.Normal) }
 
             val beVietnamFonts = listOfNotNull(bv400.await(), bv500.await(), bv600.await(), bv700.await(), bv800.await())
             val monoFonts = listOfNotNull(jbm500.await(), jbm600.await(), jbm700.await())
-            val jpFonts = listOfNotNull(zmg500.await(), zmg700.await())
             val faSolidFonts = listOfNotNull(faSolid.await())
             val faRegularFonts = listOfNotNull(faRegular.await())
             val faBrandsFonts = listOfNotNull(faBrands.await())
 
-            val allLoaded = beVietnamFonts.size == 5 &&
+            val coreComplete = beVietnamFonts.size == 5 &&
                 monoFonts.size == 3 &&
-                jpFonts.size == 2 &&
                 faSolidFonts.size == 1 &&
                 faRegularFonts.size == 1 &&
                 faBrandsFonts.size == 1
@@ -434,18 +478,38 @@ class WebMediaBridge : MinkoiMediaBridge {
                 display = beVietnamFamily,
                 sans = beVietnamFamily,
                 mono = if (monoFonts.isNotEmpty()) FontFamily(monoFonts) else FontFamily.Monospace,
-                jp = if (jpFonts.isNotEmpty()) FontFamily(jpFonts) else FontFamily.SansSerif,
+                jp = FontFamily.SansSerif,
                 faSolid = if (faSolidFonts.isNotEmpty()) FontFamily(faSolidFonts) else FontFamily.Default,
                 faRegular = if (faRegularFonts.isNotEmpty()) FontFamily(faRegularFonts) else FontFamily.Default,
                 faBrands = if (faBrandsFonts.isNotEmpty()) FontFamily(faBrandsFonts) else FontFamily.Default,
+                isJpLoaded = false,
             )
-            if (allLoaded) {
+            if (coreComplete) {
                 cachedFontPack = pack
             }
             pack
         }
         return result
     }
+
+    override suspend fun loadJpFonts(base: MinkoiFontPack): MinkoiFontPack {
+        val existing = cachedFontPack
+        if (existing != null && existing.isJpLoaded) return existing
+
+        val jpFonts = coroutineScope {
+            val zmg500 = async { loadSkikoFont("fonts/ZenMaruGothic-500.ttf", FontWeight.Medium) }
+            val zmg700 = async { loadSkikoFont("fonts/ZenMaruGothic-700.ttf", FontWeight.Bold) }
+            listOfNotNull(zmg500.await(), zmg700.await())
+        }
+        val merged = base.copy(
+            jp = if (jpFonts.isNotEmpty()) FontFamily(jpFonts) else base.jp,
+            isJpLoaded = true,
+        )
+        cachedFontPack = merged
+        return merged
+    }
+
+    override suspend fun loadFonts(): MinkoiFontPack = loadJpFonts(loadCoreFonts())
 
     private suspend fun loadSkikoFont(path: String, weight: FontWeight): Font? {
         val bytes = fetchBytes(path) ?: return null
@@ -456,17 +520,100 @@ class WebMediaBridge : MinkoiMediaBridge {
         }
     }
 
-    override suspend fun loadImageBitmap(url: String): ImageBitmap? {
-        val bytes = fetchBytes(safeEncodeUrl(url)) ?: return null
+    override suspend fun loadImageBitmap(url: String, maxPhysicalPx: Int): ImageBitmap? {
+        val encoded = safeEncodeUrl(url)
+        if (encoded.isEmpty()) return null
+        val bucket = sizeBucketPx(maxPhysicalPx)
+        val key = "$encoded|$bucket"
+        imageLru[key]?.let { return it }
+
+        val cachedInflight = inflightImages[key]
+        val deferred: Deferred<ImageBitmap?> = if (cachedInflight != null) {
+            cachedInflight
+        } else {
+            // Owned by the bridge's SupervisorJob so cancelling a hover prefetch can never
+            // cancel an in-flight active banner load.
+            val created = bridgeScope.async { fetchAndDecodeCapped(encoded, bucket) }
+            inflightImages[key] = created
+            created.invokeOnCompletion {
+                if (inflightImages[key] === created) inflightImages.remove(key)
+            }
+            created
+        }
+
+        val bitmap = try {
+            deferred.await()
+        } catch (_: Throwable) {
+            null
+        }
+        if (bitmap != null) {
+            imageLru[key] = bitmap
+            trimImageLru()
+        }
+        return bitmap
+    }
+
+    private fun sizeBucketPx(maxPhysicalPx: Int): Int {
+        val capped = maxPhysicalPx.coerceIn(64, 2048)
+        return ((capped + 255) / 256) * 256
+    }
+
+    private fun trimImageLru() {
+        val limit = recommendedImageCacheLimit()
+        while (imageLru.size > limit) {
+            val oldestKey = imageLru.keys.firstOrNull() ?: break
+            imageLru.remove(oldestKey)
+        }
+    }
+
+    private fun recommendedImageCacheLimit(): Int {
+        val memoryGb = cachedHardwareProfile?.deviceMemoryGb ?: 8f
+        return if (memoryGb <= 4f) 4 else if (memoryGb <= 8f) 6 else 8
+    }
+
+    /**
+     * Fetches compressed bytes only (zero raw-RGBA bridge freeze), then decodes and downsamples
+     * inside Skia to at most [maxPhysicalPx] on the longest edge, closing every temporary
+     * `Image`/`Surface` in `finally`.
+     */
+    private suspend fun fetchAndDecodeCapped(encodedUrl: String, maxPhysicalPx: Int): ImageBitmap? {
+        val bytes = fetchBytes(encodedUrl) ?: return null
+        var fullRes: Image? = null
+        var surface: Surface? = null
+        var snapshot: Image? = null
         return try {
-            val skiaImage = Image.makeFromEncoded(bytes)
-            try {
-                skiaImage.toComposeImageBitmap()
-            } finally {
-                skiaImage.close()
+            val decoded = Image.makeFromEncoded(bytes)
+            fullRes = decoded
+            val width = decoded.width
+            val height = decoded.height
+            if (width <= 0 || height <= 0) {
+                null
+            } else {
+                val longest = maxOf(width, height)
+                if (longest <= maxPhysicalPx) {
+                    decoded.toComposeImageBitmap()
+                } else {
+                    val scale = maxPhysicalPx.toFloat() / longest.toFloat()
+                    val targetW = (width * scale).toInt().coerceAtLeast(1)
+                    val targetH = (height * scale).toInt().coerceAtLeast(1)
+                    val raster = Surface.makeRasterN32Premul(targetW, targetH)
+                    surface = raster
+                    raster.canvas.drawImageRect(
+                        decoded,
+                        Rect.makeWH(width.toFloat(), height.toFloat()),
+                        Rect.makeWH(targetW.toFloat(), targetH.toFloat()),
+                    )
+                    val shot = raster.makeImageSnapshot()
+                    snapshot = shot
+                    shot.toComposeImageBitmap()
+                }
             }
         } catch (_: Throwable) {
             null
+        } finally {
+            try { snapshot?.close() } catch (_: Throwable) {}
+            try { surface?.close() } catch (_: Throwable) {}
+            try { fullRes?.close() } catch (_: Throwable) {}
         }
     }
 
@@ -474,6 +621,14 @@ class WebMediaBridge : MinkoiMediaBridge {
         jsFetchText(safeEncodeUrl(url)) { ok, text ->
             if (cont.isActive) {
                 cont.resume(if (ok) text else null)
+            }
+        }
+    }
+
+    override suspend fun fetchLyricsJson(url: String): String? = suspendCancellableCoroutine { cont ->
+        jsFetchLyricsJson(safeEncodeUrl(url)) { ok, text ->
+            if (cont.isActive) {
+                cont.resume(if (ok && text.isNotEmpty()) text else null)
             }
         }
     }
@@ -691,6 +846,132 @@ class WebMediaBridge : MinkoiMediaBridge {
         jsNotifyAppMounted()
     }
 
+    // ---------------------------------------------------------------------------------------
+    // Silent hardware / environment probe (capability flags stay strictly internal to bridge/)
+    // ---------------------------------------------------------------------------------------
+    override fun probeHardwareProfile(): HardwareCapabilityProfile {
+        cachedHardwareProfile?.let { return it }
+        jsRunHardwareProbe()
+        val profile = HardwareCapabilityProfile(
+            isLegacyOrWeakGpu = classifyLegacyOrWeakGpu(
+                renderer = jsProbeRenderer(),
+                shadingLangVersion = jsProbeShadingLanguageVersion(),
+                hardwareConcurrency = jsProbeHardwareConcurrency(),
+                deviceMemoryGb = jsProbeDeviceMemoryGb(),
+            ),
+            hardwareConcurrency = jsProbeHardwareConcurrency(),
+            deviceMemoryGb = jsProbeDeviceMemoryGb(),
+            saveData = jsProbeSaveData(),
+            slowNetwork = jsProbeSlowNetwork(),
+            reducedMotion = jsProbeReducedMotion(),
+        )
+        cachedHardwareProfile = profile
+        return profile
+    }
+
+    override fun isReducedMotionPreferred(): Boolean = jsMatchesReducedMotion()
+
+    override fun observeReducedMotion(onChange: (Boolean) -> Unit): () -> Unit {
+        val id = jsObserveReducedMotion { reduced -> onChange(reduced) }
+        return { jsUnobserveReducedMotion(id) }
+    }
+
+    override fun isHapticSupported(): Boolean = jsSupportsVibration()
+
+    override fun isFinePointerDesktop(): Boolean = jsIsFinePointerDesktop()
+
+    override fun isSystemLightMode(): Boolean = jsPrefersLightScheme()
+
+    // ---------------------------------------------------------------------------------------
+    // Document chrome
+    // ---------------------------------------------------------------------------------------
+    override fun setDocumentTitle(title: String) {
+        jsSetDocumentTitle(title)
+    }
+
+    override fun setThemeColor(hexColor: String) {
+        jsSetThemeColor(hexColor)
+    }
+
+    override fun getShareUrl(fallbackUrl: String): String = jsGetShareUrl(fallbackUrl)
+
+    // ---------------------------------------------------------------------------------------
+    // Connection-gated prefetch & repeat-one lifecycle
+    // ---------------------------------------------------------------------------------------
+    override fun prefetchNextAudio(url: String) {
+        val trimmed = url.trim()
+        if (trimmed.isEmpty()) return
+        jsPrefetchNextAudio(safeEncodeUrl(trimmed))
+    }
+
+    override fun restartForRepeatOne() {
+        repeatRestartGen += 1L
+        val generation = repeatRestartGen
+        if (repeatSeekTimerId != 0) {
+            jsClearTimeout(repeatSeekTimerId)
+            repeatSeekTimerId = 0
+        }
+        if (!jsIsAudioSeeking(audioState)) {
+            seekTo(0.0)
+            playInternal()
+            return
+        }
+        // The element is mid-seek; retry on the next macrotask instead of fighting it.
+        repeatSeekTimerId = jsSetTimeout(0) {
+            repeatSeekTimerId = 0
+            if (generation == repeatRestartGen && !jsIsAudioSeeking(audioState)) {
+                seekTo(0.0)
+                playInternal()
+            }
+        }
+    }
+
+    override fun cancelPendingRepeatSeek() {
+        repeatRestartGen += 1L
+        if (repeatSeekTimerId != 0) {
+            jsClearTimeout(repeatSeekTimerId)
+            repeatSeekTimerId = 0
+        }
+    }
+
+    override fun setAudioErrorCallback(
+        onError: (code: Int, message: String) -> Unit,
+        onCleared: () -> Unit,
+    ): () -> Unit {
+        val generation = ++audioErrorCallbackGen
+        onAudioError = onError
+        onAudioCleared = onCleared
+        return {
+            if (audioErrorCallbackGen == generation) {
+                onAudioError = null
+                onAudioCleared = null
+            }
+        }
+    }
+
+    override fun captureSnapshotPng(
+        persona: MinkoiPersona,
+        track: MinkoiTrack,
+        onResult: (success: Boolean, message: String) -> Unit,
+    ) {
+        val quote = persona.quotes.firstOrNull() ?: "Tuturu tôi chỉ muốn bình yên ☺"
+        jsCaptureSnapshotPngAsync(
+            creatorName = "MinKoi",
+            handle = "@minkoi",
+            personaKey = persona.key,
+            personaName = persona.name,
+            personaTitle = persona.title,
+            avatarPath = safeEncodeUrl(persona.avatarPath),
+            quote = quote,
+            accentHex = toHexRgb(persona.accentHex),
+            accentSecondaryHex = toHexRgb(persona.accentSecondaryHex),
+            trackName = track.name,
+            trackArtist = track.artist,
+            trackDuration = track.durationLabel,
+            onResult = onResult,
+        )
+    }
+
     private fun safeEncodeUrl(path: String): String {
         if (path.isEmpty()) return ""
         if (path.startsWith("http://") ||
@@ -714,6 +995,10 @@ private fun jsCreateAudioState(
     onPlay: () -> Unit,
     onPause: () -> Unit,
     onSeeked: (Double) -> Unit,
+    onWaiting: () -> Unit,
+    onPlayingNow: () -> Unit,
+    onCleared: () -> Unit,
+    onError: (Int, String) -> Unit,
 ): JsAny = js(
     """(() => {
         const audio = document.createElement('audio');
@@ -727,6 +1012,17 @@ private fun jsCreateAudioState(
             const t = Number(audio.currentTime);
             if (Number.isFinite(t) && t >= 0) onSeeked(t);
         });
+        audio.addEventListener('waiting', () => { onWaiting(); });
+        audio.addEventListener('stalled', () => { onWaiting(); });
+        audio.addEventListener('playing', () => { onPlayingNow(); });
+        audio.addEventListener('canplay', () => { onPlayingNow(); });
+        audio.addEventListener('emptied', () => { onCleared(); });
+        audio.addEventListener('error', () => {
+            const err = audio.error;
+            const code = err && Number.isFinite(Number(err.code)) ? Number(err.code) : 0;
+            const message = err && err.message ? String(err.message) : 'media-error';
+            onError(code, message);
+        });
         return {
             audio: audio,
             ctx: null,
@@ -736,7 +1032,11 @@ private fun jsCreateAudioState(
             source: null,
             ready: false,
             freqBuf: null,
-            timeBuf: null
+            timeBuf: null,
+            packed116: null,
+            bandRanges: null,
+            binAmps: null,
+            binHz: 0
         };
     })()""",
 )
@@ -977,41 +1277,6 @@ private fun jsSetInterval(intervalMs: Int, callback: () -> Unit): Int =
     js("window.setInterval(() => { callback(); }, intervalMs)")
 
 private fun jsClearInterval(id: Int): Unit = js("window.clearInterval(id)")
-
-private fun jsSampleAnalyser(state: JsAny): Boolean = js(
-    """(() => {
-        if (!state.ready || !state.analyser || !state.ctx || state.ctx.state !== 'running') return false;
-        if (state.audio.seeking || state.audio.readyState < 2) return false;
-        if (!state.freqBuf || state.freqBuf.length !== state.analyser.frequencyBinCount) {
-            state.freqBuf = new Uint8Array(state.analyser.frequencyBinCount);
-        }
-        if (!state.timeBuf || state.timeBuf.length !== state.analyser.fftSize) {
-            state.timeBuf = new Float32Array(state.analyser.fftSize);
-        }
-        state.analyser.getByteFrequencyData(state.freqBuf);
-        state.analyser.getFloatTimeDomainData(state.timeBuf);
-        return true;
-    })()""",
-)
-
-private fun jsGetFreqBufferLength(state: JsAny): Int =
-    js("state.freqBuf ? state.freqBuf.length : 0")
-
-private fun jsGetTimeBufferLength(state: JsAny): Int =
-    js("state.timeBuf ? state.timeBuf.length : 0")
-
-private fun jsGetFreqBuffer(state: JsAny): JsAny? = js("state.freqBuf || null")
-
-private fun jsGetTimeBuffer(state: JsAny): JsAny? = js("state.timeBuf || null")
-
-private fun jsGetSampleRate(state: JsAny): Double =
-    js("state.ctx ? Number(state.ctx.sampleRate) : 48000")
-
-private fun jsGetMinDecibels(state: JsAny): Double =
-    js("state.analyser ? Number(state.analyser.minDecibels) : -95")
-
-private fun jsGetMaxDecibels(state: JsAny): Double =
-    js("state.analyser ? Number(state.analyser.maxDecibels) : -15")
 
 private fun jsReadUint8Packed4(u8: JsAny, offset: Int): Int = js(
     """((u8[offset] | 0) & 0xff) |
@@ -1605,3 +1870,512 @@ private fun jsNotifyAppMounted(): Unit = js(
         } catch (_) {}
     })()""",
 )
+
+// ===========================================================================================
+// Packed 116-float FFT bridge (Task 3)
+// ===========================================================================================
+
+private const val PACKED_FRAME_SIZE = 116
+private const val ASSET_CACHE_NAME = "minkoi-assets-v2"
+
+/**
+ * Fills the pre-allocated `Float32Array(116)` in one JS pass:
+ * `[0..47]` band squared-energy sums, `[48..50]` macro band amplitudes,
+ * `[51..114]` 64 decimated raw PCM bins, `[115]` raw RMS.
+ */
+private fun jsSamplePackedAnalyser(state: JsAny): Boolean = js(
+    """(() => {
+        try {
+            if (!state.ready || !state.analyser || !state.ctx || state.ctx.state !== 'running') return false;
+            if (state.audio.seeking || state.audio.readyState < 2) return false;
+            const an = state.analyser;
+            const bins = an.frequencyBinCount;
+            if (!state.freqBuf || state.freqBuf.length !== bins) state.freqBuf = new Uint8Array(bins);
+            if (!state.timeBuf || state.timeBuf.length !== an.fftSize) state.timeBuf = new Float32Array(an.fftSize);
+            if (!state.packed116) state.packed116 = new Float32Array(116);
+            const f = state.freqBuf;
+            const t = state.timeBuf;
+            const p = state.packed116;
+            an.getByteFrequencyData(f);
+            an.getFloatTimeDomainData(t);
+
+            const sr = an.context && Number(an.context.sampleRate) > 0 ? Number(an.context.sampleRate) : 48000;
+            if (!state.bandRanges || state.bandSampleRate !== sr) {
+                const binHz = sr / an.fftSize;
+                const upper = Math.min(14000, sr * 0.45);
+                const ratio = upper / 40;
+                const maxStart = Math.max(1, bins - 1);
+                const maxEnd = Math.max(2, bins);
+                const ranges = new Array(48);
+                for (let i = 0; i < 48; i++) {
+                    const low = 40 * Math.pow(ratio, i / 48);
+                    const high = 40 * Math.pow(ratio, (i + 1) / 48);
+                    let s = Math.round(low / binHz);
+                    s = Math.min(maxStart, Math.max(1, s));
+                    let e = Math.round(high / binHz);
+                    e = Math.min(maxEnd, Math.max(2, e));
+                    if (e <= s) e = Math.min(maxEnd, s + 1);
+                    ranges[i] = [s, e];
+                }
+                const minDb = Number(an.minDecibels);
+                const maxDb = Number(an.maxDecibels);
+                const amps = new Float32Array(256);
+                const span = maxDb - minDb;
+                for (let i = 1; i < 256; i++) {
+                    amps[i] = Math.pow(10, (minDb + (i / 255) * span) / 20);
+                }
+                amps[0] = 0;
+                state.bandRanges = ranges;
+                state.binAmps = amps;
+                state.binHz = binHz;
+                state.upperHz = upper;
+                state.bandSampleRate = sr;
+            }
+
+            const amps = state.binAmps;
+            const ranges = state.bandRanges;
+            for (let i = 0; i < 48; i++) {
+                const range = ranges[i];
+                let sum = 0;
+                for (let j = range[0]; j < range[1]; j++) {
+                    const a = amps[f[j] & 255];
+                    sum += a * a;
+                }
+                p[i] = sum;
+            }
+
+            const binHz = state.binHz;
+            const macroEnergy = (lo, hi) => {
+                const s = Math.max(1, Math.floor(lo / binHz));
+                const e = Math.min(bins, Math.ceil(hi / binHz));
+                let sum = 0;
+                for (let j = s; j < e; j++) {
+                    const a = amps[f[j] & 255];
+                    sum += a * a;
+                }
+                return Math.sqrt(sum);
+            };
+            p[48] = macroEnergy(40, 220);
+            p[49] = macroEnergy(220, 4000);
+            p[50] = macroEnergy(4000, Math.min(14000, sr * 0.45));
+
+            // Zero-crossing anchored decimation of the raw PCM time domain.
+            let anchor = 0;
+            let best = Infinity;
+            const searchEnd = Math.min(512, Math.floor(t.length / 3));
+            for (let i = 1; i < searchEnd; i++) {
+                if (t[i - 1] <= 0 && t[i] > 0) {
+                    const score = Math.abs(t[i] - t[i - 1]) + i * 0.000003;
+                    if (score < best) {
+                        best = score;
+                        anchor = i;
+                    }
+                }
+            }
+            const windowLength = Math.max(1, Math.min(1024, t.length - anchor - 1));
+            const stride = windowLength / 64;
+            for (let i = 0; i < 64; i++) {
+                const from = Math.min(t.length - 1, anchor + Math.floor(i * stride));
+                const to = Math.min(t.length, from + Math.max(1, Math.floor(stride)));
+                let sum = 0;
+                for (let j = from; j < to; j++) sum += t[j];
+                p[51 + i] = sum / Math.max(1, to - from);
+            }
+
+            let sum = 0;
+            let squares = 0;
+            for (let i = 0; i < t.length; i++) {
+                const s = t[i];
+                sum += s;
+                squares += s * s;
+            }
+            const n = t.length;
+            const mean = sum / n;
+            p[115] = Math.sqrt(Math.max(0, squares / n - mean * mean));
+            return true;
+        } catch (_) {
+            return false;
+        }
+    })()""",
+)
+
+private fun jsGetPackedBuffer(state: JsAny): JsAny? = js("state.packed116 || null")
+
+private fun jsIsAudioSeeking(state: JsAny): Boolean = js("Boolean(state.audio && state.audio.seeking)")
+
+private fun jsAudioCurrentSrc(state: JsAny): String = js(
+    """(() => { try { return String(state.audio.currentSrc || state.audio.src || ''); } catch (_) { return ''; } })()""",
+)
+
+// ===========================================================================================
+// Silent hardware probe — capability flags never leave bridge/ or perf/
+// ===========================================================================================
+
+private fun jsRunHardwareProbe(): Unit = js(
+    """(() => {
+        const out = { renderer: '', shading: '', hc: 4, mem: 8, saveData: false, slow: false, reduced: false };
+        try {
+            const nav = window.navigator || {};
+            const hc = Number(nav.hardwareConcurrency);
+            out.hc = Number.isFinite(hc) && hc > 0 ? hc : 4;
+            const mem = Number(nav.deviceMemory);
+            out.mem = Number.isFinite(mem) && mem > 0 ? mem : 8;
+            const conn = nav.connection || nav.mozConnection || nav.webkitConnection;
+            if (conn) {
+                out.saveData = Boolean(conn.saveData);
+                const et = String(conn.effectiveType || '');
+                out.slow = et === 'slow-2g' || et === '2g' || et === '3g';
+            }
+            out.reduced = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        } catch (_) {}
+        try {
+            window.__minkoiProbeContextsActive = Number(window.__minkoiProbeContextsActive || 0);
+            const canvas = document.createElement('canvas');
+            canvas.width = 1;
+            canvas.height = 1;
+            const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+            if (gl) {
+                window.__minkoiProbeContextsActive += 1;
+                try {
+                    const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+                    if (dbg) {
+                        out.renderer = String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '');
+                    }
+                    out.shading = String(gl.getParameter(gl.SHADING_LANGUAGE_VERSION) || '');
+                } catch (_) {}
+                try {
+                    const lose = gl.getExtension('WEBGL_lose_context');
+                    if (lose) lose.loseContext();
+                } catch (_) {}
+                try {
+                    const ext = gl.getExtension('WEBGL_lose_context');
+                    if (ext && typeof ext.loseContext === 'function') ext.loseContext();
+                } catch (_) {}
+                window.__minkoiProbeContextsActive = Math.max(0, window.__minkoiProbeContextsActive - 1);
+            }
+        } catch (_) {}
+        window.__minkoiProbe = out;
+    })()""",
+)
+
+private fun jsProbeRenderer(): String = js(
+    """(() => { try { return String(window.__minkoiProbe.renderer || ''); } catch (_) { return ''; } })()""",
+)
+
+private fun jsProbeShadingLanguageVersion(): String? = js(
+    """(() => { try { const v = String(window.__minkoiProbe.shading || ''); return v ? v : null; } catch (_) { return null; } })()""",
+)
+
+private fun jsProbeHardwareConcurrency(): Int = js(
+    """(() => { try { const v = Number(window.__minkoiProbe.hc); return Number.isFinite(v) && v > 0 ? (v | 0) : 4; } catch (_) { return 4; } })()""",
+)
+
+private fun jsProbeDeviceMemoryGb(): Float = js(
+    """(() => { try { const v = Number(window.__minkoiProbe.mem); return Number.isFinite(v) && v > 0 ? v : 8; } catch (_) { return 8; } })()""",
+)
+
+private fun jsProbeSaveData(): Boolean = js(
+    """(() => { try { return Boolean(window.__minkoiProbe.saveData); } catch (_) { return false; } })()""",
+)
+
+private fun jsProbeSlowNetwork(): Boolean = js(
+    """(() => { try { return Boolean(window.__minkoiProbe.slow); } catch (_) { return false; } })()""",
+)
+
+private fun jsProbeReducedMotion(): Boolean = js(
+    """(() => { try { return Boolean(window.__minkoiProbe.reduced); } catch (_) { return false; } })()""",
+)
+
+// ===========================================================================================
+// Environment / chrome / prefetch helpers
+// ===========================================================================================
+
+private fun jsMatchesReducedMotion(): Boolean = js(
+    """(() => { try { return Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (_) { return false; } })()""",
+)
+
+private fun jsObserveReducedMotion(onChange: (Boolean) -> Unit): Int = js(
+    """(() => {
+        try {
+            const mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+            if (!mq) return 0;
+            window.__minkoiReducedMotion = window.__minkoiReducedMotion || { seq: 0, handlers: {} };
+            const store = window.__minkoiReducedMotion;
+            store.seq += 1;
+            const id = store.seq;
+            const handler = (e) => { try { onChange(Boolean(e.matches)); } catch (_) {} };
+            store.handlers[id] = { mq: mq, handler: handler };
+            if (mq.addEventListener) mq.addEventListener('change', handler);
+            else if (mq.addListener) mq.addListener(handler);
+            return id;
+        } catch (_) {
+            return 0;
+        }
+    })()""",
+)
+
+private fun jsUnobserveReducedMotion(id: Int): Unit = js(
+    """(() => {
+        try {
+            if (!id) return;
+            const store = window.__minkoiReducedMotion;
+            if (!store || !store.handlers) return;
+            const entry = store.handlers[id];
+            if (!entry) return;
+            if (entry.mq.removeEventListener) entry.mq.removeEventListener('change', entry.handler);
+            else if (entry.mq.removeListener) entry.mq.removeListener(entry.handler);
+            delete store.handlers[id];
+        } catch (_) {}
+    })()""",
+)
+
+private fun jsSupportsVibration(): Boolean = js(
+    """(() => { try { return typeof window.navigator.vibrate === 'function'; } catch (_) { return false; } })()""",
+)
+
+private fun jsIsFinePointerDesktop(): Boolean = js(
+    """(() => {
+        try {
+            const fine = window.matchMedia ? window.matchMedia('(pointer: fine)').matches : false;
+            const hover = window.matchMedia ? window.matchMedia('(hover: hover)').matches : false;
+            const wide = Number(window.innerWidth || 0) >= 1024;
+            return Boolean(fine && hover && wide);
+        } catch (_) {
+            return false;
+        }
+    })()""",
+)
+
+private fun jsPrefersLightScheme(): Boolean = js(
+    """(() => { try { return Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches); } catch (_) { return false; } })()""",
+)
+
+private fun jsSetDocumentTitle(title: String): Unit = js(
+    """(() => { try { document.title = title; } catch (_) {} })()""",
+)
+
+private fun jsSetThemeColor(hexColor: String): Unit = js(
+    """(() => {
+        try {
+            let meta = document.querySelector('meta[name="theme-color"]');
+            if (!meta) {
+                meta = document.createElement('meta');
+                meta.setAttribute('name', 'theme-color');
+                document.head.appendChild(meta);
+            }
+            meta.setAttribute('content', hexColor);
+        } catch (_) {}
+    })()""",
+)
+
+private fun jsGetShareUrl(fallbackUrl: String): String = js(
+    """(() => {
+        try {
+            const proto = String(window.location.protocol || '');
+            if (proto === 'file:') return fallbackUrl;
+            const host = String(window.location.hostname || '');
+            if (host === '127.0.0.1' || host === 'localhost' || host === '[::1]' || host === '::1') return fallbackUrl;
+            return String(window.location.href || fallbackUrl);
+        } catch (_) {
+            return fallbackUrl;
+        }
+    })()""",
+)
+
+private fun jsPrefetchNextAudio(url: String): Unit = js(
+    """(() => {
+        try {
+            let link = document.getElementById('minkoi-next-prefetch');
+            if (!link) {
+                link = document.createElement('link');
+                link.id = 'minkoi-next-prefetch';
+                link.rel = 'prefetch';
+                link.as = 'fetch';
+                document.head.appendChild(link);
+            }
+            link.setAttribute('href', url);
+        } catch (_) {}
+    })()""",
+)
+
+// ===========================================================================================
+// Hardened Cache Storage lyrics fetch (network-first, HTML/partial/opaque rejected)
+// ===========================================================================================
+
+private fun jsFetchLyricsJson(url: String, onDone: (Boolean, String) -> Unit): Unit = js(
+    """(() => {
+        const cacheName = 'minkoi-assets-v2';
+        const finish = (ok, text) => { try { onDone(Boolean(ok), String(text || '')); } catch (_) {} };
+        const cacheable = (text) => {
+            if (!text) return false;
+            if (/^\s*</.test(text)) return false;
+            try { JSON.parse(text); return true; } catch (_) { return false; }
+        };
+        const putCache = (text) => {
+            try {
+                if (!window.caches || !cacheable(text)) return;
+                caches.open(cacheName).then((cache) => {
+                    const res = new Response(text, {
+                        status: 200,
+                        headers: { 'Content-Type': 'application/json' }
+                    });
+                    return cache.put(url, res);
+                }).catch(() => {});
+            } catch (_) {}
+        };
+        const fromCache = () => {
+            try {
+                if (!window.caches) return finish(false, '');
+                caches.open(cacheName)
+                    .then((cache) => cache.match(url))
+                    .then((hit) => {
+                        if (!hit || hit.status !== 200) return finish(false, '');
+                        return hit.text().then((body) => {
+                            if (!cacheable(body)) return finish(false, '');
+                            finish(true, body);
+                        });
+                    })
+                    .catch(() => finish(false, ''));
+            } catch (_) {
+                finish(false, '');
+            }
+        };
+        try {
+            fetch(url, { cache: 'no-store' })
+                .then((res) => {
+                    if (!res || res.status !== 200 || res.type === 'opaque') throw new Error('bad-response');
+                    const ct = String(res.headers.get('content-type') || '').toLowerCase();
+                    if (ct.indexOf('text/html') >= 0) throw new Error('html-fallback');
+                    return res.text().then((body) => {
+                        if (!cacheable(body)) throw new Error('not-json');
+                        putCache(body);
+                        finish(true, body);
+                    });
+                })
+                .catch(() => fromCache());
+        } catch (_) {
+            fromCache();
+        }
+    })()""",
+)
+
+// ===========================================================================================
+// Async snapshot PNG (multi-weight document.fonts.load + Zen Maru fallback + onResult)
+// ===========================================================================================
+
+private fun jsCaptureSnapshotPngAsync(
+    creatorName: String,
+    handle: String,
+    personaKey: String,
+    personaName: String,
+    personaTitle: String,
+    avatarPath: String,
+    quote: String,
+    accentHex: String,
+    accentSecondaryHex: String,
+    trackName: String,
+    trackArtist: String,
+    trackDuration: String,
+    onResult: (Boolean, String) -> Unit,
+): Unit = js(
+    """(() => {
+        const finish = (ok, message) => { try { onResult(Boolean(ok), String(message || '')); } catch (_) {} };
+        const run = () => {
+            try {
+                const W = 1200;
+                const H = 675;
+                const canvas = document.createElement('canvas');
+                canvas.width = W;
+                canvas.height = H;
+                const ctx = canvas.getContext('2d');
+                if (!ctx) return finish(false, 'Không tạo được canvas');
+
+                const roundRect = (x, y, width, height, radius) => {
+                    ctx.beginPath();
+                    ctx.moveTo(x + radius, y);
+                    ctx.lineTo(x + width - radius, y);
+                    ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+                    ctx.lineTo(x + width, y + height - radius);
+                    ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+                    ctx.lineTo(x + radius, y + height);
+                    ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+                    ctx.lineTo(x, y + radius);
+                    ctx.quadraticCurveTo(x, y, x + radius, y);
+                    ctx.closePath();
+                };
+
+                const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+                bgGrad.addColorStop(0, '#0a0d18');
+                bgGrad.addColorStop(0.5, '#070912');
+                bgGrad.addColorStop(1, '#04050a');
+                ctx.fillStyle = bgGrad;
+                ctx.fillRect(0, 0, W, H);
+
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(32, 32, W - 64, H - 64);
+
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+                ctx.font = '600 14px "JetBrains Mono", monospace';
+                ctx.fillText('MINKOI STUDIO · DIGITAL IDENTITY', 70, 78);
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '800 48px "Be Vietnam Pro", "Zen Maru Gothic", sans-serif';
+                ctx.fillText(creatorName, 320, 230);
+
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+                ctx.font = '500 18px "JetBrains Mono", monospace';
+                ctx.fillText(handle + ' · ' + personaName, 320, 265);
+
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+                ctx.font = '500 20px "Be Vietnam Pro", "Zen Maru Gothic", sans-serif';
+                ctx.fillText(personaTitle, 320, 305, 780);
+
+                ctx.fillStyle = accentHex;
+                ctx.font = 'italic 16px "Be Vietnam Pro", "Zen Maru Gothic", sans-serif';
+                ctx.fillText('“ ' + quote + ' ”', 340, 366, 740);
+
+                ctx.fillStyle = accentHex;
+                ctx.font = '700 13px "JetBrains Mono", monospace';
+                ctx.fillText('FEATURED SOUNDTRACK', 220, 478);
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '700 24px "Be Vietnam Pro", "Zen Maru Gothic", sans-serif';
+                ctx.fillText(trackName, 220, 510, 880);
+
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+                ctx.font = '500 16px "JetBrains Mono", monospace';
+                ctx.fillText(trackArtist + ' · Duration ' + trackDuration, 220, 538, 880);
+
+                try {
+                    const dataUrl = canvas.toDataURL('image/png');
+                    const link = document.createElement('a');
+                    link.download = 'minkoi-profile-' + (personaKey || 'card') + '.png';
+                    link.href = dataUrl;
+                    document.body.appendChild(link);
+                    link.click();
+                    link.remove();
+                    finish(true, 'Đã lưu ảnh profile');
+                } catch (_) {
+                    finish(false, 'Không lưu được ảnh');
+                }
+            } catch (_) {
+                finish(false, 'Lỗi tạo ảnh');
+            }
+        };
+
+        try {
+            if (document.fonts && typeof document.fonts.load === 'function') {
+                Promise.all([
+                    document.fonts.load('800 48px "Be Vietnam Pro"').catch(() => {}),
+                    document.fonts.load('500 20px "Be Vietnam Pro"').catch(() => {}),
+                    document.fonts.load('700 13px "JetBrains Mono"').catch(() => {}),
+                    document.fonts.load('700 24px "Zen Maru Gothic"').catch(() => {})
+                ]).then(() => run()).catch(() => run());
+                return;
+            }
+        } catch (_) {}
+        run();
+    })()""",
+)
+
