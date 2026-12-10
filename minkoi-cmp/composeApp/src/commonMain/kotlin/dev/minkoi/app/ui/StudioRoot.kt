@@ -929,7 +929,7 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
                 }
                 if (samples.size >= 8) {
                     val sorted = samples.sorted()
-                    val avg = (samples.sum() / samples.size).toFloat()
+                    val avg = samples.sum() / samples.size
                     val p95Idx = (((sorted.size - 1) * 0.95f).toInt()).coerceIn(0, sorted.lastIndex)
                     val p10Idx = ((sorted.size - 1) * 0.10f).toInt().coerceIn(0, sorted.lastIndex)
                     val tier = perfEngine.recordFrameWindow(
@@ -1752,7 +1752,11 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
                     }
                 },
                 onToggleLyricsViewMode = {
-                    val next = if (lyricsViewMode.equals("full", ignoreCase = true)) "karaoke" else "full"
+                    val next = when {
+                        lyricsViewMode.equals("floating", ignoreCase = true) -> "karaoke"
+                        lyricsViewMode.equals("karaoke", ignoreCase = true) -> "full"
+                        else -> "floating"
+                    }
                     lyricsViewMode = next
                     mediaBridge.writeStorage(KEY_LYRICS_MODE, next)
                     playSfxIfEnabled("selection")
@@ -2032,6 +2036,11 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
                 onSelectZenColorPreset = { preset -> selectZenColorPreset(preset) },
                 onSelectZenCustomHex = { hex -> selectZenCustomHex(hex) },
                 onToggleZenLayerHarmony = ::toggleZenLayerHarmony,
+                onToggleZenPalette = {
+                    isZenPaletteOpen = !isZenPaletteOpen
+                    playSfxIfEnabled("selection")
+                },
+                onCloseZenPalette = { isZenPaletteOpen = false },
                 onCompareLegacyLyrics = ::compareLegacyLyrics,
                 onInspectTrack14Transcript = ::inspectTrack14Transcript,
                 onOpenSpotifyMetadata = ::openSpotifyMetadata,
@@ -2178,6 +2187,7 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
                             cardBackdrop = stageBackdrop,
                             zenProgress = { zenAnim.value },
                             isDocumentHidden = mediaBridge::isDocumentHidden,
+                            playbackClock = playbackClock,
                         )
                     } else {
                         MinkoiMobileLayout(
@@ -2191,6 +2201,7 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
                             cardBackdrop = stageBackdrop,
                             zenProgress = { zenAnim.value },
                             isDocumentHidden = mediaBridge::isDocumentHidden,
+                            playbackClock = playbackClock,
                         )
                     }
 
@@ -2253,6 +2264,16 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
                         zenColorPreset = zenLyricColorPreset,
                         zenCustomHex = zenLyricCustomHex,
                         zenLayerHarmony = zenLyricHarmony,
+                        isZenPaletteOpen = isZenPaletteOpen,
+                        onToggleZenPalette = {
+                            isZenPaletteOpen = !isZenPaletteOpen
+                            playSfxIfEnabled("selection")
+                        },
+                        onCloseZenPalette = { isZenPaletteOpen = false },
+                        onSelectZenColorPreset = { preset -> selectZenColorPreset(preset) },
+                        onSelectZenCustomHex = { hex -> selectZenCustomHex(hex) },
+                        onToggleZenLayerHarmony = { toggleZenLayerHarmony() },
+                        alwaysLiveDockBackdrop = effectivePerfTier == PerfTier.High,
                     )
 
                     // Layer 5: Floating Luxury COUI Toast Host

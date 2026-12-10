@@ -34,10 +34,12 @@ import dev.minkoi.app.coui.couiMaterialBlur
 import dev.minkoi.app.liquid.LiquidButton
 import dev.minkoi.app.liquid.LiquidButtonStyle
 import dev.minkoi.app.miuix.AnchorBoundsPx
+import dev.minkoi.app.ui.shared.DesktopClockPill
 import dev.minkoi.app.ui.shared.FaIcon
 import dev.minkoi.app.ui.shared.MinkoiIcons
 import dev.minkoi.app.ui.shared.MinkoiUiActions
 import dev.minkoi.app.ui.shared.MinkoiUiState
+import dev.minkoi.app.ui.shared.PlaybackClockState
 import dev.minkoi.app.ui.shared.StatusPulseDot
 import top.yukonga.miuix.kmp.basic.Text
 
@@ -62,6 +64,7 @@ fun DesktopHeader(
     onMoreClick: (() -> Unit)? = null,
     isMoreOpen: Boolean = false,
     isPulseActive: Boolean = true,
+    playbackClock: PlaybackClockState? = null,
 ) {
     val colors = CouiTheme.colors
     val fonts = CouiTheme.fonts
@@ -184,21 +187,12 @@ fun DesktopHeader(
                     size = 12.dp,
                     tint = colors.accentInk,
                 )
-                Text(
-                    text = state.clockText,
-                    color = colors.labelPrimary,
+                DesktopClockPill(
+                    fallbackClockText = state.clockText,
+                    playbackClock = playbackClock,
+                    textColor = colors.labelPrimary,
+                    zoneColor = colors.labelTertiary,
                     fontFamily = fonts.mono,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                )
-                Text(
-                    text = "ICT",
-                    color = colors.labelTertiary,
-                    fontFamily = fonts.mono,
-                    fontSize = 9.5.sp,
-                    fontWeight = FontWeight.Medium,
-                    maxLines = 1,
                 )
             }
 

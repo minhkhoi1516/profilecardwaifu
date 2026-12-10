@@ -493,84 +493,6 @@ fun TrackMetaStage(
     }
 }
 
-/**
- * Exact MINKOI 5.5 dismissible background-playback optimization banner (`index.html:358-366`).
- * User-visible copy is intentionally GENERIC: zero device / brand names.
- */
-@Composable
-fun IqooNoticeBanner(
-    visible: Boolean,
-    onDismiss: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val colors = CouiTheme.colors
-    val fonts = CouiTheme.fonts
-    val shape = remember { CouiSquircleShape(14.dp, CouiSquircleDefaults.Weight) }
-    val closeInteraction = remember { MutableInteractionSource() }
-
-    AnimatedVisibility(
-        visible = visible,
-        enter = fadeIn(tween(220)) + expandVertically(tween(220)),
-        exit = fadeOut(tween(180)) + shrinkVertically(tween(180)),
-        modifier = modifier,
-    ) {
-        val noticeText = remember(colors.labelPrimary, colors.labelSecondary) {
-            buildAnnotatedString {
-                append("Nếu nhạc bị rè hoặc ngắt khi phát nền, hãy vào ")
-                withStyle(SpanStyle(color = colors.labelPrimary, fontWeight = FontWeight.SemiBold)) {
-                    append("Cài đặt > Ứng dụng > Trình duyệt > Pin > Không hạn chế")
-                }
-                append(".")
-            }
-        }
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(shape)
-                .background(colors.primary.copy(alpha = if (colors.isDark) 0.10f else 0.09f), shape)
-                .border(1.dp, colors.primary.copy(alpha = if (colors.isDark) 0.26f else 0.24f), shape)
-                .padding(start = 12.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(9.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            FaIcon(
-                glyph = MinkoiIcons.CircleInfo,
-                family = fonts.faSolid,
-                size = 14.dp,
-                tint = colors.accentInk,
-            )
-            Text(
-                text = noticeText,
-                color = colors.labelSecondary,
-                fontFamily = fonts.sans,
-                fontSize = 11.5.sp,
-                lineHeight = 16.sp,
-                modifier = Modifier.weight(1f),
-            )
-            Box(
-                modifier = Modifier
-                    .size(34.dp)
-                    .pointerHoverIcon(PointerIcon.Hand)
-                    .couiTouchMotion(interactionSource = closeInteraction)
-                    .clip(CircleShape)
-                    .clickable(
-                        interactionSource = closeInteraction,
-                        indication = null,
-                        role = Role.Button,
-                        onClick = onDismiss,
-                    ),
-                contentAlignment = Alignment.Center,
-            ) {
-                FaIcon(
-                    glyph = MinkoiIcons.Xmark,
-                    family = fonts.faSolid,
-                    size = 12.dp,
-                    tint = colors.labelSecondary,
-                )
-            }
-        }
-    }
-}
 
 /**
  * Exact MINKOI 5.5 editorial footer credits (`index.html:369-372`, `css/style-right.css:1448-1464`).
@@ -790,35 +712,43 @@ fun AudioErrorAlertBanner(
 fun BackgroundPlaybackNoticeBanner(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    visible: Boolean = true,
     message: String = "Nếu nhạc bị ngắt khi khóa màn hình, hãy tắt giới hạn pin nền cho trình duyệt.",
 ) {
     val colors = CouiTheme.colors
     val fonts = CouiTheme.fonts
     val bannerShape = CouiSquircleShape(cornerRadius = 14.dp, smoothing = CouiSquircleDefaults.Weight)
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(bannerShape)
-            .background(if (colors.isDark) Color(0xB31A1E28) else Color(0xB3F7F4EC))
-            .border(width = 1.dp, color = colors.cardBorder, shape = bannerShape)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    AnimatedVisibility(
+        visible = visible,
+        enter = fadeIn(tween(220)) + expandVertically(tween(220)),
+        exit = fadeOut(tween(180)) + shrinkVertically(tween(180)),
+        modifier = modifier,
     ) {
-        Text(
-            text = message,
-            color = colors.labelSecondary,
-            fontFamily = pickTextFont(message, fonts.sans, fonts.jp),
-            fontSize = 12.sp,
-            maxLines = 3,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        BannerActionChip(
-            label = "Đã hiểu",
-            accent = false,
-            onClick = onDismiss,
-        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(bannerShape)
+                .background(if (colors.isDark) Color(0xB31A1E28) else Color(0xB3F7F4EC))
+                .border(width = 1.dp, color = colors.cardBorder, shape = bannerShape)
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = message,
+                color = colors.labelSecondary,
+                fontFamily = pickTextFont(message, fonts.sans, fonts.jp),
+                fontSize = 12.sp,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            BannerActionChip(
+                label = "Đã hiểu",
+                accent = false,
+                onClick = onDismiss,
+            )
+        }
     }
 }
 

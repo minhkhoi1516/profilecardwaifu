@@ -8,6 +8,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -18,9 +20,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -67,7 +71,11 @@ import com.kyant.backdrop.effects.vibrancy
 import com.kyant.backdrop.highlight.Highlight
 import com.kyant.backdrop.shadow.Shadow
 import com.kyant.shapes.Capsule
+import dev.minkoi.app.coui.CouiMaterialBlurDefaults
 import dev.minkoi.app.coui.CouiTheme
+import dev.minkoi.app.coui.CouiSquircleDefaults
+import dev.minkoi.app.coui.CouiSquircleShape
+import dev.minkoi.app.coui.couiMaterialBlur
 import dev.minkoi.app.data.LyricLine
 import dev.minkoi.app.data.LyricsDocument
 import dev.minkoi.app.data.LyricsEngine
@@ -175,6 +183,13 @@ fun ZenModeOverlay(
     zenColorPreset: ZenLyricColorPreset = ZenLyricColorPreset.Auto,
     zenCustomHex: Long = 0xFFC084FCL,
     zenLayerHarmony: ZenLyricLayerHarmony = ZenLyricLayerHarmony.Unified,
+    isZenPaletteOpen: Boolean = false,
+    onToggleZenPalette: () -> Unit = {},
+    onCloseZenPalette: () -> Unit = {},
+    onSelectZenColorPreset: (ZenLyricColorPreset) -> Unit = {},
+    onSelectZenCustomHex: (Long) -> Unit = {},
+    onToggleZenLayerHarmony: () -> Unit = {},
+    alwaysLiveDockBackdrop: Boolean = true,
 ) {
     val resolvedZenColors = resolveZenLyricColors(
         preset = zenColorPreset,
@@ -301,7 +316,7 @@ fun ZenModeOverlay(
             }
 
             // Pure AndroidLiquidGlass Mini Dock with 3-phase morph transform
-            Box(
+            Column(
                 modifier = Modifier.graphicsLayer {
                     val morph = computeZenMorphState(latestZenProgress())
                     alpha = morph.dockAlpha
@@ -309,8 +324,22 @@ fun ZenModeOverlay(
                     scaleX = morph.dockScale
                     scaleY = morph.dockScale
                 },
-                contentAlignment = Alignment.Center,
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Bottom,
             ) {
+                if (isZenPaletteOpen) {
+                    ZenPaletteStrip(
+                        stageBackdrop = stageBackdrop,
+                        preset = zenColorPreset,
+                        customHex = zenCustomHex,
+                        harmony = zenLayerHarmony,
+                        onSelectPreset = onSelectZenColorPreset,
+                        onSelectCustomHex = onSelectZenCustomHex,
+                        onToggleHarmony = onToggleZenLayerHarmony,
+                        onClose = onCloseZenPalette,
+                        modifier = Modifier.padding(bottom = 10.dp),
+                    )
+                }
                 if (isMobile) {
                     MobileZenLiquidDock(
                         stageBackdrop = stageBackdrop,
@@ -325,6 +354,10 @@ fun ZenModeOverlay(
                         onNext = onNext,
                         onToggleZenLyrics = onToggleZenLyrics,
                         onExitZen = onExitZen,
+                        isZenPaletteOpen = isZenPaletteOpen,
+                        onToggleZenPalette = onToggleZenPalette,
+                        alwaysLiveDockBackdrop = alwaysLiveDockBackdrop,
+                        presetSwatchColor = Color(zenColorPreset.swatchHex),
                     )
                 } else {
                     DesktopZenLiquidDock(
@@ -342,6 +375,10 @@ fun ZenModeOverlay(
                         onNext = onNext,
                         onToggleZenLyrics = onToggleZenLyrics,
                         onExitZen = onExitZen,
+                        isZenPaletteOpen = isZenPaletteOpen,
+                        onToggleZenPalette = onToggleZenPalette,
+                        alwaysLiveDockBackdrop = alwaysLiveDockBackdrop,
+                        presetSwatchColor = Color(zenColorPreset.swatchHex),
                     )
                 }
             }
@@ -630,6 +667,10 @@ private fun DesktopZenLiquidDock(
     onNext: () -> Unit,
     onToggleZenLyrics: () -> Unit,
     onExitZen: () -> Unit,
+    isZenPaletteOpen: Boolean = false,
+    onToggleZenPalette: () -> Unit = {},
+    alwaysLiveDockBackdrop: Boolean = true,
+    presetSwatchColor: Color = Color(0xFFFAFBFF),
 ) {
     val fonts = CouiTheme.fonts
     val scope = rememberCoroutineScope()
@@ -741,6 +782,10 @@ private fun DesktopZenLiquidDock(
                     onNext = onNext,
                     onToggleZenLyrics = onToggleZenLyrics,
                     onExitZen = onExitZen,
+                    isZenPaletteOpen = isZenPaletteOpen,
+                    onToggleZenPalette = onToggleZenPalette,
+                    alwaysLiveDockBackdrop = alwaysLiveDockBackdrop,
+                    presetSwatchColor = presetSwatchColor,
                 )
             }
         }
@@ -770,6 +815,10 @@ private fun MobileZenLiquidDock(
     onNext: () -> Unit,
     onToggleZenLyrics: () -> Unit,
     onExitZen: () -> Unit,
+    isZenPaletteOpen: Boolean = false,
+    onToggleZenPalette: () -> Unit = {},
+    alwaysLiveDockBackdrop: Boolean = true,
+    presetSwatchColor: Color = Color(0xFFFAFBFF),
 ) {
     val fonts = CouiTheme.fonts
     val dockShape = remember { RoundedCornerShape(24.dp) }
@@ -870,6 +919,10 @@ private fun MobileZenLiquidDock(
                     onNext = onNext,
                     onToggleZenLyrics = onToggleZenLyrics,
                     onExitZen = onExitZen,
+                    isZenPaletteOpen = isZenPaletteOpen,
+                    onToggleZenPalette = onToggleZenPalette,
+                    alwaysLiveDockBackdrop = alwaysLiveDockBackdrop,
+                    presetSwatchColor = presetSwatchColor,
                 )
             }
         }
@@ -899,6 +952,10 @@ private fun ZenDockControls(
     onNext: () -> Unit,
     onToggleZenLyrics: () -> Unit,
     onExitZen: () -> Unit,
+    isZenPaletteOpen: Boolean = false,
+    onToggleZenPalette: () -> Unit = {},
+    alwaysLiveDockBackdrop: Boolean = true,
+    presetSwatchColor: Color = Color(0xFFFAFBFF),
 ) {
     val fonts = CouiTheme.fonts
     LiquidButton(
@@ -909,7 +966,7 @@ private fun ZenDockControls(
         minWidth = btnSize,
         minHeight = btnSize,
         contentPadding = PaddingValues(0.dp),
-        alwaysLiveBackdrop = true,
+        alwaysLiveBackdrop = alwaysLiveDockBackdrop,
     ) {
         FaIcon(MinkoiIcons.BackwardStep, fonts.faSolid, size = iconSize, tint = Color.White)
     }
@@ -922,7 +979,7 @@ private fun ZenDockControls(
         minWidth = playSize,
         minHeight = playSize,
         contentPadding = PaddingValues(0.dp),
-        alwaysLiveBackdrop = true,
+        alwaysLiveBackdrop = alwaysLiveDockBackdrop,
     ) {
         FaIcon(
             glyph = if (isPlaying) MinkoiIcons.Pause else MinkoiIcons.Play,
@@ -939,7 +996,7 @@ private fun ZenDockControls(
         minWidth = btnSize,
         minHeight = btnSize,
         contentPadding = PaddingValues(0.dp),
-        alwaysLiveBackdrop = true,
+        alwaysLiveBackdrop = alwaysLiveDockBackdrop,
     ) {
         FaIcon(MinkoiIcons.ForwardStep, fonts.faSolid, size = iconSize, tint = Color.White)
     }
@@ -952,9 +1009,28 @@ private fun ZenDockControls(
         minWidth = btnSize,
         minHeight = btnSize,
         contentPadding = PaddingValues(0.dp),
-        alwaysLiveBackdrop = true,
+        alwaysLiveBackdrop = alwaysLiveDockBackdrop,
     ) {
         FaIcon(MinkoiIcons.ClosedCaptioning, fonts.faSolid, size = iconSize, tint = Color.White)
+    }
+    LiquidButton(
+        onClick = onToggleZenPalette,
+        backdrop = stageBackdrop,
+        isDark = true,
+        style = if (isZenPaletteOpen) LiquidButtonStyle.Tinted else LiquidButtonStyle.Transparent,
+        tint = presetSwatchColor,
+        minWidth = btnSize,
+        minHeight = btnSize,
+        contentPadding = PaddingValues(0.dp),
+        alwaysLiveBackdrop = alwaysLiveDockBackdrop,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(iconSize + 4.dp)
+                .clip(CircleShape)
+                .background(presetSwatchColor)
+                .border(1.dp, Color.White.copy(alpha = 0.55f), CircleShape),
+        )
     }
     LiquidButton(
         onClick = onExitZen,
@@ -964,7 +1040,7 @@ private fun ZenDockControls(
         minWidth = btnSize,
         minHeight = btnSize,
         contentPadding = PaddingValues(0.dp),
-        alwaysLiveBackdrop = true,
+        alwaysLiveBackdrop = alwaysLiveDockBackdrop,
     ) {
         FaIcon(MinkoiIcons.Compress, fonts.faSolid, size = iconSize, tint = Color.White)
     }
@@ -1003,4 +1079,135 @@ private fun ZenDockProgressRail(
             )
         }
     }
+}
+
+/**
+ * Compact COUI-blurred Zen lyric color palette strip (`height <= 136dp`), rendered right above the
+ * dock inside the bottom `Column` so it never collides with the lyrics or the top hint pill.
+ *
+ * Contains the 7 non-custom presets, the 12 curated custom swatches and the `Đồng bộ / Phân tầng dịu`
+ * harmony toggle. Dismissal is handled by the shell (first `Escape` / outside tap closes ONLY the
+ * palette), so this composable renders no scrim of its own.
+ */
+@Composable
+private fun ZenPaletteStrip(
+    stageBackdrop: Backdrop,
+    preset: ZenLyricColorPreset,
+    customHex: Long,
+    harmony: ZenLyricLayerHarmony,
+    onSelectPreset: (ZenLyricColorPreset) -> Unit,
+    onSelectCustomHex: (Long) -> Unit,
+    onToggleHarmony: () -> Unit,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = CouiTheme.colors
+    val fonts = CouiTheme.fonts
+    val stripShape = remember { CouiSquircleShape(20.dp, CouiSquircleDefaults.Weight) }
+    val blurStyle = remember { CouiMaterialBlurDefaults.dialog(true) }
+    val presets = remember { ZenLyricColorPreset.entries.filter { it != ZenLyricColorPreset.Custom } }
+
+    Column(
+        modifier = modifier
+            .widthIn(max = 330.dp)
+            .heightIn(max = 136.dp)
+            .couiMaterialBlur(
+                backdrop = stageBackdrop,
+                style = blurStyle,
+                shape = stripShape,
+            )
+            .clip(stripShape)
+            .padding(horizontal = 14.dp, vertical = 11.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = "Màu chữ Zen",
+                color = colors.labelPrimary,
+                fontFamily = fonts.sans,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                text = harmony.labelVi,
+                color = colors.accentInk,
+                fontFamily = fonts.sans,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                modifier = Modifier
+                    .clip(Capsule())
+                    .clickable(onClick = onToggleHarmony)
+                    .padding(horizontal = 8.dp, vertical = 3.dp),
+            )
+            Text(
+                text = "Đóng",
+                color = colors.labelTertiary,
+                fontFamily = fonts.sans,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                modifier = Modifier
+                    .clip(Capsule())
+                    .clickable(onClick = onClose)
+                    .padding(horizontal = 8.dp, vertical = 3.dp),
+            )
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            for (option in presets) {
+                ZenPaletteSwatch(
+                    color = Color(option.swatchHex),
+                    selected = preset == option,
+                    onClick = { onSelectPreset(option) },
+                )
+            }
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            for (hex in ZEN_CUSTOM_SWATCHES) {
+                ZenPaletteSwatch(
+                    color = Color(hex),
+                    selected = preset == ZenLyricColorPreset.Custom && customHex == hex,
+                    onClick = { onSelectCustomHex(hex) },
+                    size = 15.dp,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ZenPaletteSwatch(
+    color: Color,
+    selected: Boolean,
+    onClick: () -> Unit,
+    size: androidx.compose.ui.unit.Dp = 17.dp,
+) {
+    Box(
+        modifier = Modifier
+            .size(size)
+            .clip(CircleShape)
+            .background(color)
+            .border(
+                width = if (selected) 2.dp else 1.dp,
+                color = if (selected) Color.White else Color.White.copy(alpha = 0.35f),
+                shape = CircleShape,
+            )
+            .clickable(onClick = onClick),
+    )
 }

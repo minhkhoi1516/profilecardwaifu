@@ -189,6 +189,8 @@ data class MinkoiUiActions(
     val onSelectZenColorPreset: (ZenLyricColorPreset) -> Unit = {},
     val onSelectZenCustomHex: (Long) -> Unit = {},
     val onToggleZenLayerHarmony: () -> Unit = {},
+    val onToggleZenPalette: () -> Unit = {},
+    val onCloseZenPalette: () -> Unit = {},
     val onCompareLegacyLyrics: () -> Unit = {},
     val onInspectTrack14Transcript: () -> Unit = {},
     val onOpenSpotifyMetadata: () -> Unit = {},

@@ -87,8 +87,10 @@ import dev.minkoi.app.data.LyricsDocument
 import dev.minkoi.app.data.LyricsEngine
 import dev.minkoi.app.data.LyricsLayerMode
 import dev.minkoi.app.data.LyricsSyncLevel
+import dev.minkoi.app.ui.zen.ZenLyricColorPreset
 import dev.minkoi.app.data.MinkoiCatalog
 import dev.minkoi.app.perf.PerfMode
+import dev.minkoi.app.perf.PerfTier
 import dev.minkoi.app.effects.MINKOI_VIZ_STYLES
 import dev.minkoi.app.effects.VizMiniPreviewIcon
 import dev.minkoi.app.effects.normalizeVisualizerStyleId
@@ -650,6 +652,7 @@ fun EqMenuContent(
                         thumbWidth = 22.dp,
                         thumbHeight = 14.dp,
                         modifier = Modifier.height(132.dp),
+                        preferLightRestingGlass = state.effectivePerfTier == PerfTier.Smooth,
                     )
 
                     Text(
@@ -1363,6 +1366,7 @@ fun VisualizerMenuContent(
                     trackHeight = 5.5.dp,
                     thumbWidth = 30.dp,
                     thumbHeight = 18.dp,
+                    preferLightRestingGlass = state.effectivePerfTier == PerfTier.Smooth,
                 )
             }
 
@@ -1402,6 +1406,7 @@ fun VisualizerMenuContent(
                     trackHeight = 5.5.dp,
                     thumbWidth = 30.dp,
                     thumbHeight = 18.dp,
+                    preferLightRestingGlass = state.effectivePerfTier == PerfTier.Smooth,
                 )
             }
         }
@@ -1598,7 +1603,11 @@ fun LyricsMenuContent(
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             LyricsMicroButton(
-                label = if (isFullView) "Toàn bài" else "Focus",
+                label = when {
+                    isFullView -> "Toàn bài"
+                    state.lyricsViewMode.equals("karaoke", ignoreCase = true) -> "Karaoke"
+                    else -> "Floating"
+                },
                 iconGlyph = MinkoiIcons.AlignLeft,
                 active = isFullView,
                 onClick = actions.onToggleLyricsViewMode,
@@ -1955,6 +1964,37 @@ fun LyricsMenuContent(
                     active = state.isTapSyncMode,
                     onClick = actions.onToggleTapSyncMode,
                 )
+                LyricsMicroButton(
+                    label = "Spotify",
+                    iconGlyph = MinkoiIcons.Spotify,
+                    active = false,
+                    onClick = actions.onOpenSpotifyMetadata,
+                )
+                LyricsMicroButton(
+                    label = "Đối chiếu cũ",
+                    iconGlyph = MinkoiIcons.CircleInfo,
+                    active = false,
+                    onClick = actions.onCompareLegacyLyrics,
+                )
+                LyricsMicroButton(
+                    label = "Màu Zen",
+                    iconGlyph = MinkoiIcons.WandMagicSparkles,
+                    active = state.zenLyricColorPreset != ZenLyricColorPreset.Auto,
+                    onClick = {
+                        val presets = ZenLyricColorPreset.entries.filter { it != ZenLyricColorPreset.Custom }
+                        val idx = presets.indexOf(state.zenLyricColorPreset)
+                        val next = presets[(idx + 1).mod(presets.size)]
+                        actions.onSelectZenColorPreset(next)
+                    },
+                )
+                if (state.currentTrack.id == 14) {
+                    LyricsMicroButton(
+                        label = "Transcript 14",
+                        iconGlyph = MinkoiIcons.Music,
+                        active = false,
+                        onClick = actions.onInspectTrack14Transcript,
+                    )
+                }
             }
         }
     }

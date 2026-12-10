@@ -53,6 +53,11 @@ import dev.minkoi.app.data.MinkoiCatalog
 import dev.minkoi.app.data.MinkoiPersona
 import dev.minkoi.app.effects.AvatarVisualizerStage
 import dev.minkoi.app.effects.rememberDocumentVisibilityEpoch
+import dev.minkoi.app.perf.PerfTier
+import dev.minkoi.app.perf.PerfTierConfig
+import dev.minkoi.app.ui.shared.PlaybackClockState
+import dev.minkoi.app.ui.shared.SeekTimeKind
+import dev.minkoi.app.ui.shared.SeekTimeText
 import dev.minkoi.app.liquid.LiquidButton
 import dev.minkoi.app.liquid.LiquidButtonStyle
 import dev.minkoi.app.liquid.LiquidCategoryNavBar
@@ -62,7 +67,7 @@ import dev.minkoi.app.miuix.MinkoiOverlayId
 import dev.minkoi.app.miuix.OverlayCoordinator
 import dev.minkoi.app.ui.shared.AudioErrorAlertBanner
 import dev.minkoi.app.ui.shared.FaIcon
-import dev.minkoi.app.ui.shared.IqooNoticeBanner
+import dev.minkoi.app.ui.shared.BackgroundPlaybackNoticeBanner
 import dev.minkoi.app.ui.shared.MinkoiFooter
 import dev.minkoi.app.ui.shared.MinkoiIcons
 import dev.minkoi.app.ui.shared.MinkoiUiActions
@@ -127,6 +132,7 @@ fun MinkoiDesktopLayout(
     zenProgress: () -> Float,
     isDocumentHidden: () -> Boolean,
     modifier: Modifier = Modifier,
+    playbackClock: PlaybackClockState? = null,
 ) {
     val colors = CouiTheme.colors
     val cardRadius = 30.dp
@@ -171,6 +177,7 @@ fun MinkoiDesktopLayout(
                     onMoreClick = actions.onToggleMore,
                     isMoreOpen = overlayCoordinator.isOpen(MinkoiOverlayId.More),
                     isPulseActive = isCardVisible && isPageVisible,
+                    playbackClock = playbackClock,
                     modifier = Modifier.graphicsLayer {
                         val morph = computeZenMorphState(latestZenProgress())
                         alpha = morph.headerAlpha
@@ -251,6 +258,7 @@ fun MinkoiDesktopLayout(
                             modifier = Modifier
                                 .weight(1f)
                                 .padding(horizontal = 26.dp, vertical = 20.dp),
+                            playbackClock = playbackClock,
                         )
                     }
                 }
@@ -309,6 +317,9 @@ private fun DesktopLeftColumn(
             onStagePositioned = { overlayCoordinator.registerAnchor("avatarStage", it) },
             onVizButtonPositioned = { overlayCoordinator.registerAnchor("vizBtn", it) },
             isVisible = isCardVisible,
+            personaKey = state.currentPersona.key,
+            haloRayCount = PerfTierConfig.forTier(state.effectivePerfTier).haloRayCount,
+            isReducedMotion = state.isReducedMotion,
         )
 
         // Creator Identity Header (`MinKoi ✓`, `@minkoi`, Role · Title)
@@ -471,6 +482,7 @@ private fun DesktopRightColumn(
     isCardVisible: Boolean,
     isDocumentHidden: () -> Boolean,
     modifier: Modifier = Modifier,
+    playbackClock: PlaybackClockState? = null,
 ) {
     val colors = CouiTheme.colors
     val fonts = CouiTheme.fonts
@@ -570,6 +582,7 @@ private fun DesktopRightColumn(
             backdrop = cardBackdrop,
             accentColor = colors.primary,
             isDark = state.isDark,
+            preferLightRestingGlass = state.effectivePerfTier == PerfTier.Smooth,
         )
 
         // 3. `.now-playing-stage` — Vinyl Platter + Track Metadata + Favorite Heart + 12-Bar Live EQ
@@ -684,22 +697,22 @@ private fun DesktopRightColumn(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    text = MinkoiCatalog.formatTimeSec(state.currentTimeSec),
+                SeekTimeText(
+                    kind = SeekTimeKind.Current,
+                    fallbackCurrentSec = state.currentTimeSec,
+                    fallbackDurationSec = effectiveDurationSec,
+                    playbackClock = playbackClock,
                     color = colors.accentInk,
                     fontFamily = fonts.mono,
                     fontSize = 11.5.sp,
                     fontWeight = FontWeight.Bold,
                 )
-                val rightTimeText = if (state.isRemainingTimeMode) {
-                    val remaining = (effectiveDurationSec - state.currentTimeSec).coerceAtLeast(0.0)
-                    "-${MinkoiCatalog.formatTimeSec(remaining)}"
-                } else {
-                    MinkoiCatalog.formatTimeSec(effectiveDurationSec)
-                }
                 val timeToggleInteraction = remember { MutableInteractionSource() }
-                Text(
-                    text = rightTimeText,
+                SeekTimeText(
+                    kind = if (state.isRemainingTimeMode) SeekTimeKind.Remaining else SeekTimeKind.Duration,
+                    fallbackCurrentSec = state.currentTimeSec,
+                    fallbackDurationSec = effectiveDurationSec,
+                    playbackClock = playbackClock,
                     color = colors.labelTertiary,
                     fontFamily = fonts.mono,
                     fontSize = 11.5.sp,
@@ -738,6 +751,7 @@ private fun DesktopRightColumn(
                         layerMode = state.lyricsLayerMode,
                     )
                 },
+                preferLightRestingGlass = state.effectivePerfTier == PerfTier.Smooth,
             )
         }
 
@@ -793,7 +807,7 @@ private fun DesktopRightColumn(
                 minWidth = 58.dp,
                 minHeight = 58.dp,
                 contentPadding = PaddingValues(0.dp),
-                alwaysLiveBackdrop = true,
+                alwaysLiveBackdrop = state.effectivePerfTier == PerfTier.High,
             ) {
                 FaIcon(
                     glyph = if (state.isPlaying) MinkoiIcons.Pause else MinkoiIcons.Play,
@@ -896,6 +910,7 @@ private fun DesktopRightColumn(
                 thumbWidth = 34.dp,
                 thumbHeight = 19.dp,
                 modifier = Modifier.weight(1f),
+                preferLightRestingGlass = state.effectivePerfTier == PerfTier.Smooth,
             )
 
             Text(
@@ -976,8 +991,8 @@ private fun DesktopRightColumn(
             }
         }
 
-        // 9. Dismissible iQOO / OriginOS Audio Optimization Notice
-        IqooNoticeBanner(
+        // 9. Dismissible background-playback optimization notice
+        BackgroundPlaybackNoticeBanner(
             visible = !state.iqooNoticeDismissed,
             onDismiss = actions.onDismissIqooNotice,
         )

@@ -53,6 +53,10 @@ import dev.minkoi.app.data.MinkoiCatalog
 import dev.minkoi.app.data.MinkoiPersona
 import dev.minkoi.app.effects.AvatarVisualizerStage
 import dev.minkoi.app.effects.rememberDocumentVisibilityEpoch
+import dev.minkoi.app.perf.PerfTier
+import dev.minkoi.app.perf.PerfTierConfig
+import dev.minkoi.app.ui.shared.PlaybackClockState
+import dev.minkoi.app.ui.shared.MobileClockSubRow
 import dev.minkoi.app.liquid.LiquidButton
 import dev.minkoi.app.liquid.LiquidButtonStyle
 import dev.minkoi.app.liquid.LiquidCategoryNavBar
@@ -61,7 +65,7 @@ import dev.minkoi.app.miuix.MinkoiOverlayId
 import dev.minkoi.app.miuix.OverlayCoordinator
 import dev.minkoi.app.ui.shared.AudioErrorAlertBanner
 import dev.minkoi.app.ui.shared.FaIcon
-import dev.minkoi.app.ui.shared.IqooNoticeBanner
+import dev.minkoi.app.ui.shared.BackgroundPlaybackNoticeBanner
 import dev.minkoi.app.ui.shared.MinkoiFooter
 import dev.minkoi.app.ui.shared.MinkoiIcons
 import dev.minkoi.app.ui.shared.MinkoiUiActions
@@ -101,6 +105,7 @@ fun MinkoiMobileLayout(
     zenProgress: () -> Float,
     isDocumentHidden: () -> Boolean,
     modifier: Modifier = Modifier,
+    playbackClock: PlaybackClockState? = null,
 ) {
     val colors = CouiTheme.colors
     val fonts = CouiTheme.fonts
@@ -228,6 +233,9 @@ fun MinkoiMobileLayout(
                         onStagePositioned = {},
                         onVizButtonPositioned = {},
                         isVisible = isCardVisible,
+                        personaKey = state.currentPersona.key,
+                        haloRayCount = PerfTierConfig.forTier(state.effectivePerfTier).haloRayCount,
+                        isReducedMotion = state.isReducedMotion,
                     )
 
                     Column(
@@ -419,6 +427,7 @@ fun MinkoiMobileLayout(
                             backdrop = cardBackdrop,
                             accentColor = colors.primary,
                             isDark = state.isDark,
+                            preferLightRestingGlass = state.effectivePerfTier == PerfTier.Smooth,
                         )
 
                         // `.now-playing-stage` — Vinyl Platter + Metadata + Heart + Live 12-Bar EQ
@@ -524,41 +533,16 @@ fun MinkoiMobileLayout(
 
                         // Seek Timeline + Clickable Remaining Time Toggle
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Text(
-                                    text = MinkoiCatalog.formatTimeSec(state.currentTimeSec),
-                                    color = colors.accentInk,
-                                    fontFamily = fonts.mono,
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.Bold,
-                                )
-                                val rightTimeText = if (state.isRemainingTimeMode) {
-                                    val remaining = (effectiveDurationSec - state.currentTimeSec).coerceAtLeast(0.0)
-                                    "-${MinkoiCatalog.formatTimeSec(remaining)}"
-                                } else {
-                                    MinkoiCatalog.formatTimeSec(effectiveDurationSec)
-                                }
-                                val timeToggleInteraction = remember { MutableInteractionSource() }
-                                Text(
-                                    text = rightTimeText,
-                                    color = colors.labelTertiary,
-                                    fontFamily = fonts.mono,
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.Medium,
-                                    modifier = Modifier
-                                        .pointerHoverIcon(PointerIcon.Hand)
-                                        .clickable(
-                                            interactionSource = timeToggleInteraction,
-                                            indication = null,
-                                            role = Role.Button,
-                                            onClick = actions.onToggleRemainingTime,
-                                        ),
-                                )
-                            }
+                            MobileClockSubRow(
+                                fallbackCurrentSec = state.currentTimeSec,
+                                fallbackDurationSec = effectiveDurationSec,
+                                isRemainingTimeMode = state.isRemainingTimeMode,
+                                playbackClock = playbackClock,
+                                currentColor = colors.accentInk,
+                                secondaryColor = colors.labelTertiary,
+                                fontFamily = fonts.mono,
+                                onToggleRemainingTime = actions.onToggleRemainingTime,
+                            )
 
                             val maxDurFloat = sanitizeFiniteFloat(effectiveDurationSec.toFloat(), 1f, Float.MAX_VALUE, 1f)
                             LiquidSlider(
@@ -583,6 +567,7 @@ fun MinkoiMobileLayout(
                                         layerMode = state.lyricsLayerMode,
                                     )
                                 },
+                                preferLightRestingGlass = state.effectivePerfTier == PerfTier.Smooth,
                             )
                         }
 
@@ -638,7 +623,7 @@ fun MinkoiMobileLayout(
                                 minWidth = 56.dp,
                                 minHeight = 56.dp,
                                 contentPadding = PaddingValues(0.dp),
-                                alwaysLiveBackdrop = true,
+                                alwaysLiveBackdrop = state.effectivePerfTier == PerfTier.High,
                             ) {
                                 FaIcon(
                                     glyph = if (state.isPlaying) MinkoiIcons.Pause else MinkoiIcons.Play,
@@ -741,6 +726,7 @@ fun MinkoiMobileLayout(
                                 thumbWidth = 32.dp,
                                 thumbHeight = 18.dp,
                                 modifier = Modifier.weight(1f),
+                                preferLightRestingGlass = state.effectivePerfTier == PerfTier.Smooth,
                             )
 
                             Text(
@@ -824,8 +810,8 @@ fun MinkoiMobileLayout(
                         }
                     }
 
-                    // E. Dismissible iQOO / OriginOS Audio Optimization Notice
-                    IqooNoticeBanner(
+                    // E. Dismissible background-playback optimization notice
+                    BackgroundPlaybackNoticeBanner(
                         visible = !state.iqooNoticeDismissed,
                         onDismiss = actions.onDismissIqooNotice,
                     )
@@ -862,7 +848,7 @@ fun MinkoiMobileLayout(
                 minWidth = 52.dp,
                 minHeight = 52.dp,
                 contentPadding = PaddingValues(0.dp),
-                alwaysLiveBackdrop = true,
+                alwaysLiveBackdrop = state.effectivePerfTier == PerfTier.High,
                 enabled = !isZenScrollLocked,
             ) {
                 FaIcon(
