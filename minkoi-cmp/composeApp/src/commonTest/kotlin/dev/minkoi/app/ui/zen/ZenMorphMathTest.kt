@@ -1,7 +1,9 @@
 package dev.minkoi.app.ui.zen
 
+import dev.minkoi.app.data.LyricsSyncLevel
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class ZenMorphMathTest {
@@ -111,4 +113,117 @@ class ZenMorphMathTest {
     }
 
     private fun easeOutQuadExpected(t: Float): Float = t * (2f - t)
+
+    @Test
+    fun zen_fallback_copy_resolves_non_blank_vietnamese_for_every_document_kind() {
+        val instrumental = zenFallbackCopyFor(LyricsSyncLevel.Instrumental, hasLines = false)
+        assertEquals("Nhạc không lời", instrumental.title)
+        assertTrue(instrumental.subtitle.isNotBlank())
+
+        // isInstrumental flag wins even when the sync level claims otherwise.
+        val flagInstrumental = zenFallbackCopyFor(LyricsSyncLevel.Line, hasLines = true, isInstrumental = true)
+        assertEquals("Nhạc không lời", flagInstrumental.title)
+
+        val plain = zenFallbackCopyFor(LyricsSyncLevel.Plain, hasLines = true)
+        assertTrue(plain.title.contains("mốc thời gian"))
+        assertTrue(plain.subtitle.isNotBlank())
+
+        val unavailable = zenFallbackCopyFor(LyricsSyncLevel.Unavailable, hasLines = false)
+        assertEquals("Chưa có lời cho bài này", unavailable.title)
+        assertTrue(unavailable.subtitle.isNotBlank())
+
+        val restricted = zenFallbackCopyFor(LyricsSyncLevel.Restricted, hasLines = false)
+        assertEquals("Chưa có lời cho bài này", restricted.title)
+
+        val waiting = zenFallbackCopyFor(LyricsSyncLevel.Line, hasLines = true)
+        assertTrue(waiting.title.isNotBlank())
+        assertTrue(waiting.subtitle.isNotBlank())
+
+        val empty = zenFallbackCopyFor(LyricsSyncLevel.Line, hasLines = false)
+        assertEquals("Chưa có lời cho bài này", empty.title)
+
+        val nullLevel = zenFallbackCopyFor(null, hasLines = false)
+        assertTrue(nullLevel.title.isNotBlank())
+        assertTrue(nullLevel.subtitle.isNotBlank())
+
+        for (level in LyricsSyncLevel.entries) {
+            for (hasLines in listOf(true, false)) {
+                val copy = zenFallbackCopyFor(level, hasLines)
+                assertTrue(copy.title.isNotBlank(), "Fallback title must never be blank for $level/$hasLines")
+                assertTrue(copy.subtitle.isNotBlank(), "Fallback subtitle must never be blank for $level/$hasLines")
+            }
+        }
+    }
+
+    @Test
+    fun zen_word_sweep_progress_is_full_for_line_sync_and_clamped_for_word_sync() {
+        // Line-sync tracks always render the full sung color (no fabricated sub-word sweeps).
+        assertEquals(1f, zenWordSweepProgress(1_000L, 5_000L, 2_000L, wordSynced = false))
+        assertEquals(1f, zenWordSweepProgress(0L, 0L, 0L, wordSynced = false))
+        assertEquals(1f, zenWordSweepProgress(1_000L, null, 3_000L, wordSynced = false))
+
+        // Word-sync: linear interpolation across the timed span.
+        assertEquals(0f, zenWordSweepProgress(1_000L, 5_000L, 1_000L, wordSynced = true))
+        assertEquals(0.5f, zenWordSweepProgress(1_000L, 5_000L, 3_000L, wordSynced = true))
+        assertEquals(1f, zenWordSweepProgress(1_000L, 5_000L, 5_000L, wordSynced = true))
+
+        // Out-of-range clamps cleanly in both directions.
+        assertEquals(0f, zenWordSweepProgress(1_000L, 5_000L, 0L, wordSynced = true))
+        assertEquals(0f, zenWordSweepProgress(1_000L, 5_000L, -9_000L, wordSynced = true))
+        assertEquals(1f, zenWordSweepProgress(1_000L, 5_000L, 99_000L, wordSynced = true))
+
+        // Missing/invalid span degrades safely.
+        assertEquals(0f, zenWordSweepProgress(1_000L, null, 3_000L, wordSynced = true))
+        assertEquals(1f, zenWordSweepProgress(1_000L, 1_000L, 1_000L, wordSynced = true))
+        assertEquals(0f, zenWordSweepProgress(5_000L, 1_000L, 3_000L, wordSynced = true))
+    }
+
+    @Test
+    fun zen_sweep_char_range_never_escapes_text_bounds() {
+        assertEquals(IntRange.EMPTY, zenSweepCharRange(0, 0.5f))
+        assertEquals(IntRange.EMPTY, zenSweepCharRange(-3, 0.5f))
+        assertEquals(IntRange.EMPTY, zenSweepCharRange(10, Float.NaN))
+        assertEquals(IntRange.EMPTY, zenSweepCharRange(10, 0f))
+        assertEquals(IntRange.EMPTY, zenSweepCharRange(10, -1f))
+
+        assertEquals(0 until 5, zenSweepCharRange(10, 0.5f))
+        assertEquals(0 until 10, zenSweepCharRange(10, 1f))
+        assertEquals(0 until 10, zenSweepCharRange(10, 9f))
+
+        for (len in 1..40) {
+            for (p in listOf(0f, 0.01f, 0.33f, 0.5f, 0.99f, 1f)) {
+                val range = zenSweepCharRange(len, p)
+                if (!range.isEmpty()) {
+                    assertTrue(range.first >= 0)
+                    assertTrue(range.last < len)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun zen_word_sync_and_synced_line_predicates_match_document_kind() {
+        assertTrue(isZenWordSynced(LyricsSyncLevel.Word))
+        assertTrue(isZenWordSynced(LyricsSyncLevel.Syllable))
+        assertFalse(isZenWordSynced(LyricsSyncLevel.Line))
+        assertFalse(isZenWordSynced(LyricsSyncLevel.Plain))
+        assertFalse(isZenWordSynced(null))
+
+        assertTrue(zenShouldRenderSyncedInkLine(LyricsSyncLevel.Line, hasLines = true, hasActiveLine = true, isInstrumental = false))
+        assertTrue(zenShouldRenderSyncedInkLine(LyricsSyncLevel.Word, hasLines = true, hasActiveLine = true, isInstrumental = false))
+        assertFalse(zenShouldRenderSyncedInkLine(LyricsSyncLevel.Line, hasLines = true, hasActiveLine = true, isInstrumental = true))
+        assertFalse(zenShouldRenderSyncedInkLine(LyricsSyncLevel.Line, hasLines = false, hasActiveLine = true, isInstrumental = false))
+        assertFalse(zenShouldRenderSyncedInkLine(LyricsSyncLevel.Line, hasLines = true, hasActiveLine = false, isInstrumental = false))
+        for (level in listOf(
+            LyricsSyncLevel.Plain,
+            LyricsSyncLevel.Instrumental,
+            LyricsSyncLevel.Unavailable,
+            LyricsSyncLevel.Restricted,
+        )) {
+            assertFalse(
+                zenShouldRenderSyncedInkLine(level, hasLines = true, hasActiveLine = true, isInstrumental = false),
+                "$level must use the borderless fallback copy",
+            )
+        }
+    }
 }

@@ -80,6 +80,7 @@ import dev.minkoi.app.effects.rememberDocumentVisibilityEpoch
 import dev.minkoi.app.liquid.InteractiveHighlight
 import dev.minkoi.app.liquid.LiquidButton
 import dev.minkoi.app.liquid.LiquidButtonStyle
+import dev.minkoi.app.perf.PerfTier
 import dev.minkoi.app.ui.shared.FaIcon
 import dev.minkoi.app.ui.shared.MinkoiIcons
 import dev.minkoi.app.ui.shared.pickTextFont
@@ -168,7 +169,20 @@ fun ZenModeOverlay(
     onExitZen: () -> Unit,
     isDocumentHidden: () -> Boolean = { false },
     modifier: Modifier = Modifier,
+    isDark: Boolean = true,
+    effectiveTier: PerfTier = PerfTier.High,
+    wallpaperInkSample: WallpaperInkSample = WallpaperInkSample.DefaultDarkScene,
+    zenColorPreset: ZenLyricColorPreset = ZenLyricColorPreset.Auto,
+    zenCustomHex: Long = 0xFFC084FCL,
+    zenLayerHarmony: ZenLyricLayerHarmony = ZenLyricLayerHarmony.Unified,
 ) {
+    val resolvedZenColors = resolveZenLyricColors(
+        preset = zenColorPreset,
+        customHex = zenCustomHex,
+        harmony = zenLayerHarmony,
+        personaAccent = Color(persona.accentHex),
+        sample = wallpaperInkSample,
+    )
     val latestZenProgress by rememberUpdatedState(zenProgress)
     val isMounted by remember(isZenMode) {
         derivedStateOf { isZenMode || latestZenProgress() > 0.005f }
@@ -282,6 +296,7 @@ fun ZenModeOverlay(
                     userOffsetSec = userOffsetSec,
                     layerMode = layerMode,
                     showZenLyrics = showZenLyrics,
+                    resolvedColors = resolvedZenColors,
                 )
             }
 
@@ -352,6 +367,13 @@ private fun ZenAmbientLyricsBand(
     userOffsetSec: Float,
     layerMode: LyricsLayerMode,
     showZenLyrics: Boolean,
+    resolvedColors: ZenLyricResolvedColors = resolveZenLyricColors(
+        preset = ZenLyricColorPreset.Auto,
+        customHex = 0xFFC084FCL,
+        harmony = ZenLyricLayerHarmony.Unified,
+        personaAccent = Color(0xFF38BDF8),
+        sample = WallpaperInkSample.DefaultDarkScene,
+    ),
 ) {
     val fonts = CouiTheme.fonts
     val latestCurrentTimeMs by rememberUpdatedState(currentTimeMs)
@@ -435,31 +457,31 @@ private fun ZenAmbientLyricsBand(
                 if (showJp) {
                     ZenInkText(
                         text = line.jp,
-                        color = Color(0xFFFAFBFF),
+                        color = resolvedColors.jpSung,
                         fontFamily = pickTextFont(line.jp, fonts.display, fonts.jp),
                         fontSize = if (isMobile) 18.sp else 23.sp,
                         fontWeight = FontWeight.Bold,
-                        strokeDp = 3.2.dp,
+                        strokeDp = resolvedColors.outlineWidthDp.dp,
                     )
                 }
                 if (showRomaji) {
                     ZenInkText(
                         text = line.romaji,
-                        color = Color(0xFFF2F4FA),
+                        color = resolvedColors.romajiColor,
                         fontFamily = pickTextFont(line.romaji, fonts.sans, fonts.jp),
                         fontSize = if (isMobile) 12.5.sp else 14.5.sp,
                         fontWeight = FontWeight.SemiBold,
-                        strokeDp = 2.4.dp,
+                        strokeDp = resolvedColors.outlineWidthDp.dp,
                     )
                 }
                 if (showVi) {
                     ZenInkText(
                         text = line.vi,
-                        color = Color(0xFFEEF1F8),
+                        color = resolvedColors.viColor,
                         fontFamily = pickTextFont(line.vi, fonts.sans, fonts.jp),
                         fontSize = if (isMobile) 12.5.sp else 14.sp,
                         fontWeight = FontWeight.Medium,
-                        strokeDp = 2.4.dp,
+                        strokeDp = resolvedColors.outlineWidthDp.dp,
                     )
                 }
                 if (!hasAnyEnabledText) {
