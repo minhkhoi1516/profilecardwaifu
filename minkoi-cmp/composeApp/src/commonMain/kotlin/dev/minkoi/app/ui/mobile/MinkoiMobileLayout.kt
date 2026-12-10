@@ -59,6 +59,7 @@ import dev.minkoi.app.liquid.LiquidCategoryNavBar
 import dev.minkoi.app.liquid.LiquidSlider
 import dev.minkoi.app.miuix.MinkoiOverlayId
 import dev.minkoi.app.miuix.OverlayCoordinator
+import dev.minkoi.app.ui.shared.AudioErrorAlertBanner
 import dev.minkoi.app.ui.shared.FaIcon
 import dev.minkoi.app.ui.shared.IqooNoticeBanner
 import dev.minkoi.app.ui.shared.MinkoiFooter
@@ -176,6 +177,16 @@ fun MinkoiMobileLayout(
                         scaleY = morph.headerScale
                     },
                 )
+
+                // 1b. Inline audio error surface (generic copy, retry / skip)
+                state.audioErrorMessage?.let { message ->
+                    AudioErrorAlertBanner(
+                        message = message,
+                        onRetry = actions.onRetryAudio,
+                        onSkip = actions.onSkipBrokenTrack,
+                        modifier = Modifier.padding(horizontal = 2.dp),
+                    )
+                }
 
                 // 2. Single-Column `#main-card` (pure COUI 17)
                 Column(

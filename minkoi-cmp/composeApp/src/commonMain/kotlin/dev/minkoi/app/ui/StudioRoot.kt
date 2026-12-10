@@ -13,17 +13,20 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -41,7 +44,12 @@ import dev.minkoi.app.bridge.DiscordPresenceState
 import dev.minkoi.app.bridge.MinkoiFontPack
 import dev.minkoi.app.bridge.MinkoiMediaBridge
 import dev.minkoi.app.bridge.isValidDiscordUserId
+import dev.minkoi.app.coui.CouiPreBakedBackdrop
+import dev.minkoi.app.coui.LocalCouiPreBakedBackdrop
 import dev.minkoi.app.coui.MinkoiHybridTheme
+import dev.minkoi.app.coui.couiViewportBucketPx
+import dev.minkoi.app.coui.createPreBlurredWallpaper
+import dev.minkoi.app.coui.sampleWallpaperZenInk
 import dev.minkoi.app.data.BannerShuffleBag
 import dev.minkoi.app.data.LyricLine
 import dev.minkoi.app.data.LyricsDiagnosticsResult
@@ -59,6 +67,11 @@ import dev.minkoi.app.effects.normalizeVisualizerStyleId
 import dev.minkoi.app.effects.rememberDocumentVisibilityEpoch
 import dev.minkoi.app.miuix.MinkoiOverlayId
 import dev.minkoi.app.miuix.rememberOverlayCoordinator
+import dev.minkoi.app.perf.HardwareCapabilityProfile
+import dev.minkoi.app.perf.PerfMode
+import dev.minkoi.app.perf.PerfTier
+import dev.minkoi.app.perf.PerfTierConfig
+import dev.minkoi.app.perf.PerfTierEngine
 import dev.minkoi.app.ui.desktop.DesktopPopoverHost
 import dev.minkoi.app.ui.desktop.MinkoiDesktopLayout
 import dev.minkoi.app.ui.mobile.MinkoiMobileLayout
@@ -67,8 +80,12 @@ import dev.minkoi.app.ui.shared.MinkoiIcons
 import dev.minkoi.app.ui.shared.MinkoiToastHost
 import dev.minkoi.app.ui.shared.MinkoiUiActions
 import dev.minkoi.app.ui.shared.MinkoiUiState
+import dev.minkoi.app.ui.shared.PlaybackClockState
 import dev.minkoi.app.ui.shared.sanitizeFiniteDouble
 import dev.minkoi.app.ui.shared.sanitizeFiniteFloat
+import dev.minkoi.app.ui.zen.WallpaperInkSample
+import dev.minkoi.app.ui.zen.ZenLyricColorPreset
+import dev.minkoi.app.ui.zen.ZenLyricLayerHarmony
 import dev.minkoi.app.ui.zen.ZenModeOverlay
 import dev.minkoi.app.ui.zen.computeZenMorphState
 import kotlinx.coroutines.async
@@ -105,6 +122,15 @@ private const val KEY_IQOO_DISMISSED = "minkoi_iqoo_dismissed"
 private const val KEY_IQOO_DISMISSED_LEGACY = "minkoi_hide_iqoo_tip"
 private const val KEY_LYRICS_CUSTOM_PREFIX = "minkoi_lyrics_custom_"
 private const val KEY_LYRICS_OFFSET_PREFIX = "minkoi_lyrics_offset_"
+private const val KEY_LYRICS_OFFSETS_V2 = "minkoi_lyrics_offsets_v2"
+private const val KEY_LYRICS_CUSTOM_V2 = "minkoi_lyrics_custom_v2"
+private const val KEY_PERF_MODE = "minkoi_perf_mode"
+private const val KEY_ZEN_LYRIC_COLOR = "minkoi_zen_lyric_color"
+private const val KEY_ZEN_LYRIC_CUSTOM_HEX = "minkoi_zen_lyric_custom_hex"
+private const val KEY_ZEN_LYRIC_HARMONY = "minkoi_zen_lyric_harmony"
+private const val KEY_PERSONA_INDEX = "minkoi_persona_index"
+private const val KEY_PLAYER_TRACK_IDX = "minkoi_player_track_idx"
+private const val KEY_PLAYER_VOLUME = "minkoi_player_volume"
 
 private const val PROFILE_PUBLIC_URL = "https://pro5-waifu-minkoi.vercel.app"
 private const val DISCORD_USER_ID = "" // Dormant by default — zero Lanyard HTTP requests when empty
@@ -144,15 +170,121 @@ internal fun sanitizeFavoriteTrackIds(ids: Set<Int>): Set<Int> {
     return ids.filterTo(LinkedHashSet()) { it in validIds }
 }
 
+/** Keys owned by a focused slider/seekbar; the global shortcut layer must defer them. */
+private val SLIDER_OWNED_KEYS = setOf("ArrowLeft", "ArrowRight", "Home", "End")
+
 internal fun shouldHandleGlobalShortcut(
     key: String,
     ctrlOrMeta: Boolean,
     domInInput: Boolean,
     composeTextInputFocused: Boolean,
+    isSliderFocused: Boolean = false,
+    shift: Boolean = false,
 ): Boolean {
     if (ctrlOrMeta) return false
     if (key == "Escape") return true
-    return !domInInput && !composeTextInputFocused
+    if (domInInput || composeTextInputFocused) return false
+    // A focused slider owns unshifted Arrow/Home/End; Shift+Arrow stays a global ±5s seek nudge.
+    if (isSliderFocused && !shift && key in SLIDER_OWNED_KEYS) return false
+    return true
+}
+
+/**
+ * Resolved outcome of the migration check for per-track custom lyrics.
+ *
+ * The legacy 5.5 `minkoi_lyrics_custom_v2` map is only consulted when the wasm-era
+ * `minkoi_lyrics_custom_<id>` key is **absent** (`null`). An empty string means the user
+ * explicitly reset to the repository default and MUST NOT be resurrected from legacy storage.
+ */
+internal data class StoredCustomLyrics(
+    val rawText: String?,
+    val explicitlyReset: Boolean,
+    val migratedFromLegacy: Boolean,
+)
+
+internal fun resolveStoredCustomLyrics(
+    storedValue: String?,
+    legacyRawJson: String?,
+    track: MinkoiTrack,
+): StoredCustomLyrics {
+    if (storedValue != null) {
+        if (storedValue.isBlank()) {
+            return StoredCustomLyrics(rawText = null, explicitlyReset = true, migratedFromLegacy = false)
+        }
+        return StoredCustomLyrics(rawText = storedValue, explicitlyReset = false, migratedFromLegacy = false)
+    }
+    val legacy = runCatching { LyricsEngine.parseLegacyV2Custom(legacyRawJson, track) }.getOrNull()
+    val trimmed = legacy?.takeIf { it.isNotBlank() }
+    return StoredCustomLyrics(
+        rawText = trimmed,
+        explicitlyReset = false,
+        migratedFromLegacy = trimmed != null,
+    )
+}
+
+/** Convenience accessor for call sites that only need the effective raw custom text. */
+internal fun resolveCustomLyricsRawText(
+    storedValue: String?,
+    legacyRawJson: String?,
+    track: MinkoiTrack,
+): String? = resolveStoredCustomLyrics(storedValue, legacyRawJson, track).rawText
+
+/**
+ * Ordered Escape resolution so overlays dismiss safest-first:
+ * Zen palette → lyrics editor → playlist search clear → playlist close → Zen exit.
+ */
+internal enum class EscapeAction {
+    CloseZenPalette,
+    CloseLyricsEditor,
+    ClearPlaylistSearch,
+    ClosePlaylist,
+    ExitZen,
+    None,
+}
+
+internal fun resolveEscapeAction(
+    playlistOpen: Boolean,
+    playlistSearchQuery: String,
+    isZenMode: Boolean,
+    isZenPaletteOpen: Boolean,
+    isLyricsEditorOpen: Boolean = false,
+): EscapeAction {
+    if (isZenPaletteOpen) return EscapeAction.CloseZenPalette
+    if (isLyricsEditorOpen) return EscapeAction.CloseLyricsEditor
+    if (playlistOpen) {
+        return if (playlistSearchQuery.isBlank()) {
+            EscapeAction.ClosePlaylist
+        } else {
+            EscapeAction.ClearPlaylistSearch
+        }
+    }
+    if (isZenMode) return EscapeAction.ExitZen
+    return EscapeAction.None
+}
+
+/**
+ * Pure LRU eviction selector for the RAM-aware banner cache.
+ *
+ * [cacheKeysInLruOrder] is ordered oldest → newest. The active wallpaper and any in-flight
+ * crossfade outgoing wallpaper are pinned in [protectedKeys] and are never evicted, even when
+ * that means staying above [cap] for a moment (a torn live bitmap is far worse than one extra
+ * cached entry).
+ */
+internal fun selectBannerEvictionKeys(
+    cacheKeysInLruOrder: List<String>,
+    cap: Int,
+    protectedKeys: Set<String>,
+): List<String> {
+    if (cap <= 0 || cacheKeysInLruOrder.isEmpty()) return emptyList()
+    val overflow = cacheKeysInLruOrder.size - cap
+    if (overflow <= 0) return emptyList()
+    val evicted = ArrayList<String>(overflow)
+    for (key in cacheKeysInLruOrder) {
+        if (evicted.size >= overflow) break
+        if (key in protectedKeys) continue
+        evicted += key
+    }
+    return evicted
 }
 
 private fun parseEqCustomGains(raw: String?): List<Float>? {
@@ -237,6 +369,16 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
         val bannerBags = remember { HashMap<String, BannerShuffleBag>() }
         val recentMastersByPersona = remember { HashMap<String, MutableList<String>>() }
         val bannerBitmapCache = remember { LinkedHashMap<String, ImageBitmap>() }
+
+        // Silent capability probe (hardware strings stay inside bridge/ + perf/).
+        val hardwareProfile: HardwareCapabilityProfile = remember { mediaBridge.probeHardwareProfile() }
+        val perfEngine = remember(hardwareProfile, mediaBridge) {
+            PerfTierEngine(
+                hardware = hardwareProfile,
+                initialMode = PerfMode.fromStorageKey(mediaBridge.readStorage(KEY_PERF_MODE)),
+            )
+        }
+        val playbackClock = remember { PlaybackClockState() }
 
         // ------------------------------------------------------------------
         // 2. Restored Persistent State (all MINKOI 5.5 localStorage keys)
@@ -324,6 +466,28 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
                 ?: mediaBridge.readStorage(KEY_IQOO_DISMISSED_LEGACY)
             mutableStateOf(saved == "true" || saved == "1")
         }
+
+        // --- Task 7: perf tier, Zen lyric colors, environment & error state -----------------
+        var perfMode by remember { mutableStateOf(perfEngine.userMode) }
+        var effectivePerfTier by remember { mutableStateOf(perfEngine.effectiveTier) }
+        val perfConfig = remember(effectivePerfTier) { PerfTierConfig.forTier(effectivePerfTier) }
+        var zenLyricColorPreset by remember {
+            mutableStateOf(ZenLyricColorPreset.fromKey(mediaBridge.readStorage(KEY_ZEN_LYRIC_COLOR)))
+        }
+        var zenLyricCustomHex by remember {
+            val saved = mediaBridge.readStorage(KEY_ZEN_LYRIC_CUSTOM_HEX)?.toLongOrNull()
+            mutableLongStateOf(if (saved != null && saved != 0L) (saved or 0xFF000000L) else 0xFFC084FCL)
+        }
+        var zenLyricHarmony by remember {
+            mutableStateOf(ZenLyricLayerHarmony.fromKey(mediaBridge.readStorage(KEY_ZEN_LYRIC_HARMONY)))
+        }
+        var isZenPaletteOpen by remember { mutableStateOf(false) }
+        var isSliderFocused by remember { mutableStateOf(false) }
+        var isReducedMotion by remember { mutableStateOf(mediaBridge.isReducedMotionPreferred()) }
+        var isHapticSupported by remember { mutableStateOf(mediaBridge.isHapticSupported()) }
+        var audioErrorMessage by remember { mutableStateOf<String?>(null) }
+        var wallpaperInkSample by remember { mutableStateOf(WallpaperInkSample.DefaultDarkScene) }
+        var preBakedBackdrop by remember { mutableStateOf<CouiPreBakedBackdrop?>(null) }
 
         // ------------------------------------------------------------------
         // 3. Playback, Lyrics, Sleep Timer, Zen, Banners, Clock & Toast State
@@ -570,6 +734,8 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
         fun setZenModeEnabled(enabled: Boolean) {
             if (isZenMode == enabled) return
             overlayCoordinator.closeAll()
+            // Palette state must NEVER survive a Zen exit (covers the `z` key and Dock exit).
+            isZenPaletteOpen = false
             isZenMode = enabled
             if (enabled) {
                 playSfxIfEnabled("chime")
@@ -696,6 +862,135 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
             }
         }
 
+        // Pre-baked `Smooth` COUI wallpaper + Zen ink contrast sample.
+        // Rebuilt ONLY when (banner url, bitmap, mode, tier, viewport bucket) change.
+        val viewportWidthPx = with(density) { maxWidth.roundToPx() }
+        val viewportHeightPx = with(density) { viewportHeightDp.roundToPx() }
+        val viewportBucketPx = remember(viewportWidthPx, viewportHeightPx) {
+            couiViewportBucketPx(viewportWidthPx, viewportHeightPx)
+        }
+        LaunchedEffect(
+            displayedBanner.url,
+            displayedBanner.bitmap,
+            isDark,
+            effectivePerfTier,
+            viewportBucketPx,
+            isMobile,
+        ) {
+            val bitmap = displayedBanner.bitmap
+            if (bitmap == null) {
+                wallpaperInkSample = WallpaperInkSample.DefaultDarkScene
+                preBakedBackdrop = null
+                return@LaunchedEffect
+            }
+            wallpaperInkSample = runCatching {
+                sampleWallpaperZenInk(bitmap, viewportWidthPx, viewportHeightPx, isMobile)
+            }.getOrNull() ?: WallpaperInkSample.DefaultDarkScene
+
+            preBakedBackdrop = if (effectivePerfTier == PerfTier.Smooth && !isReducedMotion) {
+                val blurred = runCatching {
+                    createPreBlurredWallpaper(
+                        source = bitmap,
+                        viewportW = viewportWidthPx,
+                        viewportH = viewportHeightPx,
+                        isDark = isDark,
+                        blurRadiusPx = 78f,
+                    )
+                }.getOrNull()
+                if (blurred == null) {
+                    null
+                } else {
+                    CouiPreBakedBackdrop(
+                        blurredBitmap = blurred,
+                        viewportWidthPx = viewportWidthPx,
+                        viewportHeightPx = viewportHeightPx,
+                        usePreBakedSmooth = true,
+                    )
+                }
+            } else {
+                null
+            }
+        }
+
+        // Bounded raw rAF perf probe (<= 1.6s windows, at most 2 idle probes then silent).
+        LaunchedEffect(perfEngine, isPlaying, isReducedMotion) {
+            if (isReducedMotion) return@LaunchedEffect
+            while (true) {
+                val start = withFrameNanos { it }
+                var last = start
+                var frames = 0
+                val samples = ArrayList<Float>(96)
+                while (frames < 96) {
+                    val now = withFrameNanos { it }
+                    val deltaMs = ((now - last) / 1_000_000f)
+                    if (deltaMs.isFinite() && deltaMs > 0f) samples += deltaMs.coerceIn(0.1f, 250f)
+                    last = now
+                    frames += 1
+                }
+                if (samples.size >= 8) {
+                    val sorted = samples.sorted()
+                    val avg = (samples.sum() / samples.size).toFloat()
+                    val p95Idx = (((sorted.size - 1) * 0.95f).toInt()).coerceIn(0, sorted.lastIndex)
+                    val p10Idx = ((sorted.size - 1) * 0.10f).toInt().coerceIn(0, sorted.lastIndex)
+                    val tier = perfEngine.recordFrameWindow(
+                        avgMs = avg,
+                        p95Ms = sorted[p95Idx],
+                        p10Ms = sorted[p10Idx],
+                    )
+                    if (tier != effectivePerfTier) effectivePerfTier = tier
+                }
+                if (!isPlaying) {
+                    val stillProbing = perfEngine.consumeIdleProbe()
+                    if (!stillProbing) break
+                }
+                delay(120L)
+            }
+        }
+
+        // Document chrome: per-track title + theme-color meta (prefers-color-scheme aware).
+        LaunchedEffect(currentTrack.id, currentPersona.key) {
+            mediaBridge.setDocumentTitle("${currentTrack.name} · ${currentPersona.name} — MINKOI")
+        }
+        LaunchedEffect(isDark) {
+            mediaBridge.setThemeColor(if (isDark) "#0a0c12" else "#f5f2ea")
+        }
+
+        // Reactive prefers-reduced-motion.
+        DisposableEffect(mediaBridge) {
+            val unregister = mediaBridge.observeReducedMotion { reduced ->
+                isReducedMotion = reduced
+            }
+            onDispose { unregister() }
+        }
+
+        // `<audio>` error surface (generic copy only; zero device/brand names).
+        DisposableEffect(mediaBridge) {
+            val unregister = mediaBridge.setAudioErrorCallback(
+                onError = { code, _ ->
+                    audioErrorMessage = if (code > 0) {
+                        "Không phát được bài này (mã lỗi $code)"
+                    } else {
+                        "Không phát được bài này"
+                    }
+                },
+                onCleared = { audioErrorMessage = null },
+            )
+            onDispose { unregister() }
+        }
+
+        // 5.5 persistence: persona index, 0-based playlist index & mute-safe volume.
+        LaunchedEffect(currentPersona.key) {
+            val idx = MinkoiCatalog.personas.indexOfFirst { it.key == currentPersona.key }
+            if (idx >= 0) mediaBridge.writeStorage(KEY_PERSONA_INDEX, idx.toString())
+        }
+        LaunchedEffect(currentTrack.id) {
+            val idx = MinkoiCatalog.displayPlaylist.indexOfFirst { it.id == currentTrack.id }
+            if (idx >= 0) mediaBridge.writeStorage(KEY_PLAYER_TRACK_IDX, idx.toString())
+        }
+        LaunchedEffect(volumePercent) {
+            mediaBridge.writeStorage(KEY_PLAYER_VOLUME, volumePercent.toString())
+        }
+
         // Coarse playback polling (250ms ONLY while playing -> ZERO timers while paused for LTPO!)
         val latestHandleTrackEnded by rememberUpdatedState(::handleTrackEnded)
         LaunchedEffect(isPlaying, currentTrack.id) {
@@ -720,12 +1015,35 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
             }
         }
 
-        // Desktop ICT Live Clock (1000ms ONLY on Desktop when not Zen and tab visible)
-        LaunchedEffect(isDesktop, isZenMode, visibilityEpoch) {
-            if (!isDesktop || isZenMode || mediaBridge.isDocumentHidden()) return@LaunchedEffect
+        // ICT Live Clock (1000ms on BOTH Desktop & Mobile; paused in Zen / hidden tab)
+        LaunchedEffect(isZenMode, visibilityEpoch) {
+            if (isZenMode || mediaBridge.isDocumentHidden()) return@LaunchedEffect
             while (!mediaBridge.isDocumentHidden()) {
                 clockText = mediaBridge.getCurrentClockText()
                 delay(1000L)
+            }
+        }
+
+        // Mirror the coarse playback state into the leaf-isolated clock holder (no shell reads).
+        LaunchedEffect(currentTimeSec, durationSec) {
+            playbackClock.currentTimeSec = currentTimeSec
+            playbackClock.durationSec = durationSec
+            if (!playbackClock.isScrubbingOrHovering) {
+                playbackClock.livePlaybackMs = (currentTimeSec * 1000.0).toLong().coerceAtLeast(0L)
+            }
+        }
+
+        // 60fps interpolated playhead, active ONLY while playing AND a lyrics surface is mounted.
+        LaunchedEffect(isPlaying, isZenMode, lyricsDoc, currentTrack.id, effectivePerfTier) {
+            if (!isPlaying) return@LaunchedEffect
+            val lyricsSurfaceMounted = isZenMode || overlayCoordinator.isOpen(MinkoiOverlayId.Lyrics)
+            if (!lyricsSurfaceMounted) return@LaunchedEffect
+            while (true) {
+                val live = mediaBridge.getCurrentTimeSec()
+                if (live.isFinite() && live >= 0.0) {
+                    playbackClock.livePlaybackMs = (live * 1000.0).toLong().coerceAtLeast(0L)
+                }
+                delay(16L)
             }
         }
 
@@ -780,22 +1098,39 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
         // Async Lyrics V2 loader + Track 14 Policy Guard (ALWAYS enforced on playback load; safe on SPA HTML/malformed input)
         LaunchedEffect(currentTrack.id, lyricsReloadEpoch) {
             val track = currentTrack
-            val savedOffset = mediaBridge.readStorage("$KEY_LYRICS_OFFSET_PREFIX${track.id}")
+            val storedOffset = mediaBridge.readStorage("$KEY_LYRICS_OFFSET_PREFIX${track.id}")
                 ?.toFloatOrNull()
                 ?.takeIf(Float::isFinite)
-                ?.coerceIn(-10f, 10f) ?: 0f
-            lyricsOffsetSec = savedOffset
+            val legacyOffset = runCatching {
+                LyricsEngine.parseLegacyV2Offset(mediaBridge.readStorage(KEY_LYRICS_OFFSETS_V2), track)
+            }.getOrNull()
+            lyricsOffsetSec = (storedOffset ?: legacyOffset ?: 0f)
+                .coerceIn(LyricsEngine.MIN_OFFSET_SEC, LyricsEngine.MAX_OFFSET_SEC)
 
-            val customRaw = mediaBridge.readStorage("$KEY_LYRICS_CUSTOM_PREFIX${track.id}")
-                ?.takeIf { it.isNotBlank() }
+            val storedCustom = mediaBridge.readStorage("$KEY_LYRICS_CUSTOM_PREFIX${track.id}")
+            val customResolved = resolveStoredCustomLyrics(
+                storedValue = storedCustom,
+                legacyRawJson = mediaBridge.readStorage(KEY_LYRICS_CUSTOM_V2),
+                track = track,
+            )
+            val customRaw = customResolved.rawText
 
             val resolvedDoc: LyricsDocument = if (customRaw != null) {
                 parseCustomLyricsSafely(customRaw, track)
             } else {
                 lyricsDoc = null
                 lyricsDiagnostics = null
-                val rawJson = mediaBridge.fetchText("js/lyrics/data/track-${track.id}.json")
+                // Zero-404 gate: only the 27 bundled repository tracks are ever fetched.
+                val rawJson = if (track.id in MinkoiCatalog.lyricsSourceTrackIds) {
+                    mediaBridge.fetchLyricsJson("js/lyrics/data/track-${track.id}.json")
+                } else {
+                    null
+                }
                 parseRepositoryLyricsSafely(rawJson, track)
+            }
+
+            if (customResolved.migratedFromLegacy && customRaw != null) {
+                mediaBridge.writeStorage("$KEY_LYRICS_CUSTOM_PREFIX${track.id}", customRaw)
             }
 
             lyricsDoc = resolvedDoc
@@ -898,25 +1233,62 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
         }
         val latestKeyboardDispatch by rememberUpdatedState(
             fun(key: String, shift: Boolean, ctrlOrMeta: Boolean, inInput: Boolean): Boolean {
-                if (!shouldHandleGlobalShortcut(key, ctrlOrMeta, inInput, isTextInputFocused)) return false
+                if (!shouldHandleGlobalShortcut(
+                        key = key,
+                        ctrlOrMeta = ctrlOrMeta,
+                        domInInput = inInput,
+                        composeTextInputFocused = isTextInputFocused,
+                        isSliderFocused = isSliderFocused,
+                        shift = shift,
+                    )
+                ) {
+                    return false
+                }
                 if (key == "Escape") {
-                    return when {
-                        isLyricsEditorOpen && overlayCoordinator.isOpen(MinkoiOverlayId.Lyrics) -> {
+                    val playlistOpen = overlayCoordinator.isOpen(MinkoiOverlayId.Playlist)
+                    return when (
+                        resolveEscapeAction(
+                            playlistOpen = playlistOpen,
+                            playlistSearchQuery = playlistSearchQuery,
+                            isZenMode = isZenMode,
+                            isZenPaletteOpen = isZenPaletteOpen,
+                            isLyricsEditorOpen = isLyricsEditorOpen &&
+                                overlayCoordinator.isOpen(MinkoiOverlayId.Lyrics),
+                        )
+                    ) {
+                        EscapeAction.CloseZenPalette -> {
+                            isZenPaletteOpen = false
+                            true
+                        }
+                        EscapeAction.CloseLyricsEditor -> {
                             isLyricsEditorOpen = false
                             lyricsEditorPreviewMsg = null
                             isTextInputFocused = false
                             true
                         }
-                        overlayCoordinator.active != MinkoiOverlayId.None -> {
+                        EscapeAction.ClearPlaylistSearch -> {
+                            playlistSearchQuery = ""
+                            isTextInputFocused = false
+                            true
+                        }
+                        EscapeAction.ClosePlaylist -> {
                             overlayCoordinator.closeAll()
                             isTextInputFocused = false
                             true
                         }
-                        isZenMode -> {
+                        EscapeAction.ExitZen -> {
                             setZenModeEnabled(false)
                             true
                         }
-                        else -> false
+                        EscapeAction.None -> {
+                            if (overlayCoordinator.active != MinkoiOverlayId.None) {
+                                overlayCoordinator.closeAll()
+                                isTextInputFocused = false
+                                true
+                            } else {
+                                false
+                            }
+                        }
                     }
                 }
 
@@ -1016,6 +1388,122 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
         // ------------------------------------------------------------------
         // 6. Snapshot State & Typed Actions for Desktop / Mobile Shells
         // ------------------------------------------------------------------
+        // ------------------------------------------------------------------
+        // Task 7: perf tier / Zen lyric colours / metadata / legacy compare
+        // ------------------------------------------------------------------
+        fun applyPerfMode(mode: PerfMode) {
+            perfEngine.setUserMode(mode)
+            perfMode = mode
+            mediaBridge.writeStorage(KEY_PERF_MODE, mode.storageKey)
+            effectivePerfTier = perfEngine.effectiveTier
+        }
+
+        fun cyclePerfMode() {
+            val next = PerfMode.next(perfMode)
+            applyPerfMode(next)
+            playSfxIfEnabled("selection")
+            triggerHapticIfEnabled(8)
+            showToast("Hiệu năng: ${next.labelVi}", MinkoiIcons.Bolt)
+        }
+
+        fun selectZenColorPreset(preset: ZenLyricColorPreset) {
+            zenLyricColorPreset = preset
+            mediaBridge.writeStorage(KEY_ZEN_LYRIC_COLOR, preset.key)
+            playSfxIfEnabled("selection")
+        }
+
+        fun selectZenCustomHex(hex: Long) {
+            val opaque = hex or 0xFF000000L
+            zenLyricCustomHex = opaque
+            zenLyricColorPreset = ZenLyricColorPreset.Custom
+            mediaBridge.writeStorage(KEY_ZEN_LYRIC_CUSTOM_HEX, opaque.toString())
+            mediaBridge.writeStorage(KEY_ZEN_LYRIC_COLOR, ZenLyricColorPreset.Custom.key)
+            playSfxIfEnabled("selection")
+        }
+
+        fun toggleZenLayerHarmony() {
+            val next = ZenLyricLayerHarmony.toggle(zenLyricHarmony)
+            zenLyricHarmony = next
+            mediaBridge.writeStorage(KEY_ZEN_LYRIC_HARMONY, next.key)
+            playSfxIfEnabled("selection")
+            showToast("Màu chữ Zen: ${next.labelVi}", MinkoiIcons.WandMagicSparkles)
+        }
+
+        fun retryAudioForCurrentTrack() {
+            audioErrorMessage = null
+            mediaBridge.loadTrack(
+                url = currentTrack.filePath,
+                autoPlay = isPlaying,
+                crossfade = false,
+            )
+        }
+
+        fun skipBrokenTrack() {
+            audioErrorMessage = null
+            nextTrack(fromEnded = false)
+        }
+
+        fun openSpotifyMetadata() {
+            val url = MinkoiCatalog.spotifyUrlFor(currentTrack)
+            if (url.isNullOrBlank()) {
+                showToast("Bài này chưa có Spotify metadata", MinkoiIcons.CircleInfo)
+                return
+            }
+            mediaBridge.openExternalUrl(url)
+            showToast("Đang mở Spotify metadata", MinkoiIcons.Spotify)
+        }
+
+        fun compareLegacyLyrics() {
+            val legacyJson = mediaBridge.readStorage(KEY_LYRICS_CUSTOM_V2)
+            val raw = resolveCustomLyricsRawText(
+                storedValue = null,
+                legacyRawJson = legacyJson,
+                track = currentTrack,
+            )
+            if (raw.isNullOrBlank()) {
+                showToast("Không tìm thấy dữ liệu lyrics cũ để đối chiếu", MinkoiIcons.CircleInfo)
+                return
+            }
+            lyricsEditorDraft = raw
+            isLyricsEditorOpen = true
+            overlayCoordinator.open(MinkoiOverlayId.Lyrics)
+            showToast("Đã nạp dữ liệu lyrics cũ để đối chiếu", MinkoiIcons.RotateLeft)
+        }
+
+        fun inspectTrack14Transcript() {
+            // The legacy 5.5 `js/lyrics/data/track-14.json` draft is NOT bundled into the Wasm
+            // build, so it must never be fetched here (that would be a guaranteed 404). Only an
+            // already-imported transcript can be inspected offline.
+            val legacyJson = mediaBridge.readStorage(KEY_LYRICS_CUSTOM_V2)
+            val raw = resolveCustomLyricsRawText(
+                storedValue = null,
+                legacyRawJson = legacyJson,
+                track = currentTrack,
+            )
+            if (raw.isNullOrBlank()) {
+                showToast(
+                    "Transcript chưa xác minh chỉ có trong bản legacy — hãy nhập tay để đối chiếu",
+                    MinkoiIcons.CircleInfo,
+                )
+                return
+            }
+            lyricsEditorDraft = raw
+            isLyricsEditorOpen = true
+            overlayCoordinator.open(MinkoiOverlayId.Lyrics)
+        }
+
+        fun warmupPersonaBanner(personaKey: String) {
+            if (!hardwareProfile.allowPrefetch()) return
+            if (isReducedMotion) return
+            val persona = MinkoiCatalog.findPersonaByKey(personaKey) ?: return
+            val pool = if (isMobile) persona.phoneBanners else persona.pcBanners
+            val url = pool.firstOrNull() ?: return
+            if (bannerBitmapCache.containsKey(url)) return
+            scope.launch {
+                runCatching { mediaBridge.loadImageBitmap(url, 1024) }
+            }
+        }
+
         val trackIndexInList = remember(currentTrack.id, navList) {
             val idx = navList.indexOfFirst { it.id == currentTrack.id }
             if (idx >= 0) idx + 1 else (MinkoiCatalog.displayPlaylist.indexOfFirst { it.id == currentTrack.id }.coerceAtLeast(0) + 1)
@@ -1062,6 +1550,14 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
             hapticEnabled = hapticEnabled,
             iqooNoticeDismissed = iqooNoticeDismissed,
             avatarBitmaps = avatarBitmaps,
+            perfMode = perfMode,
+            effectivePerfTier = effectivePerfTier,
+            zenLyricColorPreset = zenLyricColorPreset,
+            zenLyricCustomHex = zenLyricCustomHex,
+            zenLyricHarmony = zenLyricHarmony,
+            audioErrorMessage = audioErrorMessage,
+            isHapticSupported = isHapticSupported,
+            isReducedMotion = isReducedMotion,
         )
 
         val uiActions = remember(mediaBridge, overlayCoordinator, scope) {
@@ -1479,9 +1975,14 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
                     playSfxIfEnabled("selection")
                 },
                 onCaptureSnapshotPng = {
-                    mediaBridge.captureSnapshotPng(currentPersona, currentTrack)
                     playSfxIfEnabled("selection")
                     showToast("Đang xuất ảnh thẻ PNG 1200×675...", MinkoiIcons.Camera)
+                    mediaBridge.captureSnapshotPng(currentPersona, currentTrack) { ok, message ->
+                        if (!ok && message.isNotBlank()) {
+                            audioErrorMessage = null
+                            showToast(message, MinkoiIcons.CircleInfo)
+                        }
+                    }
                 },
                 onToggleSfx = {
                     val next = !sfxEnabled
@@ -1513,7 +2014,7 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
                     iqooNoticeDismissed = true
                     mediaBridge.writeStorage(KEY_IQOO_DISMISSED, "true")
                     playSfxIfEnabled("selection")
-                    showToast("Đã đóng hướng dẫn iQOO", MinkoiIcons.CircleCheck)
+                    showToast("Đã đóng hướng dẫn phát nhạc nền", MinkoiIcons.CircleCheck)
                 },
                 onOpenExternalUrl = { url ->
                     playSfxIfEnabled("selection")
@@ -1525,6 +2026,17 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
                 },
                 onTriggerHaptic = { triggerHapticIfEnabled(10) },
                 onTextInputFocusChange = { focused -> isTextInputFocused = focused },
+                onCyclePerfMode = ::cyclePerfMode,
+                onRetryAudio = ::retryAudioForCurrentTrack,
+                onSkipBrokenTrack = ::skipBrokenTrack,
+                onSelectZenColorPreset = { preset -> selectZenColorPreset(preset) },
+                onSelectZenCustomHex = { hex -> selectZenCustomHex(hex) },
+                onToggleZenLayerHarmony = ::toggleZenLayerHarmony,
+                onCompareLegacyLyrics = ::compareLegacyLyrics,
+                onInspectTrack14Transcript = ::inspectTrack14Transcript,
+                onOpenSpotifyMetadata = ::openSpotifyMetadata,
+                onSliderFocusChange = { focused -> isSliderFocused = focused },
+                onPersonaHoverWarmup = { personaKey -> warmupPersonaBanner(personaKey) },
             )
         }
 
@@ -1540,6 +2052,7 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
             accentSecondary = personaAccentSecondary,
             fonts = fonts,
         ) {
+            CompositionLocalProvider(LocalCouiPreBakedBackdrop provides preBakedBackdrop) {
             Scaffold(
                 modifier = Modifier.fillMaxSize(),
                 containerColor = Color.Transparent,
@@ -1628,6 +2141,9 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
                             isZenMode = isZenMode,
                             reactivityStore = reactivityStore,
                             isDocumentHidden = mediaBridge::isDocumentHidden,
+                            maxPixelBudget = perfConfig.fluidMaxPixels,
+                            targetFps = perfConfig.fluidTargetFps,
+                            isReducedMotion = isReducedMotion,
                             modifier = Modifier.fillMaxSize(),
                         )
 
@@ -1639,6 +2155,12 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
                             isZenMode = isZenMode,
                             isMobile = isMobile,
                             isDocumentHidden = mediaBridge::isDocumentHidden,
+                            maxCountOverride = if (isMobile) {
+                                perfConfig.maxMobileParticles
+                            } else {
+                                perfConfig.maxDesktopParticles
+                            },
+                            isReducedMotion = isReducedMotion,
                             modifier = Modifier.fillMaxSize(),
                         )
                     }
@@ -1725,6 +2247,12 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
                         },
                         onExitZen = { setZenModeEnabled(false) },
                         isDocumentHidden = mediaBridge::isDocumentHidden,
+                        isDark = isDark,
+                        effectiveTier = effectivePerfTier,
+                        wallpaperInkSample = wallpaperInkSample,
+                        zenColorPreset = zenLyricColorPreset,
+                        zenCustomHex = zenLyricCustomHex,
+                        zenLayerHarmony = zenLyricHarmony,
                     )
 
                     // Layer 5: Floating Luxury COUI Toast Host
@@ -1741,6 +2269,7 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
                             ),
                     )
                 }
+            }
             }
         }
     }

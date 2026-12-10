@@ -459,6 +459,7 @@ private class CouiPreBakedBackdropElement(
     }
 }
 
+@androidx.compose.runtime.Composable
 fun Modifier.couiMaterialBlur(
     backdrop: Backdrop,
     style: CouiMaterialBlurStyle,
@@ -468,9 +469,13 @@ fun Modifier.couiMaterialBlur(
     fraction: Float = 1f,
     preBaked: CouiPreBakedBackdrop? = null,
 ): Modifier {
-    if (preBaked != null && preBaked.usePreBakedSmooth && preBaked.isUsable) {
+    // A `Smooth`-tier pre-baked wallpaper supplied through the composition local is consumed
+    // automatically, so every COUI surface (Card/Header/Popovers/Sheets/Zen pill) costs zero
+    // blur FBOs per frame without touching individual call sites.
+    val resolvedPreBaked = preBaked ?: LocalCouiPreBakedBackdrop.current
+    if (resolvedPreBaked != null && resolvedPreBaked.usePreBakedSmooth && resolvedPreBaked.isUsable) {
         return this then CouiPreBakedBackdropElement(
-            preBaked = preBaked,
+            preBaked = resolvedPreBaked,
             style = style,
             shape = shape,
             fallbackTint = style.surfaceTint,

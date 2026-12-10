@@ -494,7 +494,8 @@ fun TrackMetaStage(
 }
 
 /**
- * Exact MINKOI 5.5 dismissible iQOO / OriginOS audio optimization banner (`index.html:358-366`).
+ * Exact MINKOI 5.5 dismissible background-playback optimization banner (`index.html:358-366`).
+ * User-visible copy is intentionally GENERIC: zero device / brand names.
  */
 @Composable
 fun IqooNoticeBanner(
@@ -515,7 +516,7 @@ fun IqooNoticeBanner(
     ) {
         val noticeText = remember(colors.labelPrimary, colors.labelSecondary) {
             buildAnnotatedString {
-                append("Nếu nhạc bị rè/ngắt trên iQOO, hãy vào ")
+                append("Nếu nhạc bị rè hoặc ngắt khi phát nền, hãy vào ")
                 withStyle(SpanStyle(color = colors.labelPrimary, fontWeight = FontWeight.SemiBold)) {
                     append("Cài đặt > Ứng dụng > Trình duyệt > Pin > Không hạn chế")
                 }

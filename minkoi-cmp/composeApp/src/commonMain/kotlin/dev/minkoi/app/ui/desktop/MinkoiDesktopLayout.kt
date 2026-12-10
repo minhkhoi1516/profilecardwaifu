@@ -60,6 +60,7 @@ import dev.minkoi.app.liquid.LiquidSlider
 import dev.minkoi.app.miuix.AnchorBoundsPx
 import dev.minkoi.app.miuix.MinkoiOverlayId
 import dev.minkoi.app.miuix.OverlayCoordinator
+import dev.minkoi.app.ui.shared.AudioErrorAlertBanner
 import dev.minkoi.app.ui.shared.FaIcon
 import dev.minkoi.app.ui.shared.IqooNoticeBanner
 import dev.minkoi.app.ui.shared.MinkoiFooter
@@ -178,6 +179,16 @@ fun MinkoiDesktopLayout(
                         scaleY = morph.headerScale
                     },
                 )
+
+                // 1b. Inline audio error surface (generic copy, retry / skip)
+                state.audioErrorMessage?.let { message ->
+                    AudioErrorAlertBanner(
+                        message = message,
+                        onRetry = actions.onRetryAudio,
+                        onSkip = actions.onSkipBrokenTrack,
+                        modifier = Modifier.padding(horizontal = 2.dp),
+                    )
+                }
 
                 // 2. Main Editorial 2-Column Bento Card (pure COUI 17)
                 Box(

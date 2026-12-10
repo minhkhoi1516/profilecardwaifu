@@ -88,6 +88,7 @@ import dev.minkoi.app.data.LyricsEngine
 import dev.minkoi.app.data.LyricsLayerMode
 import dev.minkoi.app.data.LyricsSyncLevel
 import dev.minkoi.app.data.MinkoiCatalog
+import dev.minkoi.app.perf.PerfMode
 import dev.minkoi.app.effects.MINKOI_VIZ_STYLES
 import dev.minkoi.app.effects.VizMiniPreviewIcon
 import dev.minkoi.app.effects.normalizeVisualizerStyleId
@@ -311,9 +312,22 @@ fun MoreMenuContent(
         MoreActionRow(
             iconGlyph = MinkoiIcons.HandPointer,
             label = "Rung khi chạm",
-            trailingBadge = if (state.hapticEnabled) "Bật" else "Tắt",
-            trailingActive = state.hapticEnabled,
-            onClick = actions.onToggleHaptic,
+            trailingBadge = when {
+                !state.isHapticSupported -> "Không hỗ trợ"
+                state.hapticEnabled -> "Bật"
+                else -> "Tắt"
+            },
+            trailingActive = state.isHapticSupported && state.hapticEnabled,
+            onClick = { if (state.isHapticSupported) actions.onToggleHaptic() },
+        )
+        // Generic performance tier selector — strictly `Tự động` / `Cao` / `Mượt`, zero
+        // hardware/GPU strings (capability detection stays internal to `perf/` + `bridge/`).
+        MoreActionRow(
+            iconGlyph = MinkoiIcons.Bolt,
+            label = "Hiệu năng",
+            trailingBadge = state.perfMode.labelVi,
+            trailingActive = state.perfMode != PerfMode.Auto,
+            onClick = { actions.onCyclePerfMode() },
         )
     }
 }
