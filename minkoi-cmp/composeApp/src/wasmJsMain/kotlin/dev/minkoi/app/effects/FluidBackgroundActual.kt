@@ -28,6 +28,7 @@ import org.jetbrains.skia.SamplingMode
 import org.jetbrains.skia.Surface
 import kotlin.math.exp
 import kotlin.math.roundToInt
+import kotlin.math.sqrt
 
 private const val FLUID_RENDER_SCALE = 0.28f
 
@@ -147,8 +148,13 @@ actual fun FluidBackgroundShaderLayer(
     reactivityStore: AudioReactivityStore,
     isDocumentHidden: () -> Boolean,
     modifier: Modifier,
+    maxPixelBudget: Int,
+    targetFps: Int,
+    isReducedMotion: Boolean,
 ) {
-    if (isZenMode) return
+    // NOTE: no early `return` here — the RuntimeEffect / offscreen cache MUST stay alive in this
+    // one stable composition slot across Zen toggles and tier switches (zero recompile, zero
+    // re-allocation). The draw/advance loops below simply skip while Zen Mode is active.
 
     val effect = remember { runCatching { RuntimeEffect.makeForShader(FLUID_BG_SKSL) }.getOrNull() }
     val skiaPaint = remember { SkiaPaint() }
@@ -162,6 +168,7 @@ actual fun FluidBackgroundShaderLayer(
     val latestIsDark by rememberUpdatedState(isDark)
     val latestIsZenMode by rememberUpdatedState(isZenMode)
     val latestIsDocumentHidden by rememberUpdatedState(isDocumentHidden)
+    val latestIsReducedMotion by rememberUpdatedState(isReducedMotion)
 
     val visibilityResumeEpoch = rememberDocumentVisibilityEpoch()
     val shaderBuilder = remember(effect) {
@@ -183,9 +190,11 @@ actual fun FluidBackgroundShaderLayer(
         }
     }
 
-    LaunchedEffect(isZenMode, visibilityResumeEpoch, reactivityStore) {
+    LaunchedEffect(isZenMode, visibilityResumeEpoch, reactivityStore, targetFps) {
         if (latestIsZenMode || latestIsDocumentHidden()) return@LaunchedEffect
+        val minFrameNs = 1_000_000_000L / targetFps.coerceIn(12, 240).toLong()
         var lastNanos = 0L
+        var lastAdvanceNanos = 0L
         var keepRunning = true
         while (keepRunning) {
             withFrameNanos { now ->
@@ -194,9 +203,17 @@ actual fun FluidBackgroundShaderLayer(
                     lastNanos = 0L
                     return@withFrameNanos
                 }
-                if (lastNanos != 0L) {
+                // Throttle the shader clock to the tier budget (`Smooth` = 24fps) instead of
+                // re-uploading uniforms on every vsync of a 60-240Hz display.
+                val due = lastAdvanceNanos == 0L || now - lastAdvanceNanos >= minFrameNs
+                if (lastNanos != 0L && due) {
+                    lastAdvanceNanos = now
                     val dtSec = ((now - lastNanos) / 1_000_000_000f).coerceIn(0.002f, 0.05f)
-                    animState.elapsedSec += dtSec
+                    // `prefers-reduced-motion` keeps a calm static ambient gradient instead of a
+                    // continuously drifting shader.
+                    if (!latestIsReducedMotion) {
+                        animState.elapsedSec += dtSec
+                    }
                     val rawBass = reactivityStore.bass
                     val targetBass = if (reactivityStore.isPlaying && rawBass.isFinite()) {
                         rawBass.coerceIn(0f, 1.2f)
@@ -220,8 +237,12 @@ actual fun FluidBackgroundShaderLayer(
 
         val dark = latestIsDark
         val layerAlpha = if (dark) 0.42f else 0.16f
-        val scaledW = (size.width * FLUID_RENDER_SCALE).roundToInt().coerceAtLeast(2)
-        val scaledH = (size.height * FLUID_RENDER_SCALE).roundToInt().coerceAtLeast(2)
+        // Viewport-capped offscreen budget: `High` 240,000 px / `Smooth` 100,000 px.
+        val pixelArea = (size.width * size.height).coerceAtLeast(1f)
+        val budgetScale = sqrt(maxPixelBudget.coerceAtLeast(256).toFloat() / pixelArea)
+        val renderScale = FLUID_RENDER_SCALE.coerceAtMost(budgetScale).coerceAtLeast(0.08f)
+        val scaledW = (size.width * renderScale).roundToInt().coerceAtLeast(2)
+        val scaledH = (size.height * renderScale).roundToInt().coerceAtLeast(2)
 
         if (effect != null && shaderBuilder != null) {
             val primary = latestAccentPrimary

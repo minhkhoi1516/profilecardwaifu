@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kyant.backdrop.Backdrop
 import dev.minkoi.app.bridge.AudioReactivityStore
+import dev.minkoi.app.data.MinkoiCatalog
 import dev.minkoi.app.bridge.MinkoiMediaBridge
 import dev.minkoi.app.coui.CouiSquircleDefaults
 import dev.minkoi.app.coui.CouiSquircleShape
@@ -81,6 +82,12 @@ val MINKOI_VIZ_STYLES: List<VisualizerStyleOption> = listOf(
     VisualizerStyleOption("manga", "Manga Soundwave", "Sóng âm mềm"),
     VisualizerStyleOption("kinetic", "Kinetic Orbit", "Quỹ đạo quán tính"),
 )
+
+/** Number of lowest bands averaged for the timestamped trailing wave propagation accent. */
+private const val DELAYED_TRAIL_BANDS = 8
+
+/** Time-matched lookback for the trailing accent (`AudioReactivityStore.delayed`). */
+private const val DELAYED_TRAIL_SEC = 0.03f
 
 internal fun normalizeVisualizerStyleId(styleId: String): String = when (styleId) {
     "crown", "dual" -> "crown"
@@ -143,6 +150,12 @@ internal class VisualizerPhysicsState {
     var visualIntensity: Float = 1f
         private set
     var visualReactivity: Float = 1f
+
+    /**
+     * Timestamped ~30ms-delayed average of the lowest bands (`AudioReactivityStore.delayed`), used
+     * for the trailing wave-propagation accent. Time-matched, so 60Hz and 240Hz agree.
+     */
+    var delayedMotion: Float = 0f
         private set
     var sceneOpacity: Float = 0f
         private set
@@ -232,6 +245,23 @@ internal class VisualizerPhysicsState {
                 hasAnyBandEnergy(store.bands48)
             )
         val live = playing && hasSignal
+
+        // Timestamped trailing accent: sample the lowest bands ~30ms in the past so the wave
+        // propagation trail is frame-rate independent (60Hz and 240Hz resolve the same lookback).
+        var delayedSum = 0f
+        var delayedSamples = 0
+        for (band in 0 until DELAYED_TRAIL_BANDS) {
+            val sample = store.delayed(band, DELAYED_TRAIL_SEC)
+            if (sample.isFinite()) {
+                delayedSum += sample
+                delayedSamples += 1
+            }
+        }
+        delayedMotion = if (live && delayedSamples > 0) {
+            (delayedSum / delayedSamples).coerceIn(0f, 1.15f)
+        } else {
+            0f
+        }
 
         val energy = if (live) envRaw.coerceIn(0f, 1.2f) else 0f
         val bass = if (live) bassRaw.coerceIn(0f, 1.2f) else 0f
@@ -551,6 +581,9 @@ fun AvatarVisualizerStage(
     onVizButtonPositioned: (AnchorBoundsPx) -> Unit,
     isVisible: Boolean = true,
     modifier: Modifier = Modifier,
+    personaKey: String = "",
+    haloRayCount: Int = 64,
+    isReducedMotion: Boolean = false,
 ) {
     val colors = CouiTheme.colors
     val fonts = CouiTheme.fonts
@@ -638,7 +671,15 @@ fun AvatarVisualizerStage(
         MINKOI_VIZ_STYLES.firstOrNull { it.id == normalizedStyle }?.name?.uppercase() ?: "AURORA CROWN"
     }
     val stageSize = if (isMobile) 260.dp else 280.dp
-    val chibiSize = if (isMobile) 140.dp else 148.dp
+    // Per-persona chibi optical calibration (`MinkoiCatalog.chibiOpticalMetrics`).
+    val chibiMetrics = remember(personaKey) {
+        if (personaKey.isBlank()) null else MinkoiCatalog.chibiOpticalMetrics(personaKey)
+    }
+    val chibiSize = when {
+        chibiMetrics != null -> chibiMetrics.heightDp.dp
+        isMobile -> 140.dp
+        else -> 148.dp
+    }
 
     Box(
         modifier = modifier

@@ -727,3 +727,124 @@ fun MinkoiToastHost(
         }
     }
 }
+
+/**
+ * Compact audio-failure alert with explicit recovery affordances.
+ *
+ * Copy is strictly generic (spec: ZERO device/brand names anywhere in UI text).
+ */
+@Composable
+fun AudioErrorAlertBanner(
+    message: String,
+    onRetry: () -> Unit,
+    onSkip: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = CouiTheme.colors
+    val fonts = CouiTheme.fonts
+    val bannerShape = CouiSquircleShape(cornerRadius = 16.dp, smoothing = CouiSquircleDefaults.Weight)
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(bannerShape)
+            .background(if (colors.isDark) Color(0xCC2A1618) else Color(0xCCFDECEC))
+            .border(
+                width = 1.dp,
+                color = if (colors.isDark) Color(0x33FF8FA3) else Color(0x33D04B5A),
+                shape = bannerShape,
+            )
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = message,
+            color = colors.labelPrimary,
+            fontFamily = pickTextFont(message, fonts.sans, fonts.jp),
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Medium,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        BannerActionChip(
+            label = "Thử lại",
+            accent = true,
+            onClick = onRetry,
+        )
+        BannerActionChip(
+            label = "Bỏ qua",
+            accent = false,
+            onClick = onSkip,
+        )
+    }
+}
+
+/**
+ * One-time hint shown when the browser throttles audio in a hidden tab.
+ *
+ * Generic wording only — never mentions a phone model, OEM skin, or vendor battery manager.
+ */
+@Composable
+fun BackgroundPlaybackNoticeBanner(
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+    message: String = "Nếu nhạc bị ngắt khi khóa màn hình, hãy tắt giới hạn pin nền cho trình duyệt.",
+) {
+    val colors = CouiTheme.colors
+    val fonts = CouiTheme.fonts
+    val bannerShape = CouiSquircleShape(cornerRadius = 14.dp, smoothing = CouiSquircleDefaults.Weight)
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(bannerShape)
+            .background(if (colors.isDark) Color(0xB31A1E28) else Color(0xB3F7F4EC))
+            .border(width = 1.dp, color = colors.cardBorder, shape = bannerShape)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = message,
+            color = colors.labelSecondary,
+            fontFamily = pickTextFont(message, fonts.sans, fonts.jp),
+            fontSize = 12.sp,
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        BannerActionChip(
+            label = "Đã hiểu",
+            accent = false,
+            onClick = onDismiss,
+        )
+    }
+}
+
+@Composable
+private fun BannerActionChip(
+    label: String,
+    accent: Boolean,
+    onClick: () -> Unit,
+) {
+    val colors = CouiTheme.colors
+    val fonts = CouiTheme.fonts
+    val chipShape = CouiSquircleShape(cornerRadius = CouiSquircleDefaults.FullRadius, smoothing = CouiSquircleDefaults.Weight)
+    Box(
+        modifier = Modifier
+            .clip(chipShape)
+            .background(if (accent) colors.primary.copy(alpha = 0.18f) else colors.secondaryButton)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 5.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = label,
+            color = if (accent) colors.accentInk else colors.labelSecondary,
+            fontFamily = fonts.sans,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+        )
+    }
+}

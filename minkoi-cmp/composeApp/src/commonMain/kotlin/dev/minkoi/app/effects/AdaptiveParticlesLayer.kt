@@ -154,13 +154,17 @@ fun AdaptiveParticlesLayer(
     isMobile: Boolean,
     isDocumentHidden: () -> Boolean,
     modifier: Modifier = Modifier,
+    maxCountOverride: Int? = null,
+    isReducedMotion: Boolean = false,
 ) {
-    val maxPoolSize = if (isMobile) 24 else 42
-    val activeCount = if (isMobile) {
-        if (isZenMode) 24 else 16
-    } else {
-        if (isZenMode) 42 else 28
-    }
+    val maxPoolSize = maxCountOverride?.coerceIn(1, 64) ?: if (isMobile) 24 else 42
+    val activeCount = when {
+        // `prefers-reduced-motion`: render a calm ambient constellation instead of drifting motes.
+        isReducedMotion -> (maxPoolSize / 3).coerceAtLeast(4)
+        maxCountOverride != null -> maxCountOverride.coerceIn(1, maxPoolSize)
+        isMobile -> if (isZenMode) 24 else 16
+        else -> if (isZenMode) 42 else 28
+    }.coerceIn(0, maxPoolSize)
 
     val sim = remember(particleTheme, maxPoolSize) {
         ParticleSimulationState(

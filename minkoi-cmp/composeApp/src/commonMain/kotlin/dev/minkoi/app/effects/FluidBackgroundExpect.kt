@@ -7,8 +7,10 @@ import dev.minkoi.app.bridge.AudioReactivityStore
 
 /**
  * Skiko SKSL port of MINKOI 5.5 `js/fluid-bg.js` audio-reactive domain-warping fluid background.
- * Renders at 0.28x internal resolution scale and halts completely when Zen Mode is active or the
- * host document is hidden.
+ *
+ * The `RuntimeEffect` and offscreen surface cache stay alive in ONE stable composition slot across
+ * Zen Mode toggles and `High <-> Smooth` tier switches (no recompile, no dispose); the pass simply
+ * stops drawing while Zen Mode is active.
  */
 @Composable
 expect fun FluidBackgroundShaderLayer(
@@ -19,4 +21,7 @@ expect fun FluidBackgroundShaderLayer(
     reactivityStore: AudioReactivityStore,
     isDocumentHidden: () -> Boolean,
     modifier: Modifier = Modifier,
+    maxPixelBudget: Int = 240_000,
+    targetFps: Int = 60,
+    isReducedMotion: Boolean = false,
 )

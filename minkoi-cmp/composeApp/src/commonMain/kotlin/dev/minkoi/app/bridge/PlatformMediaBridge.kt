@@ -633,6 +633,7 @@ class AudioReactivityEngine {
             return
         }
         store.frameTick += 1L
+        store.pushBandHistory(clock, store.bands48)
     }
 
     private fun isSettledZero(store: AudioReactivityStore): Boolean {

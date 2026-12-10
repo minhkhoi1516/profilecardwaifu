@@ -2,6 +2,8 @@ package dev.minkoi.app.effects
 
 import dev.minkoi.app.bridge.AudioReactivityEngine
 import dev.minkoi.app.bridge.AudioReactivityStore
+import dev.minkoi.app.data.ChibiOpticalMetrics
+import dev.minkoi.app.data.MinkoiCatalog
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -222,4 +224,105 @@ class VisualizerPhysicsTest {
             prevIdx = targetIdx
         }
     }
+
+    @Test
+    fun step_response_stays_bounded_at_max_reactivity_without_double_multiplying_bands() {
+        fun runStep(reactivity: Float): VisualizerPhysicsState {
+            val store = AudioReactivityStore()
+            val engine = AudioReactivityEngine()
+            val physics = VisualizerPhysicsState()
+            val packed = FloatArray(116)
+            for (i in 0..47) packed[i] = 0.00002f + i * 0.0000005f
+            packed[48] = 0.02f
+            packed[49] = 0.008f
+            packed[50] = 0.0015f
+            for (j in 0..63) packed[51 + j] = if (j % 2 == 0) 0.02f else -0.02f
+            packed[115] = 0.0008f
+            repeat(90) {
+                engine.samplePackedFrame(packed, 1f / 60f, reactivity, store)
+                physics.step(
+                    dtSec = 1f / 60f,
+                    store = store,
+                    styleId = "crown",
+                    intensity = 1f,
+                    reactivity = reactivity,
+                )
+            }
+            return physics
+        }
+
+        val low = runStep(0.45f)
+        val high = runStep(1.45f)
+
+        // Bounded, finite spring positions: the pre-compression sensitivity is applied ONCE inside
+        // the engine, so `step()` must never multiply `bands48` by `reactivity` again (which would
+        // roughly square the response at 1.45 and blow past the 1.15 band ceiling).
+        assertTrue(high.positions.all { it.isFinite() }, "Spring positions must stay finite")
+        assertTrue(high.crownPos.all { it.isFinite() }, "Crown positions must stay finite")
+        assertTrue(high.mangaPos.all { it.isFinite() }, "Manga positions must stay finite")
+        assertTrue(high.peaks.all { it.isFinite() }, "Peaks must stay finite")
+
+        val highPeak = high.positions.maxOrNull() ?: 0f
+        val lowPeak = low.positions.maxOrNull() ?: 0f
+        assertTrue(highPeak in 0f..2.2f, "Max-reactivity peak $highPeak must stay bounded (no double multiply)")
+        assertTrue(lowPeak in 0f..2.2f, "Low-reactivity peak $lowPeak must stay bounded")
+
+        // Higher reactivity may raise the response, but never by the squared factor a double
+        // multiply would produce (1.45^2 / 0.45^2 = 10.4x).
+        if (lowPeak > 0.0001f) {
+            val ratio = highPeak / lowPeak
+            assertTrue(
+                ratio <= 3.2f,
+                "Reactivity 1.45 vs 0.45 peak ratio $ratio must stay sub-squared (no double multiply)",
+            )
+        }
+    }
+
+    @Test
+    fun timestamped_delayed_band_is_exposed_for_wave_propagation() {
+        val store = AudioReactivityStore()
+        val engine = AudioReactivityEngine()
+        val physics = VisualizerPhysicsState()
+
+        val packed = FloatArray(116)
+        for (i in 0..47) packed[i] = 0.00002f
+        packed[48] = 0.02f
+        packed[115] = 0.0008f
+
+        repeat(60) {
+            engine.samplePackedFrame(packed, 1f / 60f, 1f, store)
+            physics.step(1f / 60f, store, "crown", 1f, 1f)
+        }
+        assertTrue(
+            physics.delayedMotion.isFinite(),
+            "Delayed motivation readout must stay finite",
+        )
+        assertTrue(
+            physics.delayedMotion >= 0f,
+            "Delayed motivation readout must be non-negative, got ${physics.delayedMotion}",
+        )
+
+        // After silence + LTPO park, the delayed tap must settle back to zero.
+        repeat(120) {
+            engine.sampleDecay(store, 0.0, isPlaying = false)
+            physics.step(1f / 60f, store, "crown", 1f, 1f)
+        }
+        assertTrue(
+            physics.delayedMotion < 0.01f,
+            "Delayed motivation must decay to zero when parked, got ${physics.delayedMotion}",
+        )
+    }
+
+    @Test
+    fun chibi_optical_metrics_are_calibrated_per_persona() {
+        assertEquals(ChibiOpticalMetrics(182f, -8f), MinkoiCatalog.chibiOpticalMetrics("sakuramiku"))
+        assertEquals(ChibiOpticalMetrics(167f, -6f), MinkoiCatalog.chibiOpticalMetrics("nakanomiku"))
+        assertEquals(ChibiOpticalMetrics(150f, 0f), MinkoiCatalog.chibiOpticalMetrics("hinako"))
+        assertEquals(ChibiOpticalMetrics(150f, 0f), MinkoiCatalog.chibiOpticalMetrics("kaoruko"))
+        // Default personas fall back to the compact 148/2 calibration.
+        for (key in listOf("alya", "mahiru", "shinobu", "umi", "unknown-persona")) {
+            assertEquals(ChibiOpticalMetrics(148f, 2f), MinkoiCatalog.chibiOpticalMetrics(key))
+        }
+    }
 }
+

@@ -1,6 +1,7 @@
 package dev.minkoi.app.ui.shared
 
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.Stable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import dev.minkoi.app.bridge.DiscordPresenceState
@@ -12,6 +13,41 @@ import dev.minkoi.app.data.MinkoiCatalog
 import dev.minkoi.app.data.MinkoiPersona
 import dev.minkoi.app.data.MinkoiTrack
 import dev.minkoi.app.liquid.CategoryNavTab
+import dev.minkoi.app.perf.PerfMode
+import dev.minkoi.app.perf.PerfTier
+import dev.minkoi.app.ui.zen.ZenLyricColorPreset
+import dev.minkoi.app.ui.zen.ZenLyricLayerHarmony
+
+/**
+ * Leaf-isolated 60fps playback clock.
+ *
+ * Read `playbackClock.*` ONLY inside isolated leaf composables (`SeekTimeAndSliderSection`,
+ * `DesktopClockPill`, `MobileClockSubRow`, `LyricsLiveList`, `LyricsInterludeBar`,
+ * `ZenAmbientLyricsBand`) — ZERO reads in `MinkoiStudioRoot`, `DesktopRightColumn` or
+ * `MinkoiMobileLayout`, so time drift never recomposes the shell.
+ */
+@Stable
+class PlaybackClockState {
+    var currentTimeSec: Double = 0.0
+    var durationSec: Double = 0.0
+    var clockText: String = "0:00"
+    /** 60fps interpolated playhead (ms); only advanced while playing AND a lyrics surface is mounted. */
+    var livePlaybackMs: Long = 0L
+    var isScrubbingOrHovering: Boolean = false
+
+    /** Fraction `0..1` of the current track, safe for degenerate/unknown durations. */
+    fun progressFraction(): Float {
+        if (!durationSec.isFinite() || durationSec <= 0.0) return 0f
+        if (!currentTimeSec.isFinite()) return 0f
+        return (currentTimeSec / durationSec).toFloat().coerceIn(0f, 1f)
+    }
+
+    fun reset(timeSec: Double = 0.0, durationSecValue: Double = 0.0) {
+        currentTimeSec = if (timeSec.isFinite()) timeSec.coerceAtLeast(0.0) else 0.0
+        durationSec = if (durationSecValue.isFinite()) durationSecValue.coerceAtLeast(0.0) else 0.0
+        livePlaybackMs = if (currentTimeSec.isFinite()) (currentTimeSec * 1000.0).toLong().coerceAtLeast(0L) else 0L
+    }
+}
 
 /**
  * Immutable snapshot of all non-60fps UI state shared across dedicated Desktop and Mobile shells.
@@ -60,6 +96,15 @@ data class MinkoiUiState(
     val hapticEnabled: Boolean,
     val iqooNoticeDismissed: Boolean,
     val avatarBitmaps: Map<String, ImageBitmap>,
+    // --- Task 5 additions (all defaulted so existing constructors keep compiling) ---
+    val perfMode: PerfMode = PerfMode.Auto,
+    val effectivePerfTier: PerfTier = PerfTier.High,
+    val zenLyricColorPreset: ZenLyricColorPreset = ZenLyricColorPreset.Auto,
+    val zenLyricCustomHex: Long = 0xFFC084FCL,
+    val zenLyricHarmony: ZenLyricLayerHarmony = ZenLyricLayerHarmony.Unified,
+    val audioErrorMessage: String? = null,
+    val isHapticSupported: Boolean = false,
+    val isReducedMotion: Boolean = false,
 )
 
 /**
@@ -137,6 +182,18 @@ data class MinkoiUiActions(
     val onToggleMore: () -> Unit = {},
     val onTriggerHaptic: () -> Unit = {},
     val onTextInputFocusChange: (Boolean) -> Unit = {},
+    // --- Task 5 additions (all defaulted so existing call sites keep compiling in Task 5) ---
+    val onCyclePerfMode: () -> Unit = {},
+    val onRetryAudio: () -> Unit = {},
+    val onSkipBrokenTrack: () -> Unit = {},
+    val onSelectZenColorPreset: (ZenLyricColorPreset) -> Unit = {},
+    val onSelectZenCustomHex: (Long) -> Unit = {},
+    val onToggleZenLayerHarmony: () -> Unit = {},
+    val onCompareLegacyLyrics: () -> Unit = {},
+    val onInspectTrack14Transcript: () -> Unit = {},
+    val onOpenSpotifyMetadata: () -> Unit = {},
+    val onSliderFocusChange: (Boolean) -> Unit = {},
+    val onPersonaHoverWarmup: (String) -> Unit = {},
 )
 
 /**
