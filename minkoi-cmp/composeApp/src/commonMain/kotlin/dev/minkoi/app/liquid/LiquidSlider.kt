@@ -130,6 +130,55 @@ fun buildSeekTooltipPayload(
     )
 }
 
+/**
+ * Pure keyboard seek mapping for the Liquid seek slider.
+ *
+ * `ArrowLeft`/`ArrowDown` and `ArrowRight`/`ArrowUp` step by [stepSec], `Home`/`End` jump to the
+ * range bounds, and the result is always clamped into [valueRange]. Returns `null` when the key is
+ * unrelated (caller must not consume it) or when inputs are degenerate.
+ */
+fun liquidKeyboardSeekTarget(
+    key: String,
+    value: Float,
+    valueRange: ClosedFloatingPointRange<Float>,
+    stepSec: Float = 5f,
+): Float? {
+    if (!value.isFinite()) return null
+    val start = valueRange.start
+    val end = valueRange.endInclusive
+    if (!start.isFinite() || !end.isFinite()) return null
+    if (end < start) return null
+    val step = if (stepSec.isFinite() && stepSec > 0f) stepSec else 5f
+    val candidate = when (key) {
+        "ArrowLeft", "ArrowDown" -> value - step
+        "ArrowRight", "ArrowUp" -> value + step
+        "Home", "MoveHome" -> start
+        "End", "MoveEnd" -> end
+        else -> return null
+    }
+    return candidate.coerceIn(start, end)
+}
+
+/**
+ * Pure `Smooth`-tier resting-glass gate.
+ *
+ * When `preferLightRestingGlass == false` (High tier) the control always keeps live optical
+ * refraction. When `true` (Smooth tier) the control renders crisp `drawWithCache` crystal glass at
+ * rest — 0 FBO passes — and promotes to live optical lens only while hovered, pressed, dragged or
+ * still finishing its release bounce (`pressProgress > 0.01f`).
+ */
+fun shouldUseLiveLiquidLens(
+    preferLightRestingGlass: Boolean,
+    isHovered: Boolean,
+    isPressed: Boolean,
+    isDragging: Boolean,
+    pressProgress: Float,
+): Boolean {
+    if (!preferLightRestingGlass) return true
+    if (isHovered || isPressed || isDragging) return true
+    return pressProgress.isFinite() && pressProgress > 0.01f
+}
+
 @Composable
 fun LiquidSlider(
     value: () -> Float,
@@ -146,6 +195,8 @@ fun LiquidSlider(
     tooltipDurationSec: Double? = null,
     lyricPeekProvider: ((Double) -> String?)? = null,
     onValueChangeFinished: ((Float) -> Unit)? = null,
+    preferLightRestingGlass: Boolean = false,
+    onHoverOrScrubChanged: ((Boolean) -> Unit)? = null,
 ) {
     val fonts = CouiTheme.fonts
     val trackColor =
@@ -217,6 +268,17 @@ fun LiquidSlider(
 
         SideEffect {
             dampedDragAnimation.dynamicValueRange = valueRange
+        }
+
+        // Report hover/scrub activity so callers can drive HUD/aux affordances without polling.
+        LaunchedEffect(dampedDragAnimation, onHoverOrScrubChanged) {
+            snapshotFlow {
+                isHovering ||
+                    dampedDragAnimation.isDragging ||
+                    (dampedDragAnimation.pressProgress.isFinite() && dampedDragAnimation.pressProgress > 0.01f)
+            }.collect { active ->
+                onHoverOrScrubChanged?.invoke(active)
+            }
         }
 
         LaunchedEffect(dampedDragAnimation) {
@@ -311,6 +373,8 @@ fun LiquidSlider(
                         trackBackdrop = trackBackdrop,
                         dampedDragAnimation = dampedDragAnimation,
                         isVertical = false,
+                        preferLightRestingGlass = preferLightRestingGlass,
+                        isHovered = isHovering,
                     )
                     .size(thumbWidth, thumbHeight),
             )
@@ -408,6 +472,7 @@ fun LiquidVerticalSlider(
     thumbWidth: Dp = 26.dp,
     thumbHeight: Dp = 18.dp,
     onValueChangeFinished: ((Float) -> Unit)? = null,
+    preferLightRestingGlass: Boolean = false,
 ) {
     val trackColor =
         if (!isDark) Color(0xFF32302B).copy(alpha = 0.14f)
@@ -555,6 +620,7 @@ fun LiquidVerticalSlider(
                         trackBackdrop = trackBackdrop,
                         dampedDragAnimation = dampedDragAnimation,
                         isVertical = true,
+                        preferLightRestingGlass = preferLightRestingGlass,
                     )
                     .size(thumbWidth, thumbHeight),
             )
@@ -568,7 +634,27 @@ private fun Modifier.liquidSliderThumbBackdrop(
     trackBackdrop: LayerBackdrop,
     dampedDragAnimation: DampedDragAnimation,
     isVertical: Boolean,
-): Modifier = drawBackdrop(
+    preferLightRestingGlass: Boolean = false,
+    isHovered: Boolean = false,
+): Modifier {
+    val pressProgress = dampedDragAnimation.pressProgress
+    val useLiveLens = shouldUseLiveLiquidLens(
+        preferLightRestingGlass = preferLightRestingGlass,
+        isHovered = isHovered,
+        isPressed = pressProgress.isFinite() && pressProgress > 0.01f,
+        isDragging = dampedDragAnimation.isDragging,
+        pressProgress = pressProgress,
+    )
+    if (!useLiveLens) {
+        // Smooth-tier resting crystal glass: crisp capsule + bounce, ZERO backdrop FBOs/frame.
+        return this
+            .graphicsLayer {
+                scaleX = dampedDragAnimation.scaleX
+                scaleY = dampedDragAnimation.scaleY
+            }
+            .background(color = Color(0xFFF8F6F0), shape = Capsule())
+    }
+    return drawBackdrop(
     backdrop = rememberCombinedBackdrop(
         backdrop,
         rememberBackdrop(trackBackdrop) { drawBackdrop ->
@@ -625,3 +711,4 @@ private fun Modifier.liquidSliderThumbBackdrop(
         drawRect(Color(0xFFF8F6F0).copy(alpha = 1f - progress))
     },
 )
+}

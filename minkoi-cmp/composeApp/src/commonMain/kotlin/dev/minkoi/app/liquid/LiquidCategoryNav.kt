@@ -226,6 +226,7 @@ fun LiquidCategoryNavBar(
     accentColor: Color,
     isDark: Boolean,
     modifier: Modifier = Modifier,
+    preferLightRestingGlass: Boolean = false,
 ) {
     if (tabs.isEmpty()) return
 
@@ -408,7 +409,14 @@ fun LiquidCategoryNavBar(
                 .fillMaxWidth()
                 .height(54.dp)
                 .clipToBounds()
-                .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+                // Zero offscreen layer is allocated when every tab already fits (no edge fade needed).
+                .graphicsLayer(
+                    compositingStrategy = if (scrollState.maxValue > 0) {
+                        CompositingStrategy.Offscreen
+                    } else {
+                        CompositingStrategy.Auto
+                    },
+                )
                 .drawWithContent {
                     drawContent()
                     val canLeft = scrollState.value > 2
@@ -640,11 +648,22 @@ fun LiquidCategoryNavBar(
                             shape = { outerCapsuleShape },
                             effects = {
                                 val progress = dampedDragAnimation.pressProgress
-                                lens(
-                                    refractionHeight = 3.dp.toPx() + 9.dp.toPx() * progress,
-                                    refractionAmount = 5.dp.toPx() + 17.dp.toPx() * progress,
-                                    chromaticAberration = progress > 0.08f,
+                                // Smooth tier at rest keeps a crisp crystal-glass pill with ZERO
+                                // refraction work; the live optical lens promotes on hover/press/drag.
+                                val liveLens = shouldUseLiveLiquidLens(
+                                    preferLightRestingGlass = preferLightRestingGlass,
+                                    isHovered = false,
+                                    isPressed = progress.isFinite() && progress > 0.01f,
+                                    isDragging = dampedDragAnimation.isDragging,
+                                    pressProgress = progress,
                                 )
+                                if (liveLens) {
+                                    lens(
+                                        refractionHeight = 3.dp.toPx() + 9.dp.toPx() * progress,
+                                        refractionAmount = 5.dp.toPx() + 17.dp.toPx() * progress,
+                                        chromaticAberration = progress > 0.08f,
+                                    )
+                                }
                             },
                             highlight = {
                                 val progress = dampedDragAnimation.pressProgress

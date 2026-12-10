@@ -63,7 +63,7 @@ fun couiLightColorScheme(primary: Color, primarySecondary: Color): CouiColors {
         background = Color(0xFFEAE7DF),           // --surface-0: warm alabaster
         surface = Color(0xBDF5F2EA),              // --surface-base: rgba(245, 242, 234, 0.74)
         cardBorder = Color(0x2132302B),           // --color-border: rgba(50, 48, 43, 0.13)
-        cardInnerSurface = Color(0xBAFAF7F0),     // --surface-2: rgba(250, 247, 240, 0.73)
+        cardInnerSurface = Color(0x70FFFFFF),    // --surface-2: calibrated luminous inner glass
         secondaryButton = Color(0x0E464137),      // --surface-pill: rgba(70, 65, 55, 0.055)
         transparentButton = Color(0x18464137),    // --surface-hover: rgba(70, 65, 55, 0.095)
         labelPrimary = Color(0xFF262B33),         // --color-text
@@ -92,7 +92,7 @@ fun couiDarkColorScheme(primary: Color, primarySecondary: Color): CouiColors {
         background = Color(0xFF101217),           // --surface-0: obsidian
         surface = Color(0xAD191C23),              // --surface-base: rgba(25, 28, 35, 0.68)
         cardBorder = Color(0x1FFFFFFF),           // --color-border: rgba(255, 255, 255, 0.12)
-        cardInnerSurface = Color(0x9E232730),     // --surface-2: rgba(35, 39, 48, 0.62)
+        cardInnerSurface = Color(0x5E121620),     // --surface-2: calibrated luminous inner glass
         secondaryButton = Color(0x12FFFFFF),      // --surface-pill: rgba(255, 255, 255, 0.07)
         transparentButton = Color(0x1CFFFFFF),    // --surface-hover: rgba(255, 255, 255, 0.11)
         labelPrimary = Color(0xFFF1F2F5),         // --color-text

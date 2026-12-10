@@ -165,6 +165,61 @@ class LiquidGeometryTest {
             scope.cancel()
         }
     }
+
+    @Test
+    fun keyboard_seek_target_handles_arrows_home_end_and_clamps_to_range() {
+        val range = 0f..215.7f
+
+        // ArrowLeft / ArrowRight move by one 5s step.
+        assertEquals(45f, liquidKeyboardSeekTarget("ArrowLeft", 50f, range))
+        assertEquals(55f, liquidKeyboardSeekTarget("ArrowRight", 50f, range))
+        assertEquals(5f, liquidKeyboardSeekTarget("ArrowLeft", 10f, range, stepSec = 5f))
+        assertEquals(15f, liquidKeyboardSeekTarget("ArrowRight", 10f, range, stepSec = 5f))
+
+        // Custom step honoured.
+        assertEquals(60f, liquidKeyboardSeekTarget("ArrowRight", 50f, range, stepSec = 10f))
+        assertEquals(40f, liquidKeyboardSeekTarget("ArrowLeft", 50f, range, stepSec = 10f))
+
+        // Home / End jump to range bounds.
+        assertEquals(0f, liquidKeyboardSeekTarget("Home", 123f, range))
+        assertEquals(215.7f, liquidKeyboardSeekTarget("End", 12f, range))
+
+        // Clamped cleanly at both edges (never negative, never past duration).
+        assertEquals(0f, liquidKeyboardSeekTarget("ArrowLeft", 2f, range))
+        assertEquals(215.7f, liquidKeyboardSeekTarget("ArrowRight", 214f, range))
+        assertEquals(0f, liquidKeyboardSeekTarget("ArrowLeft", 0f, range))
+        assertEquals(215.7f, liquidKeyboardSeekTarget("End", 215.7f, range))
+
+        // Unrelated keys are not consumed (null => caller does not seek).
+        assertNull(liquidKeyboardSeekTarget("Space", 50f, range))
+        assertNull(liquidKeyboardSeekTarget("KeyA", 50f, range))
+        assertNull(liquidKeyboardSeekTarget("", 50f, range))
+
+        // Degenerate ranges / non-finite value stay safe.
+        assertEquals(0f, liquidKeyboardSeekTarget("ArrowRight", 5f, 0f..0f))
+        val nanSeek = liquidKeyboardSeekTarget("ArrowLeft", Float.NaN, range)
+        assertNull(nanSeek)
+        val nanRangeSeek = liquidKeyboardSeekTarget("ArrowRight", 50f, Float.NaN..100f)
+        assertNull(nanRangeSeek)
+    }
+
+    @Test
+    fun prefer_light_resting_glass_activates_live_lens_only_while_interacting() {
+        // High tier (or any caller that wants always-live optics): always true.
+        assertTrue(shouldUseLiveLiquidLens(preferLightRestingGlass = false, isHovered = false, isPressed = false, isDragging = false, pressProgress = 0f))
+        assertTrue(shouldUseLiveLiquidLens(preferLightRestingGlass = false, isHovered = true, isPressed = false, isDragging = false, pressProgress = 0f))
+
+        // Smooth tier at rest: crisp drawWithCache glass, 0 FBO passes.
+        assertFalse(shouldUseLiveLiquidLens(preferLightRestingGlass = true, isHovered = false, isPressed = false, isDragging = false, pressProgress = 0f))
+        assertFalse(shouldUseLiveLiquidLens(preferLightRestingGlass = true, isHovered = false, isPressed = false, isDragging = false, pressProgress = 0.01f))
+        assertFalse(shouldUseLiveLiquidLens(preferLightRestingGlass = true, isHovered = false, isPressed = false, isDragging = false, pressProgress = Float.NaN))
+
+        // Smooth tier promotes to live optical refraction on hover / press / drag / bounce.
+        assertTrue(shouldUseLiveLiquidLens(preferLightRestingGlass = true, isHovered = true, isPressed = false, isDragging = false, pressProgress = 0f))
+        assertTrue(shouldUseLiveLiquidLens(preferLightRestingGlass = true, isHovered = false, isPressed = true, isDragging = false, pressProgress = 0f))
+        assertTrue(shouldUseLiveLiquidLens(preferLightRestingGlass = true, isHovered = false, isPressed = false, isDragging = true, pressProgress = 0f))
+        assertTrue(shouldUseLiveLiquidLens(preferLightRestingGlass = true, isHovered = false, isPressed = false, isDragging = false, pressProgress = 0.02f))
+    }
 }
 
 private class StepFrameClock : MonotonicFrameClock {
