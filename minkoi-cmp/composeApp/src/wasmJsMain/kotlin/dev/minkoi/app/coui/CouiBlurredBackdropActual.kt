@@ -109,6 +109,7 @@ actual fun sampleWallpaperZenInk(
     viewportW: Int,
     viewportH: Int,
     isMobile: Boolean,
+    isDarkTheme: Boolean,
 ): WallpaperInkSample? {
     var sourceImage: Image? = null
     var surface: Surface? = null
@@ -121,7 +122,14 @@ actual fun sampleWallpaperZenInk(
         val srcH = image.height
         if (srcW <= 0 || srcH <= 0) return null
 
-        val rect = computeZenInkSampleRect(srcW, srcH, isMobile)
+        // Bottom-anchored lyric band mapped through the EXACT cover fit (legacy zen-ink parity).
+        val rect = computeZenInkSampleRectCoverFit(
+            sourceWidth = srcW,
+            sourceHeight = srcH,
+            viewportWidthPx = viewportW,
+            viewportHeightPx = viewportH,
+            band = zenInkBandGeometry(isMobile),
+        )
         if (rect.width <= 0 || rect.height <= 0) return null
 
         val target = Surface.makeRasterN32Premul(ZEN_SAMPLE_W, ZEN_SAMPLE_H)
@@ -136,7 +144,15 @@ actual fun sampleWallpaperZenInk(
         )
 
         val pixels = readSurfaceArgb(target, ZEN_SAMPLE_W, ZEN_SAMPLE_H) ?: return null
-        scoreWallpaperInkSample(pixels)
+        // Score against the VEILED band (the wallpaper the lyrics actually sit on), not raw pixels.
+        val shaded = shadeZenInkPixels(
+            argbPixels = pixels,
+            width = ZEN_SAMPLE_W,
+            height = ZEN_SAMPLE_H,
+            isLightTheme = !isDarkTheme,
+        )
+        if (shaded.isEmpty()) return null
+        scoreWallpaperInkSample(shaded)
     } catch (_: Throwable) {
         null
     } finally {

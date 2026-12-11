@@ -1,6 +1,7 @@
 package dev.minkoi.app.ui.zen
 
 import androidx.compose.ui.graphics.Color
+import kotlin.math.pow
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -112,14 +113,17 @@ class ZenLyricThemeTest {
         val accent = Color(0xFF38BDF8)
 
         val brightResolved = resolveZenLyricColors(ZenLyricColorPreset.Auto, 0xFFC084FCL, ZenLyricLayerHarmony.Unified, accent, brightSample)
-        assertEquals(Color(0xFF151924), brightResolved.jpSung)
-        assertEquals(Color(0xFF556074), brightResolved.jpUnsung)
+        // Dark-ink family with a visible persona tint (legacy `zen-ink.js` mixes the accent into
+        // the base), NOT the flat near-black that read as "chữ đen sì".
+        assertTrue(linearLuminance(brightResolved.jpSung) <= 0.12f, "Bright band must still use dark ink")
+        assertTrue(brightResolved.jpSung.blue > brightResolved.jpSung.red, "Cyan accent must lift blue above red")
+        assertNotEquals(Color(0xFF151924), brightResolved.jpSung, "Auto ink must not be flat greyscale")
         assertEquals(Color(0xFFFAF8F2), brightResolved.outlineColor)
         assertEquals(Color(0xFF1E2433), brightResolved.viColor)
 
         val darkResolved = resolveZenLyricColors(ZenLyricColorPreset.Auto, 0xFFC084FCL, ZenLyricLayerHarmony.Unified, accent, darkSample)
-        assertEquals(Color(0xFFFAFBFF), darkResolved.jpSung)
-        assertEquals(Color(0xFFB4BCCB), darkResolved.jpUnsung)
+        assertTrue(linearLuminance(darkResolved.jpSung) >= 0.55f, "Night band must use light ink")
+        assertTrue(darkResolved.jpSung.blue > darkResolved.jpSung.red, "Cyan accent must tint the light ink")
         assertEquals(Color(0xFF0F131D), darkResolved.outlineColor)
         assertEquals(Color(0xFFF4F6FA), darkResolved.viColor)
     }
@@ -166,4 +170,156 @@ class ZenLyricThemeTest {
         assertEquals(ZenLyricLayerHarmony.Layered, ZenLyricLayerHarmony.toggle(ZenLyricLayerHarmony.Unified))
         assertEquals(ZenLyricLayerHarmony.Unified, ZenLyricLayerHarmony.toggle(ZenLyricLayerHarmony.Layered))
     }
+
+    // -------------------------------------------------------------------------------------------
+    // Regression: "chữ đen sì" / monochrome / stray hues in Zen Auto mode
+    // -------------------------------------------------------------------------------------------
+
+    @Test
+    fun auto_mode_never_returns_near_black_ink_when_the_band_is_not_truly_bright() {
+        val accent = Color(0xFF38BDF8)
+
+        // Mixed / mid-luminance band (what a veiled wallpaper actually looks like in Zen): the
+        // scorer must not demand near-black ink, because that is unreadable on a mid-dark backdrop.
+        val midBand = WallpaperInkSample(
+            preferDarkInk = true,
+            lightP10Contrast = 3.2f,
+            darkP10Contrast = 4.9f,
+            avgLuminance = 0.22f,
+            stdDev = 0.12f,
+        )
+        val resolved = resolveZenLyricColors(
+            preset = ZenLyricColorPreset.Auto,
+            customHex = 0xFFC084FCL,
+            harmony = ZenLyricLayerHarmony.Unified,
+            personaAccent = accent,
+            sample = midBand,
+        )
+        val lum = linearLuminance(resolved.jpSung)
+        assertTrue(
+            lum >= 0.30f,
+            "Auto ink must not collapse to near-black on a mid band (luminance=$lum)",
+        )
+
+        // A genuinely bright band still allows dark ink, but it must stay above pure black.
+        val brightBand = WallpaperInkSample(true, 1.2f, 15.0f, 0.92f, 0.06f)
+        val brightResolved = resolveZenLyricColors(
+            ZenLyricColorPreset.Auto, 0xFFC084FCL, ZenLyricLayerHarmony.Unified, accent, brightBand,
+        )
+        assertTrue(linearLuminance(brightResolved.jpSung) <= 0.12f, "Bright band may use dark ink")
+    }
+
+    @Test
+    fun auto_mode_tints_ink_with_persona_accent_instead_of_flat_greyscale() {
+        val sample = WallpaperInkSample.DefaultDarkScene
+        val cyanAccent = Color(0xFF38BDF8)
+        val roseAccent = Color(0xFFF43F5E)
+
+        val withCyan = resolveZenLyricColors(
+            ZenLyricColorPreset.Auto, 0xFFC084FCL, ZenLyricLayerHarmony.Unified, cyanAccent, sample,
+        )
+        val withRose = resolveZenLyricColors(
+            ZenLyricColorPreset.Auto, 0xFFC084FCL, ZenLyricLayerHarmony.Unified, roseAccent, sample,
+        )
+
+        // Legacy `zen-ink.js` mixes the persona accent into the Auto base (never a flat greyscale).
+        assertNotEquals(withCyan.jpSung, withRose.jpSung, "Auto ink must react to the persona accent")
+        assertNotEquals(withCyan.jpUnsung, withRose.jpUnsung, "Auto unsung ink must react to the accent")
+
+        val saturated = saturationOf(withCyan.jpSung)
+        assertTrue(saturated > 0.04f, "Auto sung ink must carry a visible accent tint, got saturation=$saturated")
+
+        // Three visible layers must not be the same colour (reported as "toàn đơn sắc").
+        assertNotEquals(withCyan.jpSung, withCyan.romajiColor)
+        assertNotEquals(withCyan.jpSung, withCyan.viColor)
+        assertNotEquals(withCyan.romajiColor, withCyan.viColor)
+    }
+
+    @Test
+    fun layered_harmony_keeps_the_romaji_hue_close_to_the_sung_hue() {
+        val accent = Color(0xFF38BDF8)
+        val sample = WallpaperInkSample.DefaultDarkScene
+
+        // Only saturated presets are in scope: near-greyscale presets (Ivory) intentionally borrow
+        // the persona hue for their soft layer, so a hue delta is not meaningful there.
+        val saturatedPresets = listOf(
+            ZenLyricColorPreset.Waifu,
+            ZenLyricColorPreset.NeonCyan,
+            ZenLyricColorPreset.NeonSakura,
+            ZenLyricColorPreset.NeonGold,
+            ZenLyricColorPreset.NeonMint,
+            ZenLyricColorPreset.Custom,
+        )
+        for (preset in saturatedPresets) {
+            val unified = resolveZenLyricColors(preset, 0xFFC084FCL, ZenLyricLayerHarmony.Unified, accent, sample)
+            val layered = resolveZenLyricColors(preset, 0xFFC084FCL, ZenLyricLayerHarmony.Layered, accent, sample)
+            val hueDelta = hueDistance(hueOf(unified.jpSung), hueOf(layered.romajiColor))
+            assertTrue(
+                hueDelta <= 20f,
+                "$preset Layered romaji hue drifted ${hueDelta}° from the main ink (stray colours)",
+            )
+        }
+    }
+
+    @Test
+    fun auto_text_layers_keep_wcag_readability_on_the_default_night_scene() {
+        val resolved = resolveZenLyricColors(
+            ZenLyricColorPreset.Auto,
+            0xFFC084FCL,
+            ZenLyricLayerHarmony.Unified,
+            Color(0xFF38BDF8),
+            WallpaperInkSample.DefaultDarkScene,
+        )
+        val nightLuminance = 0.02
+        for ((name, color) in listOf(
+            "jpSung" to resolved.jpSung,
+            "romaji" to resolved.romajiColor,
+            "vi" to resolved.viColor,
+        )) {
+            val ratio = contrastAgainst(color, nightLuminance)
+            assertTrue(ratio >= 4.5f, "Auto $name contrast $ratio must stay >= 4.5:1 on a night scene")
+        }
+    }
 }
+
+private fun linearLuminance(color: Color): Float {
+    fun channel(v: Float): Float =
+        if (v <= 0.04045f) v / 12.92f else ((v + 0.055f) / 1.055f).pow(2.4f)
+    return 0.2126f * channel(color.red) + 0.7152f * channel(color.green) + 0.0722f * channel(color.blue)
+}
+
+private fun contrastAgainst(color: Color, backgroundLuminance: Double): Float {
+    val l = linearLuminance(color).toDouble()
+    val lighter = maxOf(l, backgroundLuminance)
+    val darker = minOf(l, backgroundLuminance)
+    return ((lighter + 0.05) / (darker + 0.05)).toFloat()
+}
+
+private fun saturationOf(color: Color): Float {
+    val max = maxOf(color.red, color.green, color.blue)
+    val min = minOf(color.red, color.green, color.blue)
+    if (max <= 0f) return 0f
+    return (max - min) / max
+}
+
+private fun hueOf(color: Color): Float {
+    val r = color.red
+    val g = color.green
+    val b = color.blue
+    val max = maxOf(r, g, b)
+    val min = minOf(r, g, b)
+    val delta = max - min
+    if (delta <= 1e-6f) return 0f
+    val h = when (max) {
+        r -> ((g - b) / delta) + (if (g < b) 6f else 0f)
+        g -> ((b - r) / delta) + 2f
+        else -> ((r - g) / delta) + 4f
+    } * 60f
+    return ((h % 360f) + 360f) % 360f
+}
+
+private fun hueDistance(a: Float, b: Float): Float {
+    val raw = kotlin.math.abs(a - b) % 360f
+    return if (raw > 180f) 360f - raw else raw
+}
+

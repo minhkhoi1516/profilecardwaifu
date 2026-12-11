@@ -140,11 +140,127 @@ expect fun sampleWallpaperZenInk(
     viewportW: Int,
     viewportH: Int,
     isMobile: Boolean,
+    isDarkTheme: Boolean,
 ): WallpaperInkSample?
 
 /** Rounded rect of the `40 x 14` Zen ink sampling band in source-image coordinates. */
 @Immutable
 data class ZenInkSampleRect(val left: Int, val top: Int, val width: Int, val height: Int)
+
+/**
+ * Normalised geometry of the on-screen Zen lyric band, expressed in viewport fractions.
+ *
+ * Ported from legacy `js/lyrics/zen-ink.js:58-77`: the band is BOTTOM-anchored (it sits above the
+ * Zen dock), not a fixed slice of the image. Sampling the wrong region was the root cause of the
+ * `preferDarkInk` mis-detection that rendered near-black lyrics over a dark backdrop.
+ */
+@Immutable
+data class ZenInkBandGeometry(
+    val leftFraction: Float,
+    val topFraction: Float,
+    val widthFraction: Float,
+    val heightFraction: Float,
+)
+
+fun zenInkBandGeometry(isMobile: Boolean): ZenInkBandGeometry =
+    if (isMobile) {
+        ZenInkBandGeometry(
+            leftFraction = 0.06f,
+            topFraction = 0.72f,
+            widthFraction = 0.88f,
+            heightFraction = 0.14f,
+        )
+    } else {
+        ZenInkBandGeometry(
+            leftFraction = 0.22f,
+            topFraction = 0.74f,
+            widthFraction = 0.56f,
+            heightFraction = 0.12f,
+        )
+    }
+
+/**
+ * Maps the on-screen lyric band into source-image coordinates, honouring the exact
+ * `ContentScale.Crop` fit the wallpaper is drawn with (legacy vertical bias `0.22`).
+ */
+fun computeZenInkSampleRectCoverFit(
+    sourceWidth: Int,
+    sourceHeight: Int,
+    viewportWidthPx: Int,
+    viewportHeightPx: Int,
+    band: ZenInkBandGeometry,
+): ZenInkSampleRect {
+    if (sourceWidth <= 0 || sourceHeight <= 0) return ZenInkSampleRect(0, 0, 0, 0)
+    if (viewportWidthPx <= 0 || viewportHeightPx <= 0) return ZenInkSampleRect(0, 0, 0, 0)
+
+    val vw = viewportWidthPx.toFloat()
+    val vh = viewportHeightPx.toFloat()
+    val sw = sourceWidth.toFloat()
+    val sh = sourceHeight.toFloat()
+
+    // Cover fit: the image is scaled up until both axes are filled, then cropped.
+    val scale = maxOf(vw / sw, vh / sh)
+    if (!scale.isFinite() || scale <= 0f) return ZenInkSampleRect(0, 0, 0, 0)
+    val offsetX = (vw - sw * scale) * 0.5f
+    val offsetY = (vh - sh * scale) * 0.22f
+
+    val leftPt = band.leftFraction.coerceIn(0f, 1f) * vw
+    val topPt = band.topFraction.coerceIn(0f, 1f) * vh
+    val widthPt = band.widthFraction.coerceIn(0f, 1f) * vw
+    val heightPt = band.heightFraction.coerceIn(0f, 1f) * vh
+    if (widthPt <= 0f || heightPt <= 0f) return ZenInkSampleRect(0, 0, 0, 0)
+
+    val srcLeft = ((leftPt - offsetX) / scale).roundToInt().coerceIn(0, sourceWidth - 1)
+    val srcTop = ((topPt - offsetY) / scale).roundToInt().coerceIn(0, sourceHeight - 1)
+    val srcWidth = (widthPt / scale).roundToInt().coerceIn(1, sourceWidth - srcLeft)
+    val srcHeight = (heightPt / scale).roundToInt().coerceIn(1, sourceHeight - srcTop)
+
+    return ZenInkSampleRect(left = srcLeft, top = srcTop, width = srcWidth, height = srcHeight)
+}
+
+/**
+ * Applies the Zen overlay readability veil to the sampled band BEFORE scoring ink contrast.
+ *
+ * Ported from legacy `js/lyrics/zen-ink.js:79-88`: the wallpaper the lyrics actually sit on is
+ * darkened by the Zen scrim/vignette, so contrast must be evaluated against the VEILED band. Fixes
+ * the "chữ đen sì" regression where a bright source band wrongly demanded near-black ink.
+ */
+fun shadeZenInkPixels(
+    argbPixels: IntArray,
+    width: Int,
+    height: Int,
+    isLightTheme: Boolean,
+): IntArray {
+    if (argbPixels.isEmpty() || width <= 0 || height <= 0) return IntArray(0)
+    if (argbPixels.size < width * height) return IntArray(0)
+
+    val out = IntArray(width * height)
+    for (row in 0 until height) {
+        val py = (row + 0.5f) / height.toFloat()
+        for (col in 0 until width) {
+            val px = (col + 0.5f) / width.toFloat()
+            val dx = px - 0.5f
+            val dy = py - 0.45f
+            val radial = kotlin.math.sqrt(dx * dx + dy * dy).coerceIn(0f, 1f)
+            val vignette = 0.08f + 0.44f * radial
+            val shade = if (isLightTheme) {
+                vignette * 0.75f
+            } else {
+                1f - (1f - vignette) * (1f - 0.45f * ((py - 0.3f) / 0.7f).coerceIn(0f, 1f))
+            }
+            val pixel = argbPixels[row * width + col]
+            val r = ((pixel ushr 16) and 0xFF) * 0.94f
+            val g = ((pixel ushr 8) and 0xFF) * 0.94f
+            val b = (pixel and 0xFF) * 0.94f
+            val sr = (r + (4f - r) * shade).roundToInt().coerceIn(0, 255)
+            val sg = (g + (6f - g) * shade).roundToInt().coerceIn(0, 255)
+            val sb = (b + (13f - b) * shade).roundToInt().coerceIn(0, 255)
+            out[row * width + col] = (0xFF shl 24) or (sr shl 16) or (sg shl 8) or sb
+        }
+    }
+    return out
+}
+
 
 /**
  * Places the `40 x 14` sampler inside the wallpaper's text band (upper-middle third), clamped

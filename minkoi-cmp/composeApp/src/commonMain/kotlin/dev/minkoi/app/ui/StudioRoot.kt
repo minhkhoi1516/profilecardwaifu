@@ -884,7 +884,13 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
                 return@LaunchedEffect
             }
             wallpaperInkSample = runCatching {
-                sampleWallpaperZenInk(bitmap, viewportWidthPx, viewportHeightPx, isMobile)
+                sampleWallpaperZenInk(
+                    source = bitmap,
+                    viewportW = viewportWidthPx,
+                    viewportH = viewportHeightPx,
+                    isMobile = isMobile,
+                    isDarkTheme = isDark,
+                )
             }.getOrNull() ?: WallpaperInkSample.DefaultDarkScene
 
             preBakedBackdrop = if (effectivePerfTier == PerfTier.Smooth && !isReducedMotion) {

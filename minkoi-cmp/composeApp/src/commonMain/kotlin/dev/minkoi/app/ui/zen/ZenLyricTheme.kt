@@ -208,29 +208,37 @@ fun resolveZenLyricColors(
     val groundingShadowBlurDp: Float
     val neonGlowColor: Color
     val neonGlowBlurDp: Float
-    val isDarkInkMode = preset == ZenLyricColorPreset.Auto && sample.preferDarkInk
+    // Near-black ink is ONLY safe on a genuinely bright band. A mid-dark (already veiled) wallpaper
+    // that still reports `preferDarkInk` used to render unreadable near-black lyrics over a dark
+    // backdrop — the reported "chữ đen sì" regression.
+    val autoUsesDarkInk = preset == ZenLyricColorPreset.Auto &&
+        sample.preferDarkInk &&
+        sample.avgLuminance.isFinite() &&
+        sample.avgLuminance >= 0.45f
+    val isDarkInkMode = preset == ZenLyricColorPreset.Auto && autoUsesDarkInk
 
     when (preset) {
         ZenLyricColorPreset.Auto -> {
-            if (sample.preferDarkInk) {
-                jpSung = Color(0xFF151924)
-                jpUnsung = Color(0xFF556074)
+            // Legacy `zen-ink.js:47-52` mixes the persona accent into the Auto base instead of
+            // painting flat greyscale, so the auto palette stays tinted and clearly layered.
+            val accentTint = if (busyT > 0.5f) 0.07f else 0.15f
+            val baseSung = if (autoUsesDarkInk) Color(0xFF151924) else Color(0xFFFAFBFF)
+            val baseUnsung = if (autoUsesDarkInk) Color(0xFF556074) else Color(0xFFB4BCCB)
+            jpSung = blendOpaque(baseSung, opaqueAccent, accentTint)
+            jpUnsung = blendOpaque(baseUnsung, opaqueAccent, accentTint * 0.6f)
+            if (autoUsesDarkInk) {
                 outlineColor = Color(0xFFFAF8F2)
                 outlineWidthDp = lerpFloat(2.6f, 3.4f, busyT)
                 groundingShadowColor = Color(0xB8FAF8F2)
                 groundingShadowBlurDp = lerpFloat(6.0f, 8.5f, busyT)
-                neonGlowColor = Color.Transparent
-                neonGlowBlurDp = 0f
             } else {
-                jpSung = Color(0xFFFAFBFF)
-                jpUnsung = Color(0xFFB4BCCB)
                 outlineColor = Color(0xFF0F131D)
                 outlineWidthDp = lerpFloat(2.5f, 3.3f, busyT)
                 groundingShadowColor = Color(0xCC060910)
                 groundingShadowBlurDp = lerpFloat(7.0f, 10.0f, busyT)
-                neonGlowColor = Color.Transparent
-                neonGlowBlurDp = 0f
             }
+            neonGlowColor = Color.Transparent
+            neonGlowBlurDp = 0f
         }
         ZenLyricColorPreset.Waifu -> {
             val hsl = rgbToHsl(opaqueAccent)
@@ -347,8 +355,10 @@ fun resolveZenLyricColors(
                     val pastelHue = if (accentHsl[1] > 0.08f) accentHsl[0] else 205f
                     hslToColor(pastelHue, pastelSat, 0.80f)
                 } else {
-                    val shiftedHue = (sungHsl[0] + 35f) % 360f
-                    hslToColor(shiftedHue, sungHsl[1].coerceIn(0.42f, 0.78f), 0.80f)
+                    // Keep the romaji hue anchored to the main ink (±12°): a wide shift read as
+                    // random stray colours ("chữ linh tinh màu") rather than a soft layer harmony.
+                    val shiftedHue = (sungHsl[0] + 12f) % 360f
+                    hslToColor(shiftedHue, sungHsl[1].coerceIn(0.32f, 0.70f), 0.82f)
                 }
                 viColor = Color(0xFFF7FAFF)
             }

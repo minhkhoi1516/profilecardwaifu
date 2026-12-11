@@ -300,6 +300,95 @@ class CouiSmoothBackdropTest {
     }
 
     @Test
+    fun cover_fit_sample_rect_tracks_the_lyric_band_not_a_fixed_fraction() {
+        // 1440x900 viewport, wallpaper taller than the viewport -> cover crops vertically.
+        val band = zenInkBandGeometry(isMobile = false)
+        val rect = computeZenInkSampleRectCoverFit(
+            sourceWidth = 1440,
+            sourceHeight = 1600,
+            viewportWidthPx = 1440,
+            viewportHeightPx = 900,
+            band = band,
+        )
+        assertTrue(rect.width > 0 && rect.height > 0)
+        assertTrue(rect.left >= 0 && rect.left + rect.width <= 1440)
+        assertTrue(rect.top >= 0 && rect.top + rect.height <= 1600)
+        // The lyric band sits in the LOWER part of the screen, so the sampled source rows must be
+        // well below the vertical middle (a fixed 42/52% crop would be far too high).
+        assertTrue(
+            rect.top > 1600 / 2,
+            "Lyric band sample must be bottom-anchored, got top=${rect.top} of 1600",
+        )
+
+        // Mobile portrait: 390x844 viewport with a 1080x1920 wallpaper.
+        val mobileRect = computeZenInkSampleRectCoverFit(
+            sourceWidth = 1080,
+            sourceHeight = 1920,
+            viewportWidthPx = 390,
+            viewportHeightPx = 844,
+            band = zenInkBandGeometry(isMobile = true),
+        )
+        assertTrue(mobileRect.width > 0 && mobileRect.height > 0)
+        assertTrue(mobileRect.left >= 0 && mobileRect.left + mobileRect.width <= 1080)
+        assertTrue(mobileRect.top >= 0 && mobileRect.top + mobileRect.height <= 1920)
+
+        // Degenerate inputs never throw and return an empty rect.
+        assertEquals(
+            ZenInkSampleRect(0, 0, 0, 0),
+            computeZenInkSampleRectCoverFit(0, 0, 390, 844, band),
+        )
+        assertEquals(
+            ZenInkSampleRect(0, 0, 0, 0),
+            computeZenInkSampleRectCoverFit(1080, 1920, 0, 0, band),
+        )
+    }
+
+    @Test
+    fun zen_ink_shading_models_the_zen_overlay_darkening() {
+        // Pure white band: in dark Zen the overlay veil must darken it substantially, so the
+        // scorer stops preferring pure dark ink on a wallpaper that only LOOKS bright in source.
+        val white = IntArray(40 * 14) { 0xFFFFFFFF.toInt() }
+        val darkShaded = shadeZenInkPixels(white, 40, 14, isLightTheme = false)
+        val lightShaded = shadeZenInkPixels(white, 40, 14, isLightTheme = true)
+
+        val darkLum = averageLuminance(darkShaded)
+        val lightLum = averageLuminance(lightShaded)
+        val rawLum = averageLuminance(white)
+
+        assertTrue(darkLum < lightLum, "Dark Zen veil must darken more than light Zen veil")
+        assertTrue(lightLum < rawLum, "Light Zen veil must still darken slightly")
+        assertTrue(darkLum < rawLum * 0.62f, "Dark veil must remove >=38% luminance, got $darkLum vs $rawLum")
+
+        // Shading is monotonic downward: a mid-grey band stays darker after shading.
+        val grey = IntArray(40 * 14) { 0xFF808080.toInt() }
+        assertTrue(averageLuminance(shadeZenInkPixels(grey, 40, 14, false)) < averageLuminance(grey))
+
+        // Empty / malformed inputs are safe.
+        assertEquals(0, shadeZenInkPixels(IntArray(0), 40, 14, false).size)
+        assertTrue(shadeZenInkPixels(white, 0, 14, false).isEmpty())
+    }
+
+    @Test
+    fun bright_source_wallpaper_does_not_force_dark_ink_after_zen_shading() {
+        // Bright anime wallpaper band -> after the dark Zen veil it is mid-dark, so the scorer must
+        // NOT keep demanding near-black ink (the reported "chữ đen sì" bug).
+        val brightBand = IntArray(40 * 14) { 0xFFF0F4FF.toInt() }
+        val shaded = shadeZenInkPixels(brightBand, 40, 14, isLightTheme = false)
+        val sample = dev.minkoi.app.ui.zen.scoreWallpaperInkSample(shaded)
+        assertTrue(
+            sample.avgLuminance in 0.18f..0.62f,
+            "Dark-veiled bright wallpaper should land in a mid range, got ${sample.avgLuminance}",
+        )
+
+        // A genuinely dark night band must prefer light ink.
+        val nightBand = IntArray(40 * 14) { 0xFF0A0E16.toInt() }
+        val nightSample = dev.minkoi.app.ui.zen.scoreWallpaperInkSample(
+            shadeZenInkPixels(nightBand, 40, 14, isLightTheme = false),
+        )
+        assertFalse(nightSample.preferDarkInk, "Night wallpaper must always prefer light ink")
+    }
+
+    @Test
     fun prebaked_blur_radius_quantization_is_stable_for_cache_keys() {
         assertEquals(0f, quantizePreBakedBlurRadius(0f))
         assertEquals(0f, quantizePreBakedBlurRadius(-10f))
@@ -339,4 +428,19 @@ private fun compositeOver(overlay: Color, background: Color): Color {
         blue = overlay.blue * a + background.blue * (1f - a),
         alpha = 1f,
     )
+}
+
+private fun averageLuminance(argb: IntArray): Float {
+    if (argb.isEmpty()) return 0f
+    var sum = 0.0
+    for (pixel in argb) {
+        val r = (pixel ushr 16) and 0xFF
+        val g = (pixel ushr 8) and 0xFF
+        val b = pixel and 0xFF
+        val lr = channelToLinear(r)
+        val lg = channelToLinear(g)
+        val lb = channelToLinear(b)
+        sum += 0.2126 * lr + 0.7152 * lg + 0.0722 * lb
+    }
+    return (sum / argb.size).toFloat()
 }
