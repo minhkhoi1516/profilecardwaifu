@@ -33,6 +33,8 @@ fun MobileBottomSheet(
     stageBackdrop: Backdrop,
     onDismiss: () -> Unit,
     maxHeightFraction: Float = 0.88f,
+    /** `false` keeps the stage fully lit behind the sheet (Visualizer parity, spec Task 7). */
+    windowDim: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val latestOnDismiss by rememberUpdatedState(onDismiss)
@@ -65,7 +67,7 @@ fun MobileBottomSheet(
             )
             .clip(sheetShape),
         backgroundColor = Color.Transparent,
-        enableWindowDim = true,
+        enableWindowDim = windowDim,
         cornerRadius = 28.dp,
         onDismissRequest = { latestOnDismiss() },
         outsideMargin = DpSize.Zero,

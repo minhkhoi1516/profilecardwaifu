@@ -69,6 +69,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
@@ -227,6 +228,8 @@ fun LiquidCategoryNavBar(
     isDark: Boolean,
     modifier: Modifier = Modifier,
     preferLightRestingGlass: Boolean = false,
+    /** Legacy mobile collapses `.audio-category-nav` to 48px (`style-responsive.css:392-394`). */
+    barHeight: Dp = 54.dp,
 ) {
     if (tabs.isEmpty()) return
 
@@ -379,7 +382,7 @@ fun LiquidCategoryNavBar(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(54.dp)
+            .height(barHeight)
             .onSizeChanged { viewportWidthPx = it.width }
             .pointerHoverIcon(PointerIcon.Hand),
         contentAlignment = Alignment.CenterStart,
@@ -407,7 +410,7 @@ fun LiquidCategoryNavBar(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(54.dp)
+                .height(barHeight)
                 .clipToBounds()
                 // Zero offscreen layer is allocated when every tab already fits (no edge fade needed).
                 .graphicsLayer(

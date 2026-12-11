@@ -30,9 +30,11 @@ import dev.minkoi.app.coui.couiMaterialBlur
 import dev.minkoi.app.liquid.LiquidButton
 import dev.minkoi.app.liquid.LiquidButtonStyle
 import dev.minkoi.app.ui.shared.FaIcon
+import dev.minkoi.app.ui.shared.ClockLabel
 import dev.minkoi.app.ui.shared.MinkoiIcons
 import dev.minkoi.app.ui.shared.MinkoiUiActions
 import dev.minkoi.app.ui.shared.MinkoiUiState
+import dev.minkoi.app.ui.shared.PlaybackClockState
 import dev.minkoi.app.ui.shared.StatusPulseDot
 import top.yukonga.miuix.kmp.basic.Text
 
@@ -51,6 +53,7 @@ fun MobileHeader(
     onOpenMore: () -> Unit,
     modifier: Modifier = Modifier,
     isPulseActive: Boolean = true,
+    playbackClock: PlaybackClockState? = null,
 ) {
     val colors = CouiTheme.colors
     val fonts = CouiTheme.fonts
@@ -60,6 +63,8 @@ fun MobileHeader(
     val capsuleShape = remember { CouiSquircleShape(CouiSquircleDefaults.FullRadius, CouiSquircleDefaults.CapsuleWeight) }
 
     val presenceOnline = state.discordPresence?.isOnline ?: true
+    // Legacy hides `.status-indicator-pill` on mobile (`style-responsive.css:104-106`) — keep the
+    // label available for desktop-only surfaces instead of rendering it in the compact header.
     val statusLabel = state.discordPresence?.label?.takeIf { it.isNotBlank() }?.uppercase() ?: "AVAILABLE"
 
     Row(
@@ -139,37 +144,32 @@ fun MobileHeader(
                         )
                     }
                 }
-
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(5.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    StatusPulseDot(
-                        animate = presenceOnline && isPulseActive,
-                        isOnline = presenceOnline,
-                        size = 6.dp,
-                        offlineColor = colors.labelTertiary,
-                        minAlpha = 0.50f,
-                    )
-                    Text(
-                        text = statusLabel,
-                        color = if (presenceOnline) colors.positiveInk else colors.labelTertiary,
-                        fontFamily = fonts.mono,
-                        fontSize = 9.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 0.8.sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
             }
         }
 
-        // Right: Compact Pure AndroidLiquidGlass Actions (`More ⋮`, `Theme ☀/☾`)
+        // Right: Live ICT clock (legacy keeps `.live-clock-pill` visible on mobile, zone tag hidden)
+        // + Compact Pure AndroidLiquidGlass Actions (`More ⋮`, `Theme ☀/☾`)
         Row(
             horizontalArrangement = Arrangement.spacedBy(7.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            Box(
+                modifier = Modifier
+                    .clip(capsuleShape)
+                    .background(colors.transparentButton, capsuleShape)
+                    .border(0.75.dp, colors.cardBorder, capsuleShape)
+                    .padding(horizontal = 8.dp, vertical = 4.dp),
+            ) {
+                ClockLabel(
+                    fallbackClockText = state.clockText,
+                    playbackClock = playbackClock,
+                    color = colors.labelPrimary,
+                    fontFamily = fonts.mono,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+
             LiquidButton(
                 onClick = onOpenMore,
                 backdrop = stageBackdrop,
@@ -182,6 +182,24 @@ fun MobileHeader(
             ) {
                 FaIcon(
                     glyph = MinkoiIcons.EllipsisVertical,
+                    family = fonts.faSolid,
+                    size = 13.5.dp,
+                    tint = colors.labelPrimary,
+                )
+            }
+
+            LiquidButton(
+                onClick = actions.onEnterZen,
+                backdrop = stageBackdrop,
+                isDark = state.isDark,
+                style = LiquidButtonStyle.Surface,
+                cornerRadius = 12.dp,
+                minWidth = 36.dp,
+                minHeight = 36.dp,
+                contentPadding = PaddingValues(0.dp),
+            ) {
+                FaIcon(
+                    glyph = MinkoiIcons.Expand,
                     family = fonts.faSolid,
                     size = 13.5.dp,
                     tint = colors.labelPrimary,

@@ -248,19 +248,13 @@ fun ZenModeOverlay(
                     indication = null,
                     onClick = onExitZen,
                 )
-                .drawBackdrop(
+                // Spec §3: replace the muddy `0x6E10141E` overlay with the calibrated translucent
+                // COUI zenHint blur pill (100% Spec-conformant glass, no flat card).
+                .couiMaterialBlur(
                     backdrop = stageBackdrop,
-                    shape = { Capsule() },
-                    effects = {
-                        vibrancy()
-                        blur(8.dp.toPx())
-                        lens(12.dp.toPx(), 16.dp.toPx())
-                    },
-                    highlight = { Highlight.Default.copy(alpha = 0.72f) },
-                    shadow = { Shadow(radius = 12.dp, color = Color.Black.copy(alpha = 0.28f)) },
-                    onDrawSurface = {
-                        drawRect(Color(0x6E10141E))
-                    },
+                    style = CouiMaterialBlurDefaults.zenHint(isDark),
+                    shape = Capsule(),
+                    cornerRadius = CouiSquircleDefaults.FullRadius,
                 )
                 .clip(Capsule())
                 .padding(horizontal = 16.dp, vertical = 8.dp),
@@ -271,11 +265,11 @@ fun ZenModeOverlay(
                 glyph = MinkoiIcons.Sparkles,
                 family = fonts.faSolid,
                 size = 12.dp,
-                tint = personaAccent,
+                tint = CouiTheme.colors.accentInk,
             )
             Text(
                 text = "Nhấn phím Z, Esc hoặc chạm bất kỳ đâu để quay lại",
-                color = Color(0xFFF3F5FA),
+                color = CouiMaterialBlurDefaults.zenHintTextColor(isDark),
                 fontFamily = fonts.sans,
                 fontSize = if (isMobile) 11.sp else 11.5.sp,
                 fontWeight = FontWeight.SemiBold,

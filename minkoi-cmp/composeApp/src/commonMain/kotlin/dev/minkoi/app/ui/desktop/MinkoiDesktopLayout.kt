@@ -371,8 +371,8 @@ private fun DesktopLeftColumn(
             )
         }
 
-        // Exact MINKOI 5.5 Editorial Bio Pill
-        val bioText = "Tuturu tôi chỉ muốn bình yên ☺"
+        // Exact MINKOI 5.5 Editorial Bio Pill (`☺` replaced by FaIcon per Zero-Tofu Gate)
+        val bioText = "Tuturu tôi chỉ muốn bình yên"
         Box(
             modifier = Modifier
                 .clip(bioShape)
@@ -380,14 +380,25 @@ private fun DesktopLeftColumn(
                 .border(0.85.dp, colors.divider, bioShape)
                 .padding(horizontal = 16.dp, vertical = 10.dp),
         ) {
-            Text(
-                text = bioText,
-                color = colors.labelSecondary,
-                fontFamily = pickTextFont(bioText, fonts.sans, fonts.jp),
-                fontSize = 12.5.sp,
-                fontWeight = FontWeight.Medium,
-                textAlign = TextAlign.Center,
-            )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = bioText,
+                    color = colors.labelSecondary,
+                    fontFamily = pickTextFont(bioText, fonts.sans, fonts.jp),
+                    fontSize = 12.5.sp,
+                    fontWeight = FontWeight.Medium,
+                    textAlign = TextAlign.Center,
+                )
+                FaIcon(
+                    glyph = MinkoiIcons.FaceSmile,
+                    family = fonts.faRegular,
+                    size = 12.dp,
+                    tint = colors.labelSecondary,
+                )
+            }
         }
 
         Spacer(Modifier.height(2.dp))

@@ -85,12 +85,12 @@ fun MobileSheetHost(
         )
     }
 
-    // 4. Playlist & Live Search Sheet
+    // 4. Playlist & Live Search Sheet — legacy caps `.playlist-items-scroll` at 55dvh
     MobileBottomSheet(
         show = overlayCoordinator.isOpen(MinkoiOverlayId.Playlist),
         stageBackdrop = stageBackdrop,
         onDismiss = { overlayCoordinator.closeAll() },
-        maxHeightFraction = 0.84f,
+        maxHeightFraction = 0.60f,
     ) {
         PlaylistMenuContent(
             state = state,
@@ -100,12 +100,14 @@ fun MobileSheetHost(
         )
     }
 
-    // 5. Soundstage Visualizer Sheet — compact 0.56f cap keeps live Avatar visible above sheet!
+    // 5. Soundstage Visualizer Sheet — compact 0.56f cap + NO window dim so the live Avatar
+    // stays fully lit behind the sheet (matching MINKOI 5.5 visualizer-menu behaviour).
     MobileBottomSheet(
         show = overlayCoordinator.isOpen(MinkoiOverlayId.Visualizer),
         stageBackdrop = stageBackdrop,
         onDismiss = { overlayCoordinator.closeAll() },
         maxHeightFraction = 0.56f,
+        windowDim = false,
     ) {
         VisualizerMenuContent(
             state = state,

@@ -1671,7 +1671,7 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
                 },
                 onAddNewPersonaClick = {
                     playSfxIfEnabled("selection")
-                    showToast("Tính năng thêm Waifu Persona tùy chỉnh đang được chuẩn bị ✨", MinkoiIcons.Sparkles)
+                    showToast("Tính năng thêm Waifu Persona tùy chỉnh đang được chuẩn bị", MinkoiIcons.Sparkles)
                 },
                 onEqBandChange = { bandIndex, gainDb ->
                     if (bandIndex in 0..4 && gainDb.isFinite()) {
@@ -1975,7 +1975,7 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
                 onShareProfile = {
                     val shared = mediaBridge.shareProfile(
                         title = "MinKoi — Personal Waifu Music Archive",
-                        text = "dabbling and researching · Tuturu tôi chỉ muốn bình yên ☺",
+                        text = "dabbling and researching · Tuturu tôi chỉ muốn bình yên",
                         url = PROFILE_PUBLIC_URL,
                     )
                     if (!shared) {

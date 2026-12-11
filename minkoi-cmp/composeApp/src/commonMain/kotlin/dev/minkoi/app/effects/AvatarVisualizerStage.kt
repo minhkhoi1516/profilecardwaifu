@@ -670,7 +670,9 @@ fun AvatarVisualizerStage(
     val vizName = remember(normalizedStyle) {
         MINKOI_VIZ_STYLES.firstOrNull { it.id == normalizedStyle }?.name?.uppercase() ?: "AURORA CROWN"
     }
-    val stageSize = if (isMobile) 260.dp else 280.dp
+    // Legacy `.avatar-zone` is `min(100%, 280px)` on BOTH desktop and mobile
+    // (`style-responsive.css:174-179`).
+    val stageSize = 280.dp
     // Per-persona chibi optical calibration (`MinkoiCatalog.chibiOpticalMetrics`).
     val chibiMetrics = remember(personaKey) {
         if (personaKey.isBlank()) null else MinkoiCatalog.chibiOpticalMetrics(personaKey)

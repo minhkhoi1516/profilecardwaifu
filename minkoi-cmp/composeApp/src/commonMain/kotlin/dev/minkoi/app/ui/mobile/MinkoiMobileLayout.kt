@@ -148,6 +148,10 @@ fun MinkoiMobileLayout(
     val containerWidthPx = LocalWindowInfo.current.containerSize.width
     val viewportWidthDp = if (containerWidthPx > 0) with(density) { containerWidthPx.toDp() } else 412.dp
     val waifuColumns = if (viewportWidthDp < 360.dp) 1 else 2
+    // Legacy responsive sizes (`style-responsive.css:589-594` hero 60px / ctrl 46px, `:872-925`
+    // below 360px hero 52px / ctrl 42px).
+    val heroButtonSize = if (viewportWidthDp < 360.dp) 52.dp else 60.dp
+    val stepButtonSize = if (viewportWidthDp < 360.dp) 42.dp else 46.dp
 
     Box(modifier = modifier.fillMaxSize()) {
         Box(
@@ -174,6 +178,7 @@ fun MinkoiMobileLayout(
                     stageBackdrop = stageBackdrop,
                     onOpenMore = actions.onToggleMore,
                     isPulseActive = isCardVisible && isPageVisible,
+                    playbackClock = playbackClock,
                     modifier = Modifier.graphicsLayer {
                         val morph = computeZenMorphState(latestZenProgress())
                         alpha = morph.headerAlpha
@@ -286,7 +291,7 @@ fun MinkoiMobileLayout(
                         )
                     }
 
-                    val bioText = "Tuturu tôi chỉ muốn bình yên ☺"
+                    val bioText = "Tuturu tôi chỉ muốn bình yên"
                     Box(
                         modifier = Modifier
                             .clip(bioShape)
@@ -294,14 +299,25 @@ fun MinkoiMobileLayout(
                             .border(0.85.dp, colors.divider, bioShape)
                             .padding(horizontal = 14.dp, vertical = 9.dp),
                     ) {
-                        Text(
-                            text = bioText,
-                            color = colors.labelSecondary,
-                            fontFamily = pickTextFont(bioText, fonts.sans, fonts.jp),
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Medium,
-                            textAlign = TextAlign.Center,
-                        )
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = bioText,
+                                color = colors.labelSecondary,
+                                fontFamily = pickTextFont(bioText, fonts.sans, fonts.jp),
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium,
+                                textAlign = TextAlign.Center,
+                            )
+                            FaIcon(
+                                glyph = MinkoiIcons.FaceSmile,
+                                family = fonts.faRegular,
+                                size = 11.dp,
+                                tint = colors.labelSecondary,
+                            )
+                        }
                     }
 
                     // B. Horizontal 3-Capsule Social Row (`Discord / GitHub / TikTok`)
@@ -323,7 +339,10 @@ fun MinkoiMobileLayout(
                                 style = LiquidButtonStyle.Surface,
                                 minHeight = 38.dp,
                                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 7.dp),
-                                modifier = Modifier.weight(1f),
+                                // Legacy `.social-link-pill` flex:1 with max-width 110px
+                                modifier = Modifier
+                                    .widthIn(max = 110.dp)
+                                    .weight(1f),
                             ) {
                                 Row(
                                     horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally),
@@ -428,9 +447,11 @@ fun MinkoiMobileLayout(
                             accentColor = colors.primary,
                             isDark = state.isDark,
                             preferLightRestingGlass = state.effectivePerfTier == PerfTier.Smooth,
+                            barHeight = 48.dp,
                         )
 
-                        // `.now-playing-stage` — Vinyl Platter + Metadata + Heart + Live 12-Bar EQ
+                        // `.now-playing-stage` — Vinyl Platter + Metadata + Heart (legacy hides
+                        // `.live-visualizer-bars` on mobile: `style-responsive.css:513`)
                         TrackMetaStage(
                             track = state.currentTrack,
                             persona = trackOwner,
@@ -442,6 +463,7 @@ fun MinkoiMobileLayout(
                             stageBackdrop = cardBackdrop,
                             onCategoryClick = actions.onCategoryTagClick,
                             onToggleFavorite = { actions.onToggleFavorite(state.currentTrack.id) },
+                            showLiveEqBars = false,
                         )
 
                         // 4 Utility Buttons (`Sleep`, `EQ`, `Lyrics`, `Playlist`) -> Miuix MobileBottomSheets
@@ -601,8 +623,8 @@ fun MinkoiMobileLayout(
                                 isDark = state.isDark,
                                 style = LiquidButtonStyle.Surface,
                                 cornerRadius = 14.dp,
-                                minWidth = 44.dp,
-                                minHeight = 44.dp,
+                                minWidth = stepButtonSize,
+                                minHeight = stepButtonSize,
                                 contentPadding = PaddingValues(0.dp),
                             ) {
                                 FaIcon(
@@ -620,8 +642,8 @@ fun MinkoiMobileLayout(
                                 style = LiquidButtonStyle.Tinted,
                                 tint = colors.primary,
                                 cornerRadius = 19.dp,
-                                minWidth = 56.dp,
-                                minHeight = 56.dp,
+                                minWidth = heroButtonSize,
+                                minHeight = heroButtonSize,
                                 contentPadding = PaddingValues(0.dp),
                                 alwaysLiveBackdrop = state.effectivePerfTier == PerfTier.High,
                             ) {
@@ -639,8 +661,8 @@ fun MinkoiMobileLayout(
                                 isDark = state.isDark,
                                 style = LiquidButtonStyle.Surface,
                                 cornerRadius = 14.dp,
-                                minWidth = 44.dp,
-                                minHeight = 44.dp,
+                                minWidth = stepButtonSize,
+                                minHeight = stepButtonSize,
                                 contentPadding = PaddingValues(0.dp),
                             ) {
                                 FaIcon(

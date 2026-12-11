@@ -339,6 +339,8 @@ fun TrackMetaStage(
     onCategoryClick: () -> Unit,
     onToggleFavorite: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Legacy hides `.live-visualizer-bars` on mobile (`style-responsive.css:513`). */
+    showLiveEqBars: Boolean = true,
 ) {
     val colors = CouiTheme.colors
     val fonts = CouiTheme.fonts
@@ -481,12 +483,14 @@ fun TrackMetaStage(
                         )
                     }
 
-                    LiveMiniEqBars(
-                        accentColor = personaAccent,
-                        isPlaying = isPlaying,
-                        reactivityStore = reactivityStore,
-                        isDocumentHidden = isDocumentHidden,
-                    )
+                    if (showLiveEqBars) {
+                        LiveMiniEqBars(
+                            accentColor = personaAccent,
+                            isPlaying = isPlaying,
+                            reactivityStore = reactivityStore,
+                            isDocumentHidden = isDocumentHidden,
+                        )
+                    }
                 }
             }
         }
