@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Gradle's JVM must read Unicode media filenames through the Linux locale.
+export LANG=C.UTF-8
+export LC_ALL=C.UTF-8
+
 cd "$(dirname "$0")/../minkoi-cmp"
 
 # Vercel's build image may not include Java.
