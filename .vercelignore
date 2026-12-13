@@ -1,11 +1,9 @@
-# MinKoi V4 — keep only files needed by the static browser runtime.
-# Development evidence and local-only tools must not ship to the production CDN.
-/*
-!index.html
-!favicon.ico
-!manifest.webmanifest
-!vercel.json
-!css
-!js
-!assets
-!music
+# Production is published from the Gradle web bundle.
+**/build/
+**/.gradle/
+**/node_modules/
+.vercel/
+qa/
+lab/
+tests/
+docs/

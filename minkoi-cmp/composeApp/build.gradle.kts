@@ -53,3 +53,19 @@ kotlin {
         }
     }
 }
+
+tasks.register<Sync>("stageProductionWeb") {
+    dependsOn("wasmJsBrowserDistribution")
+    from(layout.buildDirectory.dir("dist/wasmJs/productionExecutable")) {
+        exclude("**/*.map")
+    }
+
+    val repositoryRoot = rootProject.layout.projectDirectory.dir("..")
+    from(repositoryRoot) {
+        include("assets/**", "music/*.mp3", "js/lyrics/data/*.json", "favicon.ico", "manifest.webmanifest")
+    }
+    // The distribution has a bundled Alya avatar for standalone previews.
+    // Use its copy when the same asset is also present in the repository root.
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    into(layout.buildDirectory.dir("web"))
+}

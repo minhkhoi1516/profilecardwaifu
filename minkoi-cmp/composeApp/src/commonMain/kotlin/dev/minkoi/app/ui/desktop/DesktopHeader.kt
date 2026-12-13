@@ -93,7 +93,7 @@ fun DesktopHeader(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // Left: Brand Monogram + MINKOI V5 + PERSONAL WAIFU ARCHIVE
+        // Left: Brand monogram, release badge and archive subtitle.
         Row(
             horizontalArrangement = Arrangement.spacedBy(11.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -146,7 +146,7 @@ fun DesktopHeader(
                             .padding(horizontal = 7.dp, vertical = 1.5.dp),
                     ) {
                         Text(
-                            text = "V5",
+                            text = "V5.6",
                             color = colors.labelPrimary,
                             fontFamily = fonts.mono,
                             fontSize = 9.sp,

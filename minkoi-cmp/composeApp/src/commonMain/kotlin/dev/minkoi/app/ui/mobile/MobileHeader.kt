@@ -127,7 +127,7 @@ fun MobileHeader(
                             .padding(horizontal = 6.dp, vertical = 1.dp),
                     ) {
                         Text(
-                            text = "V5",
+                            text = "V5.6",
                             color = colors.labelPrimary,
                             fontFamily = fonts.mono,
                             fontSize = 8.5.sp,

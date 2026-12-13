@@ -509,15 +509,13 @@ fun TrackMetaStage(
 }
 
 
-/**
- * Exact MINKOI 5.5 editorial footer credits (`index.html:369-372`, `css/style-right.css:1448-1464`).
- */
 @Composable
 fun MinkoiFooter(
     modifier: Modifier = Modifier,
 ) {
     val colors = CouiTheme.colors
     val fonts = CouiTheme.fonts
+    val releaseText = "Personal Waifu Music Archive · V5.6 Wasm Studio"
     val copyText = remember(colors.labelPrimary, colors.labelTertiary) {
         buildAnnotatedString {
             withStyle(SpanStyle(color = colors.labelPrimary, fontWeight = FontWeight.Bold)) {
@@ -556,7 +554,7 @@ fun MinkoiFooter(
                         modifier = Modifier.weight(1f),
                     )
                     Text(
-                        text = "Personal Waifu Music Archive · V5.5 Living Soundstage",
+                        text = releaseText,
                         color = colors.labelTertiary,
                         fontFamily = fonts.mono,
                         fontSize = 10.sp,
@@ -580,7 +578,7 @@ fun MinkoiFooter(
                         textAlign = TextAlign.Center,
                     )
                     Text(
-                        text = "Personal Waifu Music Archive · V5.5 Living Soundstage",
+                        text = releaseText,
                         color = colors.labelTertiary,
                         fontFamily = fonts.mono,
                         fontSize = 9.5.sp,
