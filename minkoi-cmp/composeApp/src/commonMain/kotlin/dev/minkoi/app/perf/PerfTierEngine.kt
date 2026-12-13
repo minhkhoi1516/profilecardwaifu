@@ -45,13 +45,9 @@ data class HardwareCapabilityProfile(
         fun classifyLegacyOrWeakGpu(
             renderer: String?,
             shadingLangVersion: String?,
-            hardwareConcurrency: Int,
-            deviceMemoryGb: Float,
         ): Boolean = dev.minkoi.app.perf.classifyLegacyOrWeakGpu(
             renderer = renderer,
             shadingLangVersion = shadingLangVersion,
-            hardwareConcurrency = hardwareConcurrency,
-            deviceMemoryGb = deviceMemoryGb,
         )
 
         fun recommendedBannerCacheLimit(
@@ -75,12 +71,9 @@ private val LEGACY_ADRENO_3XX_RE = Regex("""adreno\s*(?:\(tm\)\s*)?3(?:\d{0,2}\b
 fun classifyLegacyOrWeakGpu(
     renderer: String?,
     shadingLangVersion: String?,
-    hardwareConcurrency: Int,
-    deviceMemoryGb: Float,
 ): Boolean {
-    if (deviceMemoryGb.isFinite() && deviceMemoryGb > 0f && deviceMemoryGb <= 2f) {
-        return true
-    }
+    // Browsers can bucket RAM and hide GPU details. Unknown hardware starts at
+    // full quality; only positive renderer evidence or measured load lowers it.
     val combined = buildString {
         if (!renderer.isNullOrBlank()) append(renderer.lowercase())
         if (!shadingLangVersion.isNullOrBlank()) {
@@ -88,10 +81,6 @@ fun classifyLegacyOrWeakGpu(
             append(shadingLangVersion.lowercase())
         }
     }
-    if (combined.isEmpty()) {
-        return hardwareConcurrency in 1..2 && deviceMemoryGb.isFinite() && deviceMemoryGb <= 2f
-    }
-
     if ("vs_4_" in combined || "ps_4_" in combined || "vs_3_" in combined || "ps_3_" in combined) return true
     if (LEGACY_SM4_RE.containsMatchIn(combined)) return true
     if (LEGACY_INTEL_HD_RE.containsMatchIn(combined)) return true
@@ -191,6 +180,10 @@ class PerfTierEngine(
     fun setUserMode(mode: PerfMode) {
         if (userMode == mode) return
         userMode = mode
+        resetFrameStreaks()
+    }
+
+    fun resetFrameStreaks() {
         heavyStreak = 0
         healthyStreak = 0
     }
@@ -241,10 +234,12 @@ class PerfTierEngine(
             isHealthy -> {
                 healthyStreak += 1
                 heavyStreak = 0
-                if (healthyStreak >= 2 &&
+                // A failed upgrade needs a longer proving period. A transient
+                // load can no longer pin a capable device to Smooth for the session.
+                val recoveryWindows = 2 shl (sessionDemotionCount - 1).coerceIn(0, 3)
+                if (healthyStreak >= recoveryWindows &&
                     autoTier == PerfTier.Smooth &&
-                    !hardware.isLegacyOrWeakGpu &&
-                    sessionDemotionCount < 2
+                    !hardware.isLegacyOrWeakGpu
                 ) {
                     autoTier = PerfTier.High
                     heavyStreak = 0

@@ -40,86 +40,66 @@ class PerfTierEngineTest {
     }
 
     @Test
-    fun legacy_or_weak_gpu_classifier_flags_old_sm4_software_and_low_ram_devices_only() {
+    fun legacy_or_weak_gpu_classifier_requires_positive_gpu_evidence() {
         assertTrue(
             classifyLegacyOrWeakGpu(
                 renderer = "ANGLE (Intel, Intel(R) HD Graphics 3000 Direct3D11 vs_4_1 ps_4_1, D3D11)",
                 shadingLangVersion = "WebGL GLSL ES 1.00",
-                hardwareConcurrency = 4,
-                deviceMemoryGb = 8f,
             )
         )
         assertTrue(
             classifyLegacyOrWeakGpu(
                 renderer = "ANGLE (Intel, Intel(R) HD Graphics 2000 Direct3D11)",
                 shadingLangVersion = null,
-                hardwareConcurrency = 4,
-                deviceMemoryGb = 8f,
             )
         )
         assertTrue(
             classifyLegacyOrWeakGpu(
                 renderer = "Intel(R) HD Graphics 4000",
                 shadingLangVersion = null,
-                hardwareConcurrency = 4,
-                deviceMemoryGb = 8f,
             )
         )
         assertTrue(
             classifyLegacyOrWeakGpu(
                 renderer = "Google SwiftShader",
                 shadingLangVersion = null,
-                hardwareConcurrency = 8,
-                deviceMemoryGb = 16f,
             )
         )
         assertTrue(
             classifyLegacyOrWeakGpu(
                 renderer = "Mesa llvmpipe (LLVM 15.0.7, 256 bits)",
                 shadingLangVersion = null,
-                hardwareConcurrency = 8,
-                deviceMemoryGb = 16f,
             )
         )
         assertTrue(
             classifyLegacyOrWeakGpu(
                 renderer = "Gallium 0.4 on softpipe",
                 shadingLangVersion = null,
-                hardwareConcurrency = 4,
-                deviceMemoryGb = 8f,
             )
         )
         assertTrue(
             classifyLegacyOrWeakGpu(
                 renderer = "Mali-400 MP",
                 shadingLangVersion = null,
-                hardwareConcurrency = 4,
-                deviceMemoryGb = 4f,
             )
         )
         assertTrue(
             classifyLegacyOrWeakGpu(
                 renderer = "Adreno (TM) 306",
                 shadingLangVersion = null,
-                hardwareConcurrency = 4,
-                deviceMemoryGb = 4f,
             )
         )
         assertTrue(
             classifyLegacyOrWeakGpu(
                 renderer = "Custom SM4 Driver",
                 shadingLangVersion = "vs_4_0 ps_4_0",
-                hardwareConcurrency = 4,
-                deviceMemoryGb = 8f,
             )
         )
-        assertTrue(
-            classifyLegacyOrWeakGpu(
-                renderer = "Modern GPU",
-                shadingLangVersion = "WebGL GLSL ES 3.00",
-                hardwareConcurrency = 4,
-                deviceMemoryGb = 2f,
-            )
+        assertFalse(classifyLegacyOrWeakGpu(null, null))
+        assertFalse(classifyLegacyOrWeakGpu(null, "WebGL GLSL ES 1.0"))
+        assertEquals(
+            PerfTier.High,
+            PerfTierEngine(HardwareCapabilityProfile(hardwareConcurrency = 2, deviceMemoryGb = 2f)).effectiveTier,
         )
 
         // Modern GPUs must NOT be flagged
@@ -127,32 +107,24 @@ class PerfTierEngineTest {
             classifyLegacyOrWeakGpu(
                 renderer = "ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 Direct3D11 vs_5_0 ps_5_0, D3D11)",
                 shadingLangVersion = "WebGL GLSL ES 3.00",
-                hardwareConcurrency = 16,
-                deviceMemoryGb = 8f,
             )
         )
         assertFalse(
             classifyLegacyOrWeakGpu(
                 renderer = "ANGLE (Intel, Intel(R) UHD Graphics 630 Direct3D11 vs_5_0 ps_5_0, D3D11)",
                 shadingLangVersion = "WebGL GLSL ES 3.00",
-                hardwareConcurrency = 8,
-                deviceMemoryGb = 8f,
             )
         )
         assertFalse(
             classifyLegacyOrWeakGpu(
                 renderer = "Adreno (TM) 740",
                 shadingLangVersion = "WebGL GLSL ES 3.00",
-                hardwareConcurrency = 8,
-                deviceMemoryGb = 8f,
             )
         )
         assertFalse(
             classifyLegacyOrWeakGpu(
                 renderer = "Mali-G78",
                 shadingLangVersion = "WebGL GLSL ES 3.00",
-                hardwareConcurrency = 8,
-                deviceMemoryGb = 8f,
             )
         )
     }
@@ -264,7 +236,7 @@ class PerfTierEngineTest {
     }
 
     @Test
-    fun modern_gpu_locks_auto_at_smooth_after_two_session_demotions() {
+    fun modern_gpu_can_recover_after_multiple_demotions_with_a_longer_proving_period() {
         val engine = PerfTierEngine(HardwareCapabilityProfile(isLegacyOrWeakGpu = false), PerfMode.Auto)
 
         // Demotion #1
@@ -272,7 +244,7 @@ class PerfTierEngineTest {
         assertEquals(PerfTier.Smooth, engine.recordFrameWindow(30f, 45f, 16.6f))
         assertEquals(1, engine.sessionDemotionCount)
 
-        // Recover to High (allowed when sessionDemotionCount < 2)
+        // First recovery takes two healthy windows.
         engine.recordFrameWindow(16.5f, 20f, 16.2f)
         assertEquals(PerfTier.High, engine.recordFrameWindow(16.5f, 20f, 16.2f))
 
@@ -281,11 +253,15 @@ class PerfTierEngineTest {
         assertEquals(PerfTier.Smooth, engine.recordFrameWindow(28f, 44f, 16.6f))
         assertEquals(2, engine.sessionDemotionCount)
 
-        // Now permanently locked at Smooth under Auto for rest of session
-        repeat(8) {
+        // Another recovery requires four uninterrupted healthy windows.
+        repeat(3) {
             assertEquals(PerfTier.Smooth, engine.recordFrameWindow(14f, 18f, 13f))
         }
-        assertEquals(PerfTier.Smooth, engine.effectiveTier)
+        engine.resetFrameStreaks()
+        repeat(3) {
+            assertEquals(PerfTier.Smooth, engine.recordFrameWindow(14f, 18f, 13f))
+        }
+        assertEquals(PerfTier.High, engine.recordFrameWindow(14f, 18f, 13f))
 
         // Manual High still works if user chooses it
         engine.setUserMode(PerfMode.High)

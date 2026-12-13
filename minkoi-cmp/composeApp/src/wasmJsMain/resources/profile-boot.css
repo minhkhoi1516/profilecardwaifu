@@ -1,0 +1,142 @@
+.profile-boot {
+    --boot-paper: #1a1726;
+    --boot-light: #5a385c;
+    --boot-warm: #563c2c;
+    --boot-glass: #312737bd;
+    --boot-border: #f9d6ff52;
+    --boot-ink: #fff5ed;
+    --boot-caption: #ead4e3;
+    --boot-track: #ffe8ff2b;
+    --boot-accent: #eba8ce;
+    --boot-honey: #ffc273;
+    --boot-connected: #93e0cf;
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: grid;
+    place-items: center;
+    padding: 1rem;
+    background:
+        radial-gradient(ellipse at 35% 35%, var(--boot-light), transparent 54%),
+        radial-gradient(ellipse at 68% 64%, var(--boot-warm), transparent 42%),
+        var(--boot-paper);
+    color: var(--boot-ink);
+    opacity: 1;
+    transition: opacity 420ms cubic-bezier(.36, 0, .26, 1) 60ms;
+}
+
+.profile-boot-glass {
+    display: grid;
+    justify-items: center;
+    gap: .8rem;
+    width: min(100%, 19rem);
+    padding: 1.6rem 1.45rem 1.35rem;
+    border: 1px solid var(--boot-border);
+    border-radius: 2rem;
+    background: linear-gradient(145deg, var(--boot-border), transparent 38%), var(--boot-glass);
+    backdrop-filter: blur(14px);
+    box-shadow: inset 0 1px #ffffff38, 0 1.25rem 3.25rem #1d10213d;
+    transform-origin: 50% 57%;
+}
+
+.profile-boot-avatar {
+    display: block;
+    object-fit: contain;
+    filter: drop-shadow(0 5px 9px #32142b45);
+    transform-origin: 50% 90%;
+    animation: profile-boot-bob 3.4s ease-in-out infinite;
+}
+
+.profile-boot-line { text-align: center; }
+.profile-boot-line blockquote { font: 600 .92rem/1.5 system-ui, sans-serif; }
+.profile-boot-line blockquote[lang="ja"] {
+    font-family: "Yu Gothic UI", "Hiragino Sans", "Noto Sans CJK JP", Meiryo, sans-serif;
+}
+.profile-boot-line figcaption {
+    margin-top: .25rem;
+    color: var(--boot-caption);
+    font: 500 .68rem/1.35 system-ui, sans-serif;
+}
+.profile-boot-status { font: 650 .93rem/1.35 system-ui, sans-serif; }
+.profile-boot-progress {
+    display: grid;
+    justify-items: center;
+    gap: .5rem;
+    text-align: center;
+}
+.profile-boot-ip {
+    color: var(--boot-caption);
+    font: 550 .67rem/1.25 ui-monospace, Consolas, monospace;
+}
+.profile-boot-meter {
+    width: min(100%, 8rem);
+    height: 3px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--boot-track);
+}
+.profile-boot-meter span {
+    display: block;
+    width: 44%;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--boot-accent), var(--boot-honey));
+    animation: profile-boot-seek 980ms ease-in-out infinite alternate;
+}
+.profile-boot-progress[data-connection="checking"] .profile-boot-meter span {
+    background: linear-gradient(90deg, var(--boot-accent), var(--boot-connected));
+}
+
+.profile-boot[data-phase="enter"] { opacity: 0; }
+.profile-boot[data-phase="enter"] .profile-boot-glass {
+    animation: profile-boot-release 400ms both;
+}
+.profile-boot[data-phase="enter"] .profile-boot-meter span { width: 100%; animation: none; }
+.profile-boot[data-phase="error"] .profile-boot-meter { display: none; }
+.profile-boot button {
+    padding: .48rem .85rem;
+    border: 1px solid var(--boot-border);
+    border-radius: 999px;
+    background: var(--boot-glass);
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+@keyframes profile-boot-seek {
+    from { transform: translateX(0); }
+    to { transform: translateX(127%); }
+}
+@keyframes profile-boot-bob {
+    0%, 100% { transform: translateY(0) rotate(-2deg); }
+    43% { transform: translateY(-6px) rotate(3deg); }
+    65% { transform: translateY(-3px) rotate(0); }
+    85% { transform: translateY(0) scale(1.035, .975); }
+}
+@keyframes profile-boot-release {
+    0% { transform: none; opacity: 1; }
+    28% { transform: scale(1.045, .967); }
+    62% { transform: scale(.973, 1.018) translateY(-3px); opacity: .7; }
+    100% { transform: scale(.965) translateY(-8px); opacity: 0; }
+}
+
+@media (prefers-color-scheme: light) {
+    .profile-boot {
+        --boot-paper: #fff6ea;
+        --boot-light: #edbedc;
+        --boot-warm: #ffd2a4;
+        --boot-glass: #fff3e6b8;
+        --boot-border: #ffffffba;
+        --boot-ink: #492544;
+        --boot-caption: #704c67;
+        --boot-track: #71355b24;
+        --boot-accent: #ad397f;
+        --boot-honey: #b86532;
+        --boot-connected: #2d7f6c;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .profile-boot { transition: none; }
+    .profile-boot .profile-boot-meter span, .profile-boot .profile-boot-avatar,
+    .profile-boot[data-phase="enter"] .profile-boot-glass { animation: none; }
+}

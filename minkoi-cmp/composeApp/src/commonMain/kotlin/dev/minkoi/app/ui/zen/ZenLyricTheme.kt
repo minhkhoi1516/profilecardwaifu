@@ -195,10 +195,13 @@ fun resolveZenLyricColors(
     harmony: ZenLyricLayerHarmony,
     personaAccent: Color,
     sample: WallpaperInkSample,
+    personaAccentSecondary: Color = personaAccent,
 ): ZenLyricResolvedColors {
     val safeStdDev = if (sample.stdDev.isFinite()) sample.stdDev else WallpaperInkSample.DefaultDarkScene.stdDev
     val busyT = (safeStdDev / 0.32f).coerceIn(0f, 1f)
     val opaqueAccent = personaAccent.copy(alpha = 1f)
+    val autoAccent = blendOpaque(opaqueAccent, personaAccentSecondary, 0.32f)
+    val autoDarkSung = blendOpaque(Color(0xFF151924), autoAccent, lerpFloat(0.29f, 0.16f, busyT))
 
     val jpSung: Color
     val jpUnsung: Color
@@ -208,34 +211,39 @@ fun resolveZenLyricColors(
     val groundingShadowBlurDp: Float
     val neonGlowColor: Color
     val neonGlowBlurDp: Float
-    // Near-black ink is ONLY safe on a genuinely bright band. A mid-dark (already veiled) wallpaper
-    // that still reports `preferDarkInk` used to render unreadable near-black lyrics over a dark
-    // backdrop — the reported "chữ đen sì" regression.
+    // A bright average can hide a dark silhouette crossing the lyrics. Require
+    // sufficient contrast in the darker part of the band as well.
     val autoUsesDarkInk = preset == ZenLyricColorPreset.Auto &&
         sample.preferDarkInk &&
         sample.avgLuminance.isFinite() &&
-        sample.avgLuminance >= 0.45f
-    val isDarkInkMode = preset == ZenLyricColorPreset.Auto && autoUsesDarkInk
+        sample.avgLuminance >= 0.45f &&
+        sample.darkP10Contrast * (DARK_INK_LUM + 0.05) /
+        (srgbRelativeLuminance(autoDarkSung) + 0.05) >= 4.5
+    val isDarkInkMode = autoUsesDarkInk
 
     when (preset) {
         ZenLyricColorPreset.Auto -> {
             // Legacy `zen-ink.js:47-52` mixes the persona accent into the Auto base instead of
             // painting flat greyscale, so the auto palette stays tinted and clearly layered.
-            val accentTint = if (busyT > 0.5f) 0.07f else 0.15f
-            val baseSung = if (autoUsesDarkInk) Color(0xFF151924) else Color(0xFFFAFBFF)
+            val accentTint = lerpFloat(0.23f, 0.11f, busyT)
             val baseUnsung = if (autoUsesDarkInk) Color(0xFF556074) else Color(0xFFB4BCCB)
-            jpSung = blendOpaque(baseSung, opaqueAccent, accentTint)
-            jpUnsung = blendOpaque(baseUnsung, opaqueAccent, accentTint * 0.6f)
+            jpSung = if (autoUsesDarkInk) autoDarkSung else blendOpaque(Color(0xFFFAFBFF), autoAccent, accentTint)
+            jpUnsung = blendOpaque(baseUnsung, autoAccent, accentTint * 0.6f)
+            val p10Contrast = if (autoUsesDarkInk) sample.darkP10Contrast else sample.lightP10Contrast
+            // Mixed or mid-tone backgrounds can be hard to read even when the scene is
+            // smooth. Strengthen the edge and shadow without washing out the wallpaper.
+            val contrastNeed = if (p10Contrast.isFinite()) ((4.5f - p10Contrast) / 3.5f).coerceIn(0f, 1f) else 0f
+            val edgeStrength = maxOf(busyT, contrastNeed)
             if (autoUsesDarkInk) {
                 outlineColor = Color(0xFFFAF8F2)
-                outlineWidthDp = lerpFloat(2.6f, 3.4f, busyT)
+                outlineWidthDp = lerpFloat(2.6f, 3.4f, edgeStrength)
                 groundingShadowColor = Color(0xB8FAF8F2)
-                groundingShadowBlurDp = lerpFloat(6.0f, 8.5f, busyT)
+                groundingShadowBlurDp = lerpFloat(6.0f, 8.5f, edgeStrength)
             } else {
                 outlineColor = Color(0xFF0F131D)
-                outlineWidthDp = lerpFloat(2.5f, 3.3f, busyT)
+                outlineWidthDp = lerpFloat(2.5f, 3.3f, edgeStrength)
                 groundingShadowColor = Color(0xCC060910)
-                groundingShadowBlurDp = lerpFloat(7.0f, 10.0f, busyT)
+                groundingShadowBlurDp = lerpFloat(7.0f, 10.0f, edgeStrength)
             }
             neonGlowColor = Color.Transparent
             neonGlowBlurDp = 0f
@@ -343,7 +351,7 @@ fun resolveZenLyricColors(
         }
         ZenLyricLayerHarmony.Layered -> {
             if (isDarkInkMode) {
-                val accentHsl = rgbToHsl(opaqueAccent)
+                val accentHsl = rgbToHsl(autoAccent)
                 val deepSat = accentHsl[1].coerceIn(0.45f, 0.78f)
                 romajiColor = hslToColor(accentHsl[0], deepSat, 0.28f)
                 viColor = Color(0xFF242D42)

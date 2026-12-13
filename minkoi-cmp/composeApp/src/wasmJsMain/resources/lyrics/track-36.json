@@ -1,0 +1,303 @@
+{
+  "trackId": 36,
+  "title": "メフィスト",
+  "artist": "QUEEN BEE",
+  "source": "user-supplied:メフィスト - QUEEN BEE.txt",
+  "durationMs": 227370,
+  "status": "draft",
+  "confidence": "draft",
+  "syncLevel": "line",
+  "timingStatus": "source-unverified",
+  "reviewNotes": [
+    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations."
+  ],
+  "lines": [
+    {
+      "sourceStartMs": 30300,
+      "jp": "ラストチャンスに飢えたつま先が",
+      "romaji": "rasuto chansu ni ueta tsumasaki ga",
+      "vi": "Những ngón chân khao khát cơ hội cuối cùng",
+      "startMs": 30300
+    },
+    {
+      "sourceStartMs": 33570,
+      "jp": "踊り出すまま駆けたこの夜空",
+      "romaji": "odori dasu mama kaketa kono yozora",
+      "vi": "Bầu trời đêm này chạy như sắp nhảy múa",
+      "startMs": 33570
+    },
+    {
+      "sourceStartMs": 36740,
+      "jp": "並のスタンスじゃ靡かない",
+      "romaji": "nami no sutansu ja nabikanai",
+      "vi": "Một tư thế trung bình sẽ không làm bạn lung lay.",
+      "startMs": 36740
+    },
+    {
+      "sourceStartMs": 39400,
+      "jp": "星は宝石の憧れ",
+      "romaji": "hoshi wa houseki no akogare",
+      "vi": "Những ngôi sao là giấc mơ của những viên ngọc quý",
+      "startMs": 39400
+    },
+    {
+      "sourceStartMs": 43270,
+      "jp": "浮かぶ涙と汗は血の名残り",
+      "romaji": "ukabu namida to ase wa chi no nagori",
+      "vi": "Nước mắt và mồ hôi là vết máu còn sót lại",
+      "startMs": 43270
+    },
+    {
+      "sourceStartMs": 46450,
+      "jp": "目の中でしか泳げなきゃ芝居",
+      "romaji": "me no naka de shika oyogenakya shibai",
+      "vi": "Đó là một vở kịch nếu bạn chỉ có thể bơi trong đôi mắt của mình",
+      "startMs": 46450
+    },
+    {
+      "sourceStartMs": 49620,
+      "jp": "だけどステージが逃がさない",
+      "romaji": "dakedo suteeji ga nigasanai",
+      "vi": "Nhưng sân khấu không cho phép tôi trốn thoát",
+      "startMs": 49620
+    },
+    {
+      "sourceStartMs": 52100,
+      "jp": "いついつまでも憧れ",
+      "romaji": "itsuitsu made mo akogare",
+      "vi": "Mãi mãi và mãi mãi",
+      "startMs": 52100
+    },
+    {
+      "sourceStartMs": 56050,
+      "jp": "焦がれているよ",
+      "romaji": "kogarete iru yo",
+      "vi": "tôi đang lo lắng",
+      "startMs": 56050
+    },
+    {
+      "sourceStartMs": 57410,
+      "jp": "I've never seen such a liar",
+      "romaji": "I've never seen such a liar",
+      "vi": "Tôi chưa bao giờ thấy kẻ nói dối như vậy",
+      "startMs": 57410
+    },
+    {
+      "sourceStartMs": 60470,
+      "jp": "生まれつきたっての底なし",
+      "romaji": "umaretsuki tatteno sokonashi",
+      "vi": "Thứ không đáy mà bạn sinh ra đã có",
+      "startMs": 60470
+    },
+    {
+      "sourceStartMs": 63610,
+      "jp": "This lie is love",
+      "romaji": "This lie is love",
+      "vi": "Lời nói dối này là tình yêu",
+      "startMs": 63610
+    },
+    {
+      "sourceStartMs": 65060,
+      "jp": "And this lie is a gift to the world",
+      "romaji": "And this lie is a gift to the world",
+      "vi": "Và lời nói dối này là một món quà cho thế giới",
+      "startMs": 65060
+    },
+    {
+      "sourceStartMs": 67180,
+      "jp": "誰と生きたか思い出して",
+      "romaji": "dare to ikita ka omoidashite",
+      "vi": "Hãy nhớ bạn đã sống cùng ai",
+      "startMs": 67180
+    },
+    {
+      "sourceStartMs": 70590,
+      "jp": "わたしが命を賭けるから あげるから ああ",
+      "romaji": "watashi ga inochi wo kakeru kara ageru kara aa",
+      "vi": "Tôi sẽ đưa nó cho bạn vì tôi sẽ mạo hiểm mạng sống của mình, ồ",
+      "startMs": 70590
+    },
+    {
+      "sourceStartMs": 77070,
+      "jp": "あなたは時間をくれたのでしょう？",
+      "romaji": "anata wa jikan wo kureta nodeshou?",
+      "vi": "Bạn đã cho tôi thời gian của bạn, phải không?",
+      "startMs": 77070
+    },
+    {
+      "sourceStartMs": 82000,
+      "jp": "あらゆる望みの総てを叶えたら ああ 果たせたら ああ",
+      "romaji": "arayuru nozomi no subete wo kanaetara aa hatasetara aa",
+      "vi": "Nếu tôi có thể biến tất cả những điều ước của mình thành hiện thực, ồ, nếu tôi có thể biến chúng thành hiện thực, ồ",
+      "startMs": 82000
+    },
+    {
+      "sourceStartMs": 89630,
+      "jp": "あなたに会いたい",
+      "romaji": "anata ni aitai",
+      "vi": "tôi muốn gặp bạn",
+      "startMs": 89630
+    },
+    {
+      "sourceStartMs": 92410,
+      "jp": "星に願いをかけて",
+      "romaji": "hoshi ni negai wo kakete",
+      "vi": "Ước một vì sao",
+      "startMs": 92410
+    },
+    {
+      "sourceStartMs": 95910,
+      "jp": "戻れないから大切にするの？",
+      "romaji": "modorenai kara taisetsu ni suru no?",
+      "vi": "Bạn trân trọng nó vì không thể quay lại?",
+      "startMs": 95910
+    },
+    {
+      "sourceStartMs": 99080,
+      "jp": "始めないなら高を括れるよ",
+      "romaji": "hajime nainara kou wo kubireru yo",
+      "vi": "Nếu bạn không bắt đầu, bạn có thể mất mức cao.",
+      "startMs": 99080
+    },
+    {
+      "sourceStartMs": 102200,
+      "jp": "らくになる日はまず来ない",
+      "romaji": "rakuni naru hi wa mazu konai",
+      "vi": "Một ngày sẽ không bao giờ dễ dàng",
+      "startMs": 102200
+    },
+    {
+      "sourceStartMs": 104950,
+      "jp": "日々のなかに集まる悲しい光",
+      "romaji": "hibi no naka ni atsumaru kanashii hikari",
+      "vi": "Ánh sáng buồn hội tụ mỗi ngày",
+      "startMs": 104950
+    },
+    {
+      "sourceStartMs": 113250,
+      "jp": "生まれつきだってば底なし",
+      "romaji": "umaretsuki datte ba sokonashi",
+      "vi": "Nó là không đáy nếu bạn sinh ra với nó.",
+      "startMs": 113250
+    },
+    {
+      "sourceStartMs": 116550,
+      "jp": "This lie is love",
+      "romaji": "This lie is love",
+      "vi": "Lời nói dối này là tình yêu",
+      "startMs": 116550
+    },
+    {
+      "sourceStartMs": 117850,
+      "jp": "And this lie is a gift to the world",
+      "romaji": "And this lie is a gift to the world",
+      "vi": "Và lời nói dối này là một món quà cho thế giới",
+      "startMs": 117850
+    },
+    {
+      "sourceStartMs": 119980,
+      "jp": "誰を生きたか忘れちゃった！",
+      "romaji": "dare wo ikita ka wasure chatsuta!",
+      "vi": "Tôi quên mất ai đã sống!",
+      "startMs": 119980
+    },
+    {
+      "sourceStartMs": 149120,
+      "jp": "あなたに命が戻るなら 届くなら ああ",
+      "romaji": "anata ni inochi ga modorunara todokunara aa",
+      "vi": "Nếu cuộc sống quay trở lại với bạn, nếu nó đến với bạn, ôi",
+      "startMs": 149120
+    },
+    {
+      "sourceStartMs": 155430,
+      "jp": "わたしはどうなろうと構わないのに ああ",
+      "romaji": "watashi wa dou narou to kamawanai noni aa",
+      "vi": "Tôi không quan tâm chuyện gì xảy ra với tôi, ồ",
+      "startMs": 155430
+    },
+    {
+      "sourceStartMs": 161830,
+      "jp": "どうやら総ては叶わない",
+      "romaji": "douyara subete wa kanawanai",
+      "vi": "Có vẻ như không phải mọi thứ sẽ trở thành sự thật\n10:30| Nếu điều đó không thành hiện thực, anh muốn trở thành em",
+      "startMs": 161830
+    },
+    {
+      "sourceStartMs": 166180,
+      "jp": "叶わないならばあなたになりたい",
+      "romaji": "kanawanainara ba anata ni naritai",
+      "vi": "Nếu không thể thành hiện thực, tôi muốn trở thành người",
+      "startMs": 166180
+    },
+    {
+      "sourceStartMs": 170730,
+      "jp": "星は砕け光る",
+      "romaji": "hoshi wa kudake hikaru",
+      "vi": "Những ngôi sao tan vỡ và tỏa sáng",
+      "startMs": 170730
+    },
+    {
+      "sourceStartMs": 173000,
+      "jp": "わたしが命を賭けるから あげるから ああ",
+      "romaji": "watashi ga inochi wo kakeru kara ageru kara aa",
+      "vi": "Tôi sẽ đưa nó cho bạn vì tôi sẽ mạo hiểm mạng sống của mình, ồ",
+      "startMs": 173000
+    },
+    {
+      "sourceStartMs": 179220,
+      "jp": "あなたは時間をくれたのでしょう？",
+      "romaji": "anata wa jikan wo kureta nodeshou?",
+      "vi": "Bạn đã cho tôi thời gian của bạn, phải không?",
+      "startMs": 179220
+    },
+    {
+      "sourceStartMs": 184630,
+      "jp": "あらゆる望みの総てを叶えたら ああ 果たせたら ああ",
+      "romaji": "arayuru nozomi no subete wo kanaetara aa hatasetara aa",
+      "vi": "Nếu tôi có thể biến tất cả những điều ước của mình thành hiện thực, ồ, nếu tôi có thể biến chúng thành hiện thực, ồ",
+      "startMs": 184630
+    },
+    {
+      "sourceStartMs": 192290,
+      "jp": "あなたに会いたい",
+      "romaji": "anata ni aitai",
+      "vi": "tôi muốn gặp bạn",
+      "startMs": 192290
+    },
+    {
+      "sourceStartMs": 194770,
+      "jp": "星に願いをかけて",
+      "romaji": "hoshi ni negai wo kakete",
+      "vi": "Ước một vì sao",
+      "startMs": 194770
+    },
+    {
+      "sourceStartMs": 197750,
+      "jp": "さあ星の子たちよ よくお眠りなさい",
+      "romaji": "saa hoshi no ko tachi yo yoku o nemuri nasai",
+      "vi": "Thôi nào, những đứa con của các vì sao, ngủ ngon nhé.",
+      "startMs": 197750
+    },
+    {
+      "sourceStartMs": 204390,
+      "jp": "輝きは鈍らない あなたたちならば",
+      "romaji": "kagayaki wa niburanai anata tachinara ba",
+      "vi": "Sự rực rỡ sẽ không mờ đi, nếu bạn",
+      "startMs": 204390
+    },
+    {
+      "sourceStartMs": 210430,
+      "jp": "さあ星の子たちよ よく狙いなさい",
+      "romaji": "saa hoshi no ko tachi yo yoku nerai nasai",
+      "vi": "Cố lên, những đứa trẻ của các vì sao, hãy nhắm thật tốt.",
+      "startMs": 210430
+    },
+    {
+      "sourceStartMs": 217170,
+      "jp": "またたきを許さない あなたたちならば",
+      "romaji": "mata taki wo yurusanai anata tachinara ba",
+      "vi": "Nếu bạn là người không để tôi chớp mắt",
+      "startMs": 217170
+    }
+  ]
+}

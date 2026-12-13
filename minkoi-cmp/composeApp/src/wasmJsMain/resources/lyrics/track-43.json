@@ -1,0 +1,380 @@
+{
+  "trackId": 43,
+  "title": "HEART's♡KISS - RUBY SOLO VER.",
+  "artist": "B小町, ルビー(CV:伊駒ゆりえ)",
+  "source": "user-supplied:HEART's♡KISS - RUBY SOLO VER. - B小町, ルビー(CV_伊駒ゆりえ).txt",
+  "durationMs": 215824,
+  "status": "draft",
+  "confidence": "draft",
+  "syncLevel": "line",
+  "timingStatus": "source-unverified",
+  "reviewNotes": [
+    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations."
+  ],
+  "lines": [
+    {
+      "sourceStartMs": 440,
+      "jp": "君にエール送るよ！",
+      "romaji": "kimi ni eeru okuru yo!",
+      "vi": "Tôi đang gửi một lời kêu gọi tới bạn!",
+      "startMs": 440
+    },
+    {
+      "sourceStartMs": 3050,
+      "jp": "(Yeah!)",
+      "romaji": "(Yeah!)",
+      "vi": "(Ừ!)",
+      "startMs": 3050
+    },
+    {
+      "sourceStartMs": 13970,
+      "jp": "L-O-V-E, L and Y, let's go!",
+      "romaji": "L-O-V-E, L and Y, let's go!",
+      "vi": "L-O-V-E, L và Y, đi thôi!",
+      "startMs": 13970
+    },
+    {
+      "sourceStartMs": 17070,
+      "jp": "不器用な事も",
+      "romaji": "bukiyouna koto mo",
+      "vi": "Ngay cả những điều vụng về",
+      "startMs": 17070
+    },
+    {
+      "sourceStartMs": 18940,
+      "jp": "少し照れくさい気持ちも",
+      "romaji": "sukoshi terekusai kimochi mo",
+      "vi": "Tôi cảm thấy hơi xấu hổ",
+      "startMs": 18940
+    },
+    {
+      "sourceStartMs": 21670,
+      "jp": "素直になれたらいいのに",
+      "romaji": "sunao ni naretara ii noni",
+      "vi": "Tôi ước tôi có thể thành thật",
+      "startMs": 21670
+    },
+    {
+      "sourceStartMs": 28170,
+      "jp": "君に送るよ",
+      "romaji": "kimi ni okuru yo",
+      "vi": "Tôi sẽ gửi nó cho bạn",
+      "startMs": 28170
+    },
+    {
+      "sourceStartMs": 30080,
+      "jp": "強い気持ち込めたエールを",
+      "romaji": "tsuyoi ki mochikometa eeru wo",
+      "vi": "Một niềm vui với cảm xúc mạnh mẽ",
+      "startMs": 30080
+    },
+    {
+      "sourceStartMs": 32830,
+      "jp": "気付けば ほら 笑っていた",
+      "romaji": "kizuke ba hora waratsute ita",
+      "vi": "Trước khi tôi biết điều đó, tôi đã cười.",
+      "startMs": 32830
+    },
+    {
+      "sourceStartMs": 37930,
+      "jp": "見慣れていた この景色も fantasy",
+      "romaji": "minarete ita kono keshiki mo fantasy",
+      "vi": "Khung cảnh tôi từng thấy này cũng chỉ là ảo ảnh",
+      "startMs": 37930
+    },
+    {
+      "sourceStartMs": 44980,
+      "jp": "だって失敗もしちゃうけど",
+      "romaji": "datte shippai mo shi chau kedo",
+      "vi": "Cuối cùng, tôi sẽ thất bại.",
+      "startMs": 44980
+    },
+    {
+      "sourceStartMs": 48260,
+      "jp": "飛べるよ（その手が）",
+      "romaji": "toberu yo （sono te ga）",
+      "vi": "Tôi có thể bay (bàn tay đó)",
+      "startMs": 48260
+    },
+    {
+      "sourceStartMs": 50920,
+      "jp": "僕たちのサイン",
+      "romaji": "boku tachi no sain",
+      "vi": "Chữ ký của chúng tôi",
+      "startMs": 50920
+    },
+    {
+      "sourceStartMs": 53970,
+      "jp": "Ready, go around",
+      "romaji": "Ready, go around",
+      "vi": "Sẵn sàng, đi vòng quanh",
+      "startMs": 53970
+    },
+    {
+      "sourceStartMs": 54820,
+      "jp": "君が笑うから もっと頑張れる 絶対！",
+      "romaji": "kimi ga warau kara motto ganbareru zettai!",
+      "vi": "Vì bạn cười nên tôi chắc chắn có thể cố gắng hơn nữa!",
+      "startMs": 54820
+    },
+    {
+      "sourceStartMs": 59460,
+      "jp": "Ready, go around",
+      "romaji": "Ready, go around",
+      "vi": "Sẵn sàng, đi vòng quanh",
+      "startMs": 59460
+    },
+    {
+      "sourceStartMs": 60200,
+      "jp": "無限のパワーが きっと溢れ出す",
+      "romaji": "mugen no pawaa ga kitto afure dasu",
+      "vi": "Sức mạnh vô hạn chắc chắn sẽ tràn ngập",
+      "startMs": 60200
+    },
+    {
+      "sourceStartMs": 64870,
+      "jp": "ああ この気持ちのメロディー",
+      "romaji": "aa kono kimochi no merodii",
+      "vi": "Ah, giai điệu của cảm giác này",
+      "startMs": 64870
+    },
+    {
+      "sourceStartMs": 70330,
+      "jp": "さぁ！ 声あげて",
+      "romaji": "saa! koe agete",
+      "vi": "Cố lên! Hãy nâng cao giọng nói của bạn",
+      "startMs": 70330
+    },
+    {
+      "sourceStartMs": 73160,
+      "jp": "君と 未来 目指そう！",
+      "romaji": "kimi to mirai mezasou!",
+      "vi": "Hãy cùng bạn hướng tới tương lai!",
+      "startMs": 73160
+    },
+    {
+      "sourceStartMs": 75860,
+      "jp": "(Yeah!)",
+      "romaji": "(Yeah!)",
+      "vi": "(Ừ!)",
+      "startMs": 75860
+    },
+    {
+      "sourceStartMs": 86810,
+      "jp": "L-O-V-E, L and Y, let's go!",
+      "romaji": "L-O-V-E, L and Y, let's go!",
+      "vi": "L-O-V-E, L và Y, đi thôi!",
+      "startMs": 86810
+    },
+    {
+      "sourceStartMs": 89890,
+      "jp": "大事な事を",
+      "romaji": "daijina koto wo",
+      "vi": "Những điều quan trọng",
+      "startMs": 89890
+    },
+    {
+      "sourceStartMs": 91730,
+      "jp": "見失った様な気がして",
+      "romaji": "miushinatsuta youna ki ga shite",
+      "vi": "Tôi cảm thấy như mình đã mất dấu bạn",
+      "startMs": 91730
+    },
+    {
+      "sourceStartMs": 94420,
+      "jp": "不安になる日もあるけど",
+      "romaji": "fuan ni naru hi mo aru kedo",
+      "vi": "Có những ngày tôi cảm thấy lo lắng.",
+      "startMs": 94420
+    },
+    {
+      "sourceStartMs": 100970,
+      "jp": "君に歌うよ",
+      "romaji": "kimi ni utau yo",
+      "vi": "Tôi sẽ hát cho bạn nghe",
+      "startMs": 100970
+    },
+    {
+      "sourceStartMs": 102820,
+      "jp": "いつでも全力な瞳が",
+      "romaji": "itsu demo zenryokuna hitomi ga",
+      "vi": "Đôi mắt luôn tràn đầy sức mạnh",
+      "startMs": 102820
+    },
+    {
+      "sourceStartMs": 105530,
+      "jp": "勇気づけてくれるんだ",
+      "romaji": "yuukizukete kureru nda",
+      "vi": "Nó mang lại cho tôi lòng can đảm",
+      "startMs": 105530
+    },
+    {
+      "sourceStartMs": 110740,
+      "jp": "トキメク胸 君と会えた destiny",
+      "romaji": "tokimeku mune kimi to aeta destiny",
+      "vi": "Tim anh đập thình thịch, anh đã gặp được em, định mệnh",
+      "startMs": 110740
+    },
+    {
+      "sourceStartMs": 117730,
+      "jp": "そっか 重ねてきた分だけ",
+      "romaji": "sotsu ka kasanete kita bun dake",
+      "vi": "Tôi hiểu rồi, đúng như những gì tôi đã tích lũy được\n10:30| Thật đau đớn (đau quá)",
+      "startMs": 117730
+    },
+    {
+      "sourceStartMs": 120990,
+      "jp": "辛くて（痛いのは）",
+      "romaji": "tsurakute （itai no wa）",
+      "vi": "Khó chịu đến thế (điều khiến cậu đau)",
+      "startMs": 120990
+    },
+    {
+      "sourceStartMs": 123790,
+      "jp": "君がスキだから",
+      "romaji": "kimi ga sukida kara",
+      "vi": "Bởi vì tôi thích bạn",
+      "startMs": 123790
+    },
+    {
+      "sourceStartMs": 126490,
+      "jp": "Ready, go around",
+      "romaji": "Ready, go around",
+      "vi": "Sẵn sàng, đi vòng quanh",
+      "startMs": 126490
+    },
+    {
+      "sourceStartMs": 127260,
+      "jp": "その手を掴んで ずっと離さない 絶対！",
+      "romaji": "sono te wo tsukande zutto hanasanai zettai!",
+      "vi": "Hãy nắm lấy bàn tay đó và đừng bao giờ buông ra!",
+      "startMs": 127260
+    },
+    {
+      "sourceStartMs": 132060,
+      "jp": "Ready, go around",
+      "romaji": "Ready, go around",
+      "vi": "Sẵn sàng, đi vòng quanh",
+      "startMs": 132060
+    },
+    {
+      "sourceStartMs": 132830,
+      "jp": "ドキドキするでしょ？ もっと輝いた未来へ",
+      "romaji": "dokidoki surudesho? motto kagayaita mirai e",
+      "vi": "Tim bạn đang đập thình thịch phải không? Hướng tới một tương lai tươi sáng hơn",
+      "startMs": 132830
+    },
+    {
+      "sourceStartMs": 139940,
+      "jp": "行こう！ その向こう！",
+      "romaji": "ikou! sono mukou!",
+      "vi": "Đi thôi! Ngoài ra!",
+      "startMs": 139940
+    },
+    {
+      "sourceStartMs": 148440,
+      "jp": "(Yeah!)",
+      "romaji": "(Yeah!)",
+      "vi": "(Ừ!)",
+      "startMs": 148440
+    },
+    {
+      "sourceStartMs": 159420,
+      "jp": "叶えたい 君と描いた夢",
+      "romaji": "kanaetai kimi to egaita yume",
+      "vi": "Anh muốn biến những giấc mơ anh vẽ cùng em thành hiện thực",
+      "startMs": 159420
+    },
+    {
+      "sourceStartMs": 162470,
+      "jp": "（Give you my HEART's 一緒にいたい）",
+      "romaji": "（Give you my HEART's issho ni itai）",
+      "vi": "(Trao cho em trái tim anh, anh muốn ở bên em)",
+      "startMs": 162470
+    },
+    {
+      "sourceStartMs": 164980,
+      "jp": "届けたい もらった愛を込めて",
+      "romaji": "todoketai moratsuta ai wo komete",
+      "vi": "Tôi muốn gửi nó bằng tình yêu tôi nhận được",
+      "startMs": 164980
+    },
+    {
+      "sourceStartMs": 167900,
+      "jp": "（Give me your KISS もう一度）",
+      "romaji": "（Give me your KISS mouichido）",
+      "vi": "(Hãy trao cho tôi nụ hôn của bạn lần nữa)",
+      "startMs": 167900
+    },
+    {
+      "sourceStartMs": 172040,
+      "jp": "チュッ",
+      "romaji": "chutsu",
+      "vi": "chụt",
+      "startMs": 172040
+    },
+    {
+      "sourceStartMs": 173100,
+      "jp": "Ready, go around",
+      "romaji": "Ready, go around",
+      "vi": "Sẵn sàng, đi vòng quanh",
+      "startMs": 173100
+    },
+    {
+      "sourceStartMs": 174070,
+      "jp": "君が笑うから もっと頑張れる 絶対！",
+      "romaji": "kimi ga warau kara motto ganbareru zettai!",
+      "vi": "Vì bạn cười nên tôi chắc chắn có thể cố gắng hơn nữa!",
+      "startMs": 174070
+    },
+    {
+      "sourceStartMs": 178660,
+      "jp": "Ready, go around",
+      "romaji": "Ready, go around",
+      "vi": "Sẵn sàng, đi vòng quanh",
+      "startMs": 178660
+    },
+    {
+      "sourceStartMs": 179670,
+      "jp": "無限のパワーが きっと溢れ出す",
+      "romaji": "mugen no pawaa ga kitto afure dasu",
+      "vi": "Sức mạnh vô hạn chắc chắn sẽ tràn ngập",
+      "startMs": 179670
+    },
+    {
+      "sourceStartMs": 184270,
+      "jp": "ああ この気持ちのメロディー",
+      "romaji": "aa kono kimochi no merodii",
+      "vi": "Ah, giai điệu của cảm giác này",
+      "startMs": 184270
+    },
+    {
+      "sourceStartMs": 189630,
+      "jp": "さぁ！ 声あげて",
+      "romaji": "saa! koe agete",
+      "vi": "Cố lên! Hãy nâng cao giọng nói của bạn",
+      "startMs": 189630
+    },
+    {
+      "sourceStartMs": 192300,
+      "jp": "君と 未来 目指そう！",
+      "romaji": "kimi to mirai mezasou!",
+      "vi": "Hãy cùng bạn hướng tới tương lai!",
+      "startMs": 192300
+    },
+    {
+      "sourceStartMs": 195130,
+      "jp": "(Yeah!)",
+      "romaji": "(Yeah!)",
+      "vi": "(Ừ!)",
+      "startMs": 195130
+    },
+    {
+      "sourceStartMs": 206000,
+      "jp": "L-O-V-E, L and Y, let's go!",
+      "romaji": "L-O-V-E, L and Y, let's go!",
+      "vi": "L-O-V-E, L và Y, đi thôi!",
+      "startMs": 206000
+    }
+  ]
+}

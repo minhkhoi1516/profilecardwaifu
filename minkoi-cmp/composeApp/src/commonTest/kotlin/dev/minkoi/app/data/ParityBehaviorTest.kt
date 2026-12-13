@@ -10,8 +10,8 @@ import kotlin.test.assertTrue
 class ParityBehaviorTest {
 
     @Test
-    fun lyrics_source_track_ids_has_exact_27_tracks_excluding_instrumental_and_missing_7() {
-        assertEquals(27, MinkoiCatalog.lyricsSourceTrackIds.size)
+    fun lyrics_source_routes_old_and_new_tracks_without_resolving_missing_lyrics() {
+        assertEquals(52, MinkoiCatalog.lyricsSourceTrackIds.size)
         val excluded = setOf(7, 8, 9, 10, 11, 14, 15)
         for (id in excluded) {
             assertFalse(id in MinkoiCatalog.lyricsSourceTrackIds, "Track $id must not be in lyricsSourceTrackIds")
@@ -23,16 +23,20 @@ class ParityBehaviorTest {
             24, 25, 26, 27, 28, 29, 30, 31,
             32, 33, 34,
         )
-        assertEquals(expected, MinkoiCatalog.lyricsSourceTrackIds)
+        assertEquals(expected + (35..59), MinkoiCatalog.lyricsSourceTrackIds)
+        assertEquals("js/lyrics/data/track-34.json", MinkoiCatalog.lyricsSourcePath(34))
+        assertEquals("lyrics/track-35.json", MinkoiCatalog.lyricsSourcePath(35))
+        assertNull(MinkoiCatalog.lyricsSourcePath(14))
+        assertNull(MinkoiCatalog.lyricsSourcePath(60))
     }
 
     @Test
-    fun spotify_url_helper_matches_55_catalog_metadata_for_all_34_tracks() {
+    fun spotify_url_helper_preserves_known_catalog_links_and_omits_unknown_links() {
         val withSpotify = MinkoiCatalog.tracks.filter { MinkoiCatalog.spotifyUrlFor(it) != null }
         val withoutSpotify = MinkoiCatalog.tracks.filter { MinkoiCatalog.spotifyUrlFor(it) == null }
 
         assertEquals(28, withSpotify.size)
-        assertEquals(setOf(9, 10, 11, 32, 33, 34), withoutSpotify.map { it.id }.toSet())
+        assertEquals(setOf(9, 10, 11, 32, 33, 34) + (35..59), withoutSpotify.map { it.id }.toSet())
 
         val track1 = MinkoiCatalog.tracks.first { it.id == 1 }
         assertEquals("https://open.spotify.com/track/65ryGOIrCmHQeA2PicsaG1", MinkoiCatalog.spotifyUrlFor(track1))

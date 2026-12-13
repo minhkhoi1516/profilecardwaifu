@@ -1,0 +1,431 @@
+{
+  "trackId": 57,
+  "title": "BREEEEZE GIRL",
+  "artist": "焼塩檸檬（CV: 若山詩音）",
+  "source": "user-supplied:BREEEEZE GIRL.txt",
+  "durationMs": 234371,
+  "status": "draft",
+  "confidence": "draft",
+  "syncLevel": "line",
+  "timingStatus": "source-unverified",
+  "reviewNotes": [
+    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations.",
+    "The supplied transcript contains uncertain phrases. The Japanese source was left unchanged.",
+    "The last supplied lyric is about 41 seconds before the MP3 ends. Check the recorded ending before marking the timing verified."
+  ],
+  "lines": [
+    {
+      "sourceStartMs": 0,
+      "jp": "風に乗りたくて 睨がせる俺を",
+      "romaji": "kaze ni noritakute gei ga seru ore wo",
+      "vi": "Tôi muốn cưỡi gió và trừng mắt nhìn tôi",
+      "startMs": 0
+    },
+    {
+      "sourceStartMs": 6000,
+      "jp": "連れてって 巻き込んで 今すぐかけっこ",
+      "romaji": "tsurete tsute makikonde ima sugu kakekko",
+      "vi": "Đưa tôi đi, lôi kéo tôi, hãy đua ngay bây giờ",
+      "startMs": 6000
+    },
+    {
+      "sourceStartMs": 21000,
+      "jp": "音で十分なんだ 花の味の交互に",
+      "romaji": "oto de juubunna nda hana no aji no kougo ni",
+      "vi": "Âm thanh đủ, hương hoa xen kẽ",
+      "startMs": 21000
+    },
+    {
+      "sourceStartMs": 42000,
+      "jp": "すれ違う君に 黒い髪をなびかせて",
+      "romaji": "surechigau kimi ni kuroi kami wo nabika sete",
+      "vi": "Hãy để mái tóc đen của em bồng bềnh khi anh đi ngang qua em",
+      "startMs": 42000
+    },
+    {
+      "sourceStartMs": 48000,
+      "jp": "突きつけろ my eyes 君はそう女の子の",
+      "romaji": "tsukitsukero my eyes kimi wa sou onnanoko no",
+      "vi": "Cho tôi xem đôi mắt của bạn, bạn là một cô gái",
+      "startMs": 48000
+    },
+    {
+      "sourceStartMs": 54000,
+      "jp": "最高景色",
+      "romaji": "saikou keshiki",
+      "vi": "Chế độ xem tốt nhất",
+      "startMs": 54000
+    },
+    {
+      "sourceStartMs": 56000,
+      "jp": "I just wanna be your boyfriend",
+      "romaji": "I just wanna be your boyfriend",
+      "vi": "Tôi chỉ muốn là bạn trai của bạn",
+      "startMs": 56000
+    },
+    {
+      "sourceStartMs": 58000,
+      "jp": "恋フレンドの季節に",
+      "romaji": "koi furendo no kisetsu ni",
+      "vi": "Vào mùa tình bạn bè",
+      "startMs": 58000
+    },
+    {
+      "sourceStartMs": 60000,
+      "jp": "陽炎の向こうに",
+      "romaji": "kagerou no mukou ni",
+      "vi": "Ngoài sương mù",
+      "startMs": 60000
+    },
+    {
+      "sourceStartMs": 62000,
+      "jp": "時に",
+      "romaji": "tokini",
+      "vi": "đôi khi",
+      "startMs": 62000
+    },
+    {
+      "sourceStartMs": 64000,
+      "jp": "夏が呼ぶ声がする",
+      "romaji": "natsu ga yobu koe ga suru",
+      "vi": "Tôi nghe thấy tiếng gọi của mùa hè",
+      "startMs": 64000
+    },
+    {
+      "sourceStartMs": 67000,
+      "jp": "今すぐ",
+      "romaji": "ima sugu",
+      "vi": "bây giờ",
+      "startMs": 67000
+    },
+    {
+      "sourceStartMs": 68000,
+      "jp": "風になりたくて",
+      "romaji": "kaze ni naritakute",
+      "vi": "Tôi muốn là cơn gió",
+      "startMs": 68000
+    },
+    {
+      "sourceStartMs": 71000,
+      "jp": "ひどすぎるんだよ",
+      "romaji": "hido sugiru nda yo",
+      "vi": "Nó quá tệ",
+      "startMs": 71000
+    },
+    {
+      "sourceStartMs": 77000,
+      "jp": "楽しきだってるんだよ",
+      "romaji": "tanoshikidatsu teru nda yo",
+      "vi": "Thật là vui.",
+      "startMs": 77000
+    },
+    {
+      "sourceStartMs": 79000,
+      "jp": "絶対",
+      "romaji": "zettai",
+      "vi": "Tuyệt đối",
+      "startMs": 79000
+    },
+    {
+      "sourceStartMs": 80000,
+      "jp": "風に乗りたくて",
+      "romaji": "kaze ni noritakute",
+      "vi": "Tôi muốn cưỡi gió",
+      "startMs": 80000
+    },
+    {
+      "sourceStartMs": 83000,
+      "jp": "投げてる俺を",
+      "romaji": "nage teru ore wo",
+      "vi": "tôi ném",
+      "startMs": 83000
+    },
+    {
+      "sourceStartMs": 86000,
+      "jp": "連れてって",
+      "romaji": "tsurete tsute",
+      "vi": "Đưa tôi đi",
+      "startMs": 86000
+    },
+    {
+      "sourceStartMs": 88000,
+      "jp": "巻き込んで",
+      "romaji": "makikonde",
+      "vi": "liên quan đến",
+      "startMs": 88000
+    },
+    {
+      "sourceStartMs": 89000,
+      "jp": "今すぐ",
+      "romaji": "ima sugu",
+      "vi": "bây giờ",
+      "startMs": 89000
+    },
+    {
+      "sourceStartMs": 90000,
+      "jp": "風が",
+      "romaji": "kaze ga",
+      "vi": "Gió",
+      "startMs": 90000
+    },
+    {
+      "sourceStartMs": 92000,
+      "jp": "夏になる",
+      "romaji": "natsu ni naru",
+      "vi": "Bây giờ là mùa hè",
+      "startMs": 92000
+    },
+    {
+      "sourceStartMs": 106000,
+      "jp": "消せそうな気がしないんだ",
+      "romaji": "kese souna ki ga shinai nda",
+      "vi": "Tôi không cảm thấy mình có thể xóa nó đi.",
+      "startMs": 106000
+    },
+    {
+      "sourceStartMs": 109000,
+      "jp": "レモンすかし感覚",
+      "romaji": "remon sukashi kankaku",
+      "vi": "Cảm giác hình mờ chanh",
+      "startMs": 109000
+    },
+    {
+      "sourceStartMs": 113000,
+      "jp": "きっとそう",
+      "romaji": "kitto sou",
+      "vi": "Tôi chắc chắn là vậy",
+      "startMs": 113000
+    },
+    {
+      "sourceStartMs": 114000,
+      "jp": "君のせいだよ",
+      "romaji": "kimi no seida yo",
+      "vi": "Đó là lỗi của bạn",
+      "startMs": 114000
+    },
+    {
+      "sourceStartMs": 115000,
+      "jp": "異性物の",
+      "romaji": "isei butsu no",
+      "vi": "đồng phân",
+      "startMs": 115000
+    },
+    {
+      "sourceStartMs": 119000,
+      "jp": "ローファーを擦り減らして",
+      "romaji": "roo faa wo kosuri herashite",
+      "vi": "Giày đế bệt bị mòn",
+      "startMs": 119000
+    },
+    {
+      "sourceStartMs": 121000,
+      "jp": "追いかけた初恋",
+      "romaji": "oikaketa hatsukoi",
+      "vi": "Mối tình đầu tôi theo đuổi\n10:30| Đây là nhiều hơn của đứa trẻ này.",
+      "startMs": 121000
+    },
+    {
+      "sourceStartMs": 124000,
+      "jp": "これはもっとこの子の",
+      "romaji": "kore wa motto kono ko no",
+      "vi": "Đây còn là điều của cô gái này…",
+      "startMs": 124000
+    },
+    {
+      "sourceStartMs": 128000,
+      "jp": "代表文化",
+      "romaji": "daihyou bunka",
+      "vi": "Văn hóa đại diện",
+      "startMs": 128000
+    },
+    {
+      "sourceStartMs": 130000,
+      "jp": "I just wanna be your boyfriend",
+      "romaji": "I just wanna be your boyfriend",
+      "vi": "Tôi chỉ muốn là bạn trai của bạn",
+      "startMs": 130000
+    },
+    {
+      "sourceStartMs": 132000,
+      "jp": "どの季節に",
+      "romaji": "dono kisetsu ni",
+      "vi": "Vào mùa nào?",
+      "startMs": 132000
+    },
+    {
+      "sourceStartMs": 134000,
+      "jp": "輸出の向こうに",
+      "romaji": "yushutsu no mukou ni",
+      "vi": "Ngoài xuất khẩu",
+      "startMs": 134000
+    },
+    {
+      "sourceStartMs": 136000,
+      "jp": "風に",
+      "romaji": "kaze ni",
+      "vi": "Trong gió",
+      "startMs": 136000
+    },
+    {
+      "sourceStartMs": 137000,
+      "jp": "夏がどこまで来てる",
+      "romaji": "natsu ga doko made ki teru",
+      "vi": "Mùa hè đã đến bao xa?",
+      "startMs": 137000
+    },
+    {
+      "sourceStartMs": 141000,
+      "jp": "すぐそばに",
+      "romaji": "sugu soba ni",
+      "vi": "Ngay bên cạnh bạn",
+      "startMs": 141000
+    },
+    {
+      "sourceStartMs": 142000,
+      "jp": "今すぐに",
+      "romaji": "ima sugu ni",
+      "vi": "Ngay bây giờ",
+      "startMs": 142000
+    },
+    {
+      "sourceStartMs": 145000,
+      "jp": "風になりたくて",
+      "romaji": "kaze ni naritakute",
+      "vi": "Tôi muốn là cơn gió",
+      "startMs": 145000
+    },
+    {
+      "sourceStartMs": 148000,
+      "jp": "明けていく君は",
+      "romaji": "akete iku kimi wa",
+      "vi": "Bạn đang bình minh",
+      "startMs": 148000
+    },
+    {
+      "sourceStartMs": 154000,
+      "jp": "ただ切なくてるんだよ",
+      "romaji": "tada setsunaku teru nda yo",
+      "vi": "tôi chỉ buồn thôi",
+      "startMs": 154000
+    },
+    {
+      "sourceStartMs": 156000,
+      "jp": "絶対",
+      "romaji": "zettai",
+      "vi": "Tuyệt đối",
+      "startMs": 156000
+    },
+    {
+      "sourceStartMs": 157000,
+      "jp": "君に会いたくて",
+      "romaji": "kimi ni aitakute",
+      "vi": "tôi muốn gặp bạn",
+      "startMs": 157000
+    },
+    {
+      "sourceStartMs": 160000,
+      "jp": "見上げてる空は",
+      "romaji": "miage teru sora wa",
+      "vi": "Bầu trời tôi đang nhìn lên",
+      "startMs": 160000
+    },
+    {
+      "sourceStartMs": 163000,
+      "jp": "夜に多すぎて",
+      "romaji": "yoru ni oo sugite",
+      "vi": "Quá nhiều vào ban đêm",
+      "startMs": 163000
+    },
+    {
+      "sourceStartMs": 166000,
+      "jp": "どこか切なすぎるんだよ",
+      "romaji": "doko ka setsuna sugiru nda yo",
+      "vi": "Có điều gì đó buồn quá.",
+      "startMs": 166000
+    },
+    {
+      "sourceStartMs": 169000,
+      "jp": "瞬間 風に乗りたくて",
+      "romaji": "shunkan kaze ni noritakute",
+      "vi": "khoảnh khắc Tôi muốn cưỡi gió",
+      "startMs": 169000
+    },
+    {
+      "sourceStartMs": 172000,
+      "jp": "見上げてる俺を",
+      "romaji": "miage teru ore wo",
+      "vi": "Nhìn lên tôi",
+      "startMs": 172000
+    },
+    {
+      "sourceStartMs": 175000,
+      "jp": "触れとって",
+      "romaji": "fure totsute",
+      "vi": "Chạm vào nó",
+      "startMs": 175000
+    },
+    {
+      "sourceStartMs": 177000,
+      "jp": "巻き込んで",
+      "romaji": "makikonde",
+      "vi": "liên quan đến",
+      "startMs": 177000
+    },
+    {
+      "sourceStartMs": 178000,
+      "jp": "微笑んで",
+      "romaji": "hohoende",
+      "vi": "Mỉm cười",
+      "startMs": 178000
+    },
+    {
+      "sourceStartMs": 180000,
+      "jp": "煌めいて",
+      "romaji": "kirameite",
+      "vi": "Tỏa sáng",
+      "startMs": 180000
+    },
+    {
+      "sourceStartMs": 182000,
+      "jp": "君に触れたくて",
+      "romaji": "kimi ni furetakute",
+      "vi": "Tôi muốn chạm vào bạn",
+      "startMs": 182000
+    },
+    {
+      "sourceStartMs": 185000,
+      "jp": "見とめてる俺に",
+      "romaji": "mi tome teru ore ni",
+      "vi": "Tôi đang nhìn chằm chằm vào bạn",
+      "startMs": 185000
+    },
+    {
+      "sourceStartMs": 188000,
+      "jp": "微笑んで",
+      "romaji": "hohoende",
+      "vi": "Mỉm cười",
+      "startMs": 188000
+    },
+    {
+      "sourceStartMs": 189000,
+      "jp": "煌めいて",
+      "romaji": "kirameite",
+      "vi": "Tỏa sáng",
+      "startMs": 189000
+    },
+    {
+      "sourceStartMs": 191000,
+      "jp": "今すぐ風が",
+      "romaji": "ima sugu kaze ga",
+      "vi": "Gió bây giờ đã",
+      "startMs": 191000
+    },
+    {
+      "sourceStartMs": 193000,
+      "jp": "待つよね",
+      "romaji": "matsu yo ne",
+      "vi": "Tôi sẽ đợi.",
+      "startMs": 193000
+    }
+  ]
+}

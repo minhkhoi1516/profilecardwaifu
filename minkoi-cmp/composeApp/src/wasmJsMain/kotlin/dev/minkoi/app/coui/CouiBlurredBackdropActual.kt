@@ -3,12 +3,15 @@ package dev.minkoi.app.coui
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asSkiaBitmap
 import androidx.compose.ui.graphics.toComposeImageBitmap
+import dev.minkoi.app.data.BannerFace
+import dev.minkoi.app.data.protectedBannerFrame
 import dev.minkoi.app.ui.zen.WallpaperInkSample
 import dev.minkoi.app.ui.zen.scoreWallpaperInkSample
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.FilterTileMode
 import org.jetbrains.skia.Image
 import org.jetbrains.skia.ImageFilter
+import org.jetbrains.skia.Matrix33
 import org.jetbrains.skia.Paint
 import org.jetbrains.skia.Rect
 import org.jetbrains.skia.SamplingMode
@@ -24,12 +27,13 @@ import kotlin.math.roundToInt
  * issues ZERO blur FBOs. All temporary Skia objects (`Image`, `Surface`, `Paint`, `ImageFilter`)
  * are closed in `finally`; any failure returns `null` so callers fall back to the solid tint.
  */
-actual fun createPreBlurredWallpaper(
+internal actual fun createPreBlurredWallpaper(
     source: ImageBitmap,
     viewportW: Int,
     viewportH: Int,
     isDark: Boolean,
     blurRadiusPx: Float,
+    face: BannerFace?,
 ): ImageBitmap? {
     val (targetW, targetH) = couiPreBakedBitmapSize(viewportW, viewportH)
     if (targetW <= 0 || targetH <= 0) return null
@@ -53,7 +57,15 @@ actual fun createPreBlurredWallpaper(
         val base = Surface.makeRasterN32Premul(targetW, targetH)
         baseSurface = base
         val baseCanvas = base.canvas
-        drawWallpaperCrop(baseCanvas, image, srcW, srcH, targetW.toFloat(), targetH.toFloat(), SamplingMode.MITCHELL, null)
+        if (face == null) {
+            drawWallpaperCrop(baseCanvas, image, srcW, srcH, targetW.toFloat(), targetH.toFloat(), SamplingMode.MITCHELL, null)
+        } else {
+            val frame = protectedBannerFrame(srcW, srcH, targetW.toFloat(), targetH.toFloat(), face)
+            drawClampedWallpaper(
+                baseCanvas, image, Rect.makeXYWH(frame.left, frame.top, frame.width, frame.height),
+                targetW.toFloat(), targetH.toFloat(), SamplingMode.MITCHELL,
+            )
+        }
         drawAtmosphericVeil(baseCanvas, targetW.toFloat(), targetH.toFloat(), isDark)
 
         val preBlur = base.makeImageSnapshot()
@@ -62,7 +74,8 @@ actual fun createPreBlurredWallpaper(
         // --- Pass 2: Kawase-sigma blur with CLAMP tiling (zero dark border vignettes) ---------
         val blurred = Surface.makeRasterN32Premul(targetW, targetH)
         blurSurface = blurred
-        val sigma = couiBlurRadiusToSigma(blurRadiusPx)
+        val viewportToRasterScale = targetW.toFloat() / viewportW
+        val sigma = CouiMaterialBlurDefaults.kawaseToBlurRadiusPx(blurRadiusPx, 1f) * viewportToRasterScale
         val paint = if (sigma > 0.25f) {
             val filter = ImageFilter.makeBlur(sigma, sigma, FilterTileMode.CLAMP)
             blurFilter = filter
@@ -99,21 +112,20 @@ actual fun createPreBlurredWallpaper(
 }
 
 /**
- * Renders the exact `40 x 14` Zen readability band (upper-middle third on desktop, lower-middle on
- * mobile) into a tiny offscreen Skia crop and scores it with the pure WCAG 10th-percentile scorer.
+ * Samples the wallpaper above the Zen dock into a small offscreen crop.
  *
  * 560 pixels are read back, matching `js/lyrics/zen-ink.js` sampling density.
  */
-actual fun sampleWallpaperZenInk(
+internal actual fun sampleWallpaperZenInk(
     source: ImageBitmap,
     viewportW: Int,
     viewportH: Int,
     isMobile: Boolean,
-    isDarkTheme: Boolean,
+    bannerScale: Float,
+    face: BannerFace?,
 ): WallpaperInkSample? {
     var sourceImage: Image? = null
     var surface: Surface? = null
-    var readback: Bitmap? = null
 
     return try {
         val image = Image.makeFromBitmap(source.asSkiaBitmap())
@@ -122,41 +134,40 @@ actual fun sampleWallpaperZenInk(
         val srcH = image.height
         if (srcW <= 0 || srcH <= 0) return null
 
-        // Bottom-anchored lyric band mapped through the EXACT cover fit (legacy zen-ink parity).
-        val rect = computeZenInkSampleRectCoverFit(
-            sourceWidth = srcW,
-            sourceHeight = srcH,
-            viewportWidthPx = viewportW,
-            viewportHeightPx = viewportH,
-            band = zenInkBandGeometry(isMobile),
-        )
-        if (rect.width <= 0 || rect.height <= 0) return null
-
+        if (viewportW <= 0 || viewportH <= 0) return null
+        val band = zenInkBandGeometry(isMobile)
         val target = Surface.makeRasterN32Premul(ZEN_SAMPLE_W, ZEN_SAMPLE_H)
         surface = target
-        target.canvas.drawImageRect(
-            image,
-            Rect.makeXYWH(rect.left.toFloat(), rect.top.toFloat(), rect.width.toFloat(), rect.height.toFloat()),
-            Rect.makeWH(ZEN_SAMPLE_W.toFloat(), ZEN_SAMPLE_H.toFloat()),
-            SamplingMode.LINEAR,
-            null,
-            true,
-        )
+        if (face == null) {
+            val rect = computeZenInkSampleRectCoverFit(srcW, srcH, viewportW, viewportH, band, bannerScale)
+            if (rect.width <= 0 || rect.height <= 0) return null
+            target.canvas.drawImageRect(
+                image,
+                Rect.makeXYWH(rect.left.toFloat(), rect.top.toFloat(), rect.width.toFloat(), rect.height.toFloat()),
+                Rect.makeWH(ZEN_SAMPLE_W.toFloat(), ZEN_SAMPLE_H.toFloat()),
+                SamplingMode.LINEAR, null, true,
+            )
+        } else {
+            val frame = protectedBannerFrame(srcW.toFloat(), srcH.toFloat(), viewportW.toFloat(), viewportH.toFloat(), face)
+            val sx = ZEN_SAMPLE_W / (viewportW * band.widthFraction)
+            val sy = ZEN_SAMPLE_H / (viewportH * band.heightFraction)
+            drawClampedWallpaper(
+                target.canvas, image,
+                Rect.makeXYWH(
+                    (frame.left - viewportW * band.leftFraction) * sx,
+                    (frame.top - viewportH * band.topFraction) * sy,
+                    frame.width * sx, frame.height * sy,
+                ),
+                ZEN_SAMPLE_W.toFloat(), ZEN_SAMPLE_H.toFloat(), SamplingMode.LINEAR,
+            )
+        }
 
         val pixels = readSurfaceArgb(target, ZEN_SAMPLE_W, ZEN_SAMPLE_H) ?: return null
-        // Score against the VEILED band (the wallpaper the lyrics actually sit on), not raw pixels.
-        val shaded = shadeZenInkPixels(
-            argbPixels = pixels,
-            width = ZEN_SAMPLE_W,
-            height = ZEN_SAMPLE_H,
-            isLightTheme = !isDarkTheme,
-        )
-        if (shaded.isEmpty()) return null
-        scoreWallpaperInkSample(shaded)
+        // The player's readability veil fades out as Zen settles.
+        scoreWallpaperInkSample(pixels)
     } catch (_: Throwable) {
         null
     } finally {
-        try { readback?.close() } catch (_: Throwable) {}
         try { surface?.close() } catch (_: Throwable) {}
         try { sourceImage?.close() } catch (_: Throwable) {}
     }
@@ -165,12 +176,26 @@ actual fun sampleWallpaperZenInk(
 private const val ZEN_SAMPLE_W = 40
 private const val ZEN_SAMPLE_H = 14
 
-/** Matches `CouiMaterialBlurDefaults.BLUR_RADIUS_TO_SIGMA` so pre-baked and live blur agree. */
-private const val PREBAKED_BLUR_RADIUS_TO_SIGMA = 0.45f
-
-private fun couiBlurRadiusToSigma(blurRadiusPx: Float): Float {
-    if (!blurRadiusPx.isFinite() || blurRadiusPx <= 0f) return 0f
-    return (blurRadiusPx / PREBAKED_BLUR_RADIUS_TO_SIGMA).coerceIn(0f, 260f)
+/** Match the banner mesh's clamped photo edges on an unusually narrow or wide viewport. */
+private fun drawClampedWallpaper(
+    canvas: org.jetbrains.skia.Canvas,
+    image: Image,
+    frame: Rect,
+    width: Float,
+    height: Float,
+    sampling: SamplingMode,
+) {
+    val transform = Matrix33.makeTranslate(frame.left, frame.top)
+        .makeConcat(Matrix33.makeScale(frame.width / image.width, frame.height / image.height))
+    val shader = image.makeShader(sampling = sampling, localMatrix = transform)
+    val paint = Paint()
+    try {
+        paint.shader = shader
+        canvas.drawRect(Rect.makeWH(width, height), paint)
+    } finally {
+        paint.close()
+        shader.close()
+    }
 }
 
 /** `ContentScale.Crop` fit: fills the target, cropping the overflowing axis symmetrically. */

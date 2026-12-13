@@ -46,8 +46,6 @@ import dev.minkoi.app.coui.CouiSquircleDefaults
 import dev.minkoi.app.coui.CouiSquircleShape
 import dev.minkoi.app.coui.CouiTheme
 import dev.minkoi.app.coui.couiMaterialBlur
-import dev.minkoi.app.coui.couiOverScrollVertical
-import dev.minkoi.app.coui.couiRubberSheetStretch
 import dev.minkoi.app.data.LyricsEngine
 import dev.minkoi.app.data.MinkoiCatalog
 import dev.minkoi.app.data.MinkoiPersona
@@ -87,7 +85,7 @@ import kotlin.math.roundToInt
  * - Compact 1-row [MobileHeader] + 1-column `#main-card` (`CouiMaterialBlur` + `CouiSquircleShape`).
  * - Horizontal 3-capsule social row (`Discord / GitHub / TikTok`).
  * - Responsive 2-column (1-column `< 360dp`) Waifu & Theme Collection grid.
- * - Floating bottom-right `#zen-fab` (`LiquidButton`, `alwaysLiveBackdrop = true`).
+ * - Zen entry stays in the header (legacy 5.5 hides the floating `#zen-fab`).
  * - All 6 menus open pure Miuix [MobileBottomSheet] via [overlayCoordinator] (zero desktop popovers).
  * - Reads [zenProgress] strictly inside `graphicsLayer` (`computeZenMorphState`) for ZERO per-frame
  *   recompositions during the Zen spring morph.
@@ -157,11 +155,7 @@ fun MinkoiMobileLayout(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .couiOverScrollVertical()
-                .couiRubberSheetStretch(
-                    enabled = { scrollState.maxValue == 0 && latestZenProgress() < 0.02f },
-                )
-                .verticalScroll(scrollState, enabled = !isZenScrollLocked)
+                .verticalScroll(scrollState, overscrollEffect = null, enabled = !isZenScrollLocked)
                 .padding(horizontal = 12.dp, vertical = 10.dp),
             contentAlignment = Alignment.TopCenter,
         ) {
@@ -177,8 +171,7 @@ fun MinkoiMobileLayout(
                     actions = actions,
                     stageBackdrop = stageBackdrop,
                     onOpenMore = actions.onToggleMore,
-                    isPulseActive = isCardVisible && isPageVisible,
-                    playbackClock = playbackClock,
+                    compact = viewportWidthDp < 380.dp,
                     modifier = Modifier.graphicsLayer {
                         val morph = computeZenMorphState(latestZenProgress())
                         alpha = morph.headerAlpha
@@ -194,6 +187,7 @@ fun MinkoiMobileLayout(
                         message = message,
                         onRetry = actions.onRetryAudio,
                         onSkip = actions.onSkipBrokenTrack,
+                        isReducedMotion = state.isReducedMotion,
                         modifier = Modifier.padding(horizontal = 2.dp),
                     )
                 }
@@ -214,6 +208,8 @@ fun MinkoiMobileLayout(
                             style = cardBlur,
                             shape = cardShape,
                             cornerRadius = cardRadius,
+                            edgeRefraction = 12.dp,
+                            elasticStretch = if (state.isReducedMotion) 0.dp else 17.dp,
                         )
                         .padding(horizontal = 16.dp, vertical = 18.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -464,6 +460,7 @@ fun MinkoiMobileLayout(
                             onCategoryClick = actions.onCategoryTagClick,
                             onToggleFavorite = { actions.onToggleFavorite(state.currentTrack.id) },
                             showLiveEqBars = false,
+                            activeFilter = state.activeFilter,
                         )
 
                         // 4 Utility Buttons (`Sleep`, `EQ`, `Lyrics`, `Playlist`) -> Miuix MobileBottomSheets
@@ -556,7 +553,7 @@ fun MinkoiMobileLayout(
                         // Seek Timeline + Clickable Remaining Time Toggle
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             MobileClockSubRow(
-                                fallbackCurrentSec = state.currentTimeSec,
+                                fallbackCurrentTime = state.currentTime,
                                 fallbackDurationSec = effectiveDurationSec,
                                 isRemainingTimeMode = state.isRemainingTimeMode,
                                 playbackClock = playbackClock,
@@ -646,6 +643,7 @@ fun MinkoiMobileLayout(
                                 minHeight = heroButtonSize,
                                 contentPadding = PaddingValues(0.dp),
                                 alwaysLiveBackdrop = state.effectivePerfTier == PerfTier.High,
+                                pulseRim = state.isPlaying && isCardVisible && isPageVisible && !state.isReducedMotion,
                             ) {
                                 FaIcon(
                                     glyph = if (state.isPlaying) MinkoiIcons.Pause else MinkoiIcons.Play,
@@ -795,7 +793,7 @@ fun MinkoiMobileLayout(
                                 )
                             }
                             Text(
-                                text = "8 PERSONAS",
+                                 text = "${MinkoiCatalog.personas.size} PERSONAS",
                                 color = colors.labelTertiary,
                                 fontFamily = fonts.mono,
                                 fontSize = 9.sp,
@@ -817,6 +815,7 @@ fun MinkoiMobileLayout(
                                             persona = slot,
                                             avatarBitmap = state.avatarBitmaps[slot.avatarPath],
                                             isSelected = slot.key == state.currentPersona.key,
+                                            movingHighlight = !state.isReducedMotion,
                                             onHaptic = onHaptic,
                                             onClick = { actions.onSelectPersona(slot.key) },
                                             modifier = Modifier.weight(1f),
@@ -836,49 +835,12 @@ fun MinkoiMobileLayout(
                     BackgroundPlaybackNoticeBanner(
                         visible = !state.iqooNoticeDismissed,
                         onDismiss = actions.onDismissIqooNotice,
+                        isReducedMotion = state.isReducedMotion,
                     )
 
                     // F. Editorial Footer Credits
                     MinkoiFooter()
                 }
-
-                // Bottom breathing room so floating `#zen-fab` never obscures footer credits
-                Spacer(Modifier.height(72.dp))
-            }
-        }
-
-        // 3. Dedicated Mobile Floating Bottom-Right `#zen-fab` (`LiquidButton`, live backdrop)
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(end = 16.dp, bottom = 18.dp)
-                .graphicsLayer {
-                    val morph = computeZenMorphState(latestZenProgress())
-                    alpha = morph.cardAlpha
-                    scaleX = morph.cardScale
-                    scaleY = morph.cardScale
-                    translationY = morph.cardTranslateYDp.dp.toPx()
-                },
-        ) {
-            LiquidButton(
-                onClick = actions.onEnterZen,
-                backdrop = stageBackdrop,
-                isDark = state.isDark,
-                style = LiquidButtonStyle.Tinted,
-                tint = colors.primary,
-                cornerRadius = 18.dp,
-                minWidth = 52.dp,
-                minHeight = 52.dp,
-                contentPadding = PaddingValues(0.dp),
-                alwaysLiveBackdrop = state.effectivePerfTier == PerfTier.High,
-                enabled = !isZenScrollLocked,
-            ) {
-                FaIcon(
-                    glyph = MinkoiIcons.Expand,
-                    family = fonts.faSolid,
-                    size = 17.dp,
-                    tint = Color.White,
-                )
             }
         }
     }

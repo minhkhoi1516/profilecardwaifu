@@ -1,0 +1,256 @@
+{
+  "trackId": 48,
+  "title": "FULL MOON…!",
+  "artist": "有馬かな(CV:潘めぐみ)",
+  "source": "user-supplied:Full moon…!.txt",
+  "durationMs": 225881,
+  "status": "draft",
+  "confidence": "draft",
+  "syncLevel": "line",
+  "timingStatus": "source-unverified",
+  "reviewNotes": [
+    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations."
+  ],
+  "lines": [
+    {
+      "sourceStartMs": 570,
+      "jp": "白く眩しく あなたの心を奪う",
+      "romaji": "shiroku mabushiku anata no kokoro wo ubau",
+      "vi": "Trắng chói lóa và đánh cắp trái tim bạn",
+      "startMs": 570
+    },
+    {
+      "sourceStartMs": 6620,
+      "jp": "光になりたい",
+      "romaji": "hikari ni naritai",
+      "vi": "Tôi muốn trở thành ánh sáng",
+      "startMs": 6620
+    },
+    {
+      "sourceStartMs": 10910,
+      "jp": "",
+      "romaji": "",
+      "vi": "",
+      "startMs": 10910,
+      "isInterlude": true
+    },
+    {
+      "sourceStartMs": 18640,
+      "jp": "思い切り腕広げれば 思うまま喉震わせれば",
+      "romaji": "omoikiri ude hirogere ba omou mama nodo furuwasere ba",
+      "vi": "Nếu bạn dang rộng cánh tay ra bao nhiêu tùy thích, nếu bạn lắc cổ họng bao nhiêu tùy thích",
+      "startMs": 18640
+    },
+    {
+      "sourceStartMs": 28040,
+      "jp": "誰より明るく輝き始める 物語はいつでも思うがまま",
+      "romaji": "dare yori akaruku kagayaki hajimeru monogatari wa itsu demo omou ga mama",
+      "vi": "Bắt đầu tỏa sáng hơn bất kỳ ai khác Câu chuyện luôn diễn ra như bạn mong muốn",
+      "startMs": 28040
+    },
+    {
+      "sourceStartMs": 38530,
+      "jp": "流した涙達散らばる満天の夜空",
+      "romaji": "nagashita namida tachi chirabaru manten no yozora",
+      "vi": "Bầu trời đêm đầy nước mắt rơi rơi",
+      "startMs": 38530
+    },
+    {
+      "sourceStartMs": 48090,
+      "jp": "今日はfull moon 世界中誰もが",
+      "romaji": "kyou wa full moon sekaijuu dare mo ga",
+      "vi": "Hôm nay trăng tròn mọi người ơi",
+      "startMs": 48090
+    },
+    {
+      "sourceStartMs": 52890,
+      "jp": "空見上げてる 透明 澄み切った舞台",
+      "romaji": "sora miage teru toumei sumikitsuta butai",
+      "vi": "Tôi đang nhìn lên bầu trời, một sân khấu trong suốt",
+      "startMs": 52890
+    },
+    {
+      "sourceStartMs": 57990,
+      "jp": "星の降る夜 あなたに一番届く 満月の光",
+      "romaji": "hoshi no furu yoru anata ni ichiban todoku mangetsu no hikari",
+      "vi": "Vào một đêm đầy sao, ánh trăng rằm chạm tới bạn nhiều nhất",
+      "startMs": 57990
+    },
+    {
+      "sourceStartMs": 67860,
+      "jp": "白く眩しく あなたの心を奪う",
+      "romaji": "shiroku mabushiku anata no kokoro wo ubau",
+      "vi": "Trắng chói lóa và đánh cắp trái tim bạn",
+      "startMs": 67860
+    },
+    {
+      "sourceStartMs": 74260,
+      "jp": "光になりたい",
+      "romaji": "hikari ni naritai",
+      "vi": "Tôi muốn trở thành ánh sáng",
+      "startMs": 74260
+    },
+    {
+      "sourceStartMs": 76930,
+      "jp": "(La-la-la, la-la-la, la-la-la, la-la-la)",
+      "romaji": "(La-la-la, la-la-la, la-la-la, la-la-la)",
+      "vi": "(La-la-la, la-la-la, la-la-la, la-la-la)",
+      "startMs": 76930
+    },
+    {
+      "sourceStartMs": 86140,
+      "jp": "気づけば下を向くこと 段々増えてきたけれど",
+      "romaji": "kizuke ba shita wo muku koto dandan fuete kita keredo",
+      "vi": "Tôi thấy mình ngày càng nhìn xuống.",
+      "startMs": 86140
+    },
+    {
+      "sourceStartMs": 95540,
+      "jp": "水面が写したその姿変わらず",
+      "romaji": "suimen ga utsushita sono sugata kawarazu",
+      "vi": "Ảnh phản chiếu của mặt nước không thay đổi",
+      "startMs": 95540
+    },
+    {
+      "sourceStartMs": 100720,
+      "jp": "「ここにいるよ」と輝き揺れていた",
+      "romaji": "「 koko ni iru yo」 to kagayaki yurete ita",
+      "vi": "“Tôi ở đây” tỏa sáng và lắc lư",
+      "startMs": 100720
+    },
+    {
+      "sourceStartMs": 106170,
+      "jp": "流した涙達ひとつも無駄になんてしない",
+      "romaji": "nagashita namida tachi hitotsu mo muda ni nante shinai",
+      "vi": "Tôi sẽ không lãng phí bất kỳ giọt nước mắt nào tôi đã rơi",
+      "startMs": 106170
+    },
+    {
+      "sourceStartMs": 115580,
+      "jp": "今日はfull moon 世界中誰もが",
+      "romaji": "kyou wa full moon sekaijuu dare mo ga",
+      "vi": "Hôm nay trăng tròn mọi người ơi",
+      "startMs": 115580
+    },
+    {
+      "sourceStartMs": 120300,
+      "jp": "空見上げてる 透明 澄み切った舞台",
+      "romaji": "sora miage teru toumei sumikitsuta butai",
+      "vi": "Tôi đang nhìn lên bầu trời, một sân khấu trong suốt",
+      "startMs": 120300
+    },
+    {
+      "sourceStartMs": 125440,
+      "jp": "遠く手を振る あなたのことよく見える",
+      "romaji": "tooku te wo furu anata no koto yoku mieru",
+      "vi": "Anh vẫy tay thật xa, anh có thể nhìn thấy em rõ ràng",
+      "startMs": 125440
+    },
+    {
+      "sourceStartMs": 131610,
+      "jp": "この場所にいたい",
+      "romaji": "kono basho ni itai",
+      "vi": "Tôi muốn ở nơi này",
+      "startMs": 131610
+    },
+    {
+      "sourceStartMs": 135370,
+      "jp": "背が伸びれば 景色も変わる",
+      "romaji": "se ga nobire ba keshiki mo kawaru",
+      "vi": "Nếu bạn cao lên, khung cảnh sẽ thay đổi",
+      "startMs": 135370
+    },
+    {
+      "sourceStartMs": 143660,
+      "jp": "それでもずっと変わらない思い",
+      "romaji": "soredemo zutto kawaranai omoi",
+      "vi": "Dù vậy, tình cảm của tôi sẽ không bao giờ thay đổi",
+      "startMs": 143660
+    },
+    {
+      "sourceStartMs": 148180,
+      "jp": "叫んでゆく 忘れないように",
+      "romaji": "sakende yuku wasurenai you ni",
+      "vi": "Hãy hét lên để tôi không quên",
+      "startMs": 148180
+    },
+    {
+      "sourceStartMs": 155370,
+      "jp": "ここに居ること気づいてほしいから",
+      "romaji": "koko ni iru koto kizuite hoshii kara",
+      "vi": "Tôi muốn bạn chú ý rằng tôi đang ở đây",
+      "startMs": 155370
+    },
+    {
+      "sourceStartMs": 160440,
+      "jp": "今の私を見つけてほしいから",
+      "romaji": "ima no watashi wo mitsukete hoshii kara",
+      "vi": "Tôi muốn bạn tìm thấy tôi bây giờ",
+      "startMs": 160440
+    },
+    {
+      "sourceStartMs": 165500,
+      "jp": "何度欠けても再び満ちて輝く",
+      "romaji": "nan do kakete mo futatabi michite kagayaku",
+      "vi": "Dù có khô đi bao nhiêu lần thì nó cũng sẽ lại đầy lên và tỏa sáng",
+      "startMs": 165500
+    },
+    {
+      "sourceStartMs": 171730,
+      "jp": "あの月のように",
+      "romaji": "ano tsuki no you ni",
+      "vi": "Như vầng trăng ấy",
+      "startMs": 171730
+    },
+    {
+      "sourceStartMs": 175300,
+      "jp": "今日はfull moon 世界中誰もが",
+      "romaji": "kyou wa full moon sekaijuu dare mo ga",
+      "vi": "Hôm nay trăng tròn mọi người ơi",
+      "startMs": 175300
+    },
+    {
+      "sourceStartMs": 180320,
+      "jp": "空見上げてる 透明 澄み切った舞台",
+      "romaji": "sora miage teru toumei sumikitsuta butai",
+      "vi": "Tôi đang nhìn lên bầu trời, một sân khấu trong suốt",
+      "startMs": 180320
+    },
+    {
+      "sourceStartMs": 185430,
+      "jp": "星の降る夜 あなたに一番届く 満月の光",
+      "romaji": "hoshi no furu yoru anata ni ichiban todoku mangetsu no hikari",
+      "vi": "Vào một đêm đầy sao, ánh trăng rằm chạm tới bạn nhiều nhất",
+      "startMs": 185430
+    },
+    {
+      "sourceStartMs": 195340,
+      "jp": "白く眩しく あなたの心を奪う",
+      "romaji": "shiroku mabushiku anata no kokoro wo ubau",
+      "vi": "Trắng chói lóa và đánh cắp trái tim bạn",
+      "startMs": 195340
+    },
+    {
+      "sourceStartMs": 201740,
+      "jp": "夜空の光になりたい",
+      "romaji": "yozora no hikari ni naritai",
+      "vi": "Tôi muốn trở thành ánh sáng của bầu trời đêm",
+      "startMs": 201740
+    },
+    {
+      "sourceStartMs": 207310,
+      "jp": "(La-la-la, la-la-la, la-la-la, la-la-la)",
+      "romaji": "(La-la-la, la-la-la, la-la-la, la-la-la)",
+      "vi": "(La-la-la, la-la-la, la-la-la, la-la-la)",
+      "startMs": 207310
+    },
+    {
+      "sourceStartMs": 216360,
+      "jp": "",
+      "romaji": "",
+      "vi": "",
+      "startMs": 216360,
+      "isInterlude": true
+    }
+  ]
+}

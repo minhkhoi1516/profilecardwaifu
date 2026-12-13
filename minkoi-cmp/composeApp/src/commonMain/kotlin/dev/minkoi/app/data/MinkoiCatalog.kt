@@ -36,6 +36,7 @@ data class MinkoiTrack(
     val versionLabel: String? = null,
     val spotifyTrackId: String? = null,
     val album: String? = null,
+    val playable: Boolean = true,
 )
 
 data class EqPreset(
@@ -69,14 +70,25 @@ object MinkoiCatalog {
     val eqBandFreqsHz: IntArray = intArrayOf(60, 250, 1000, 4000, 12000)
     val eqBandLabels: List<String> = listOf("60Hz", "250Hz", "1kHz", "4kHz", "12kHz")
 
-    /** Exact 27 track IDs that have bundled `js/lyrics/data/track-<id>.json` files (excludes 7, 8, 9, 10, 11, 14, 15). */
-    val lyricsSourceTrackIds: Set<Int> = setOf(
+    private val legacyLyricsTrackIds: Set<Int> = setOf(
         1, 2, 3, 4, 5, 6,
         12, 13,
         16, 17, 18, 19, 20, 21, 22, 23,
         24, 25, 26, 27, 28, 29, 30, 31,
         32, 33, 34,
     )
+    private val v56LyricsTrackIds = 35..59
+    val lyricsSourceTrackIds: Set<Int> = legacyLyricsTrackIds + v56LyricsTrackIds
+
+    fun lyricsSourcePath(trackId: Int): String? = when (trackId) {
+        in v56LyricsTrackIds -> "lyrics/track-$trackId.json"
+        in legacyLyricsTrackIds -> "js/lyrics/data/track-$trackId.json"
+        else -> null
+    }
+
+    /** New portraits ship with their cropped 4K variants directly in the active pool. */
+    fun hasNativeBannerPool(url: String): Boolean =
+        url.startsWith("assets/banners/hoshinoruby/") || url.startsWith("assets/banners/yanamianna/")
 
     private fun numberedBanners(key: String, role: String, count: Int): List<String> =
         List(count) { idx ->
@@ -229,6 +241,34 @@ object MinkoiCatalog {
                 "Không cần vội vàng đâu, từng bước một thôi miễn là mình vẫn đi cùng nhau.",
             ),
         ),
+        MinkoiPersona(
+            id = 8,
+            key = "hoshinoruby",
+            name = "Hoshino Ruby",
+            role = "Idol of B-Komachi",
+            title = "Oshi no Ko",
+            avatarPath = "assets/avatar_hoshinoruby.png",
+            pcBanners = numberedBanners("hoshinoruby", "pc", 6),
+            phoneBanners = numberedBanners("hoshinoruby", "phone", 11),
+            accentHex = 0xFFF970ABL,
+            accentSecondaryHex = 0xFFFFC373L,
+            particleTheme = "ruby-stage",
+            quotes = listOf("À, mình cũng được nhảy rồi!"),
+        ),
+        MinkoiPersona(
+            id = 9,
+            key = "yanamianna",
+            name = "Yanami Anna",
+            role = "The Blue-Haired Childhood Friend",
+            title = "Makeine: Too Many Losing Heroines!",
+            avatarPath = "assets/avatar_yanamianna.png",
+            pcBanners = numberedBanners("yanamianna", "pc", 8),
+            phoneBanners = numberedBanners("yanamianna", "phone", 16),
+            accentHex = 0xFF56B6F9L,
+            accentSecondaryHex = 0xFFF5C86AL,
+            particleTheme = "anna-breeze",
+            quotes = listOf("Cá ngừ mayo là tinh hoa trí tuệ loài người đấy."),
+        ),
     )
 
     val tracks: List<MinkoiTrack> = listOf(
@@ -283,9 +323,42 @@ object MinkoiCatalog {
         MinkoiTrack(32, "mahiru", "ギフト (Gift)", "椎名真昼(CV.石見舞菜香)", "cover", "music/ギフト 椎名真昼(CV.石見舞菜香).mp3", "5:33", 333793L, versionLabel = "Vocal Cover"),
         MinkoiTrack(33, "mahiru", "バレンタイン・キッス (Valentine Kiss)", "椎名真昼(CV.石見舞菜香)", "cover", "music/バレンタイン・キッス 椎名真昼(CV.石見舞菜香).mp3", "3:35", 215184L, versionLabel = "Vocal Cover"),
         MinkoiTrack(34, "mahiru", "君に届け (Kimi ni Todoke)", "椎名真昼(CV.石見舞菜香)", "cover", "music/君に届け 椎名真昼(CV.石見舞菜香).mp3", "5:10", 310883L, versionLabel = "Vocal Cover"),
+
+        // --- HOSHINO RUBY / OSHI NO KO (16) ---
+        MinkoiTrack(35, "hoshinoruby", "アイドル (Idol)", "YOASOBI", "original", "music/アイドル.mp3", "3:33", 213290L),
+        MinkoiTrack(36, "hoshinoruby", "メフィスト (Mephisto)", "QUEEN BEE", "original", "music/メフィスト.mp3", "3:47", 227370L),
+        MinkoiTrack(37, "hoshinoruby", "ファタール (Fatal)", "GEMN · 中島健人, Tatsuya Kitani", "original", "music/ファタール - GEMN.mp3", "3:39", 219246L),
+        MinkoiTrack(38, "hoshinoruby", "Burning", "Hitsujibungaku", "original", "music/Burning.mp3", "3:51", 231288L),
+        MinkoiTrack(39, "hoshinoruby", "TEST ME", "CHANMINA", "original", "music/TEST ME.mp3", "2:51", 171520L),
+        MinkoiTrack(40, "hoshinoruby", "セレナーデ (Serenade)", "natori", "original", "music/セレナーデ.mp3", "3:39", 219768L),
+        MinkoiTrack(41, "hoshinoruby", "STAR☆T☆RAIN", "B小町 · Ruby, Kana, MEM-cho", "original", "music/STAR☆T☆RAIN - NEW ARRANGE VER..mp3", "3:52", 232307L, versionLabel = "New Arrange"),
+        MinkoiTrack(
+            42, "hoshinoruby", "サインはB (Sign is B)", "B小町 · ルビー (CV: 伊駒ゆりえ)", "original",
+            "music/SIGN IS B - RUBY SOLO VER..mp3", "3:41", 221712L,
+            versionLabel = "Ruby Solo",
+        ),
+        MinkoiTrack(43, "hoshinoruby", "HEART's♡KISS", "ルビー (CV: 伊駒ゆりえ)", "original", "music/HEART's♡KISS - RUBY SOLO VER..mp3", "3:35", 215824L, versionLabel = "Ruby Solo"),
+        MinkoiTrack(44, "hoshinoruby", "POP IN 2", "ルビー (CV: 伊駒ゆりえ)", "original", "music/POP IN 2 - ルビー Solo Ver.-.mp3", "4:27", 267076L, versionLabel = "Ruby Solo"),
+        MinkoiTrack(45, "hoshinoruby", "Say What?", "B小町 · Ruby, Kana, MEM-cho", "original", "music/Say What_.mp3", "3:31", 211618L),
+        MinkoiTrack(46, "hoshinoruby", "深海52Hz (Shinkai 52Hz)", "B小町 · Ruby, Kana, MEM-cho", "original", "music/深海52Hz.mp3", "2:54", 174602L),
+        MinkoiTrack(47, "hoshinoruby", "REVENGE OF B", "B小町 · Ruby, Kana, MEM-cho", "original", "music/REVENGE OF B.mp3", "3:01", 181525L),
+        MinkoiTrack(48, "hoshinoruby", "FULL MOON…!", "有馬かな (CV: 潘めぐみ)", "original", "music/FULL MOON…!.mp3", "3:45", 225881L),
+        MinkoiTrack(49, "hoshinoruby", "ピーマン体操 (Green Pepper Calisthenics)", "有馬かな (CV: 潘めぐみ)", "original", "music/GREEN PEPPER CALISTHENICS.mp3", "3:41", 221231L),
+        MinkoiTrack(50, "hoshinoruby", "PIEYON BOOT DANCE", "ぴえヨン (CV: 村田太志)", "original", "music/PIEYON BOOT DANCE.mp3", "1:47", 107807L),
+
+        // --- YANAMI ANNA / MAKEINE (9) ---
+        MinkoiTrack(51, "yanamianna", "LOVE 2000", "八奈見杏菜 (CV: 遠野ひかる)", "cover", "music/LOVE 2000.mp3", "4:23", 263602L),
+        MinkoiTrack(52, "yanamianna", "つよがるガール (Tsuyogaru Girl)", "ぼっちぼろまる, もっさ", "original", "music/つよがるガール.mp3", "3:09", 189518L),
+        MinkoiTrack(53, "yanamianna", "リルラ リルハ (Lilura Lilha)", "八奈見杏菜 (CV: 遠野ひかる)", "cover", "music/リルラ リルハ.mp3", "3:54", 234580L),
+        MinkoiTrack(54, "yanamianna", "CRAZY FOR YOU", "焼塩檸檬 (CV: 若山詩音)", "cover", "music/CRAZY FOR YOU.mp3", "4:03", 243487L),
+        MinkoiTrack(55, "yanamianna", "feel my soul", "小鞠知花 (CV: 寺澤百花)", "cover", "music/feel my soul.mp3", "3:52", 232725L),
+        MinkoiTrack(56, "yanamianna", "最上級にかわいいの！", "八奈見杏菜・焼塩檸檬・小鞠知花", "cover", "music/最上級にかわいいの！.mp3", "3:14", 194090L),
+        MinkoiTrack(57, "yanamianna", "BREEEEZE GIRL", "焼塩檸檬 (CV: 若山詩音)", "cover", "music/BREEEEZE GIRL.mp3", "3:54", 234371L),
+        MinkoiTrack(58, "yanamianna", "明日も (Ashita mo)", "小鞠知花 (CV: 寺澤百花)", "cover", "music/明日も.mp3", "6:08", 368744L),
+        MinkoiTrack(59, "yanamianna", "プレパレード (Pre-Parade)", "温水和彦・温水佳樹 (CV: 梅田修一朗・田中美海)", "cover", "music/プレパレード.mp3", "3:26", 206602L),
     )
 
-    val displayPlaylist: List<MinkoiTrack> = orderPlaylistForDisplay(tracks)
+    val displayPlaylist: List<MinkoiTrack> = orderPlaylistForDisplay(tracks.filter(MinkoiTrack::playable))
 
     val speedPresets: List<SpeedPreset> = listOf(
         SpeedPreset(0.5f, "0.5x", "Tốc độ: 0.5x (Super Slowed)"),

@@ -68,6 +68,19 @@ class ZenLyricThemeTest {
     }
 
     @Test
+    fun auto_strengthens_the_outline_on_a_smooth_low_contrast_band() {
+        val quietNight = WallpaperInkSample(false, 13f, 1.6f, 0.08f, 0.02f)
+        val middleGray = WallpaperInkSample(false, 2.8f, 3.4f, 0.30f, 0.02f)
+        val accent = Color(0xFF56B6F9)
+        val quiet = resolveZenLyricColors(ZenLyricColorPreset.Auto, 0, ZenLyricLayerHarmony.Unified, accent, quietNight)
+        val gray = resolveZenLyricColors(ZenLyricColorPreset.Auto, 0, ZenLyricLayerHarmony.Unified, accent, middleGray)
+
+        assertEquals(quiet.jpSung, gray.jpSung)
+        assertTrue(gray.outlineWidthDp > quiet.outlineWidthDp)
+        assertTrue(gray.groundingShadowBlurDp > quiet.groundingShadowBlurDp)
+    }
+
+    @Test
     fun all_eight_presets_and_custom_enforce_100_percent_opaque_foregrounds() {
         assertEquals(8, ZenLyricColorPreset.entries.size)
         val darkSample = WallpaperInkSample.DefaultDarkScene
@@ -126,6 +139,43 @@ class ZenLyricThemeTest {
         assertTrue(darkResolved.jpSung.blue > darkResolved.jpSung.red, "Cyan accent must tint the light ink")
         assertEquals(Color(0xFF0F131D), darkResolved.outlineColor)
         assertEquals(Color(0xFFF4F6FA), darkResolved.viColor)
+    }
+
+    @Test
+    fun auto_uses_light_ink_when_a_dark_silhouette_crosses_a_mostly_bright_lyric_band() {
+        val pixels = IntArray(560) { i ->
+            if (i < 420) 0xFFEFF4FF.toInt() else 0xFF101520.toInt()
+        }
+        val sample = scoreWallpaperInkSample(pixels)
+        assertTrue(sample.preferDarkInk, "The bright majority must still win the raw scorer")
+        assertTrue(sample.avgLuminance >= 0.45f)
+        assertTrue(sample.darkP10Contrast < 4.5f)
+
+        val colors = resolveZenLyricColors(
+            ZenLyricColorPreset.Auto,
+            0xFFC084FCL,
+            ZenLyricLayerHarmony.Unified,
+            Color(0xFF38BDF8),
+            sample,
+        )
+        assertTrue(linearLuminance(colors.jpSung) >= 0.55f)
+        assertEquals(Color(0xFF0F131D), colors.outlineColor)
+    }
+
+    @Test
+    fun auto_tints_from_both_persona_colors_without_changing_neon_presets() {
+        val primary = Color(0xFF38BDF8)
+        val secondary = Color(0xFFFF82DD)
+        val sample = WallpaperInkSample.DefaultDarkScene
+        val auto = resolveZenLyricColors(ZenLyricColorPreset.Auto, 0L, ZenLyricLayerHarmony.Unified, primary, sample)
+        val mixed = resolveZenLyricColors(ZenLyricColorPreset.Auto, 0L, ZenLyricLayerHarmony.Unified, primary, sample, secondary)
+        val neon = resolveZenLyricColors(ZenLyricColorPreset.NeonSakura, 0L, ZenLyricLayerHarmony.Unified, primary, sample, secondary)
+
+        assertTrue(mixed.jpSung.red > auto.jpSung.red)
+        assertTrue(linearLuminance(mixed.jpSung) >= 0.55f)
+        assertEquals(0f, mixed.neonGlowBlurDp)
+        assertEquals(Color(0xFFFF82DD), neon.jpSung)
+        assertTrue(neon.neonGlowBlurDp > 0f)
     }
 
     @Test

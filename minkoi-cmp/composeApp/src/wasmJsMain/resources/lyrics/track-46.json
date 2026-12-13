@@ -1,0 +1,331 @@
+{
+  "trackId": 46,
+  "title": "深海52Hz",
+  "artist": "B小町, ルビー(CV:伊駒ゆりえ), 有馬かな(CV:潘めぐみ), MEMちょ(CV:大久保瑠美)",
+  "source": "user-supplied:深海52Hz - B小町, ルビー(CV_伊駒ゆりえ), 有馬かな(CV_潘めぐみ), MEMちょ(CV_大久保瑠美).txt",
+  "durationMs": 174602,
+  "status": "draft",
+  "confidence": "draft",
+  "syncLevel": "line",
+  "timingStatus": "source-unverified",
+  "reviewNotes": [
+    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations."
+  ],
+  "lines": [
+    {
+      "sourceStartMs": 130,
+      "jp": "つまずく事増えてきたけど",
+      "romaji": "tsumazuku koto fuete kita kedo",
+      "vi": "Tôi càng ngày càng vấp ngã",
+      "startMs": 130
+    },
+    {
+      "sourceStartMs": 2300,
+      "jp": "何も変わることはもうないんだよ",
+      "romaji": "nani mo kawaru koto wa mou nai nda yo",
+      "vi": "Sẽ không có gì thay đổi nữa",
+      "startMs": 2300
+    },
+    {
+      "sourceStartMs": 4950,
+      "jp": "あの日に何か託しても 届かない",
+      "romaji": "ano hi ni nani ka takushite mo todokanai",
+      "vi": "Ngay cả khi tôi giao phó thứ gì đó cho bạn vào ngày hôm đó, nó cũng sẽ không đến.",
+      "startMs": 4950
+    },
+    {
+      "sourceStartMs": 7760,
+      "jp": "いや、違うかな",
+      "romaji": "iya, chigau ka na",
+      "vi": "Không, tôi không nghĩ vậy.",
+      "startMs": 7760
+    },
+    {
+      "sourceStartMs": 9220,
+      "jp": "泣き出す事増えてきたけど",
+      "romaji": "naki dasu koto fuete kita kedo",
+      "vi": "Tôi bắt đầu khóc ngày càng nhiều hơn",
+      "startMs": 9220
+    },
+    {
+      "sourceStartMs": 11480,
+      "jp": "何も変わることはもうないんだよ",
+      "romaji": "nani mo kawaru koto wa mou nai nda yo",
+      "vi": "Sẽ không có gì thay đổi nữa",
+      "startMs": 11480
+    },
+    {
+      "sourceStartMs": 14170,
+      "jp": "誰かに何を話しても 届かない",
+      "romaji": "dare ka ni nani wo hanashite mo todokanai",
+      "vi": "Dù tôi có nói gì với ai đó, họ cũng sẽ không chạm tới tôi.",
+      "startMs": 14170
+    },
+    {
+      "sourceStartMs": 16890,
+      "jp": "いや、分かってる",
+      "romaji": "iya, wakatsu teru",
+      "vi": "Không, tôi biết.",
+      "startMs": 16890
+    },
+    {
+      "sourceStartMs": 18710,
+      "jp": "どうせ何もかも",
+      "romaji": "douse nani mo kamo",
+      "vi": "Bất cứ điều gì",
+      "startMs": 18710
+    },
+    {
+      "sourceStartMs": 22400,
+      "jp": "正解はここでお別れだ",
+      "romaji": "seikai wa koko de o wakareda",
+      "vi": "Câu trả lời đúng là tạm biệt ở đây.",
+      "startMs": 22400
+    },
+    {
+      "sourceStartMs": 27820,
+      "jp": "いっそ何もかも 捨てて",
+      "romaji": "isso nanimokamo sutete",
+      "vi": "Hãy vứt bỏ mọi thứ đi",
+      "startMs": 27820
+    },
+    {
+      "sourceStartMs": 31590,
+      "jp": "ここでさよなら出来たらな",
+      "romaji": "koko de sayonara dekitara na",
+      "vi": "Ước gì tôi có thể nói lời tạm biệt ở đây",
+      "startMs": 31590
+    },
+    {
+      "sourceStartMs": 36460,
+      "jp": "ねぇ 誰か僕の声を聴いて",
+      "romaji": "nee dare ka boku no koe wo kiite",
+      "vi": "Này, ai đó hãy lắng nghe giọng nói của tôi",
+      "startMs": 36460
+    },
+    {
+      "sourceStartMs": 40630,
+      "jp": "一人じゃ どうしても",
+      "romaji": "ichi nin ja doushitemo",
+      "vi": "Tôi không thể làm điều đó một mình",
+      "startMs": 40630
+    },
+    {
+      "sourceStartMs": 43530,
+      "jp": "生きていけないからさ",
+      "romaji": "ikite ikenai kara sa",
+      "vi": "Bởi vì tôi không thể sống sót",
+      "startMs": 43530
+    },
+    {
+      "sourceStartMs": 46150,
+      "jp": "朝が来ない夜が欲しくて",
+      "romaji": "asa ga konai yoru ga hoshikute",
+      "vi": "Tôi muốn một đêm mà bình minh không bao giờ đến",
+      "startMs": 46150
+    },
+    {
+      "sourceStartMs": 49800,
+      "jp": "僕は星を目指して夜に唄うんだ",
+      "romaji": "boku wa hoshi wo mezashite yoru ni utau nda",
+      "vi": "Tôi hướng tới những vì sao và hát vào ban đêm",
+      "startMs": 49800
+    },
+    {
+      "sourceStartMs": 64110,
+      "jp": "諦めること慣れてきたけど",
+      "romaji": "akirameru koto narete kita kedo",
+      "vi": "Dù vậy tôi đã quen với việc từ bỏ",
+      "startMs": 64110
+    },
+    {
+      "sourceStartMs": 66250,
+      "jp": "何も遺るものなど無いんだよ",
+      "romaji": "nani mo nokoru mono nado nai nda yo",
+      "vi": "Không có gì bị bỏ lại phía sau",
+      "startMs": 66250
+    },
+    {
+      "sourceStartMs": 68900,
+      "jp": "だけど不幸に縋っても 変わらない",
+      "romaji": "dakedo fukou ni sugatsute mo kawaranai",
+      "vi": "Nhưng cho dù tôi có bám vào bất hạnh, cũng sẽ không có gì thay đổi",
+      "startMs": 68900
+    },
+    {
+      "sourceStartMs": 71840,
+      "jp": "なら、応えてよ",
+      "romaji": "nara, kotaete yo",
+      "vi": "Vậy hãy trả lời tôi.",
+      "startMs": 71840
+    },
+    {
+      "sourceStartMs": 73520,
+      "jp": "結局足掻いても",
+      "romaji": "kekkyoku agaite mo",
+      "vi": "Cho dù cuối cùng tôi có đấu tranh",
+      "startMs": 73520
+    },
+    {
+      "sourceStartMs": 77270,
+      "jp": "世界はここで沈んだまま",
+      "romaji": "sekai wa koko de shizunda mama",
+      "vi": "Thế giới vẫn chìm đắm ở đây",
+      "startMs": 77270
+    },
+    {
+      "sourceStartMs": 82710,
+      "jp": "SOS 間違った声",
+      "romaji": "SOS machigatsuta koe",
+      "vi": "SOS sai giọng nói",
+      "startMs": 82710
+    },
+    {
+      "sourceStartMs": 86430,
+      "jp": "生まれながらに諭された",
+      "romaji": "umarenagara ni satosa reta",
+      "vi": "Được dạy từ khi sinh ra",
+      "startMs": 86430
+    },
+    {
+      "sourceStartMs": 91220,
+      "jp": "深海の中で",
+      "romaji": "shinkai no naka de",
+      "vi": "Ở biển sâu",
+      "startMs": 91220
+    },
+    {
+      "sourceStartMs": 93530,
+      "jp": "ねぇ 誰か僕の声を聴いて",
+      "romaji": "nee dare ka boku no koe wo kiite",
+      "vi": "Này, ai đó hãy lắng nghe giọng nói của tôi",
+      "startMs": 93530
+    },
+    {
+      "sourceStartMs": 97810,
+      "jp": "一人じゃ どうしても",
+      "romaji": "ichi nin ja doushitemo",
+      "vi": "Tôi không thể làm điều đó một mình",
+      "startMs": 97810
+    },
+    {
+      "sourceStartMs": 100740,
+      "jp": "生きていけないからさ",
+      "romaji": "ikite ikenai kara sa",
+      "vi": "Bởi vì tôi không thể sống sót",
+      "startMs": 100740
+    },
+    {
+      "sourceStartMs": 103280,
+      "jp": "朝が来ない夜が欲しくて",
+      "romaji": "asa ga konai yoru ga hoshikute",
+      "vi": "Tôi muốn một đêm mà bình minh không bao giờ đến",
+      "startMs": 103280
+    },
+    {
+      "sourceStartMs": 106900,
+      "jp": "僕は星を目指して夜に唄うんだ",
+      "romaji": "boku wa hoshi wo mezashite yoru ni utau nda",
+      "vi": "Tôi hướng tới những vì sao và hát vào ban đêm",
+      "startMs": 106900
+    },
+    {
+      "sourceStartMs": 111880,
+      "jp": "必要とされない声だったとしても",
+      "romaji": "hitsuyou to sa renai koedatsuta toshite mo",
+      "vi": "Ngay cả khi giọng nói không cần thiết",
+      "startMs": 111880
+    },
+    {
+      "sourceStartMs": 116780,
+      "jp": "透き通ることない世界だったとしても",
+      "romaji": "sukitooru koto nai sekaidatsuta toshite mo",
+      "vi": "Cho dù đó là một thế giới không thể xuyên thủng",
+      "startMs": 116780
+    },
+    {
+      "sourceStartMs": 120750,
+      "jp": "ここで声を枯らしながら",
+      "romaji": "koko de koe wo karashi nagara",
+      "vi": "Tôi đang bị mất giọng đây",
+      "startMs": 120750
+    },
+    {
+      "sourceStartMs": 123940,
+      "jp": "心で叫びながら",
+      "romaji": "kokoro de sakebi nagara",
+      "vi": "Trong khi đang khóc trong lòng",
+      "startMs": 123940
+    },
+    {
+      "sourceStartMs": 125790,
+      "jp": "泳いでいる",
+      "romaji": "oyoide iru",
+      "vi": "bơi lội",
+      "startMs": 125790
+    },
+    {
+      "sourceStartMs": 133040,
+      "jp": "誰か僕の声を聴いて",
+      "romaji": "dare ka boku no koe wo kiite",
+      "vi": "Ai đó hãy lắng nghe giọng nói của tôi",
+      "startMs": 133040
+    },
+    {
+      "sourceStartMs": 142120,
+      "jp": "誰か僕の声を聴いて",
+      "romaji": "dare ka boku no koe wo kiite",
+      "vi": "Ai đó hãy lắng nghe giọng nói của tôi",
+      "startMs": 142120
+    },
+    {
+      "sourceStartMs": 145890,
+      "jp": "何回も星を目指して唄い続けるからさ",
+      "romaji": "nan kai mo hoshi wo mezashite utai tsuzukeru kara sa",
+      "vi": "Tôi sẽ tiếp tục ca hát và hướng tới những vì sao hết lần này đến lần khác",
+      "startMs": 145890
+    },
+    {
+      "sourceStartMs": 151350,
+      "jp": "ただ貴方と一緒にいたいだけ",
+      "romaji": "tada anata to issho ni itai dake",
+      "vi": "Tôi chỉ muốn ở bên bạn",
+      "startMs": 151350
+    },
+    {
+      "sourceStartMs": 154920,
+      "jp": "他にはもう何も望まないからさ",
+      "romaji": "ta ni wa mou nani mo nozomanai kara sa",
+      "vi": "Bởi vì tôi không muốn bất cứ điều gì khác",
+      "startMs": 154920
+    },
+    {
+      "sourceStartMs": 160420,
+      "jp": "遥か遠くの未来を見て",
+      "romaji": "haruka tooku no mirai wo mite",
+      "vi": "Nhìn về tương lai xa",
+      "startMs": 160420
+    },
+    {
+      "sourceStartMs": 164140,
+      "jp": "永遠と続く孤独の海を泳いだ",
+      "romaji": "eien to tsuzuku kodoku no umi wo oyoida",
+      "vi": "Tôi bơi trong biển cô đơn vĩnh cửu",
+      "startMs": 164140
+    },
+    {
+      "sourceStartMs": 168780,
+      "jp": "僕が生きていたこと",
+      "romaji": "boku ga ikite ita koto",
+      "vi": "Rằng tôi đã sống",
+      "startMs": 168780
+    },
+    {
+      "sourceStartMs": 171540,
+      "jp": "ここに遺すんだ",
+      "romaji": "koko ni nokosu nda",
+      "vi": "Để nó ở đây",
+      "startMs": 171540
+    }
+  ]
+}

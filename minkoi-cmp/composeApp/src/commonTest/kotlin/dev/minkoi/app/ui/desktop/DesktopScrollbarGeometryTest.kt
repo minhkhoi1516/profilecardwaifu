@@ -79,7 +79,7 @@ class DesktopScrollbarGeometryTest {
     fun categoryNavTabsIncludeFavoritesOnlyWhenPresent() {
         val withoutFavs = buildCategoryNavTabs(activeAccent = Color(0xFF38BDF8), favoriteIds = emptySet())
         assertEquals("all", withoutFavs.first().id)
-        assertEquals(MinkoiCatalog.tracks.size, withoutFavs.first().count)
+        assertEquals(MinkoiCatalog.displayPlaylist.size, withoutFavs.first().count)
         assertEquals(1 + MinkoiCatalog.personas.size, withoutFavs.size)
 
         val withFavs = buildCategoryNavTabs(activeAccent = Color(0xFF38BDF8), favoriteIds = setOf(1, 12))

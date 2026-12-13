@@ -1,0 +1,443 @@
+{
+  "trackId": 40,
+  "title": "セレナーデ",
+  "artist": "natori",
+  "source": "user-supplied:セレナーデ - natori.txt",
+  "durationMs": 219768,
+  "status": "draft",
+  "confidence": "draft",
+  "syncLevel": "line",
+  "timingStatus": "source-unverified",
+  "reviewNotes": [
+    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations."
+  ],
+  "lines": [
+    {
+      "sourceStartMs": 9160,
+      "jp": "都合のいい思いを燃やして",
+      "romaji": "tsugou no ii omoi wo moyashite",
+      "vi": "Đốt cháy những suy nghĩ tiện lợi",
+      "startMs": 9160
+    },
+    {
+      "sourceStartMs": 12760,
+      "jp": "呆れた願いはもう手放した",
+      "romaji": "akireta negai wa mou tebanashita",
+      "vi": "Tôi đã buông bỏ những ước muốn thất vọng của mình",
+      "startMs": 12760
+    },
+    {
+      "sourceStartMs": 16310,
+      "jp": "裏切りや秘密が漂って、ここから動けない",
+      "romaji": "uragiri ya himitsu ga tadayotsute, koko kara ugokenai",
+      "vi": "Tôi không thể rời khỏi đây, nơi chứa đầy sự phản bội và bí mật.",
+      "startMs": 16310
+    },
+    {
+      "sourceStartMs": 22640,
+      "jp": "生まれてしまった、あるいは壊れてしまった",
+      "romaji": "umarete shimatsuta, aruiha kowarete shimatsuta",
+      "vi": "Sinh ra hay tan vỡ",
+      "startMs": 22640
+    },
+    {
+      "sourceStartMs": 25620,
+      "jp": "あの日あの場所で",
+      "romaji": "ano hi ano basho de",
+      "vi": "Ngày ấy, nơi đó",
+      "startMs": 25620
+    },
+    {
+      "sourceStartMs": 26770,
+      "jp": "ずっと、止まったままでいた未来",
+      "romaji": "zutto, tomatsuta mama de ita mirai",
+      "vi": "Tương lai đã đứng yên mãi mãi",
+      "startMs": 26770
+    },
+    {
+      "sourceStartMs": 29610,
+      "jp": "それでも、心のどこかで君を感じていた",
+      "romaji": "soredemo, kokoro no doko ka de kimi wo kanjite ita",
+      "vi": "Tuy nhiên, tôi vẫn cảm thấy bạn ở đâu đó trong trái tim tôi",
+      "startMs": 29610
+    },
+    {
+      "sourceStartMs": 33250,
+      "jp": "許せない、今の僕は誰？",
+      "romaji": "yurusenai, ima no boku wa dare?",
+      "vi": "Tôi không thể tha thứ cho bạn, bây giờ tôi là ai?",
+      "startMs": 33250
+    },
+    {
+      "sourceStartMs": 36680,
+      "jp": "ねぇ、ずっとずっとそばにいたんだ",
+      "romaji": "nee, zutto zutto soba ni itanda",
+      "vi": "Này, tôi đã ở bên cạnh bạn mãi mãi.",
+      "startMs": 36680
+    },
+    {
+      "sourceStartMs": 39030,
+      "jp": "「勘違いだ」って、嘘じゃないよ",
+      "romaji": "「 kanchigaida」 tte, uso janai yo",
+      "vi": "“Đó là một sự hiểu lầm” không phải là lời nói dối",
+      "startMs": 39030
+    },
+    {
+      "sourceStartMs": 40890,
+      "jp": "望んだものじゃなくとも",
+      "romaji": "nozonda mono janaku tomo",
+      "vi": "Dù đó không phải là điều tôi mong muốn",
+      "startMs": 40890
+    },
+    {
+      "sourceStartMs": 43350,
+      "jp": "あなたに出会えた痛みだけが",
+      "romaji": "anata ni deaeta itami dake ga",
+      "vi": "Chỉ có nỗi đau khi gặp em",
+      "startMs": 43350
+    },
+    {
+      "sourceStartMs": 47160,
+      "jp": "愛だって信じられるように",
+      "romaji": "ai datte shinji rareru you ni",
+      "vi": "Để tôi có thể tin vào tình yêu",
+      "startMs": 47160
+    },
+    {
+      "sourceStartMs": 50110,
+      "jp": "僕に触れないで！",
+      "romaji": "boku ni furenaide!",
+      "vi": "Đừng chạm vào tôi!",
+      "startMs": 50110
+    },
+    {
+      "sourceStartMs": 51880,
+      "jp": "祈る、セレナーデ",
+      "romaji": "inoru, serenaade",
+      "vi": "Hãy cầu nguyện, Serenade",
+      "startMs": 51880
+    },
+    {
+      "sourceStartMs": 53570,
+      "jp": "僕なしで上手く幸せになってね",
+      "romaji": "boku nashide umaku shiawase ni natsute ne",
+      "vi": "Hãy hạnh phúc khi không có tôi",
+      "startMs": 53570
+    },
+    {
+      "sourceStartMs": 57190,
+      "jp": "誰よりもずっと、何を手放しても",
+      "romaji": "dare yori mo zutto, nani wo tebanashite mo",
+      "vi": "Hơn ai hết, dù bạn có buông bỏ điều gì",
+      "startMs": 57190
+    },
+    {
+      "sourceStartMs": 60610,
+      "jp": "これが愛だって信じていた、罰をください",
+      "romaji": "kore ga ai datte shinjite ita, bachi wo kudasai",
+      "vi": "Tôi đã tin đây là tình yêu, xin hãy trừng phạt tôi.",
+      "startMs": 60610
+    },
+    {
+      "sourceStartMs": 66010,
+      "jp": "誰でもない、あなた あなただけ",
+      "romaji": "dare de mo nai, anata anata dake",
+      "vi": "Không ai cả, chỉ có bạn",
+      "startMs": 66010
+    },
+    {
+      "sourceStartMs": 69120,
+      "jp": "世界がまだ忘れてくれなくても",
+      "romaji": "sekai ga mada wasurete kurenakute mo",
+      "vi": "Dù thế giới vẫn chưa quên",
+      "startMs": 69120
+    },
+    {
+      "sourceStartMs": 72990,
+      "jp": "きっと、まだ あなた あなただけ",
+      "romaji": "kitto, mada anata anata dake",
+      "vi": "Tôi chắc chắn rằng bạn vẫn là người duy nhất",
+      "startMs": 72990
+    },
+    {
+      "sourceStartMs": 76260,
+      "jp": "願い疲れても歌うよ、セレナーデ",
+      "romaji": "negai tsukarete mo utau yo, serenaade",
+      "vi": "Tôi sẽ hát một bản dạ khúc ngay cả khi tôi đã chán ước muốn",
+      "startMs": 76260
+    },
+    {
+      "sourceStartMs": 83220,
+      "jp": "願い疲れても歌うよ、セレナーデ",
+      "romaji": "negai tsukarete mo utau yo, serenaade",
+      "vi": "Tôi sẽ hát một bản dạ khúc ngay cả khi tôi đã chán ước muốn",
+      "startMs": 83220
+    },
+    {
+      "sourceStartMs": 88930,
+      "jp": "シナリオ通りのコメディ",
+      "romaji": "shinario doori no komedi",
+      "vi": "Hài kịch theo kịch bản",
+      "startMs": 88930
+    },
+    {
+      "sourceStartMs": 90850,
+      "jp": "不幸自慢はハウメニー？",
+      "romaji": "fukou jiman wa haumenii?",
+      "vi": "Bạn có tự hào về sự bất hạnh của mình không?",
+      "startMs": 90850
+    },
+    {
+      "sourceStartMs": 92700,
+      "jp": "エゴイスティックに光った瞳の中に映っている",
+      "romaji": "egoisuteikku ni hikatsuta hitomi no naka ni utsutsute iru",
+      "vi": "Phản ánh trong đôi mắt sáng ngời đầy ích kỷ",
+      "startMs": 92700
+    },
+    {
+      "sourceStartMs": 95310,
+      "jp": "「あなた」は「誰？」",
+      "romaji": "「 anata」 wa 「 dare?」",
+      "vi": "“Bạn là ai?”",
+      "startMs": 95310
+    },
+    {
+      "sourceStartMs": 96240,
+      "jp": "暗闇が光らせた舞台の上で",
+      "romaji": "kurayami ga hikaraseta butai no ue de",
+      "vi": "Trên sân khấu nơi bóng tối tỏa sáng",
+      "startMs": 96240
+    },
+    {
+      "sourceStartMs": 97800,
+      "jp": "何も知らずにただ踊っていられたならよかった",
+      "romaji": "nani mo shirazu ni tada odotsute i raretanara yokatsuta",
+      "vi": "Tôi ước gì tôi có thể nhảy múa mà không biết gì cả",
+      "startMs": 97800
+    },
+    {
+      "sourceStartMs": 102340,
+      "jp": "希望も不幸も身勝手だ",
+      "romaji": "kibou mo fukou mo migatteda",
+      "vi": "Cả hy vọng và bất hạnh đều ích kỷ.\n10:30| Tất cả chúng ta đều là đồng phạm",
+      "startMs": 102340
+    },
+    {
+      "sourceStartMs": 104220,
+      "jp": "僕らは、全員共犯者だった",
+      "romaji": "bokura wa, zen'in kyouhan shadatsuta",
+      "vi": "Tất cả chúng ta đều là đồng phạm",
+      "startMs": 104220
+    },
+    {
+      "sourceStartMs": 106570,
+      "jp": "疑う余地もないほど",
+      "romaji": "utagau yochi mo nai hodo",
+      "vi": "Không còn nghi ngờ gì nữa",
+      "startMs": 106570
+    },
+    {
+      "sourceStartMs": 109210,
+      "jp": "運命が定まった、あの夜から",
+      "romaji": "unmei ga sadamatsuta, ano yoru kara",
+      "vi": "Từ đêm đó khi số phận của chúng ta đã được quyết định",
+      "startMs": 109210
+    },
+    {
+      "sourceStartMs": 112430,
+      "jp": "僕は愛し方を忘れた",
+      "romaji": "boku wa itoshi kata wo wasureta",
+      "vi": "Tôi đã quên cách yêu",
+      "startMs": 112430
+    },
+    {
+      "sourceStartMs": 115720,
+      "jp": "これだけ願って、これだけ祈って",
+      "romaji": "kore dake negatsute, kore dake inotsute",
+      "vi": "Hy vọng nhiều thế này, cầu nguyện nhiều thế này",
+      "startMs": 115720
+    },
+    {
+      "sourceStartMs": 119230,
+      "jp": "こんな、悲しい結末でごめんね",
+      "romaji": "konna, kanashii ketsumatsu de gomen ne",
+      "vi": "Tôi xin lỗi vì một kết thúc buồn như vậy.",
+      "startMs": 119230
+    },
+    {
+      "sourceStartMs": 122710,
+      "jp": "すべて失って、すべて消え去っても",
+      "romaji": "subete ushinatsute, subete kiesatsute mo",
+      "vi": "Ngay cả khi tôi mất tất cả và mọi thứ đều biến mất",
+      "startMs": 122710
+    },
+    {
+      "sourceStartMs": 126340,
+      "jp": "ただ、君がずっと生きていた痛みが欲しい",
+      "romaji": "tada, kimi ga zutto ikite ita itami ga hoshii",
+      "vi": "Tôi chỉ muốn nỗi đau mà bạn đã phải chịu đựng suốt thời gian qua",
+      "startMs": 126340
+    },
+    {
+      "sourceStartMs": 145080,
+      "jp": "あと、何回数えたら",
+      "romaji": "ato, nan kai kazoetara",
+      "vi": "Tôi còn phải đếm bao nhiêu lần nữa?",
+      "startMs": 145080
+    },
+    {
+      "sourceStartMs": 146610,
+      "jp": "あと、何回傷つけば",
+      "romaji": "ato, nan kai kizutsuke ba",
+      "vi": "Tôi còn phải làm tổn thương em bao nhiêu lần nữa đây?",
+      "startMs": 146610
+    },
+    {
+      "sourceStartMs": 148580,
+      "jp": "あと、何回失えば",
+      "romaji": "ato, nan kai ushinae ba",
+      "vi": "Tôi còn phải đánh mất nó bao nhiêu lần nữa đây?",
+      "startMs": 148580
+    },
+    {
+      "sourceStartMs": 150390,
+      "jp": "あと、何回壊れたら",
+      "romaji": "ato, nan kai kowaretara",
+      "vi": "Nó sẽ vỡ bao nhiêu lần nữa?",
+      "startMs": 150390
+    },
+    {
+      "sourceStartMs": 152050,
+      "jp": "あと、何回数えたら",
+      "romaji": "ato, nan kai kazoetara",
+      "vi": "Tôi còn phải đếm bao nhiêu lần nữa?",
+      "startMs": 152050
+    },
+    {
+      "sourceStartMs": 153840,
+      "jp": "あと、何回傷つけば",
+      "romaji": "ato, nan kai kizutsuke ba",
+      "vi": "Tôi còn phải làm tổn thương em bao nhiêu lần nữa đây?",
+      "startMs": 153840
+    },
+    {
+      "sourceStartMs": 155590,
+      "jp": "あと、何回失えば",
+      "romaji": "ato, nan kai ushinae ba",
+      "vi": "Tôi còn phải đánh mất nó bao nhiêu lần nữa đây?",
+      "startMs": 155590
+    },
+    {
+      "sourceStartMs": 156750,
+      "jp": "この思いは満たされる？",
+      "romaji": "kono omoi wa mitasa reru?",
+      "vi": "Liệu mong muốn này có được thực hiện?",
+      "startMs": 156750
+    },
+    {
+      "sourceStartMs": 159510,
+      "jp": "これだけ願って、これだけ祈って",
+      "romaji": "kore dake negatsute, kore dake inotsute",
+      "vi": "Hy vọng nhiều thế này, cầu nguyện nhiều thế này",
+      "startMs": 159510
+    },
+    {
+      "sourceStartMs": 163090,
+      "jp": "こんな、悲しい結末でごめんね",
+      "romaji": "konna, kanashii ketsumatsu de gomen ne",
+      "vi": "Tôi xin lỗi vì một kết thúc buồn như vậy.",
+      "startMs": 163090
+    },
+    {
+      "sourceStartMs": 166550,
+      "jp": "すべて失って、すべてが違っても",
+      "romaji": "subete ushinatsute, subete ga chigatsute mo",
+      "vi": "Dù cho mọi thứ có mất đi và mọi thứ đều khác",
+      "startMs": 166550
+    },
+    {
+      "sourceStartMs": 170120,
+      "jp": "ただ、僕がずっと愛していた君よ",
+      "romaji": "tada, boku ga zutto aishite ita kimi yo",
+      "vi": "Em là người anh luôn yêu thương",
+      "startMs": 170120
+    },
+    {
+      "sourceStartMs": 174120,
+      "jp": "消えないで！",
+      "romaji": "kienaide!",
+      "vi": "Đừng biến mất!",
+      "startMs": 174120
+    },
+    {
+      "sourceStartMs": 175440,
+      "jp": "祈る、セレナーデ",
+      "romaji": "inoru, serenaade",
+      "vi": "Hãy cầu nguyện, Serenade",
+      "startMs": 175440
+    },
+    {
+      "sourceStartMs": 177080,
+      "jp": "僕なしで上手く幸せになってね",
+      "romaji": "boku nashide umaku shiawase ni natsute ne",
+      "vi": "Hãy hạnh phúc khi không có tôi",
+      "startMs": 177080
+    },
+    {
+      "sourceStartMs": 180640,
+      "jp": "誰よりもずっと、何を手放しても",
+      "romaji": "dare yori mo zutto, nani wo tebanashite mo",
+      "vi": "Hơn ai hết, dù bạn có buông bỏ điều gì",
+      "startMs": 180640
+    },
+    {
+      "sourceStartMs": 184180,
+      "jp": "これが愛だって信じていた、罰をください",
+      "romaji": "kore ga ai datte shinjite ita, bachi wo kudasai",
+      "vi": "Tôi đã tin đây là tình yêu, xin hãy trừng phạt tôi.",
+      "startMs": 184180
+    },
+    {
+      "sourceStartMs": 189440,
+      "jp": "誰でもない、あなた あなただけ",
+      "romaji": "dare de mo nai, anata anata dake",
+      "vi": "Không ai cả, chỉ có bạn",
+      "startMs": 189440
+    },
+    {
+      "sourceStartMs": 192840,
+      "jp": "世界がまだ忘れてくれなくても",
+      "romaji": "sekai ga mada wasurete kurenakute mo",
+      "vi": "Dù thế giới vẫn chưa quên",
+      "startMs": 192840
+    },
+    {
+      "sourceStartMs": 196490,
+      "jp": "きっと、まだ あなた あなただけ",
+      "romaji": "kitto, mada anata anata dake",
+      "vi": "Tôi chắc chắn rằng bạn vẫn là người duy nhất",
+      "startMs": 196490
+    },
+    {
+      "sourceStartMs": 199890,
+      "jp": "願い疲れても歌うよ、セレナーデ",
+      "romaji": "negai tsukarete mo utau yo, serenaade",
+      "vi": "Tôi sẽ hát một bản dạ khúc ngay cả khi tôi đã chán ước muốn",
+      "startMs": 199890
+    },
+    {
+      "sourceStartMs": 206850,
+      "jp": "雨が降り去っても、僕じゃなくたって",
+      "romaji": "ame ga ori satsute mo, boku janaku tatte",
+      "vi": "Dù mưa có rơi thì đó cũng không phải là tôi",
+      "startMs": 206850
+    },
+    {
+      "sourceStartMs": 210340,
+      "jp": "願い疲れても歌うよ、セレナーデ",
+      "romaji": "negai tsukarete mo utau yo, serenaade",
+      "vi": "Tôi sẽ hát một bản dạ khúc ngay cả khi tôi đã chán ước muốn",
+      "startMs": 210340
+    }
+  ]
+}

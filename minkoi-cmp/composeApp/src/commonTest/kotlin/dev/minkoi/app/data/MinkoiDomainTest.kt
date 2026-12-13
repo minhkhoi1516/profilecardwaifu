@@ -3,13 +3,20 @@ package dev.minkoi.app.data
 import kotlin.test.*
 
 class MinkoiDomainTest {
-    @Test fun catalog_has_exact_8_personas_34_tracks_and_mahiru_vocals_first() {
-        assertEquals(8, MinkoiCatalog.personas.size)
-        assertEquals(34, MinkoiCatalog.tracks.size)
+    @Test fun catalog_has_ten_personas_59_tracks_and_mahiru_vocals_first() {
+        assertEquals(10, MinkoiCatalog.personas.size)
+        assertEquals(59, MinkoiCatalog.tracks.size)
         assertEquals(listOf(15, 18), MinkoiCatalog.personaByKey("alya").let { listOf(it.pcBanners.size, it.phoneBanners.size) })
         assertEquals(listOf(10, 15), MinkoiCatalog.personaByKey("nakanomiku").let { listOf(it.pcBanners.size, it.phoneBanners.size) })
         val mahiruIds = MinkoiCatalog.filteredTracks("mahiru", emptySet()).map { it.id }
         assertEquals(listOf(5, 6, 32, 33, 34, 7, 8, 9, 10, 11), mahiruIds)
+        assertEquals(59, MinkoiCatalog.displayPlaylist.size)
+        assertEquals((35..50).toList(), MinkoiCatalog.filteredTracks("hoshinoruby", emptySet()).map { it.id })
+        assertEquals((51..59).toList(), MinkoiCatalog.filteredTracks("yanamianna", emptySet()).map { it.id })
+        assertEquals(
+            MinkoiBannerMasters.masterOf("assets/banners/hoshinoruby/pc/03.webp"),
+            MinkoiBannerMasters.masterOf("assets/banners/hoshinoruby/phone/11.webp"),
+        )
         assertEquals(listOf(60, 250, 1000, 4000, 12000), MinkoiCatalog.eqBandFreqsHz.toList())
         assertEquals(6, MinkoiCatalog.eqPresets.size)
         assertEquals(7, MinkoiCatalog.speedPresets.size)

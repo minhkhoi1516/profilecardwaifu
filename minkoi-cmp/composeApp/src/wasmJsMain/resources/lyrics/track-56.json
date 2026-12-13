@@ -1,0 +1,285 @@
+{
+  "trackId": 56,
+  "title": "最上級にかわいいの！",
+  "artist": "八奈見杏菜（CV: 遠野ひかる）, 焼塩檸檬（CV: 若山詩音）, 小鞠知花（CV: 寺澤百花）",
+  "source": "user-supplied:最上級にかわいいの！.txt",
+  "durationMs": 194090,
+  "status": "draft",
+  "confidence": "draft",
+  "syncLevel": "line",
+  "timingStatus": "source-unverified",
+  "reviewNotes": [
+    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations."
+  ],
+  "lines": [
+    {
+      "sourceStartMs": 2760,
+      "jp": "あたし今最上級に可愛いの！",
+      "romaji": "atashi kon saijoukyuu ni kawaii no!",
+      "vi": "Hiện tại tôi siêu dễ thương!",
+      "startMs": 2760
+    },
+    {
+      "sourceStartMs": 8150,
+      "jp": "君に振られて最上級に可愛いの！",
+      "romaji": "kimi ni fura rete saijoukyuu ni kawaii no!",
+      "vi": "Bị bạn đá thật dễ thương!",
+      "startMs": 8150
+    },
+    {
+      "sourceStartMs": 13260,
+      "jp": "これが乙女の逆襲だ！",
+      "romaji": "kore ga otome no gyakushuuda!",
+      "vi": "Đây là đòn phản công của thiếu nữ!",
+      "startMs": 13260
+    },
+    {
+      "sourceStartMs": 17260,
+      "jp": "",
+      "romaji": "",
+      "vi": "",
+      "startMs": 17260,
+      "isInterlude": true
+    },
+    {
+      "sourceStartMs": 27120,
+      "jp": "もう気づいてるかもしれないけど言うわ",
+      "romaji": "mou kizui teru kamo shirenai kedo iu wa",
+      "vi": "Bạn có thể đã nhận thấy, nhưng tôi sẽ nói điều đó.",
+      "startMs": 27120
+    },
+    {
+      "sourceStartMs": 33000,
+      "jp": "あたしね 今とても かわいい",
+      "romaji": "atashi ne ima totemo kawaii",
+      "vi": "Là anh đây, em bây giờ thật dễ thương",
+      "startMs": 33000
+    },
+    {
+      "sourceStartMs": 38530,
+      "jp": "君が始めた恋 君が終わらすなんて",
+      "romaji": "kimi ga hajimeta koi kimi ga owarasu nante",
+      "vi": "Tình yêu em bắt đầu, anh không thể tin em sẽ kết thúc nó",
+      "startMs": 38530
+    },
+    {
+      "sourceStartMs": 44250,
+      "jp": "何だそれ？泣いちゃうぞ かわいい",
+      "romaji": "nanda sore? nai chau zo kawaii",
+      "vi": "Đó là cái gì vậy? Tôi sắp khóc thật dễ thương",
+      "startMs": 44250
+    },
+    {
+      "sourceStartMs": 49040,
+      "jp": "あたしの連絡だけ 通知 off にしてたなんて",
+      "romaji": "atashi no renraku dake tsuuchi off ni shi teta nante",
+      "vi": "Tôi chỉ tắt thông báo khi liên hệ với bạn.",
+      "startMs": 49040
+    },
+    {
+      "sourceStartMs": 55080,
+      "jp": "友達から聞いたよ",
+      "romaji": "tomodachi kara kiita yo",
+      "vi": "Tôi nghe nó từ một người bạn",
+      "startMs": 55080
+    },
+    {
+      "sourceStartMs": 60630,
+      "jp": "連絡しすぎだって 君が不安にさせるからじゃん",
+      "romaji": "renraku shi sugi datte kimi ga fuan ni sa seru karajan",
+      "vi": "Đó là vì bạn khiến tôi cảm thấy lo lắng vì tôi liên lạc với bạn quá nhiều.",
+      "startMs": 60630
+    },
+    {
+      "sourceStartMs": 67120,
+      "jp": "もう 気にしてないけど だって今",
+      "romaji": "mou ki ni shi tenai kedo datte ima",
+      "vi": "Tôi không quan tâm nữa, nhưng bây giờ",
+      "startMs": 67120
+    },
+    {
+      "sourceStartMs": 71140,
+      "jp": "君に振られて最上級に可愛いの！",
+      "romaji": "kimi ni fura rete saijoukyuu ni kawaii no!",
+      "vi": "Bị bạn đá thật dễ thương!",
+      "startMs": 71140
+    },
+    {
+      "sourceStartMs": 74800,
+      "jp": "自分史上 一番ときめき放つわ",
+      "romaji": "jibun shijou ichiban tokimeki hanatsu wa",
+      "vi": "Đó là điều thú vị nhất trong lịch sử của tôi",
+      "startMs": 74800
+    },
+    {
+      "sourceStartMs": 77890,
+      "jp": "最上級に可愛いの！",
+      "romaji": "saijoukyuu ni kawaii no!",
+      "vi": "Nó siêu dễ thương!",
+      "startMs": 77890
+    },
+    {
+      "sourceStartMs": 80570,
+      "jp": "認めなよ これが乙女の逆襲だ！",
+      "romaji": "mitome na yo kore ga otome no gyakushuuda!",
+      "vi": "Hãy thừa nhận đi, đây là đòn phản công của thiếu nữ!",
+      "startMs": 80570
+    },
+    {
+      "sourceStartMs": 85640,
+      "jp": "",
+      "romaji": "",
+      "vi": "",
+      "startMs": 85640,
+      "isInterlude": true
+    },
+    {
+      "sourceStartMs": 90120,
+      "jp": "さすがに失恋直後は",
+      "romaji": "sasuga ni shitsuren chokugo wa",
+      "vi": "Đúng như dự đoán, ngay sau cơn đau lòng",
+      "startMs": 90120
+    },
+    {
+      "sourceStartMs": 95830,
+      "jp": "涙で ぐちゃぐちゃで かわいい",
+      "romaji": "namida de guchaguchade kawaii",
+      "vi": "Lộn xộn và dễ thương với những giọt nước mắt",
+      "startMs": 95830
+    },
+    {
+      "sourceStartMs": 101420,
+      "jp": "君が泣かせたのに 雑なサヨナラだった",
+      "romaji": "kimi ga nakaseta noni zatsuna sayonaradatsuta",
+      "vi": "Bạn đã làm tôi khóc, nhưng đó là một lời chia tay đầy khó khăn",
+      "startMs": 101420
+    },
+    {
+      "sourceStartMs": 107110,
+      "jp": "何だそれ？泣いちゃうぞ かわいい",
+      "romaji": "nanda sore? nai chau zo kawaii",
+      "vi": "Đó là cái gì vậy? Tôi sắp khóc thật dễ thương",
+      "startMs": 107110
+    },
+    {
+      "sourceStartMs": 111790,
+      "jp": "二人しか知らないって 言ってた話だって",
+      "romaji": "ni nin shika shiranai tte itsu teta hanashi datte",
+      "vi": "Anh ấy nói rằng chỉ có hai người biết về nó.",
+      "startMs": 111790
+    },
+    {
+      "sourceStartMs": 117910,
+      "jp": "どうしてあの子も知ってるの？",
+      "romaji": "doushite ano ko mo shitsu teru no?",
+      "vi": "Làm sao cô ấy biết được?",
+      "startMs": 117910
+    },
+    {
+      "sourceStartMs": 123530,
+      "jp": "別れてよかったなんて 思わせないでほしかった",
+      "romaji": "wakarete yokatsuta nante omowa senaide hoshikatsuta",
+      "vi": "Anh không muốn em nghĩ rằng anh mừng vì chúng ta đã chia tay.",
+      "startMs": 123530
+    },
+    {
+      "sourceStartMs": 130670,
+      "jp": "好きだったから はぁ",
+      "romaji": "sukidatsuta kara haa",
+      "vi": "Bởi vì tôi thích nó, haha",
+      "startMs": 130670
+    },
+    {
+      "sourceStartMs": 133950,
+      "jp": "君に振られて最上級にかわいくなりました",
+      "romaji": "kimi ni fura rete saijoukyuu ni kawaiku narimashita",
+      "vi": "Em bị anh bỏ rơi và trở nên siêu dễ thương",
+      "startMs": 133950
+    },
+    {
+      "sourceStartMs": 139620,
+      "jp": "君に振られて最上級にかわいくなれました",
+      "romaji": "kimi ni fura rete saijoukyuu ni kawaiku naremashita",
+      "vi": "Bị bạn bỏ rơi khiến tôi trở nên siêu đáng yêu",
+      "startMs": 139620
+    },
+    {
+      "sourceStartMs": 145120,
+      "jp": "むしろありがと 最上級にかわいくなったって",
+      "romaji": "mushiro arigato saijoukyuu ni kawaiku natsuta tte",
+      "vi": "Thay vào đó, cảm ơn bạn vì đã trở nên siêu dễ thương.",
+      "startMs": 145120
+    },
+    {
+      "sourceStartMs": 149780,
+      "jp": "ねぇ 言って 知って",
+      "romaji": "nee itsute shitsute",
+      "vi": "Này, kể cho tôi nghe đi.",
+      "startMs": 149780
+    },
+    {
+      "sourceStartMs": 152290,
+      "jp": "「あいつがなんかかわいくなった」って",
+      "romaji": "「 aitsu ga nanka kawaiku natsuta」 tte",
+      "vi": "\"Bây giờ anh ấy thật dễ thương\"\n10:30| Này nghe này",
+      "startMs": 152290
+    },
+    {
+      "sourceStartMs": 155400,
+      "jp": "ねぇ 聞いて",
+      "romaji": "nee kiite",
+      "vi": "Nè, nghe tớ nói này",
+      "startMs": 155400
+    },
+    {
+      "sourceStartMs": 158130,
+      "jp": "君に振られて最上級に可愛いの！",
+      "romaji": "kimi ni fura rete saijoukyuu ni kawaii no!",
+      "vi": "Bị bạn đá thật dễ thương!",
+      "startMs": 158130
+    },
+    {
+      "sourceStartMs": 161960,
+      "jp": "自分史上 一番ときめき放つわ",
+      "romaji": "jibun shijou ichiban tokimeki hanatsu wa",
+      "vi": "Đó là điều thú vị nhất trong lịch sử của tôi",
+      "startMs": 161960
+    },
+    {
+      "sourceStartMs": 165160,
+      "jp": "最上級に可愛いの！",
+      "romaji": "saijoukyuu ni kawaii no!",
+      "vi": "Nó siêu dễ thương!",
+      "startMs": 165160
+    },
+    {
+      "sourceStartMs": 167590,
+      "jp": "認めなよ これが乙女の逆襲だ！",
+      "romaji": "mitome na yo kore ga otome no gyakushuuda!",
+      "vi": "Hãy thừa nhận đi, đây là đòn phản công của thiếu nữ!",
+      "startMs": 167590
+    },
+    {
+      "sourceStartMs": 170820,
+      "jp": "最上級に可愛いの！",
+      "romaji": "saijoukyuu ni kawaii no!",
+      "vi": "Nó siêu dễ thương!",
+      "startMs": 170820
+    },
+    {
+      "sourceStartMs": 175380,
+      "jp": "君に振られて最上級に可愛いの！",
+      "romaji": "kimi ni fura rete saijoukyuu ni kawaii no!",
+      "vi": "Bị bạn đá thật dễ thương!",
+      "startMs": 175380
+    },
+    {
+      "sourceStartMs": 177980,
+      "jp": "",
+      "romaji": "",
+      "vi": "",
+      "startMs": 177980,
+      "isInterlude": true
+    }
+  ]
+}

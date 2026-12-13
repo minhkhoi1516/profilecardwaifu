@@ -13,7 +13,8 @@ import androidx.compose.animation.core.animateDecay
 import androidx.compose.animation.core.exponentialDecay
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.horizontalScroll
@@ -603,6 +604,7 @@ fun LiquidCategoryNavBar(
                     modifier = Modifier
                         .graphicsLayer { translationX = panelOffsetState.value }
                         .then(interactiveHighlight.drawModifier)
+                        .selectableGroup()
                         .height(46.dp),
                     horizontalArrangement = Arrangement.spacedBy(2.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -747,7 +749,8 @@ private fun CategoryTabLabelCell(
                 if (clickable) {
                     Modifier
                         .pointerHoverIcon(PointerIcon.Hand)
-                        .clickable(
+                        .selectable(
+                            selected = selected,
                             interactionSource = null,
                             indication = null,
                             role = Role.Tab,

@@ -3,7 +3,9 @@
 package dev.minkoi.app.coui
 
 import androidx.compose.runtime.Immutable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -19,6 +21,7 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.node.DrawModifierNode
 import androidx.compose.ui.node.GlobalPositionAwareModifierNode
 import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.node.invalidateDraw
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -26,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import com.kyant.backdrop.Backdrop
 import com.kyant.backdrop.drawBackdrop
 import com.kyant.backdrop.effects.blur
+import com.kyant.backdrop.effects.lens
 import com.kyant.backdrop.effects.runtimeShaderEffect
 import kotlin.math.ceil
 import kotlin.math.min
@@ -52,9 +56,8 @@ data class CouiMaterialBlurStyle(
 )
 
 /**
- * Exact ColorOS 17 / COUI 17 material blur presets harmonized with MINKOI 5.5:
- * - Light mode: Warm Editorial Alabaster (`#F5F2EA` 74% — never harsh clinical white)
- * - Dark mode: Obsidian Aether Glass (`#191C23` 68% + top specular crest shimmer + soft diagonal sheen)
+ * COUI glass roles in the MINKOI 5.5 alabaster and obsidian palettes.
+ * Broad surfaces use shorter blur so wallpaper detail still reads through the tint.
  */
 object CouiMaterialBlurDefaults {
     private const val KAWASE_MAX_PASSES = 4
@@ -73,56 +76,65 @@ object CouiMaterialBlurDefaults {
 
     fun card(isDark: Boolean): CouiMaterialBlurStyle = if (isDark) CardDark else CardLight
     fun dialog(isDark: Boolean): CouiMaterialBlurStyle = if (isDark) DialogDark else DialogLight
+    fun clock(isDark: Boolean): CouiMaterialBlurStyle = if (isDark) ClockDark else ClockLight
 
     /** Translucent COUI blur pill used by the Zen top exit hint (Spec §3). */
     fun zenHint(isDark: Boolean): CouiMaterialBlurStyle = if (isDark) ZenHintDark else ZenHintLight
 
-    /** Exact Zen hint label ink: snow on obsidian, deep ink on alabaster (WCAG >= 7:1). */
+    /** Zen hint label ink: snow on obsidian, deep ink on alabaster. */
     fun zenHintTextColor(isDark: Boolean): Color =
         if (isDark) Color(0xFFF3F5FA) else Color(0xFF1F242C)
 
     private val HeaderLight = CouiMaterialBlurStyle(
-        blurRadiusPx = 78f,
+        blurRadiusPx = 9f,
         mixColor = Color(0x3CF5F2EA),
         blendColor = Color(0x14EBE6DA),
         blendMode = CouiMaterialBlendMode.ColorDodge,
-        surfaceTint = Color(0x78F5F2EA),
+        surfaceTint = Color(0x60F5F2EA),
         rimColor = Color(0x2132302B),
-        topCrestColor = Color(0xD0FFFFFF),
-        diagonalSheenColor = Color(0x2EFFFFFF),
+        topCrestColor = Color(0x54FFFFFF),
     )
 
     private val HeaderDark = CouiMaterialBlurStyle(
-        blurRadiusPx = 78f,
-        mixColor = Color(0x22141822),
-        blendColor = Color(0x2410141C),
+        blurRadiusPx = 9f,
+        mixColor = Color(0x24141822),
+        blendColor = Color(0x1410141C),
         blendMode = CouiMaterialBlendMode.Overlay,
-        surfaceTint = Color(0x52151922),
+        surfaceTint = Color(0x63151922),
         rimColor = Color(0x1FFFFFFF),
-        topCrestColor = Color(0x54FFFFFF),
-        diagonalSheenColor = Color(0x0EFFFFFF),
+        topCrestColor = Color(0x32FFFFFF),
+    )
+
+    private val ClockLight = HeaderLight.copy(
+        blurRadiusPx = 6f,
+        surfaceTint = Color(0xABF5F2EA),
+        topCrestColor = Color.Transparent,
+    )
+
+    private val ClockDark = HeaderDark.copy(
+        blurRadiusPx = 6f,
+        surfaceTint = Color(0xA4151922),
+        topCrestColor = Color.Transparent,
     )
 
     private val CardLight = CouiMaterialBlurStyle(
-        blurRadiusPx = 88f,
+        blurRadiusPx = 16f,
         mixColor = Color(0x40F5F2EA),         // Luminous warm alabaster frosted glass (25%)
         blendColor = Color(0x16EBE6DA),
         blendMode = CouiMaterialBlendMode.ColorDodge,
-        surfaceTint = Color(0x7DF5F2EA),      // 49% — bright anime tones breathe behind the card
+        surfaceTint = Color(0x8DF5F2EA),
         rimColor = Color(0x2132302B),         // --color-border
-        topCrestColor = Color(0xD9FFFFFF),    // crisp alabaster top specular rim
-        diagonalSheenColor = Color(0x40FFFFFF),
+        topCrestColor = Color(0x5CFFFFFF),
     )
 
     private val CardDark = CouiMaterialBlurStyle(
-        blurRadiusPx = 88f,
+        blurRadiusPx = 16f,
         mixColor = Color(0x24141822),         // Luminous obsidian crystal glass (14%)
         blendColor = Color(0x2A10141C),
         blendMode = CouiMaterialBlendMode.Overlay,
-        surfaceTint = Color(0x5C151922),      // 36% — replaces the muddy 68% stack
+        surfaceTint = Color(0x8E151922),
         rimColor = Color(0x1FFFFFFF),         // --color-border (12%)
-        topCrestColor = Color(0x66FFFFFF),    // centered top specular crest
-        diagonalSheenColor = Color(0x11FFFFFF),
+        topCrestColor = Color(0x38FFFFFF),
     )
 
     private val DialogLight = CouiMaterialBlurStyle(
@@ -148,25 +160,23 @@ object CouiMaterialBlurDefaults {
     )
 
     private val ZenHintDark = CouiMaterialBlurStyle(
-        blurRadiusPx = 64f,
+        blurRadiusPx = 8f,
         mixColor = Color(0x2010141E),
         blendColor = Color(0x1E0D111A),
         blendMode = CouiMaterialBlendMode.Overlay,
-        surfaceTint = Color(0x4210141E),
+        surfaceTint = Color(0x9D10141E),
         rimColor = Color(0x24FFFFFF),
         topCrestColor = Color(0x38FFFFFF),
-        diagonalSheenColor = Color(0x0AFFFFFF),
     )
 
     private val ZenHintLight = CouiMaterialBlurStyle(
-        blurRadiusPx = 64f,
+        blurRadiusPx = 8f,
         mixColor = Color(0x30F5F2EA),
         blendColor = Color(0x12EBE6DA),
         blendMode = CouiMaterialBlendMode.ColorDodge,
-        surfaceTint = Color(0x64F5F2EA),
+        surfaceTint = Color(0x98F5F2EA),
         rimColor = Color(0x2632302B),
-        topCrestColor = Color(0x8CFFFFFF),
-        diagonalSheenColor = Color(0x22FFFFFF),
+        topCrestColor = Color(0x50FFFFFF),
     )
 
     fun kawaseToBlurRadiusPx(radiusPx: Float, density: Float): Float {
@@ -332,11 +342,18 @@ private class CouiPreBakedBackdropNode(
 
     override fun onGloballyPositioned(coordinates: LayoutCoordinates) {
         val origin = coordinates.positionInRoot()
+        val right = origin.x + coordinates.size.width
+        val bottom = origin.y + coordinates.size.height
+        val hasBounds = coordinates.size.width > 0 && coordinates.size.height > 0
+        if (rootLeft == origin.x && rootTop == origin.y && rootRight == right &&
+            rootBottom == bottom && hasRootBounds == hasBounds
+        ) return
         rootLeft = origin.x
         rootTop = origin.y
-        rootRight = origin.x + coordinates.size.width.toFloat()
-        rootBottom = origin.y + coordinates.size.height.toFloat()
-        hasRootBounds = coordinates.size.width > 0 && coordinates.size.height > 0
+        rootRight = right
+        rootBottom = bottom
+        hasRootBounds = hasBounds
+        invalidateDraw()
     }
 
     override fun ContentDrawScope.draw() {
@@ -365,14 +382,21 @@ private class CouiPreBakedBackdropNode(
                     viewportHeightPx = preBaked.viewportHeightPx.toFloat(),
                 )
                 if (!crop.isEmpty) {
+                    val visibleLeft = rootLeft.coerceAtLeast(0f)
+                    val visibleTop = rootTop.coerceAtLeast(0f)
+                    val visibleRight = rootRight.coerceAtMost(preBaked.viewportWidthPx.toFloat())
+                    val visibleBottom = rootBottom.coerceAtMost(preBaked.viewportHeightPx.toFloat())
                     drawImage(
                         image = bitmap,
                         srcOffset = IntOffset(crop.offsetX, crop.offsetY),
                         srcSize = IntSize(crop.width, crop.height),
-                        dstOffset = IntOffset.Zero,
+                        dstOffset = IntOffset(
+                            (visibleLeft - rootLeft).roundToInt(),
+                            (visibleTop - rootTop).roundToInt(),
+                        ),
                         dstSize = IntSize(
-                            widthPx.roundToInt().coerceAtLeast(1),
-                            heightPx.roundToInt().coerceAtLeast(1),
+                            (visibleRight - visibleLeft).roundToInt().coerceAtLeast(1),
+                            (visibleBottom - visibleTop).roundToInt().coerceAtLeast(1),
                         ),
                         filterQuality = FilterQuality.Low,
                     )
@@ -468,23 +492,50 @@ fun Modifier.couiMaterialBlur(
     smoothing: Float = (shape as? CouiSquircleShape)?.smoothing ?: CouiSquircleDefaults.Weight,
     fraction: Float = 1f,
     preBaked: CouiPreBakedBackdrop? = null,
+    edgeRefraction: Dp = 0.dp,
+    elasticStretch: Dp = 0.dp,
 ): Modifier {
     // A `Smooth`-tier pre-baked wallpaper supplied through the composition local is consumed
     // automatically, so every COUI surface (Card/Header/Popovers/Sheets/Zen pill) costs zero
     // blur FBOs per frame without touching individual call sites.
     val resolvedPreBaked = preBaked ?: LocalCouiPreBakedBackdrop.current
-    if (resolvedPreBaked != null && resolvedPreBaked.usePreBakedSmooth && resolvedPreBaked.isUsable) {
-        return this then CouiPreBakedBackdropElement(
+    val material = if (resolvedPreBaked != null && resolvedPreBaked.usePreBakedSmooth && resolvedPreBaked.isUsable) {
+        CouiPreBakedBackdropElement(
             preBaked = resolvedPreBaked,
-            style = style,
+            style = if (edgeRefraction > 0.dp) style.copy(
+                diagonalSheenColor = Color.White.copy(alpha = 0.055f),
+            ) else style,
             shape = shape,
             fallbackTint = style.surfaceTint,
         )
+    } else {
+        liveCouiMaterial(backdrop, style, shape, cornerRadius, smoothing, fraction, edgeRefraction)
     }
+    return couiElasticGlass(elasticStretch, shape, material)
+}
+
+private fun liveCouiMaterial(
+    backdrop: Backdrop,
+    style: CouiMaterialBlurStyle,
+    shape: Shape,
+    cornerRadius: Dp,
+    smoothing: Float,
+    fraction: Float,
+    edgeRefraction: Dp,
+): Modifier {
     var lastRimEntry: CouiGeometryCache.Entry<Path>? = null
-    return this.drawBackdrop(
+    // Kyant lens can sample a rounded-rectangle SDF, not an arbitrary Outline.Generic.
+    // Use the optical shape inside an exact COUI clip, keeping the surface contour intact.
+    val useOpticalShape = edgeRefraction > 0.dp && shape is CouiSquircleShape
+    val opticalShape = if (useOpticalShape) {
+        RoundedCornerShape(cornerRadius.coerceAtLeast(0.dp) * 0.72f)
+    } else {
+        shape
+    }
+    val surface = if (useOpticalShape) Modifier.clip(shape) else Modifier
+    return surface.drawBackdrop(
         backdrop = backdrop,
-        shape = { shape },
+        shape = { opticalShape },
         effects = {
             val strength = fraction.coerceIn(0f, 1f)
             val couiRadiusPx = (style.blurRadiusPx * strength).roundToInt().toFloat()
@@ -507,6 +558,10 @@ fun Modifier.couiMaterialBlur(
                     style.blendMode == CouiMaterialBlendMode.GlowColorDodge
                 setFloatUniform("uColorDodge", if (dodge) 1f else 0f)
                 setFloatUniform("uLuminosity", if (glow) 1f else 0f)
+            }
+            if (edgeRefraction > 0.dp) {
+                val edge = edgeRefraction.toPx()
+                lens(refractionHeight = edge, refractionAmount = edge * 0.78f)
             }
         },
         onDrawSurface = {

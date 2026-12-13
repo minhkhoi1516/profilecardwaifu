@@ -1,0 +1,550 @@
+{
+  "trackId": 42,
+  "title": "SIGN IS B - RUBY SOLO VER.",
+  "artist": "B小町, ルビー(CV:伊駒ゆりえ)",
+  "source": "user-supplied:SIGN IS B - RUBY SOLO VER. - B小町, ルビー(CV_伊駒ゆりえ).txt",
+  "durationMs": 221712,
+  "status": "draft",
+  "confidence": "draft",
+  "syncLevel": "line",
+  "timingStatus": "source-unverified",
+  "reviewNotes": [
+    "Japanese text and start marks supplied by the user for the Ruby Solo recording; romaji and Vietnamese are draft adaptations.",
+    "MP3 duration measured from the Xing frame count: 8489 frames at 44100 Hz = 221712 ms. The final supplied start mark is 214600 ms, inside the recording.",
+    "Spotify credits the earlier New Arrange listing to B-Komachi, Ruby, Kana and MEM-cho; this file is tagged RUBY SOLO VER. and credited to B-Komachi and Ruby only."
+  ],
+  "lines": [
+    {
+      "sourceStartMs": 400,
+      "jp": "ア・ナ・タのアイドル",
+      "romaji": "a ・ na ・ ta no aidoru",
+      "vi": "Thần tượng A-na-ta",
+      "startMs": 400
+    },
+    {
+      "sourceStartMs": 3480,
+      "jp": "サインはB チュッ！",
+      "romaji": "sain wa B chut!",
+      "vi": "Dấu hiệu là B Chụt!",
+      "startMs": 3480
+    },
+    {
+      "sourceStartMs": 5860,
+      "jp": "（ウリャ オイ！ ウリャ オイ！ ウリャ オイ！ ウリャ オイ！）",
+      "romaji": "（urya oi! urya oi! urya oi! urya oi!）",
+      "vi": "(Urya oi! Urya oi! Urya oi! Urya oi!)",
+      "startMs": 5860
+    },
+    {
+      "sourceStartMs": 8580,
+      "jp": "（ウリャ オイ！ ウリャ オイ！ ウリャ オイ！ ウリャ オイ！）",
+      "romaji": "（urya oi! urya oi! urya oi! urya oi!）",
+      "vi": "(Urya oi! Urya oi! Urya oi! Urya oi!)",
+      "startMs": 8580
+    },
+    {
+      "sourceStartMs": 12740,
+      "jp": "（B小町！ フッフー！）",
+      "romaji": "（B komachi! fufū!）",
+      "vi": "(B-Komachi! Phù phù!)",
+      "startMs": 12740
+    },
+    {
+      "sourceStartMs": 15580,
+      "jp": "（B小町！ フッフー！）",
+      "romaji": "（B komachi! fufū!）",
+      "vi": "(B-Komachi! Phù phù!)",
+      "startMs": 15580
+    },
+    {
+      "sourceStartMs": 16830,
+      "jp": "ようやく会えたね 嬉しいね",
+      "romaji": "youyaku aeta ne ureshii ne",
+      "vi": "Tôi vui mừng vì cuối cùng chúng ta đã gặp nhau.",
+      "startMs": 16830
+    },
+    {
+      "sourceStartMs": 19060,
+      "jp": "待ち遠しくて足をバッタバタしながら",
+      "romaji": "machidooshikute ashi wo battabata shinagara",
+      "vi": "Mong đến mức chân cứ đập bồm bộp",
+      "startMs": 19060
+    },
+    {
+      "sourceStartMs": 22260,
+      "jp": "今日楽しみで寝れなかったよ（オレモー！）",
+      "romaji": "kyou tanoshimi de nerenakatta yo （oremoo!）",
+      "vi": "Hôm nay vui quá nên tôi không ngủ được (Tôi cũng thế!)",
+      "startMs": 22260
+    },
+    {
+      "sourceStartMs": 27810,
+      "jp": "緊張なんかしてる場合じゃない",
+      "romaji": "kinchou nanka shi teru baai janai",
+      "vi": "Đây không phải là lúc để lo lắng.",
+      "startMs": 27810
+    },
+    {
+      "sourceStartMs": 30150,
+      "jp": "1分1秒 無駄になんてできない",
+      "romaji": "1 bun 1 byou muda ni nante dekinai",
+      "vi": "Một phút một giây không thể lãng phí",
+      "startMs": 30150
+    },
+    {
+      "sourceStartMs": 33350,
+      "jp": "さあ始めましょう",
+      "romaji": "saa hajimemashou",
+      "vi": "Hãy bắt đầu",
+      "startMs": 33350
+    },
+    {
+      "sourceStartMs": 35530,
+      "jp": "君も！ 君も！ 君も！（ハーイ！ ハーイ！）",
+      "romaji": "kimi mo! kimi mo! kimi mo! （haai! haai!）",
+      "vi": "Bạn cũng vậy! Bạn cũng vậy! Bạn cũng vậy! (Xin chào! Xin chào!)",
+      "startMs": 35530
+    },
+    {
+      "sourceStartMs": 37780,
+      "jp": "お待ちどうさま（ハイ！ ハイ！ ハイ！ ハイ！）",
+      "romaji": "omachi dou sama （hai! hai! hai! hai!）",
+      "vi": "Cảm ơn bạn đã chờ đợi (Hải! Hải! Hải! Hải!)",
+      "startMs": 37780
+    },
+    {
+      "sourceStartMs": 38740,
+      "jp": "手を鳴らせ いらっしゃいませ",
+      "romaji": "te wo nara se irasshaimase",
+      "vi": "Hãy vỗ tay và chào mừng",
+      "startMs": 38740
+    },
+    {
+      "sourceStartMs": 41190,
+      "jp": "「好き」が集まる場所へようこそ（フワ！ フワ！）",
+      "romaji": "「 suki」 ga atsumaru basho e youkoso （fuwa! fuwa!）",
+      "vi": "Chào mừng bạn đến nơi tập hợp những lượt \"thích\" (Fuwa! Fuwa!)",
+      "startMs": 41190
+    },
+    {
+      "sourceStartMs": 44020,
+      "jp": "日常はクロークの中",
+      "romaji": "nichijou wa kurooku no naka",
+      "vi": "Cuộc sống thường ngày bên trong phòng thay đồ",
+      "startMs": 44020
+    },
+    {
+      "sourceStartMs": 46740,
+      "jp": "ここに来たなら踊らにゃ 損！ 損！ 損！",
+      "romaji": "koko ni kitanara odoranya son! son! son!",
+      "vi": "Đã đến đây mà không nhảy thì thật là phí! Phí! Phí!",
+      "startMs": 46740
+    },
+    {
+      "sourceStartMs": 49880,
+      "jp": "ヒトが居ようが居まいが関係ない（フッフー！）",
+      "romaji": "hito ga iyou ga imai ga kankei nai （fuffu!）",
+      "vi": "Dù có người hay không cũng chẳng liên quan (Phù phù!)",
+      "startMs": 49880
+    },
+    {
+      "sourceStartMs": 52550,
+      "jp": "ハコが大きい小さいとか気にしない（フッフー！）",
+      "romaji": "hako ga ookii chiisai toka ki ni shinai （fuffu!）",
+      "vi": "Chẳng bận tâm hộp lớn hay nhỏ (Phù phù!)",
+      "startMs": 52550
+    },
+    {
+      "sourceStartMs": 55230,
+      "jp": "ちゃんと見えてる（オー ハイ！ オー ハイ！）",
+      "romaji": "chanto mie teru （oo hai! oo hai!）",
+      "vi": "Tôi nhìn thấy rõ mà (Ô hai! Ô hai!)",
+      "startMs": 55230
+    },
+    {
+      "sourceStartMs": 57830,
+      "jp": "君のサイリウム（ハーイ ハーイ ハイ！ ハイ！ ハイ！ ハイ！）",
+      "romaji": "kimi no sairiumu （haai haai hai! hai! hai! hai!）",
+      "vi": "Cây đũa phát sáng của bạn (Hai! Hai! Hai! Hai! Hai! Hai!)",
+      "startMs": 57830
+    },
+    {
+      "sourceStartMs": 60780,
+      "jp": "今はフーっと吹けば飛ぶような（フー！ フッフー！）",
+      "romaji": "ima wa fuu tto fuke ba tobu youna （fuu! fuffu!）",
+      "vi": "Giờ chỉ như hạt bụi, thổi nhẹ là bay (Phù! Phù phù!)",
+      "startMs": 60780
+    },
+    {
+      "sourceStartMs": 63450,
+      "jp": "小さな小さな才能だけど",
+      "romaji": "chiisana chiisana sainou dakedo",
+      "vi": "Tuy chỉ là tài năng nhỏ bé",
+      "startMs": 63450
+    },
+    {
+      "sourceStartMs": 66050,
+      "jp": "私を推してくれるのなら（オー ハイ！ オー ハイ！ オー ハイ！）",
+      "romaji": "watashi wo oshite kureru nonara （oo hai! oo hai! oo hai!）",
+      "vi": "Nếu bạn chọn ủng hộ tôi (Ô hai! Ô hai! Ô hai!)",
+      "startMs": 66050
+    },
+    {
+      "sourceStartMs": 70070,
+      "jp": "爆レスをあげる（オー ハイ！ ハイ せーの！ ハイ せーの！）",
+      "romaji": "baku resu wo ageru （oo hai! hai se-no! hai se-no!）",
+      "vi": "Tôi sẽ gửi bạn một tràng cổ vũ bùng nổ (Ô hai! Hai, sẵn sàng! Hai, sẵn sàng!)",
+      "startMs": 70070
+    },
+    {
+      "sourceStartMs": 74520,
+      "jp": "ア・ナ・タのアイドル",
+      "romaji": "a ・ na ・ ta no aidoru",
+      "vi": "Thần tượng A-na-ta",
+      "startMs": 74520
+    },
+    {
+      "sourceStartMs": 77510,
+      "jp": "サインはB チュッ！",
+      "romaji": "sain wa B chut!",
+      "vi": "Dấu hiệu là B Chụt!",
+      "startMs": 77510
+    },
+    {
+      "sourceStartMs": 79810,
+      "jp": "（ウリャ オイ！ ウリャ オイ！ ウリャ オイ！ ウリャ オイ！）",
+      "romaji": "（urya oi! urya oi! urya oi! urya oi!）",
+      "vi": "(Urya oi! Urya oi! Urya oi! Urya oi!)",
+      "startMs": 79810
+    },
+    {
+      "sourceStartMs": 82640,
+      "jp": "（ウリャ オイ！ ウリャ オイ！ ウリャ オイ！ ウリャ オイ！）",
+      "romaji": "（urya oi! urya oi! urya oi! urya oi!）",
+      "vi": "(Urya oi! Urya oi! Urya oi! Urya oi!)",
+      "startMs": 82640
+    },
+    {
+      "sourceStartMs": 86860,
+      "jp": "（B小町！ フッフー！）",
+      "romaji": "（B komachi! fufū!）",
+      "vi": "(B-Komachi! Phù phù!)",
+      "startMs": 86860
+    },
+    {
+      "sourceStartMs": 88120,
+      "jp": "あいつは俺が育てたって",
+      "romaji": "aitsu wa ore ga sodateta tte",
+      "vi": "Nó nói chính tôi đã nuôi dạy nó",
+      "startMs": 88120
+    },
+    {
+      "sourceStartMs": 90320,
+      "jp": "近い将来 自慢してほしいよ",
+      "romaji": "chikai shourai jiman shite hoshii yo",
+      "vi": "Mong một ngày gần đây bạn sẽ tự hào về tôi",
+      "startMs": 90320
+    },
+    {
+      "sourceStartMs": 93730,
+      "jp": "こうしちゃいられない",
+      "romaji": "kou shicha irarenai",
+      "vi": "Không thể cứ thế này được",
+      "startMs": 93730
+    },
+    {
+      "sourceStartMs": 95810,
+      "jp": "君と！ 君と！ 今を！（ハーイ！ ハーイ！）",
+      "romaji": "kimi to! kimi to! ima wo! （haai! haai!）",
+      "vi": "Cùng bạn! Cùng bạn! Ngay bây giờ! (Hai! Hai!)",
+      "startMs": 95810
+    },
+    {
+      "sourceStartMs": 97970,
+      "jp": "楽しまなきゃ（ハイ！ ハイ！ ハイ！ ハイ！）",
+      "romaji": "tanoshimanakya （hai! hai! hai! hai!）",
+      "vi": "Phải tận hưởng thôi (Hai! Hai! Hai! Hai!)",
+      "startMs": 97970
+    },
+    {
+      "sourceStartMs": 99120,
+      "jp": "引きこもりも人見知りも",
+      "romaji": "hikikomori mo hitomishiri mo",
+      "vi": "Dù là người thu mình hay nhút nhát",
+      "startMs": 99120
+    },
+    {
+      "sourceStartMs": 101730,
+      "jp": "普段と違う顔見せてよ（フワ！ フワ！）",
+      "romaji": "fudan to chigau kao misete yo （fuwa! fuwa!）",
+      "vi": "Hãy cho tôi thấy gương mặt khác thường ngày (Phù wa! Phù wa!)",
+      "startMs": 101730
+    },
+    {
+      "sourceStartMs": 104530,
+      "jp": "みんな兄弟 調子どうだい",
+      "romaji": "minna kyoudai choushi dou dai",
+      "vi": "Mọi người là anh em, dạo này thế nào?",
+      "startMs": 104530
+    },
+    {
+      "sourceStartMs": 107080,
+      "jp": "なりふり構わずに そう！ そう！ そう！",
+      "romaji": "narifuri kamawazu ni sou! sou! sou!",
+      "vi": "Cứ mặc kệ hình thức, đúng! Đúng! Đúng!",
+      "startMs": 107080
+    },
+    {
+      "sourceStartMs": 110150,
+      "jp": "他人に笑われていても関係ない（フッフー！）",
+      "romaji": "tanin ni warawarete ite mo kankei nai （fuffu!）",
+      "vi": "Bị người khác cười nhạo cũng chẳng sao (Phù phù!)",
+      "startMs": 110150
+    },
+    {
+      "sourceStartMs": 112890,
+      "jp": "周りがどうとかこうとか気にしない（フッフー！）",
+      "romaji": "mawari ga dou to ka kou to ka ki ni shinai （fuffu!）",
+      "vi": "Chẳng bận tâm xung quanh nói gì (Phù phù!)",
+      "startMs": 112890
+    },
+    {
+      "sourceStartMs": 115540,
+      "jp": "主張強すぎ（オー ハイ！ オー ハイ！）",
+      "romaji": "shuchou kyou sugi （oo hai! oo hai!）",
+      "vi": "Quá là nổi bật (Ô hai! Ô hai!)",
+      "startMs": 115540
+    },
+    {
+      "sourceStartMs": 118190,
+      "jp": "君のサイリウム（ハーイ ハーイ ハイ！ ハイ！ ハイ！ ハイ！）",
+      "romaji": "kimi no sairiumu （haai haai hai! hai! hai! hai!）",
+      "vi": "Cây đũa phát sáng của bạn (Hai! Hai! Hai! Hai! Hai! Hai!)",
+      "startMs": 118190
+    },
+    {
+      "sourceStartMs": 120970,
+      "jp": "たとえ世界が私を拒んで（フー！ フッフー！）",
+      "romaji": "tatoe sekai ga watashi wo kobande （fuu! fuffu!）",
+      "vi": "Dù cả thế giới từ chối tôi (Phù! Phù phù!)",
+      "startMs": 120970
+    },
+    {
+      "sourceStartMs": 123780,
+      "jp": "ひとりぼっちを感じたとしても",
+      "romaji": "hitoribocchi wo kanjita toshite mo",
+      "vi": "Dù tôi có cảm thấy cô đơn",
+      "startMs": 123780
+    },
+    {
+      "sourceStartMs": 126380,
+      "jp": "アナタが味方でいてくれたら（オー ハイ！ オー ハイ！ オー ハイ！）",
+      "romaji": "anata ga mikata de ite kuretara （oo hai! oo hai! oo hai!）",
+      "vi": "Chỉ cần bạn ở bên phe tôi (Ô hai! Ô hai! Ô hai!)",
+      "startMs": 126380
+    },
+    {
+      "sourceStartMs": 130400,
+      "jp": "怖いものはないよ（オー ハイ！）",
+      "romaji": "kowai mono wa nai yo （oo hai!）",
+      "vi": "Tôi chẳng sợ gì nữa (Ô hai!)",
+      "startMs": 130400
+    },
+    {
+      "sourceStartMs": 132030,
+      "jp": "（ウリャ オイ！ スリャ オイ！ ウリャ オイ！ スリャ オイ！）",
+      "romaji": "（urya oi! surya oi! urya oi! surya oi!）",
+      "vi": "(Urya oi! Surya oi! Urya oi! Surya oi!)",
+      "startMs": 132030
+    },
+    {
+      "sourceStartMs": 134670,
+      "jp": "（ウリャ オイ！ ウリャ オイ！ ウリャ オイ！ ウリャ オイ！）",
+      "romaji": "（urya oi! urya oi! urya oi! urya oi!）",
+      "vi": "(Urya oi! Urya oi! Urya oi! Urya oi!)",
+      "startMs": 134670
+    },
+    {
+      "sourceStartMs": 137560,
+      "jp": "（ウリャ オイ！ ウリャ オイ！ ウリャ オイ！ ウリャ オイ！）",
+      "romaji": "（urya oi! urya oi! urya oi! urya oi!）",
+      "vi": "(Urya oi! Urya oi! Urya oi! Urya oi!)",
+      "startMs": 137560
+    },
+    {
+      "sourceStartMs": 140260,
+      "jp": "（ウリャ オイ！ ウリャ オイ！ ウリャ オイ！ ウリャ オイ！）",
+      "romaji": "（urya oi! urya oi! urya oi! urya oi!）",
+      "vi": "(Urya oi! Urya oi! Urya oi! Urya oi!)",
+      "startMs": 140260
+    },
+    {
+      "sourceStartMs": 142910,
+      "jp": "（ウリャ オイ！ ウリャ オイ！ ウリャ オイ！ ウリャ オイ！）",
+      "romaji": "（urya oi! urya oi! urya oi! urya oi!）",
+      "vi": "(Urya oi! Urya oi! Urya oi! Urya oi!)",
+      "startMs": 142910
+    },
+    {
+      "sourceStartMs": 145840,
+      "jp": "（ウリャ オイ！ ウリャ オイ！ ウリャ オイ！ ウリャ オイ！）",
+      "romaji": "（urya oi! urya oi! urya oi! urya oi!）",
+      "vi": "(Urya oi! Urya oi! Urya oi! Urya oi!)",
+      "startMs": 145840
+    },
+    {
+      "sourceStartMs": 148520,
+      "jp": "（ウリャ オイ！ ウリャ オイ！ ウリャ オイ！ ウリャ オイ！）",
+      "romaji": "（urya oi! urya oi! urya oi! urya oi!）",
+      "vi": "(Urya oi! Urya oi! Urya oi! Urya oi!)",
+      "startMs": 148520
+    },
+    {
+      "sourceStartMs": 151170,
+      "jp": "（ウリャ オイ！ ウリャ オイ！ オー！）",
+      "romaji": "（urya oi! urya oi! oo!）",
+      "vi": "(Urya oi! Urya oi! Ô!)",
+      "startMs": 151170
+    },
+    {
+      "sourceStartMs": 155410,
+      "jp": "（B小町！ フッフー！）",
+      "romaji": "（B komachi! fufū!）",
+      "vi": "(B-Komachi! Phù phù!)",
+      "startMs": 155410
+    },
+    {
+      "sourceStartMs": 158050,
+      "jp": "（B小町！ フッフー！）",
+      "romaji": "（B komachi! fufū!）",
+      "vi": "(B-Komachi! Phù phù!)",
+      "startMs": 158050
+    },
+    {
+      "sourceStartMs": 159690,
+      "jp": "見てよ 見てよ 何か始まる",
+      "romaji": "mite yo mite yo nanika hajimaru",
+      "vi": "Nhìn kìa, nhìn kìa, có gì đó bắt đầu",
+      "startMs": 159690
+    },
+    {
+      "sourceStartMs": 162330,
+      "jp": "君との物語が",
+      "romaji": "kimi to no monogatari ga",
+      "vi": "Câu chuyện của tôi và bạn",
+      "startMs": 162330
+    },
+    {
+      "sourceStartMs": 165290,
+      "jp": "あぁ なんて素晴らしい景色だ！",
+      "romaji": "aa nante subarashii keshiki da!",
+      "vi": "A, khung cảnh tuyệt đẹp làm sao!",
+      "startMs": 165290
+    },
+    {
+      "sourceStartMs": 170350,
+      "jp": "ヒトが居ようが居まいが関係ない",
+      "romaji": "hito ga iyou ga imai ga kankei nai",
+      "vi": "Dù có người hay không cũng chẳng liên quan",
+      "startMs": 170350
+    },
+    {
+      "sourceStartMs": 173160,
+      "jp": "ハコが大きい小さいとか気にしない",
+      "romaji": "hako ga ookii chiisai toka ki ni shinai",
+      "vi": "Chẳng bận tâm hộp lớn hay nhỏ",
+      "startMs": 173160
+    },
+    {
+      "sourceStartMs": 175910,
+      "jp": "ちゃんと見えてる",
+      "romaji": "chanto mie teru",
+      "vi": "Tôi nhìn thấy rõ mà",
+      "startMs": 175910
+    },
+    {
+      "sourceStartMs": 178580,
+      "jp": "君のサイリウム",
+      "romaji": "kimi no sairiumu",
+      "vi": "Cây đũa phát sáng của bạn",
+      "startMs": 178580
+    },
+    {
+      "sourceStartMs": 181470,
+      "jp": "今はフーっと吹けば飛ぶような（フー！ フッフー！）",
+      "romaji": "ima wa fuu tto fuke ba tobu youna （fuu! fuffu!）",
+      "vi": "Giờ chỉ như hạt bụi, thổi nhẹ là bay (Phù! Phù phù!)",
+      "startMs": 181470
+    },
+    {
+      "sourceStartMs": 184190,
+      "jp": "小さな小さな才能だけど",
+      "romaji": "chiisana chiisana sainou dakedo",
+      "vi": "Tuy chỉ là tài năng nhỏ bé",
+      "startMs": 184190
+    },
+    {
+      "sourceStartMs": 186710,
+      "jp": "私を推してくれるのなら（オー ハイ！ オー ハイ！ オー ハイ！ オー ハイ！）",
+      "romaji": "watashi wo oshite kureru nonara （oo hai! oo hai! oo hai! oo hai!）",
+      "vi": "Nếu bạn chọn ủng hộ tôi (Ô hai! Ô hai! Ô hai! Ô hai!)",
+      "startMs": 186710
+    },
+    {
+      "sourceStartMs": 192000,
+      "jp": "アナタが味方でいてくれたら（オー ハイ！ オー ハイ！ オー ハイ！）",
+      "romaji": "anata ga mikata de ite kuretara （oo hai! oo hai! oo hai!）",
+      "vi": "Chỉ cần bạn ở bên phe tôi (Ô hai! Ô hai! Ô hai!)",
+      "startMs": 192000
+    },
+    {
+      "sourceStartMs": 196320,
+      "jp": "爆レスをあげる（オー ハイ！ ハイ せーの！ ハイ せーの！）",
+      "romaji": "baku resu wo ageru （oo hai! hai se-no! hai se-no!）",
+      "vi": "Tôi sẽ gửi bạn một tràng cổ vũ bùng nổ (Ô hai! Hai, sẵn sàng! Hai, sẵn sàng!)",
+      "startMs": 196320
+    },
+    {
+      "sourceStartMs": 200590,
+      "jp": "ア・ナ・タのアイドル",
+      "romaji": "a ・ na ・ ta no aidoru",
+      "vi": "Thần tượng A-na-ta",
+      "startMs": 200590
+    },
+    {
+      "sourceStartMs": 203460,
+      "jp": "サインはB チュッ！",
+      "romaji": "sain wa B chut!",
+      "vi": "Dấu hiệu là B Chụt!",
+      "startMs": 203460
+    },
+    {
+      "sourceStartMs": 206120,
+      "jp": "（ウリャ オイ！ ウリャ オイ！ ウリャ オイ！ ウリャ オイ！）",
+      "romaji": "（urya oi! urya oi! urya oi! urya oi!）",
+      "vi": "(Urya oi! Urya oi! Urya oi! Urya oi!)",
+      "startMs": 206120
+    },
+    {
+      "sourceStartMs": 208730,
+      "jp": "（ウリャ オイ！ ウリャ オイ！ ウリャ オイ！ ウリャ オイ！）",
+      "romaji": "（urya oi! urya oi! urya oi! urya oi!）",
+      "vi": "(Urya oi! Urya oi! Urya oi! Urya oi!)",
+      "startMs": 208730
+    },
+    {
+      "sourceStartMs": 211750,
+      "jp": "（ウリャ オイ！ ウリャ オイ！ ウリャ オイ！ ウリャ オイ！）",
+      "romaji": "（urya oi! urya oi! urya oi! urya oi!）",
+      "vi": "(Urya oi! Urya oi! Urya oi! Urya oi!)",
+      "startMs": 211750
+    },
+    {
+      "sourceStartMs": 214600,
+      "jp": "（フッフ！ フー！）",
+      "romaji": "（fuffu! fuu!）",
+      "vi": "(Phù phù! Phù!)",
+      "startMs": 214600
+    }
+  ]
+}

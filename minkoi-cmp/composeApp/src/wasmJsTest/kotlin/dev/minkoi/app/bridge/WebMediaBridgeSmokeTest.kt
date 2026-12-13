@@ -100,6 +100,43 @@ class WebMediaBridgeSmokeTest {
     }
 
     @Test
+    fun space_shortcut_owns_the_press_and_release_but_yields_to_focused_controls() {
+        val bridge = WebMediaBridge()
+        var playbackToggles = 0
+        bridge.registerKeyboardHandler { key, _, _, inInput ->
+            if (key != " " || inInput) false else {
+                playbackToggles++
+                true
+            }
+        }
+        try {
+            // Only the keyboard-focused action should see the local keyup.
+            assertEquals(1, jsDispatchSpaceGestures())
+            assertEquals(1, playbackToggles)
+        } finally {
+            bridge.registerKeyboardHandler { _, _, _, _ -> false }
+        }
+    }
+
+    @Test
+    fun escape_still_reaches_the_overlay_dispatcher_when_compose_prevents_default() {
+        val bridge = WebMediaBridge()
+        var escapeCount = 0
+        bridge.registerKeyboardHandler { key, _, _, _ ->
+            if (key != "Escape") false else {
+                escapeCount++
+                true
+            }
+        }
+        try {
+            jsDispatchCanceledEscape()
+            assertEquals(1, escapeCount)
+        } finally {
+            bridge.registerKeyboardHandler { _, _, _, _ -> false }
+        }
+    }
+
+    @Test
     fun hardware_probe_returns_valid_generic_profile_without_leaking_webgl_contexts() {
         val bridge = WebMediaBridge()
         val profile = bridge.probeHardwareProfile()
@@ -260,6 +297,40 @@ private fun jsDispatchShadowTextareaKeydown(key: String): Unit = js(
         } finally {
             host.remove();
         }
+    })()""",
+)
+
+private fun jsDispatchSpaceGestures(): Int = js(
+    """(() => {
+        const canvas = document.createElement('canvas');
+        canvas.tabIndex = 0;
+        document.body.appendChild(canvas);
+        let localReleases = 0;
+        canvas.addEventListener('keyup', () => localReleases++);
+        const key = (type, key, repeat = false) => canvas.dispatchEvent(new KeyboardEvent(type, {
+            key, repeat, bubbles: true, composed: true, cancelable: true
+        }));
+        try {
+            canvas.focus();
+            canvas.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));
+            key('keydown', ' ');
+            key('keydown', ' ', true);
+            key('keyup', ' ');
+            key('keydown', 'Tab');
+            key('keydown', ' ');
+            key('keyup', ' ');
+            return localReleases;
+        } finally {
+            canvas.remove();
+        }
+    })()""",
+)
+
+private fun jsDispatchCanceledEscape(): Unit = js(
+    """(() => {
+        const event = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true });
+        event.preventDefault();
+        window.dispatchEvent(event);
     })()""",
 )
 

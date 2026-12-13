@@ -33,6 +33,7 @@ fun MobileSheetHost(
     actions: MinkoiUiActions,
     overlayCoordinator: OverlayCoordinator,
     stageBackdrop: Backdrop,
+    livePlaybackMs: () -> Long,
 ) {
     val sheetContentModifier = Modifier
         .fillMaxWidth()
@@ -42,13 +43,13 @@ fun MobileSheetHost(
     MobileBottomSheet(
         show = overlayCoordinator.isOpen(MinkoiOverlayId.More),
         stageBackdrop = stageBackdrop,
-        onDismiss = { overlayCoordinator.closeAll() },
+        onDismiss = { overlayCoordinator.close(MinkoiOverlayId.More) },
         maxHeightFraction = 0.72f,
     ) {
         MoreMenuContent(
             state = state,
             actions = actions,
-            onDismiss = { overlayCoordinator.closeAll() },
+            onDismiss = { overlayCoordinator.close(MinkoiOverlayId.More) },
             showHeader = true,
             modifier = sheetContentModifier,
         )
@@ -58,13 +59,13 @@ fun MobileSheetHost(
     MobileBottomSheet(
         show = overlayCoordinator.isOpen(MinkoiOverlayId.Sleep),
         stageBackdrop = stageBackdrop,
-        onDismiss = { overlayCoordinator.closeAll() },
+        onDismiss = { overlayCoordinator.close(MinkoiOverlayId.Sleep) },
         maxHeightFraction = 0.76f,
     ) {
         SleepMenuContent(
             state = state,
             actions = actions,
-            onDismiss = { overlayCoordinator.closeAll() },
+            onDismiss = { overlayCoordinator.close(MinkoiOverlayId.Sleep) },
             modifier = sheetContentModifier,
         )
     }
@@ -73,14 +74,14 @@ fun MobileSheetHost(
     MobileBottomSheet(
         show = overlayCoordinator.isOpen(MinkoiOverlayId.Eq),
         stageBackdrop = stageBackdrop,
-        onDismiss = { overlayCoordinator.closeAll() },
+        onDismiss = { overlayCoordinator.close(MinkoiOverlayId.Eq) },
         maxHeightFraction = 0.86f,
     ) {
         EqMenuContent(
             state = state,
             actions = actions,
             stageBackdrop = stageBackdrop,
-            onDismiss = { overlayCoordinator.closeAll() },
+            onDismiss = { overlayCoordinator.close(MinkoiOverlayId.Eq) },
             modifier = sheetContentModifier,
         )
     }
@@ -89,13 +90,13 @@ fun MobileSheetHost(
     MobileBottomSheet(
         show = overlayCoordinator.isOpen(MinkoiOverlayId.Playlist),
         stageBackdrop = stageBackdrop,
-        onDismiss = { overlayCoordinator.closeAll() },
+        onDismiss = { overlayCoordinator.close(MinkoiOverlayId.Playlist) },
         maxHeightFraction = 0.60f,
     ) {
         PlaylistMenuContent(
             state = state,
             actions = actions,
-            onDismiss = { overlayCoordinator.closeAll() },
+            onDismiss = { overlayCoordinator.close(MinkoiOverlayId.Playlist) },
             modifier = sheetContentModifier,
         )
     }
@@ -105,7 +106,7 @@ fun MobileSheetHost(
     MobileBottomSheet(
         show = overlayCoordinator.isOpen(MinkoiOverlayId.Visualizer),
         stageBackdrop = stageBackdrop,
-        onDismiss = { overlayCoordinator.closeAll() },
+        onDismiss = { overlayCoordinator.close(MinkoiOverlayId.Visualizer) },
         maxHeightFraction = 0.56f,
         windowDim = false,
     ) {
@@ -113,7 +114,7 @@ fun MobileSheetHost(
             state = state,
             actions = actions,
             stageBackdrop = stageBackdrop,
-            onDismiss = { overlayCoordinator.closeAll() },
+            onDismiss = { overlayCoordinator.close(MinkoiOverlayId.Visualizer) },
             modifier = sheetContentModifier,
         )
     }
@@ -122,14 +123,15 @@ fun MobileSheetHost(
     MobileBottomSheet(
         show = overlayCoordinator.isOpen(MinkoiOverlayId.Lyrics),
         stageBackdrop = stageBackdrop,
-        onDismiss = { overlayCoordinator.closeAll() },
+        onDismiss = { overlayCoordinator.close(MinkoiOverlayId.Lyrics) },
         maxHeightFraction = 0.86f,
     ) {
         LyricsMenuContent(
             state = state,
             actions = actions,
             stageBackdrop = stageBackdrop,
-            onDismiss = { overlayCoordinator.closeAll() },
+            livePlaybackMs = livePlaybackMs,
+            onDismiss = { overlayCoordinator.close(MinkoiOverlayId.Lyrics) },
             modifier = sheetContentModifier,
         )
     }

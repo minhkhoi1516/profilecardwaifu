@@ -39,7 +39,6 @@ import dev.minkoi.app.ui.shared.FaIcon
 import dev.minkoi.app.ui.shared.MinkoiIcons
 import dev.minkoi.app.ui.shared.MinkoiUiActions
 import dev.minkoi.app.ui.shared.MinkoiUiState
-import dev.minkoi.app.ui.shared.PlaybackClockState
 import dev.minkoi.app.ui.shared.StatusPulseDot
 import top.yukonga.miuix.kmp.basic.Text
 
@@ -49,7 +48,7 @@ private class HeaderAnchorCache {
 
 /**
  * Dedicated MINKOI 5.5 Desktop Brand Header (`>= 861dp`):
- * - Pure COUI 17 `CouiMaterialBlurDefaults.header(isDark)` + `CouiSquircleShape(22.dp)` surface.
+ * - Soft COUI glass header with a separate clock capsule.
  * - Left: `MK` squircle monogram + `MINKOI` `V5` + `PERSONAL WAIFU ARCHIVE`.
  * - Right: live ICT clock pill, emerald pulsing status/presence pill, and 3 pure AndroidLiquidGlass
  *   `LiquidButton`s (`Zen`, `More ⋮` reporting root bounds via [onMorePositioned], `Theme`).
@@ -64,12 +63,14 @@ fun DesktopHeader(
     onMoreClick: (() -> Unit)? = null,
     isMoreOpen: Boolean = false,
     isPulseActive: Boolean = true,
-    playbackClock: PlaybackClockState? = null,
+    isScrolled: Boolean = false,
 ) {
     val colors = CouiTheme.colors
     val fonts = CouiTheme.fonts
-    val headerShape = remember { CouiSquircleShape(22.dp, CouiSquircleDefaults.Weight) }
-    val blurStyle = remember(state.isDark) { CouiMaterialBlurDefaults.header(state.isDark) }
+    val headerShape = remember { CouiSquircleShape(29.dp, CouiSquircleDefaults.Weight) }
+    val blurStyle = remember(state.isDark, isScrolled) {
+        CouiMaterialBlurDefaults.header(state.isDark, isScrolled)
+    }
     val monoShape = remember { CouiSquircleShape(12.dp, CouiSquircleDefaults.Weight) }
     val capsuleShape = remember { CouiSquircleShape(CouiSquircleDefaults.FullRadius, CouiSquircleDefaults.CapsuleWeight) }
     val anchorCache = remember { HeaderAnchorCache() }
@@ -85,7 +86,8 @@ fun DesktopHeader(
                 backdrop = stageBackdrop,
                 style = blurStyle,
                 shape = headerShape,
-                cornerRadius = 22.dp,
+                edgeRefraction = 9.dp,
+                elasticStretch = if (state.isReducedMotion) 0.dp else 15.dp,
             )
             .padding(horizontal = 18.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -174,10 +176,11 @@ fun DesktopHeader(
         ) {
             Row(
                 modifier = Modifier
-                    .clip(capsuleShape)
-                    .background(colors.secondaryButton, capsuleShape)
-                    .border(0.75.dp, colors.divider, capsuleShape)
-                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                    .couiMaterialBlur(
+                        stageBackdrop, CouiMaterialBlurDefaults.clock(state.isDark), capsuleShape,
+                        elasticStretch = if (state.isReducedMotion) 0.dp else 8.dp,
+                    )
+                    .padding(horizontal = 15.dp, vertical = 7.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -188,8 +191,7 @@ fun DesktopHeader(
                     tint = colors.accentInk,
                 )
                 DesktopClockPill(
-                    fallbackClockText = state.clockText,
-                    playbackClock = playbackClock,
+                    wallClock = state.wallClock,
                     textColor = colors.labelPrimary,
                     zoneColor = colors.labelTertiary,
                     fontFamily = fonts.mono,

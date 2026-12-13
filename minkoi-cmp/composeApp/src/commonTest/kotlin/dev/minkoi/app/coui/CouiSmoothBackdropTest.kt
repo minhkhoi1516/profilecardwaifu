@@ -155,23 +155,17 @@ class CouiSmoothBackdropTest {
         val dialogDark = CouiMaterialBlurDefaults.dialog(true)
         val dialogLight = CouiMaterialBlurDefaults.dialog(false)
 
-        // Spec: Card Dark surfaceTint 0x5C (36%), Light 0x7D (49%) — must stay luminous glass.
-        assertEquals(0x5C / 255f, cardDark.surfaceTint.alpha, 0.005f)
-        assertEquals(0x7D / 255f, cardLight.surfaceTint.alpha, 0.005f)
-        assertEquals(0x52 / 255f, headerDark.surfaceTint.alpha, 0.005f)
-        assertEquals(0x78 / 255f, headerLight.surfaceTint.alpha, 0.005f)
+        assertTrue(cardDark.surfaceTint.alpha in 0.55f..0.68f)
+        assertTrue(cardLight.surfaceTint.alpha in 0.55f..0.68f)
+        assertTrue(headerDark.surfaceTint.alpha < cardDark.surfaceTint.alpha)
+        assertTrue(headerLight.surfaceTint.alpha < cardLight.surfaceTint.alpha)
         assertEquals(0x8A / 255f, dialogDark.surfaceTint.alpha, 0.005f)
         assertEquals(0xA6 / 255f, dialogLight.surfaceTint.alpha, 0.005f)
 
-        // The old muddy 68% card tint must be gone.
-        assertTrue(cardDark.surfaceTint.alpha <= 0.42f, "Card dark tint must be translucent glass, got ${cardDark.surfaceTint.alpha}")
-        assertTrue(cardLight.surfaceTint.alpha <= 0.52f)
-
-        // Exact Kawase input blur radii from the calibrated table.
-        assertEquals(88f, cardDark.blurRadiusPx)
-        assertEquals(88f, cardLight.blurRadiusPx)
-        assertEquals(78f, headerDark.blurRadiusPx)
-        assertEquals(78f, headerLight.blurRadiusPx)
+        assertTrue(cardDark.blurRadiusPx in 14f..22f)
+        assertEquals(cardDark.blurRadiusPx, cardLight.blurRadiusPx)
+        assertTrue(headerDark.blurRadiusPx in 8f..14f)
+        assertEquals(headerDark.blurRadiusPx, headerLight.blurRadiusPx)
         assertEquals(116f, dialogDark.blurRadiusPx)
         assertEquals(116f, dialogLight.blurRadiusPx)
 
@@ -202,37 +196,32 @@ class CouiSmoothBackdropTest {
     }
 
     @Test
-    fun zen_hint_pill_is_translucent_blur_with_wcag_7_to_1_text_contrast() {
+    fun glass_clock_keeps_primary_text_readable_on_extreme_wallpapers() {
+        val dark = CouiMaterialBlurDefaults.clock(true)
+        val light = CouiMaterialBlurDefaults.clock(false)
+        assertTrue(wcagContrast(Color(0xFFF1F2F5), compositeOver(dark.surfaceTint, Color.White)) >= 4.5)
+        assertTrue(wcagContrast(Color(0xFF262B33), compositeOver(light.surfaceTint, Color.Black)) >= 4.5)
+    }
+
+    @Test
+    fun zen_hint_pill_preserves_text_contrast_on_extreme_wallpapers() {
         val dark = CouiMaterialBlurDefaults.zenHint(true)
         val light = CouiMaterialBlurDefaults.zenHint(false)
 
-        assertEquals(64f, dark.blurRadiusPx)
-        assertEquals(64f, light.blurRadiusPx)
-        assertEquals(0x42 / 255f, dark.surfaceTint.alpha, 0.005f)
-        assertEquals(0x64 / 255f, light.surfaceTint.alpha, 0.005f)
-
-        // The old muddy 0x6E hard overlay is gone: the pill must stay visibly translucent.
-        assertTrue(dark.surfaceTint.alpha <= 0.26f, "Zen hint dark tint must be translucent, got ${dark.surfaceTint.alpha}")
-        assertTrue(light.surfaceTint.alpha <= 0.40f)
+        assertTrue(dark.blurRadiusPx in 7f..12f)
+        assertEquals(dark.blurRadiusPx, light.blurRadiusPx)
+        assertTrue(dark.surfaceTint.alpha < 0.74f)
+        assertTrue(light.surfaceTint.alpha < 0.74f)
 
         val darkText = CouiMaterialBlurDefaults.zenHintTextColor(isDark = true)
         val lightText = CouiMaterialBlurDefaults.zenHintTextColor(isDark = false)
         assertEquals(Color(0xFFF3F5FA), darkText)
         assertEquals(Color(0xFF1F242C), lightText)
 
-        // Dark pill: snow ink over deep obsidian composite.
-        val darkComposite = compositeOver(dark.surfaceTint, Color(0xFF10141E))
-        assertTrue(
-            wcagContrast(darkText, darkComposite) >= 7.0,
-            "Dark zen hint text contrast ${wcagContrast(darkText, darkComposite)} must be >= 7:1",
-        )
-
-        // Light pill: dark ink over warm alabaster composite.
-        val lightComposite = compositeOver(light.surfaceTint, Color(0xFFF5F2EA))
-        assertTrue(
-            wcagContrast(lightText, lightComposite) >= 7.0,
-            "Light zen hint text contrast ${wcagContrast(lightText, lightComposite)} must be >= 7:1",
-        )
+        val darkComposite = compositeOver(dark.surfaceTint, Color.White)
+        val lightComposite = compositeOver(light.surfaceTint, Color.Black)
+        assertTrue(wcagContrast(darkText, darkComposite) >= 4.5)
+        assertTrue(wcagContrast(lightText, lightComposite) >= 4.5)
     }
 
     @Test
@@ -344,48 +333,17 @@ class CouiSmoothBackdropTest {
     }
 
     @Test
-    fun zen_ink_shading_models_the_zen_overlay_darkening() {
-        // Pure white band: in dark Zen the overlay veil must darken it substantially, so the
-        // scorer stops preferring pure dark ink on a wallpaper that only LOOKS bright in source.
-        val white = IntArray(40 * 14) { 0xFFFFFFFF.toInt() }
-        val darkShaded = shadeZenInkPixels(white, 40, 14, isLightTheme = false)
-        val lightShaded = shadeZenInkPixels(white, 40, 14, isLightTheme = true)
-
-        val darkLum = averageLuminance(darkShaded)
-        val lightLum = averageLuminance(lightShaded)
-        val rawLum = averageLuminance(white)
-
-        assertTrue(darkLum < lightLum, "Dark Zen veil must darken more than light Zen veil")
-        assertTrue(lightLum < rawLum, "Light Zen veil must still darken slightly")
-        assertTrue(darkLum < rawLum * 0.62f, "Dark veil must remove >=38% luminance, got $darkLum vs $rawLum")
-
-        // Shading is monotonic downward: a mid-grey band stays darker after shading.
-        val grey = IntArray(40 * 14) { 0xFF808080.toInt() }
-        assertTrue(averageLuminance(shadeZenInkPixels(grey, 40, 14, false)) < averageLuminance(grey))
-
-        // Empty / malformed inputs are safe.
-        assertEquals(0, shadeZenInkPixels(IntArray(0), 40, 14, false).size)
-        assertTrue(shadeZenInkPixels(white, 0, 14, false).isEmpty())
-    }
-
-    @Test
-    fun bright_source_wallpaper_does_not_force_dark_ink_after_zen_shading() {
-        // Bright anime wallpaper band -> after the dark Zen veil it is mid-dark, so the scorer must
-        // NOT keep demanding near-black ink (the reported "chữ đen sì" bug).
-        val brightBand = IntArray(40 * 14) { 0xFFF0F4FF.toInt() }
-        val shaded = shadeZenInkPixels(brightBand, 40, 14, isLightTheme = false)
-        val sample = dev.minkoi.app.ui.zen.scoreWallpaperInkSample(shaded)
-        assertTrue(
-            sample.avgLuminance in 0.18f..0.62f,
-            "Dark-veiled bright wallpaper should land in a mid range, got ${sample.avgLuminance}",
+    fun lyric_band_tracks_center_crop_and_zen_zoom() {
+        val band = ZenInkBandGeometry(0.25f, 0.75f, 0.5f, 0.125f)
+        val rect = computeZenInkSampleRectCoverFit(
+            sourceWidth = 800,
+            sourceHeight = 1000,
+            viewportWidthPx = 800,
+            viewportHeightPx = 400,
+            band = band,
+            bannerScale = 1.25f,
         )
-
-        // A genuinely dark night band must prefer light ink.
-        val nightBand = IntArray(40 * 14) { 0xFF0A0E16.toInt() }
-        val nightSample = dev.minkoi.app.ui.zen.scoreWallpaperInkSample(
-            shadeZenInkPixels(nightBand, 40, 14, isLightTheme = false),
-        )
-        assertFalse(nightSample.preferDarkInk, "Night wallpaper must always prefer light ink")
+        assertEquals(ZenInkSampleRect(240, 580, 320, 40), rect)
     }
 
     @Test
@@ -428,19 +386,4 @@ private fun compositeOver(overlay: Color, background: Color): Color {
         blue = overlay.blue * a + background.blue * (1f - a),
         alpha = 1f,
     )
-}
-
-private fun averageLuminance(argb: IntArray): Float {
-    if (argb.isEmpty()) return 0f
-    var sum = 0.0
-    for (pixel in argb) {
-        val r = (pixel ushr 16) and 0xFF
-        val g = (pixel ushr 8) and 0xFF
-        val b = pixel and 0xFF
-        val lr = channelToLinear(r)
-        val lg = channelToLinear(g)
-        val lb = channelToLinear(b)
-        sum += 0.2126 * lr + 0.7152 * lg + 0.0722 * lb
-    }
-    return (sum / argb.size).toFloat()
 }

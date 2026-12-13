@@ -35,6 +35,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -80,6 +81,7 @@ import dev.minkoi.app.effects.LiveMiniEqBars
 import dev.minkoi.app.effects.VinylPlatter
 import dev.minkoi.app.liquid.LiquidButton
 import dev.minkoi.app.liquid.LiquidButtonStyle
+import dev.minkoi.app.liquid.InteractiveHighlight
 import top.yukonga.miuix.kmp.basic.Text
 
 internal fun pickTextFont(
@@ -142,6 +144,7 @@ fun WaifuPersonaCard(
     onHaptic: (() -> Unit)?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    movingHighlight: Boolean = true,
 ) {
     val colors = CouiTheme.colors
     val fonts = CouiTheme.fonts
@@ -166,6 +169,7 @@ fun WaifuPersonaCard(
         borderColor = borderColor,
         contentPadding = PaddingValues(0.dp),
         onHaptic = onHaptic,
+        movingHighlight = movingHighlight,
     ) {
         Row(
             modifier = Modifier
@@ -191,7 +195,7 @@ fun WaifuPersonaCard(
                 if (avatarBitmap != null) {
                     Image(
                         bitmap = avatarBitmap,
-                        contentDescription = persona.name,
+                        contentDescription = null,
                         contentScale = ContentScale.Crop,
                         filterQuality = FilterQuality.High,
                         modifier = Modifier.fillMaxSize(),
@@ -341,6 +345,7 @@ fun TrackMetaStage(
     modifier: Modifier = Modifier,
     /** Legacy hides `.live-visualizer-bars` on mobile (`style-responsive.css:513`). */
     showLiveEqBars: Boolean = true,
+    activeFilter: String = "all",
 ) {
     val colors = CouiTheme.colors
     val fonts = CouiTheme.fonts
@@ -349,6 +354,8 @@ fun TrackMetaStage(
     val tagShape = remember { CouiSquircleShape(CouiSquircleDefaults.FullRadius, CouiSquircleDefaults.CapsuleWeight) }
     val tagInteraction = remember { MutableInteractionSource() }
     val favoriteRose = Color(0xFFF43F5E)
+    val artistLabel = track.versionLabel?.takeIf { it.isNotBlank() }
+        ?.let { "${track.artist} · $it" } ?: track.artist
 
     Box(
         modifier = modifier
@@ -438,9 +445,9 @@ fun TrackMetaStage(
                 }
 
                 Text(
-                    text = track.artist,
+                    text = artistLabel,
                     color = colors.labelSecondary,
-                    fontFamily = pickTextFont(track.artist, fonts.sans, fonts.jp),
+                    fontFamily = pickTextFont(artistLabel, fonts.sans, fonts.jp),
                     fontSize = 12.5.sp,
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,
@@ -455,9 +462,10 @@ fun TrackMetaStage(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     val categoryLabel = "${persona.name} · ${persona.role}"
-                    Box(
+                    Row(
                         modifier = Modifier
                             .weight(1f, fill = false)
+                            .graphicsLayer { alpha = if (activeFilter == "all" || activeFilter == persona.key) 1f else 0.76f }
                             .pointerHoverIcon(PointerIcon.Hand)
                             .couiTouchMotion(interactionSource = tagInteraction)
                             .clip(tagShape)
@@ -470,7 +478,10 @@ fun TrackMetaStage(
                                 onClick = onCategoryClick,
                             )
                             .padding(horizontal = 10.dp, vertical = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
+                        FaIcon(MinkoiIcons.CompactDisc, fonts.faSolid, 9.5.dp, colors.accentInk)
                         Text(
                             text = categoryLabel.uppercase(),
                             color = colors.accentInk,
@@ -666,6 +677,7 @@ fun AudioErrorAlertBanner(
     onRetry: () -> Unit,
     onSkip: () -> Unit,
     modifier: Modifier = Modifier,
+    isReducedMotion: Boolean = false,
 ) {
     val colors = CouiTheme.colors
     val fonts = CouiTheme.fonts
@@ -698,11 +710,13 @@ fun AudioErrorAlertBanner(
             label = "Thử lại",
             accent = true,
             onClick = onRetry,
+            isReducedMotion = isReducedMotion,
         )
         BannerActionChip(
             label = "Bỏ qua",
             accent = false,
             onClick = onSkip,
+            isReducedMotion = isReducedMotion,
         )
     }
 }
@@ -718,6 +732,7 @@ fun BackgroundPlaybackNoticeBanner(
     modifier: Modifier = Modifier,
     visible: Boolean = true,
     message: String = "Nếu nhạc bị ngắt khi khóa màn hình, hãy tắt giới hạn pin nền cho trình duyệt.",
+    isReducedMotion: Boolean = false,
 ) {
     val colors = CouiTheme.colors
     val fonts = CouiTheme.fonts
@@ -751,6 +766,7 @@ fun BackgroundPlaybackNoticeBanner(
                 label = "Đã hiểu",
                 accent = false,
                 onClick = onDismiss,
+                isReducedMotion = isReducedMotion,
             )
         }
     }
@@ -761,15 +777,26 @@ private fun BannerActionChip(
     label: String,
     accent: Boolean,
     onClick: () -> Unit,
+    isReducedMotion: Boolean,
 ) {
     val colors = CouiTheme.colors
     val fonts = CouiTheme.fonts
-    val chipShape = CouiSquircleShape(cornerRadius = CouiSquircleDefaults.FullRadius, smoothing = CouiSquircleDefaults.Weight)
+    val chipShape = remember { CouiSquircleShape(CouiSquircleDefaults.FullRadius, CouiSquircleDefaults.Weight) }
+    val interaction = remember { MutableInteractionSource() }
+    val motion = if (isReducedMotion) Modifier else Modifier.couiTouchMotion(interactionSource = interaction)
+    val highlight = if (isReducedMotion) null else {
+        val scope = rememberCoroutineScope()
+        remember(scope) { InteractiveHighlight(scope) }
+    }
     Box(
         modifier = Modifier
+            .pointerHoverIcon(PointerIcon.Hand)
+            .then(highlight?.gestureModifier ?: Modifier)
+            .then(motion)
             .clip(chipShape)
             .background(if (accent) colors.primary.copy(alpha = 0.18f) else colors.secondaryButton)
-            .clickable(onClick = onClick)
+            .then(highlight?.drawModifier ?: Modifier)
+            .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 5.dp),
         contentAlignment = Alignment.Center,
     ) {

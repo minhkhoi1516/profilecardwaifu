@@ -5,8 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="color-scheme" content="dark light" />
     <meta name="theme-color" content="#0a0c12" />
-    <title>MINKOI — Personal Waifu Music Archive</title>
+    <title>Trang cá nhân</title>
     <link rel="icon" type="image/png" href="assets/avatar_alya.png" />
+    <link rel="preload" as="script" href="composeApp.js" />
     <style>
         @font-face {
             font-family: "Be Vietnam Pro";
@@ -79,6 +80,7 @@
             font-display: swap;
         }
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { overscroll-behavior: none; }
         html, body, #compose-root {
             width: 100%; height: 100%; overflow: hidden;
             background: #0a0c12;
@@ -87,27 +89,183 @@
         @media (prefers-color-scheme: light) {
             html, body, #compose-root { background: #eae7df; }
         }
-        #boot-placeholder {
-            position: fixed; inset: 0; z-index: 20;
-            display: grid; place-items: center;
-            color: #94a3b8; font-size: 13px; font-weight: 600;
-            transition: opacity 220ms ease;
-        }
-        #boot-placeholder.done { opacity: 0; pointer-events: none; }
     </style>
+    <link rel="stylesheet" href="profile-boot.css" />
 </head>
 <body>
-    <div id="compose-root"></div>
-    <div id="boot-placeholder">Đang khởi động MINKOI Hybrid Wasm Studio...</div>
+    <div id="compose-root" inert></div>
+    <div id="boot-placeholder" class="profile-boot">
+        <div class="profile-boot-glass">
+            <img class="profile-boot-avatar" alt="" width="88" height="88" decoding="async" />
+            <figure class="profile-boot-line" id="boot-line" hidden>
+                <blockquote></blockquote>
+                <figcaption></figcaption>
+            </figure>
+            <div class="profile-boot-progress" data-connection="checking">
+                <p class="profile-boot-status" id="boot-status" role="status">Đang kiểm tra kết nối</p>
+                <div class="profile-boot-meter" aria-hidden="true"><span></span></div>
+                <p class="profile-boot-ip" id="boot-ip">IP · Đang lấy</p>
+            </div>
+            <button type="button" id="boot-retry" hidden>Thử lại</button>
+        </div>
+    </div>
     <script>
-        window.__MINKOI_ON_APP_MOUNTED__ = function () {
-            var el = document.getElementById('boot-placeholder');
-            if (el) {
-                el.classList.add('done');
-                setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 260);
+        (() => {
+            const boot = document.getElementById('boot-placeholder');
+            const root = document.getElementById('compose-root');
+            const retry = document.getElementById('boot-retry');
+            const bundle = document.createElement('script');
+            const progress = boot.querySelector('.profile-boot-progress');
+            const status = document.getElementById('boot-status');
+            const ip = document.getElementById('boot-ip');
+            const connection = new AbortController();
+            const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+            function startChibiUrl() {
+                const key = 'chibi';
+                if (new URL(location.href).searchParams.get(key) === 'off') return;
+
+                const faces = [
+                    'ฅ^•ﻌ•^ฅ', '(˶ᵔ ᵕ ᵔ˶)', 'ʕ•ᴥ•ʔ', '(っ˘ω˘ς )', '(˘ᵕ˘)♡',
+                    '꒰ა ♡ ໒꒱', '(•ө•)♡', '(´꒳`)✿', '(,,•﹏•,,)', '૮₍ ˃̵֊ ˂̵ ₎ა',
+                    '(๑ᵔ⤙ᵔ๑)', '(o˘◡˘o)', 'ʚ(*´꒳`*)ɞ', '(◡‿◡✿)', '(ᵔ ᵕ ᵔ)੭',
+                    '૮₍˶ •. • ⑅₎ა', '( •̀ᆺ•́ )', '₍ᐢᐢ₎', '(っ˕ -｡)', 'ʚ🫧ɞ',
+                    '✧(｡•̀ᴗ•́｡)✧', '( ˶°ㅁ°) !!', '(灬˘╰╯˘灬)', '(ﾉ´ヮ`)ﾉ*:･ﾟ✧', '✦🍓✦',
+                    'ฅ(•ㅅ•❀)ฅ', '₍⑅ᐢ..ᐢ₎', '(˘▿˘✿)', '✧( ˶ᵔ ᗜ ᵔ˶ )✧', '(｡ᵔ ᵕ ᵔ｡)☁',
+                    'ʕ つᴥʔつ', '꒰ ˶ᵔ ᵕ ᵔ˶ ꒱', '(๑˘︶˘๑)', '( ˶>ᴗ<˶ )', '૮₍・⤙・₎ა',
+                    '✦(•ᵕ•)✦', '(„• ֊ •„)', 'ฅ(˶ᵔ ﻌ ᵔ˶)ฅ', '(｡•́‿•̀｡)', 'ʚ🍑ɞ',
+                    '(∩ˊᵕˋ∩)', '(｡ᵕᴗᵕ｡)🌙', '(˶ᵔ⤙ᵔ˶)', '૮₍ ˶• ༝ •˶ ₎ა', '(ᴗ˳ᴗ)ᶻ 𝗓 𐰁',
+                    '꒰•̤▿•̤*ૢ꒱', '(˶ ´ᵕ` ˶)', '(o´▽`o)✿', '(๓´˘`๓)', '✧🫐✧',
+                ];
+                let remaining = [];
+                let previous;
+                let timer;
+
+                function writeMood(mood) {
+                    const url = new URL(location.href);
+                    // Keep existing query values byte-for-byte, even if another
+                    // parameter uses different escaping. Only change our own part.
+                    const parts = url.search ? url.search.slice(1).split('&') : [];
+                    const query = parts.filter(part => part !== key && !part.startsWith(`${key}=`));
+                    if (mood) query.push(`${key}=${encodeURIComponent(mood)}`);
+                    url.search = query.join('&');
+                    if (url.href !== location.href) {
+                        history.replaceState(history.state, '', url.href);
+                    }
+                }
+
+                function rotateMood() {
+                    if (remaining.length === 0) remaining = faces.slice();
+                    let choice = Math.floor(Math.random() * remaining.length);
+                    if (remaining[choice] === previous) choice = (choice + 1) % remaining.length;
+                    [previous] = remaining.splice(choice, 1);
+                    writeMood(previous);
+                }
+
+                function pause() {
+                    clearInterval(timer);
+                    timer = undefined;
+                    writeMood();
+                }
+
+                function sync() {
+                    if (document.hidden || reducedMotion.matches) {
+                        pause();
+                    } else if (timer === undefined) {
+                        rotateMood();
+                        timer = setInterval(rotateMood, 750);
+                    }
+                }
+
+                document.addEventListener('visibilitychange', sync);
+                reducedMotion.addEventListener('change', sync);
+                window.addEventListener('pagehide', pause);
+                window.addEventListener('pageshow', sync);
+                sync();
             }
-        };
+            // Sources: nonnontv.com/tvanime/, kyotoanimation.co.jp/kotenbu/story/,
+            // aishiteru-game.com/story.html, and x.com/5Hanayome_anime/status/1785945207558844699.
+            // Ruby: nijimen.kusuguru.co.jp/topics/438760. Anna: value-press.com/pressrelease/361561.
+            const lines = [
+                { source: 'Renge Miyauchi · Non Non Biyori', versions: ['にゃんぱすー！', 'Nyanpasū!', 'Chào meo!'] },
+                { source: 'Eru Chitanda · Hyouka', versions: ['わたし、気になります！', 'Watashi, ki ni narimasu!', 'Tớ tò mò quá!'] },
+                { source: 'Sakura Miku · Aishiteru Game', avatar: 'sakuramiku', versions: ['愛してる', 'Aishiteru.', 'Tớ yêu cậu.'] },
+                { source: 'Nakano Miku · 5-toubun no Hanayome', avatar: 'nakanomiku', versions: ['好き', 'Suki.', 'Tớ thích cậu.'] },
+                { source: 'Hoshino Ruby · Oshi no Ko', avatar: 'hoshinoruby', versions: ['あぁ、私も踊っていいんだ！', 'Aa, watashi mo odotte ii nda!', 'À, mình cũng được nhảy rồi!'] },
+                { source: 'Yanami Anna · Makeine', avatar: 'yanamianna', versions: ['ツナマヨは人類の英知だよ。', 'Tsunamayo wa jinrui no eichi da yo.', 'Cá ngừ mayo là tinh hoa trí tuệ loài người đấy.'] },
+            ];
+            const { source, avatar = 'mahiru', versions } = lines[Math.floor(Math.random() * lines.length)];
+            const variant = Math.floor(Math.random() * versions.length);
+            boot.querySelector('.profile-boot-avatar').src = `boot-art/${avatar}.webp`;
+            const line = document.getElementById('boot-line');
+            const quote = line.querySelector('blockquote');
+            quote.lang = ['ja', 'ja-Latn', 'vi'][variant];
+            quote.textContent = versions[variant];
+            line.querySelector('figcaption').textContent = source;
+            line.hidden = false;
+            retry.addEventListener('click', () => location.reload());
+            bundle.addEventListener('error', () => {
+                boot.dataset.phase = 'error';
+                status.textContent = 'Chưa tải được trang';
+                retry.hidden = false;
+            });
+            window.__MINKOI_ON_APP_MOUNTED__ = () => {
+                delete window.__MINKOI_ON_APP_MOUNTED__;
+                // Let Compose present its first frame beneath the boot surface.
+                requestAnimationFrame(() => requestAnimationFrame(() => {
+                    const reveal = () => {
+                        if (!boot.isConnected) return;
+                        connection.abort();
+                        boot.remove();
+                        root.inert = false;
+                        startChibiUrl();
+                    };
+                    if (reducedMotion.matches) {
+                        reveal();
+                        return;
+                    }
+                    boot.dataset.phase = 'enter';
+                    boot.setAttribute('aria-hidden', 'true');
+                    boot.addEventListener('transitionend', event => {
+                        if (event.target === boot && event.propertyName === 'opacity') reveal();
+                    });
+                    setTimeout(reveal, 540);
+                }));
+            };
+            bundle.src = 'composeApp.js';
+            document.body.append(bundle);
+
+            // A same-origin server may expose a masked IP. This check is informational:
+            // admission is decided before serving the page and never by this meter.
+            const finishChecking = () => {
+                if (!boot.dataset.phase) status.textContent = 'Đang tải trang';
+            };
+            const checkingTimer = setTimeout(finishChecking, 850);
+            const lookupTimeout = setTimeout(() => connection.abort(), 5000);
+            fetch('/api/visit', {
+                cache: 'no-store',
+                mode: 'same-origin',
+                redirect: 'error',
+                signal: connection.signal,
+            }).then(async response => {
+                if (!response.ok) return;
+                const { maskedIp } = await response.json();
+                if (typeof maskedIp !== 'string' ||
+                    !/^(?:\d{1,3}(?:\.\d{1,3}){2}\.|(?:[0-9a-f]{0,4}:){2,4})[•…]$/i.test(maskedIp)) return;
+                ip.textContent = `IP · ${maskedIp}`;
+                progress.dataset.connection = 'connected';
+            }).catch(() => {
+                // Static hosts may not provide this endpoint.
+            }).finally(() => {
+                clearTimeout(checkingTimer);
+                clearTimeout(lookupTimeout);
+                if (progress.dataset.connection !== 'connected') {
+                    ip.textContent = 'IP · Không hiển thị';
+                    progress.dataset.connection = 'unavailable';
+                }
+                finishChecking();
+            });
+        })();
     </script>
-    <script type="application/javascript" src="composeApp.js"></script>
 </body>
 </html>

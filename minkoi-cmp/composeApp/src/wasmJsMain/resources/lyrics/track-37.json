@@ -1,0 +1,450 @@
+{
+  "trackId": 37,
+  "title": "ファタール - Fatal",
+  "artist": "GEMN, 中島健人, Tatsuya Kitani",
+  "source": "user-supplied:ファタール - Fatal - GEMN, 中島健人, Tatsuya Kitani.txt",
+  "durationMs": 219246,
+  "status": "draft",
+  "confidence": "draft",
+  "syncLevel": "line",
+  "timingStatus": "source-unverified",
+  "reviewNotes": [
+    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations."
+  ],
+  "lines": [
+    {
+      "sourceStartMs": 580,
+      "jp": "また夢から覚める 濡れた瞼を開ける",
+      "romaji": "mata yume kara sameru nureta mabuta wo akeru",
+      "vi": "Tôi tỉnh dậy từ giấc mơ lần nữa và mở mí mắt ướt đẫm của mình",
+      "startMs": 580
+    },
+    {
+      "sourceStartMs": 3450,
+      "jp": "狂おしいほど思い残す 遠い日の無力さを呪う",
+      "romaji": "kuruoshii hodo omoinokosu tooi hi no muryoku sa wo norou",
+      "vi": "Tôi nhớ đến điên cuồng, nguyền rủa sự bất lực của những ngày xa xôi đó.",
+      "startMs": 3450
+    },
+    {
+      "sourceStartMs": 6990,
+      "jp": "身を焼かれるような絶望も糧にはなろうか",
+      "romaji": "mi wo yaka reru youna zetsubou mo kate ni wa narou ka",
+      "vi": "Liệu sự tuyệt vọng đốt cháy cơ thể bạn có thể trở thành thức ăn?",
+      "startMs": 6990
+    },
+    {
+      "sourceStartMs": 9590,
+      "jp": "憧れに焦がれるまま燃やし続けている",
+      "romaji": "akogare ni kogareru mama moyashi tsuzukete iru",
+      "vi": "Tôi tiếp tục cháy khi tôi khao khát sự ngưỡng mộ của mình",
+      "startMs": 9590
+    },
+    {
+      "sourceStartMs": 12430,
+      "jp": "キラキラお星様宿したあなたのeyes",
+      "romaji": "kirakira o hoshi sama yadoshita anata no eyes",
+      "vi": "Đôi mắt em lấp lánh những vì sao",
+      "startMs": 12430
+    },
+    {
+      "sourceStartMs": 15360,
+      "jp": "カラカラ渇いて可哀想なlack of 愛？",
+      "romaji": "karakara kawaite kawaisouna lack of ai?",
+      "vi": "Một sự thiếu thốn tình yêu khô khan và đáng thương?",
+      "startMs": 15360
+    },
+    {
+      "sourceStartMs": 18500,
+      "jp": "全てを孤独から救う眩しい光",
+      "romaji": "subete wo kodoku kara sukuu mabushii hikari",
+      "vi": "Ánh sáng chói lóa cứu mọi người khỏi nỗi cô đơn",
+      "startMs": 18500
+    },
+    {
+      "sourceStartMs": 21470,
+      "jp": "僕にだけ落ちる影はあなたのせい？",
+      "romaji": "boku ni dake ochiru kage wa anata no sei?",
+      "vi": "Cái bóng chỉ đổ lên tôi là lỗi của em sao?",
+      "startMs": 21470
+    },
+    {
+      "sourceStartMs": 25480,
+      "jp": "致命的な欠落をくれたね",
+      "romaji": "chimei tekina ketsuraku wo kureta ne",
+      "vi": "Bạn đã cho tôi một thiếu sót chết người.",
+      "startMs": 25480
+    },
+    {
+      "sourceStartMs": 27810,
+      "jp": "身勝手な巨星 狂わされた生",
+      "romaji": "migattena kyosei kuruwasa reta nama",
+      "vi": "Một ngôi sao khổng lồ ích kỷ, một cuộc đời trở nên tồi tệ",
+      "startMs": 27810
+    },
+    {
+      "sourceStartMs": 30570,
+      "jp": "お願い 声を聞かせて 声を聞かせて",
+      "romaji": "onegai koe wo kika sete koe wo kika sete",
+      "vi": "Hãy cho tôi nghe giọng nói của bạn, hãy cho tôi nghe giọng nói của bạn",
+      "startMs": 30570
+    },
+    {
+      "sourceStartMs": 34200,
+      "jp": "絡まって歪んでしまった傷さえ",
+      "romaji": "karamatsute igande shimatsuta kizu sae",
+      "vi": "Kể cả những vết thương rối rắm và méo mó",
+      "startMs": 34200
+    },
+    {
+      "sourceStartMs": 36650,
+      "jp": "くれたのはあなただけ あなただけ",
+      "romaji": "kureta no wa anata dake anata dake",
+      "vi": "Anh là người duy nhất trao nó cho em, chỉ có anh thôi",
+      "startMs": 36650
+    },
+    {
+      "sourceStartMs": 40350,
+      "jp": "ああ あなただけ あなただけ",
+      "romaji": "aa anata dake anata dake",
+      "vi": "Ồ, chỉ là bạn, chỉ là bạn thôi",
+      "startMs": 40350
+    },
+    {
+      "sourceStartMs": 42950,
+      "jp": "お願い 僕を見ていて 僕を見ていて",
+      "romaji": "onegai boku wo mite ite boku wo mite ite",
+      "vi": "Xin hãy nhìn tôi, nhìn tôi",
+      "startMs": 42950
+    },
+    {
+      "sourceStartMs": 46670,
+      "jp": "宿命に刻まれた痛みさえ武器にして",
+      "romaji": "shukumei ni kizama reta itami sae buki ni shite",
+      "vi": "Ngay cả nỗi đau khắc sâu trong số phận cũng có thể được dùng làm vũ khí",
+      "startMs": 46670
+    },
+    {
+      "sourceStartMs": 50570,
+      "jp": "いつかの後悔すら照らせるように",
+      "romaji": "itsuka no koukai sura teraseru you ni",
+      "vi": "Để những hối tiếc của một ngày nào đó cũng có thể được soi sáng",
+      "startMs": 50570
+    },
+    {
+      "sourceStartMs": 55640,
+      "jp": "あなたがいないと生きていけない",
+      "romaji": "anata ga inai to ikite ikenai",
+      "vi": "Anh không thể sống thiếu em",
+      "startMs": 55640
+    },
+    {
+      "sourceStartMs": 58570,
+      "jp": "何もかも捧げてしまってもいい",
+      "romaji": "nanimokamo sasagete shimatsute mo ii",
+      "vi": "Bạn có thể hy sinh mọi thứ",
+      "startMs": 58570
+    },
+    {
+      "sourceStartMs": 61770,
+      "jp": "あなたの愛がまだ足らない",
+      "romaji": "anata no ai ga mada taranai",
+      "vi": "Tình yêu của anh vẫn chưa đủ",
+      "startMs": 61770
+    },
+    {
+      "sourceStartMs": 64980,
+      "jp": "欠けたものは何で埋めたらいい？",
+      "romaji": "kaketa mono wa nande umetara ii?",
+      "vi": "Tôi nên dùng gì để điền vào những phần còn thiếu?",
+      "startMs": 64980
+    },
+    {
+      "sourceStartMs": 67830,
+      "jp": "致命的 致命的 致命的な愛",
+      "romaji": "chimei teki chimei teki chimei tekina ai",
+      "vi": "tình yêu chết người chết người",
+      "startMs": 67830
+    },
+    {
+      "sourceStartMs": 70740,
+      "jp": "運命的 運命的 運命的なI",
+      "romaji": "unmei teki unmei teki unmei tekina I",
+      "vi": "định mệnh định mệnh tôi",
+      "startMs": 70740
+    },
+    {
+      "sourceStartMs": 73980,
+      "jp": "必然的 必然的 必然的な哀",
+      "romaji": "hitsuzen teki hitsuzen teki hitsuzen tekina ai",
+      "vi": "nỗi buồn không thể tránh khỏi không thể tránh khỏi",
+      "startMs": 73980
+    },
+    {
+      "sourceStartMs": 76860,
+      "jp": "僕を見ていてね 最愛のファタール！",
+      "romaji": "boku wo mite ite ne saiai no fa taaru!",
+      "vi": "Hãy nhìn tôi này, người yêu dấu của tôi!",
+      "startMs": 76860
+    },
+    {
+      "sourceStartMs": 92320,
+      "jp": "キラキラお星様宿したあなたのeyes",
+      "romaji": "kirakira o hoshi sama yadoshita anata no eyes",
+      "vi": "Đôi mắt em lấp lánh những vì sao",
+      "startMs": 92320
+    },
+    {
+      "sourceStartMs": 95570,
+      "jp": "カラカラ渇いて可哀想なlack of 愛？",
+      "romaji": "karakara kawaite kawaisouna lack of ai?",
+      "vi": "Một sự thiếu thốn tình yêu khô khan và đáng thương?",
+      "startMs": 95570
+    },
+    {
+      "sourceStartMs": 98420,
+      "jp": "遥か彼方から放たれた美しさに",
+      "romaji": "haruka kanata kara hanata reta utsukushi sa ni",
+      "vi": "Trước vẻ đẹp tỏa ra từ phương xa",
+      "startMs": 98420
+    },
+    {
+      "sourceStartMs": 101660,
+      "jp": "灼かれた眼 もがれた羽根 創造的堕天",
+      "romaji": "yaka reta me moga reta hane souzou teki daten",
+      "vi": "Mắt cháy, Lông rách, Thiên đường sa ngã sáng tạo",
+      "startMs": 101660
+    },
+    {
+      "sourceStartMs": 105000,
+      "jp": "あらゆる視界をジャック",
+      "romaji": "arayuru shikai wo jakku",
+      "vi": "Jack mọi cảnh tượng\n10:30| Sự rực rỡ đó là ích kỷ",
+      "startMs": 105000
+    },
+    {
+      "sourceStartMs": 106170,
+      "jp": "その輝きはエゴイスティック",
+      "romaji": "sono kagayaki wa egoisuteikku",
+      "vi": "Ánh hào quang ấy thật vị kỷ",
+      "startMs": 106170
+    },
+    {
+      "sourceStartMs": 107730,
+      "jp": "胸の奥仕舞った感情さえ",
+      "romaji": "mune no oku shimatsuta kanjou sae",
+      "vi": "Kể cả những cảm xúc đang ẩn sâu trong trái tim tôi",
+      "startMs": 107730
+    },
+    {
+      "sourceStartMs": 109560,
+      "jp": "引っ張り出して昇華して",
+      "romaji": "hippari dashite shouka shite",
+      "vi": "Kéo nó ra và thăng hoa nó",
+      "startMs": 109560
+    },
+    {
+      "sourceStartMs": 111660,
+      "jp": "僕という運命を全部抱きしめていく",
+      "romaji": "boku toiu unmei wo zenbu dakishimete iku",
+      "vi": "Tôi nắm lấy toàn bộ số phận của mình",
+      "startMs": 111660
+    },
+    {
+      "sourceStartMs": 117210,
+      "jp": "あなたがいないと生きていけない",
+      "romaji": "anata ga inai to ikite ikenai",
+      "vi": "Anh không thể sống thiếu em",
+      "startMs": 117210
+    },
+    {
+      "sourceStartMs": 120290,
+      "jp": "眩しさでこの身を照らして欲しい",
+      "romaji": "mabushi sa de kono mi wo terashite hoshii",
+      "vi": "Tôi muốn thân thể này được chiếu sáng bằng ánh sáng",
+      "startMs": 120290
+    },
+    {
+      "sourceStartMs": 123430,
+      "jp": "あなたの愛がまだ足らない",
+      "romaji": "anata no ai ga mada taranai",
+      "vi": "Tình yêu của anh vẫn chưa đủ",
+      "startMs": 123430
+    },
+    {
+      "sourceStartMs": 126320,
+      "jp": "夢の中でもらうしかないのに",
+      "romaji": "yume no naka de morau shika nai noni",
+      "vi": "Tôi không còn lựa chọn nào khác ngoài việc đón nhận nó trong giấc mơ của mình",
+      "startMs": 126320
+    },
+    {
+      "sourceStartMs": 129270,
+      "jp": "致命的 致命的 致命的な愛",
+      "romaji": "chimei teki chimei teki chimei tekina ai",
+      "vi": "tình yêu chết người chết người",
+      "startMs": 129270
+    },
+    {
+      "sourceStartMs": 132430,
+      "jp": "運命的 運命的 運命的なI",
+      "romaji": "unmei teki unmei teki unmei tekina I",
+      "vi": "định mệnh định mệnh tôi",
+      "startMs": 132430
+    },
+    {
+      "sourceStartMs": 135430,
+      "jp": "必然的 必然的 必然的な哀",
+      "romaji": "hitsuzen teki hitsuzen teki hitsuzen tekina ai",
+      "vi": "nỗi buồn không thể tránh khỏi không thể tránh khỏi",
+      "startMs": 135430
+    },
+    {
+      "sourceStartMs": 138540,
+      "jp": "誰のものでもない 最愛のファタール！",
+      "romaji": "dare no monode mo nai saiai no fa taaru!",
+      "vi": "Người yêu dấu không thuộc về ai!",
+      "startMs": 138540
+    },
+    {
+      "sourceStartMs": 142530,
+      "jp": "何度悔やんだだろう",
+      "romaji": "nan do kuyandadarou",
+      "vi": "Đã bao nhiêu lần tôi hối hận?",
+      "startMs": 142530
+    },
+    {
+      "sourceStartMs": 144700,
+      "jp": "何度呪っただろう",
+      "romaji": "nan do norotsutadarou",
+      "vi": "Tôi đã chửi bao nhiêu lần rồi?",
+      "startMs": 144700
+    },
+    {
+      "sourceStartMs": 147090,
+      "jp": "どれほどの幸福を注いだとしても",
+      "romaji": "dore hodo no koufuku wo sosoida toshite mo",
+      "vi": "Cho dù tôi có đổ vào đó bao nhiêu hạnh phúc",
+      "startMs": 147090
+    },
+    {
+      "sourceStartMs": 150890,
+      "jp": "満たされることのない器",
+      "romaji": "mitasa reru koto no nai utsuwa",
+      "vi": "Một chiếc bình không bao giờ được lấp đầy",
+      "startMs": 150890
+    },
+    {
+      "sourceStartMs": 154760,
+      "jp": "何度夢見ただろう",
+      "romaji": "nan do yumemitadarou",
+      "vi": "Đã bao nhiêu lần tôi mơ thấy nó?",
+      "startMs": 154760
+    },
+    {
+      "sourceStartMs": 157160,
+      "jp": "何度願っただろう",
+      "romaji": "nan do negatsutadarou",
+      "vi": "Đã bao nhiêu lần tôi mong ước điều đó?",
+      "startMs": 157160
+    },
+    {
+      "sourceStartMs": 159530,
+      "jp": "僕の胸で膿み続けている傷を撫でる手を",
+      "romaji": "boku no mune de umi tsuzukete iru kizu wo naderu te wo",
+      "vi": "Một bàn tay vuốt ve vết thương vẫn đang mưng mủ trên ngực tôi.",
+      "startMs": 159530
+    },
+    {
+      "sourceStartMs": 166240,
+      "jp": "この舞台で足掻くことをやめない",
+      "romaji": "kono butai de agaku koto wo yamenai",
+      "vi": "Tôi sẽ không ngừng đấu tranh trên sân khấu này",
+      "startMs": 166240
+    },
+    {
+      "sourceStartMs": 169340,
+      "jp": "ただ一つのアイに近づきたい",
+      "romaji": "tada hitotsu no ai ni chikazukitai",
+      "vi": "Tôi muốn đến gần hơn với con mắt duy nhất",
+      "startMs": 169340
+    },
+    {
+      "sourceStartMs": 172520,
+      "jp": "固く定まったこの宿命",
+      "romaji": "kataku sadamatsuta kono shukumei",
+      "vi": "Số phận này đã được định đoạt chắc chắn",
+      "startMs": 172520
+    },
+    {
+      "sourceStartMs": 175470,
+      "jp": "あの星の光からこぼれた闇",
+      "romaji": "ano hoshi no hikari kara koboreta yami",
+      "vi": "Bóng tối tràn ra từ ánh sáng của ngôi sao đó",
+      "startMs": 175470
+    },
+    {
+      "sourceStartMs": 178680,
+      "jp": "あなたがいないと生きていけない",
+      "romaji": "anata ga inai to ikite ikenai",
+      "vi": "Anh không thể sống thiếu em",
+      "startMs": 178680
+    },
+    {
+      "sourceStartMs": 181800,
+      "jp": "何もかも捧げてしまってもいい",
+      "romaji": "nanimokamo sasagete shimatsute mo ii",
+      "vi": "Bạn có thể hy sinh mọi thứ",
+      "startMs": 181800
+    },
+    {
+      "sourceStartMs": 184840,
+      "jp": "あなたの愛がまだ足らない",
+      "romaji": "anata no ai ga mada taranai",
+      "vi": "Tình yêu của anh vẫn chưa đủ",
+      "startMs": 184840
+    },
+    {
+      "sourceStartMs": 187900,
+      "jp": "欠けたものは何で埋めたらいい？",
+      "romaji": "kaketa mono wa nande umetara ii?",
+      "vi": "Tôi nên dùng gì để điền vào những phần còn thiếu?",
+      "startMs": 187900
+    },
+    {
+      "sourceStartMs": 190870,
+      "jp": "致命的 致命的 致命的な愛",
+      "romaji": "chimei teki chimei teki chimei tekina ai",
+      "vi": "tình yêu chết người chết người",
+      "startMs": 190870
+    },
+    {
+      "sourceStartMs": 193860,
+      "jp": "運命的 運命的 運命的なI",
+      "romaji": "unmei teki unmei teki unmei tekina I",
+      "vi": "định mệnh định mệnh tôi",
+      "startMs": 193860
+    },
+    {
+      "sourceStartMs": 196970,
+      "jp": "必然的 必然的 必然的な哀",
+      "romaji": "hitsuzen teki hitsuzen teki hitsuzen tekina ai",
+      "vi": "nỗi buồn không thể tránh khỏi không thể tránh khỏi",
+      "startMs": 196970
+    },
+    {
+      "sourceStartMs": 200070,
+      "jp": "僕を見ていてね 最愛のファタール！",
+      "romaji": "boku wo mite ite ne saiai no fa taaru!",
+      "vi": "Hãy nhìn tôi này, người yêu dấu của tôi!",
+      "startMs": 200070
+    },
+    {
+      "sourceStartMs": 214330,
+      "jp": "最愛のファタール",
+      "romaji": "saiai no fa taaru",
+      "vi": "Fatale yêu dấu",
+      "startMs": 214330
+    }
+  ]
+}

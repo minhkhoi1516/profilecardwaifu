@@ -49,6 +49,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -64,19 +65,21 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.isAltPressed
 import androidx.compose.ui.input.pointer.pointerHoverIcon
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
@@ -114,10 +117,13 @@ import dev.minkoi.app.miuix.PopoverPlacement
 import dev.minkoi.app.ui.shared.FaIcon
 import dev.minkoi.app.ui.shared.MinkoiIcons
 import dev.minkoi.app.ui.shared.MinkoiUiActions
+import dev.minkoi.app.ui.shared.TimedLyricFill
 import dev.minkoi.app.ui.shared.MinkoiUiState
 import dev.minkoi.app.ui.shared.pickTextFont
 import dev.minkoi.app.ui.shared.sanitizeFiniteFloat
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import top.yukonga.miuix.kmp.basic.Text
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -134,6 +140,7 @@ fun DesktopPopoverHost(
     actions: MinkoiUiActions,
     overlayCoordinator: OverlayCoordinator,
     stageBackdrop: Backdrop,
+    livePlaybackMs: () -> Long,
 ) {
     val density = LocalDensity.current
     val windowHeightPx = LocalWindowInfo.current.containerSize.height
@@ -146,107 +153,114 @@ fun DesktopPopoverHost(
 
     // 1. More (`240dp`, `BelowRight` on `"more"`)
     DesktopAnchoredPopover(
-        visible = overlayCoordinator.isOpen(MinkoiOverlayId.More),
+        coordinator = overlayCoordinator,
+        id = MinkoiOverlayId.More,
         anchor = overlayCoordinator.anchor("more"),
         placement = PopoverPlacement.BelowRight,
         width = 240.dp,
         maxHeight = 420.dp,
         stageBackdrop = stageBackdrop,
-        onDismiss = { overlayCoordinator.closeAll() },
+        reducedMotion = state.isReducedMotion,
     ) {
         MoreMenuContent(
             state = state,
             actions = actions,
-            onDismiss = { overlayCoordinator.closeAll() },
+            onDismiss = { overlayCoordinator.close(MinkoiOverlayId.More) },
             showHeader = false,
         )
     }
 
     // 2. Sleep Timer (`280dp`, `BelowLeft` on `"sleep"`)
     DesktopAnchoredPopover(
-        visible = overlayCoordinator.isOpen(MinkoiOverlayId.Sleep),
+        coordinator = overlayCoordinator,
+        id = MinkoiOverlayId.Sleep,
         anchor = overlayCoordinator.anchor("sleep"),
         placement = PopoverPlacement.BelowLeft,
         width = 280.dp,
         maxHeight = 460.dp,
         stageBackdrop = stageBackdrop,
-        onDismiss = { overlayCoordinator.closeAll() },
+        reducedMotion = state.isReducedMotion,
     ) {
         SleepMenuContent(
             state = state,
             actions = actions,
-            onDismiss = { overlayCoordinator.closeAll() },
+            onDismiss = { overlayCoordinator.close(MinkoiOverlayId.Sleep) },
         )
     }
 
     // 3. Studio 5-Band EQ (`330dp`, `BelowCenter` on `"eq"`)
     DesktopAnchoredPopover(
-        visible = overlayCoordinator.isOpen(MinkoiOverlayId.Eq),
+        coordinator = overlayCoordinator,
+        id = MinkoiOverlayId.Eq,
         anchor = overlayCoordinator.anchor("eq"),
         placement = PopoverPlacement.BelowCenter,
         width = 330.dp,
         maxHeight = 560.dp,
         stageBackdrop = stageBackdrop,
-        onDismiss = { overlayCoordinator.closeAll() },
+        reducedMotion = state.isReducedMotion,
     ) {
         EqMenuContent(
             state = state,
             actions = actions,
             stageBackdrop = stageBackdrop,
-            onDismiss = { overlayCoordinator.closeAll() },
+            onDismiss = { overlayCoordinator.close(MinkoiOverlayId.Eq) },
         )
     }
 
     // 4. Playlist (`350dp × max 520dp`, `BelowRight` on `"playlist"`)
     DesktopAnchoredPopover(
-        visible = overlayCoordinator.isOpen(MinkoiOverlayId.Playlist),
+        coordinator = overlayCoordinator,
+        id = MinkoiOverlayId.Playlist,
         anchor = overlayCoordinator.anchor("playlist"),
         placement = PopoverPlacement.BelowRight,
         width = 350.dp,
         maxHeight = 520.dp,
         stageBackdrop = stageBackdrop,
-        onDismiss = { overlayCoordinator.closeAll() },
+        reducedMotion = state.isReducedMotion,
     ) {
         PlaylistMenuContent(
             state = state,
             actions = actions,
-            onDismiss = { overlayCoordinator.closeAll() },
+            onDismiss = { overlayCoordinator.close(MinkoiOverlayId.Playlist) },
         )
     }
 
     // 5. Visualizer (`344dp`, `BesideStageRight` on `"avatarStage"` — never covers dancing Avatar!)
     DesktopAnchoredPopover(
-        visible = overlayCoordinator.isOpen(MinkoiOverlayId.Visualizer),
+        coordinator = overlayCoordinator,
+        id = MinkoiOverlayId.Visualizer,
         anchor = overlayCoordinator.anchor("avatarStage") ?: overlayCoordinator.anchor("vizBtn"),
         placement = PopoverPlacement.BesideStageRight,
         width = 344.dp,
         maxHeight = 480.dp,
         stageBackdrop = stageBackdrop,
-        onDismiss = { overlayCoordinator.closeAll() },
+        reducedMotion = state.isReducedMotion,
     ) {
         VisualizerMenuContent(
             state = state,
             actions = actions,
             stageBackdrop = stageBackdrop,
-            onDismiss = { overlayCoordinator.closeAll() },
+            onDismiss = { overlayCoordinator.close(MinkoiOverlayId.Visualizer) },
         )
     }
 
     // 6. Lyrics V2 (`440dp × min(540dp, 76vh)`, `RightColumnLyrics` on `"lyrics"` — never covers left Avatar!)
     DesktopAnchoredPopover(
-        visible = overlayCoordinator.isOpen(MinkoiOverlayId.Lyrics),
+        coordinator = overlayCoordinator,
+        id = MinkoiOverlayId.Lyrics,
         anchor = overlayCoordinator.anchor("lyrics"),
         placement = PopoverPlacement.RightColumnLyrics,
         width = 440.dp,
         maxHeight = lyricsMaxHeight,
         stageBackdrop = stageBackdrop,
-        onDismiss = { overlayCoordinator.closeAll() },
+        reducedMotion = state.isReducedMotion,
     ) {
         LyricsMenuContent(
             state = state,
             actions = actions,
             stageBackdrop = stageBackdrop,
-            onDismiss = { overlayCoordinator.closeAll() },
+            livePlaybackMs = livePlaybackMs,
+            onDismiss = { overlayCoordinator.close(MinkoiOverlayId.Lyrics) },
         )
     }
 }
@@ -1431,6 +1445,7 @@ fun LyricsMenuContent(
     actions: MinkoiUiActions,
     stageBackdrop: Backdrop,
     onDismiss: () -> Unit,
+    livePlaybackMs: () -> Long,
     modifier: Modifier = Modifier,
 ) {
     if (state.isLyricsEditorOpen) {
@@ -1448,11 +1463,15 @@ fun LyricsMenuContent(
     val scope = rememberCoroutineScope()
     val doc = state.lyricsDoc
     val isFullView = state.lyricsViewMode.equals("full", ignoreCase = true)
+    val isFloatingView = state.lyricsViewMode.equals("floating", ignoreCase = true)
 
     var showLayerDropdown by remember { mutableStateOf(false) }
     var userScrolledAway by remember(state.currentTrack.id) { mutableStateOf(false) }
+    var manualScrollEpoch by remember(state.currentTrack.id) { mutableIntStateOf(0) }
     val listState = rememberLazyListState()
 
+    val lyricOffsetMs = (doc?.offsetMs ?: 0L) +
+        if (state.lyricsOffsetSec.isFinite()) (state.lyricsOffsetSec * 1000f).roundToLong() else 0L
     val effectiveMs = remember(state.currentTimeSec, doc?.offsetMs, state.lyricsOffsetSec) {
         val trackMs = if (state.currentTimeSec.isFinite()) (state.currentTimeSec * 1000.0).roundToLong() else 0L
         val docOff = doc?.offsetMs ?: 0L
@@ -1489,8 +1508,8 @@ fun LyricsMenuContent(
         LyricsEngine.findActiveInterlude(doc, effectiveMs)
     }
 
-    LaunchedEffect(activeRowIndex, activeLineIndex, isFullView, userScrolledAway) {
-        if (activeLineIndex >= 0 && !isFullView && !userScrolledAway) {
+    LaunchedEffect(activeRowIndex, activeLineIndex, isFullView, userScrolledAway, state.isTapSyncMode) {
+        if (activeLineIndex >= 0 && !isFullView && !userScrolledAway && !state.isTapSyncMode) {
             val targetRow = if (presentationRows.isEmpty()) activeLineIndex else activeRowIndex
             if (targetRow >= 0) {
                 val vh = listState.layoutInfo.viewportSize.height
@@ -1506,11 +1525,19 @@ fun LyricsMenuContent(
         }
     }
 
-    val userScrollDetector = remember {
+    LaunchedEffect(userScrolledAway, manualScrollEpoch, isFullView, state.isTapSyncMode) {
+        if (!userScrolledAway || isFullView || state.isTapSyncMode) return@LaunchedEffect
+        snapshotFlow { listState.isScrollInProgress }.first { !it }
+        delay(3200L)
+        userScrolledAway = false
+    }
+
+    val userScrollDetector = remember(state.currentTrack.id) {
         object : NestedScrollConnection {
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
                 if (source == NestedScrollSource.UserInput && abs(available.y) > 0.5f) {
                     userScrolledAway = true
+                    manualScrollEpoch++
                 }
                 return Offset.Zero
             }
@@ -1782,13 +1809,20 @@ fun LyricsMenuContent(
                                     val isActive = idx == activeLineIndex
                                     val isPast = activeLineIndex >= 0 && idx < activeLineIndex
                                     val rowAlpha = when {
-                                        isActive -> 1f
+                                        isActive || userScrolledAway || state.isTapSyncMode ||
+                                            doc.syncLevel == LyricsSyncLevel.Plain -> 1f
                                         isFullView -> 0.88f
+                                        isFloatingView -> when (abs(idx - activeLineIndex.coerceAtLeast(0))) {
+                                            0, 1 -> 0.76f
+                                            2 -> 0.58f
+                                            else -> 0.40f
+                                        }
                                         isPast -> 0.44f
                                         else -> 0.64f
                                     }
                                     val clickableLine = line.startMs >= 0L
                                     val rowInteraction = remember { MutableInteractionSource() }
+                                    val altTap = remember { mutableStateOf(false) }
 
                                     Row(
                                         modifier = Modifier
@@ -1808,12 +1842,28 @@ fun LyricsMenuContent(
                                             )
                                             .then(
                                                 if (clickableLine) {
-                                                    Modifier.clickable(
+                                                    Modifier.pointerInput(Unit) {
+                                                        awaitEachGesture {
+                                                            val down = awaitFirstDown(
+                                                                requireUnconsumed = false,
+                                                                pass = PointerEventPass.Initial,
+                                                            )
+                                                            altTap.value = currentEvent.keyboardModifiers.isAltPressed
+                                                            try {
+                                                                do {
+                                                                    val event = awaitPointerEvent(PointerEventPass.Final)
+                                                                    val pointer = event.changes.firstOrNull { it.id == down.id }
+                                                                } while (pointer?.pressed == true)
+                                                            } finally {
+                                                                altTap.value = false
+                                                            }
+                                                        }
+                                                    }.clickable(
                                                         interactionSource = rowInteraction,
                                                         indication = null,
                                                         role = Role.Button,
                                                         onClick = {
-                                                            if (state.isTapSyncMode) {
+                                                            if (state.isTapSyncMode || altTap.value) {
                                                                 actions.onTapSyncLine(line, idx)
                                                             } else {
                                                                 userScrolledAway = false
@@ -1845,7 +1895,7 @@ fun LyricsMenuContent(
                                             layerMode = state.lyricsLayerMode,
                                             isActive = isActive,
                                             isWordMode = isWordMode,
-                                            effectiveMs = effectiveMs,
+                                            nowMs = { livePlaybackMs() + lyricOffsetMs },
                                             modifier = Modifier.weight(1f),
                                         )
                                     }
@@ -2132,7 +2182,7 @@ private fun LyricLineLayersColumn(
     layerMode: LyricsLayerMode,
     isActive: Boolean,
     isWordMode: Boolean,
-    effectiveMs: Long,
+    nowMs: () -> Long,
     modifier: Modifier = Modifier,
 ) {
     val colors = CouiTheme.colors
@@ -2149,26 +2199,15 @@ private fun LyricLineLayersColumn(
     ) {
         if (showJp) {
             if (isWordMode && isActive && line.tokens.isNotEmpty() && LyricsEngine.containsJapanese(line.jp)) {
-                val annotated = remember(line.tokens, effectiveMs, colors.accentInk, colors.labelPrimary, colors.labelSecondary) {
-                    buildAnnotatedString {
-                        for (tok in line.tokens) {
-                            val sung = tok.startMs != null && effectiveMs >= tok.startMs
-                            withStyle(
-                                SpanStyle(
-                                    color = if (sung) colors.accentInk else colors.labelSecondary.copy(alpha = 0.72f),
-                                    fontWeight = if (sung) FontWeight.Bold else FontWeight.SemiBold,
-                                ),
-                            ) {
-                                append(tok.text)
-                            }
-                        }
-                    }
-                }
-                Text(
-                    text = annotated,
-                    fontFamily = fonts.jp,
-                    fontSize = 14.5.sp,
-                    lineHeight = 20.sp,
+                TimedLyricFill(
+                    text = line.jp,
+                    line = line,
+                    style = TextStyle(
+                        color = colors.accentInk, fontFamily = fonts.jp,
+                        fontSize = 14.5.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold,
+                    ),
+                    unsung = colors.labelSecondary,
+                    nowMs = nowMs,
                 )
             } else {
                 Text(
@@ -2183,26 +2222,15 @@ private fun LyricLineLayersColumn(
         }
         if (showRomaji) {
             if (isWordMode && isActive && line.tokens.isNotEmpty() && !LyricsEngine.containsJapanese(line.jp)) {
-                val annotated = remember(line.tokens, effectiveMs, colors.accentInk, colors.labelSecondary) {
-                    buildAnnotatedString {
-                        for (tok in line.tokens) {
-                            val sung = tok.startMs != null && effectiveMs >= tok.startMs
-                            withStyle(
-                                SpanStyle(
-                                    color = if (sung) colors.accentInk else colors.labelSecondary.copy(alpha = 0.70f),
-                                    fontWeight = if (sung) FontWeight.Bold else FontWeight.Medium,
-                                ),
-                            ) {
-                                append(tok.text)
-                            }
-                        }
-                    }
-                }
-                Text(
-                    text = annotated,
-                    fontFamily = fonts.sans,
-                    fontSize = 12.sp,
-                    lineHeight = 16.sp,
+                TimedLyricFill(
+                    text = line.romaji,
+                    line = line,
+                    style = TextStyle(
+                        color = colors.accentInk, fontFamily = fonts.sans,
+                        fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold,
+                    ),
+                    unsung = colors.labelSecondary,
+                    nowMs = nowMs,
                 )
             } else {
                 Text(

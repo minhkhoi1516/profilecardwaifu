@@ -1,0 +1,276 @@
+{
+  "trackId": 50,
+  "title": "PIEYON BOOT DANCE",
+  "artist": "ぴえヨン(CV:村田太志)",
+  "source": "user-supplied:PIEYON BOOT DANCE.txt",
+  "durationMs": 107807,
+  "status": "draft",
+  "confidence": "draft",
+  "syncLevel": "line",
+  "timingStatus": "source-unverified",
+  "reviewNotes": [
+    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations.",
+    "The supplied transcript contains uncertain phrases. The Japanese source was left unchanged."
+  ],
+  "lines": [
+    {
+      "sourceStartMs": 2000,
+      "jp": "ピヨピヨピヨピエヨンチャンネル",
+      "romaji": "piyopiyopiyopieyonchanneru",
+      "vi": "Kênh Piyo Piyo Piyo Piyo",
+      "startMs": 2000
+    },
+    {
+      "sourceStartMs": 7000,
+      "jp": "目指せ! 持ち! 持ち! 持つ!",
+      "romaji": "mezase! mochi! mochi! motsu!",
+      "vi": "Hãy nhắm tới nó! Có nó! Giữ nó! Giữ nó!",
+      "startMs": 7000
+    },
+    {
+      "sourceStartMs": 10000,
+      "jp": "しても待てずにファイト",
+      "romaji": "shite mo matezu ni faito",
+      "vi": "Chiến đấu không chờ đợi",
+      "startMs": 10000
+    },
+    {
+      "sourceStartMs": 14000,
+      "jp": "今で肌出せ! 持つ!",
+      "romaji": "ima de hada dase! motsu!",
+      "vi": "Hãy thể hiện làn da của bạn ngay bây giờ! Có nó!",
+      "startMs": 14000
+    },
+    {
+      "sourceStartMs": 18000,
+      "jp": "殻を破れよ! 持つ!",
+      "romaji": "kara wo yabureyo! motsu!",
+      "vi": "Hãy thoát ra khỏi vỏ của bạn! Giữ nó!",
+      "startMs": 18000
+    },
+    {
+      "sourceStartMs": 23000,
+      "jp": "さあ、イエイオンドゥドゥドゥス始まるよ!",
+      "romaji": "saa, ieiondoudoudousu hajimaru yo!",
+      "vi": "Vâng, hãy bắt đầu!",
+      "startMs": 23000
+    },
+    {
+      "sourceStartMs": 32000,
+      "jp": "Do it! Do it! Just do it!",
+      "romaji": "Do it! Do it! Just do it!",
+      "vi": "Làm đi! Làm đi! Cứ làm đi!",
+      "startMs": 32000
+    },
+    {
+      "sourceStartMs": 34000,
+      "jp": "最初はどれでも清くなって",
+      "romaji": "saisho wa dore demo kiyoku natsute",
+      "vi": "Lúc đầu, mọi thứ đều trở nên thuần khiết.",
+      "startMs": 34000
+    },
+    {
+      "sourceStartMs": 41000,
+      "jp": "生まれの 生まれの あなたを待って",
+      "romaji": "umare no umare no anata wo matsute",
+      "vi": "sinh ra đang chờ đợi bạn",
+      "startMs": 41000
+    },
+    {
+      "sourceStartMs": 43000,
+      "jp": "イチク パチク",
+      "romaji": "ichiku pachiku",
+      "vi": "Ichiku Pachiku",
+      "startMs": 43000
+    },
+    {
+      "sourceStartMs": 46000,
+      "jp": "言うよりも Do it!",
+      "romaji": "iu yori mo Do it!",
+      "vi": "Hãy làm thay vì nói!",
+      "startMs": 46000
+    },
+    {
+      "sourceStartMs": 48000,
+      "jp": "今日から君も 服面かぶって",
+      "romaji": "kyou kara kimi mo fuku men kabutsute",
+      "vi": "Từ hôm nay trở đi, các bạn cũng sẽ đeo mặt nạ.",
+      "startMs": 48000
+    },
+    {
+      "sourceStartMs": 50000,
+      "jp": "ピヨピヨピー",
+      "romaji": "piyopiyopii",
+      "vi": "piyopiyopi",
+      "startMs": 50000
+    },
+    {
+      "sourceStartMs": 51000,
+      "jp": "この世は 着肉恐縮さ",
+      "romaji": "konoyo wa chaku niku kyoushuku sa",
+      "vi": "Thế giới này đầy sự xấu hổ",
+      "startMs": 51000
+    },
+    {
+      "sourceStartMs": 54000,
+      "jp": "Do it!",
+      "romaji": "Do it!",
+      "vi": "Làm đi!",
+      "startMs": 54000
+    },
+    {
+      "sourceStartMs": 55000,
+      "jp": "パワーは力 厳しい業界 プラスサマー",
+      "romaji": "pawaa wa chikara kibishii gyoukai purasu samaa",
+      "vi": "Sức mạnh là sức mạnh, một ngành công nghiệp khó khăn, cộng với mùa hè",
+      "startMs": 55000
+    },
+    {
+      "sourceStartMs": 58000,
+      "jp": "座って両足を伸ばし",
+      "romaji": "suwatsute ryouashi wo nobashi",
+      "vi": "Ngồi và duỗi chân",
+      "startMs": 58000
+    },
+    {
+      "sourceStartMs": 61000,
+      "jp": "かかと浮かし合う",
+      "romaji": "kakato ukashi au",
+      "vi": "Gót chân nổi cùng nhau",
+      "startMs": 61000
+    },
+    {
+      "sourceStartMs": 63000,
+      "jp": "くっつけ!この時夜にくっつけよ!",
+      "romaji": "kuttsuke! kono toki yoru ni kuttsukeyo!",
+      "vi": "Dính nó lại với nhau! Dán nó lại với nhau vào ban đêm!",
+      "startMs": 63000
+    },
+    {
+      "sourceStartMs": 66000,
+      "jp": "手は先 両肘伸ばして",
+      "romaji": "te wa saki ryou hiji nobashite",
+      "vi": "Tay trước, khuỷu tay mở rộng",
+      "startMs": 66000
+    },
+    {
+      "sourceStartMs": 68000,
+      "jp": "羽ばたけ!",
+      "romaji": "habatake!",
+      "vi": "Hãy dang rộng đôi cánh của bạn!",
+      "startMs": 68000
+    },
+    {
+      "sourceStartMs": 69000,
+      "jp": "ピヨピヨピヨピヨ",
+      "romaji": "piyopiyopiyopiyo",
+      "vi": "Piyo Piyo Piyo Piyo",
+      "startMs": 69000
+    },
+    {
+      "sourceStartMs": 70000,
+      "jp": "飛べない鳥の棒",
+      "romaji": "tobenai tori no bou",
+      "vi": "Cây gậy chim không biết bay",
+      "startMs": 70000
+    },
+    {
+      "sourceStartMs": 73000,
+      "jp": "ピヨピヨ目指せ",
+      "romaji": "piyopiyo mezase",
+      "vi": "Nhắm tới Piyo Piyo",
+      "startMs": 73000
+    },
+    {
+      "sourceStartMs": 75000,
+      "jp": "ムキムキラッソー",
+      "romaji": "mukimukirassoo",
+      "vi": "Lasso cơ bắp",
+      "startMs": 75000
+    },
+    {
+      "sourceStartMs": 77000,
+      "jp": "ピヨピヨしても",
+      "romaji": "piyopiyo shite mo",
+      "vi": "Kể cả nếu tôi có nhảy loanh quanh",
+      "startMs": 77000
+    },
+    {
+      "sourceStartMs": 79000,
+      "jp": "負けずにファイト",
+      "romaji": "makezu ni faito",
+      "vi": "Chiến đấu mà không thua",
+      "startMs": 79000
+    },
+    {
+      "sourceStartMs": 80000,
+      "jp": "ピヨピヨ今が",
+      "romaji": "piyopiyo ima ga",
+      "vi": "Piyopiyo bây giờ là",
+      "startMs": 80000
+    },
+    {
+      "sourceStartMs": 82000,
+      "jp": "羽ばたくラッソー",
+      "romaji": "habataku rassoo",
+      "vi": "Lasso bay",
+      "startMs": 82000
+    },
+    {
+      "sourceStartMs": 84000,
+      "jp": "ピヨピヨ体を破ってよ",
+      "romaji": "piyopiyo tai wo yabutsute yo",
+      "vi": "Phá vỡ cơ thể của bạn\n10:30| Pipipipi",
+      "startMs": 84000
+    },
+    {
+      "sourceStartMs": 87000,
+      "jp": "ピッピッピー",
+      "romaji": "pippippii",
+      "vi": "Bíp, bíp, bííp",
+      "startMs": 87000
+    },
+    {
+      "sourceStartMs": 89000,
+      "jp": "ピヨピヨ",
+      "romaji": "piyopiyo",
+      "vi": "Piyo Piyo",
+      "startMs": 89000
+    },
+    {
+      "sourceStartMs": 91000,
+      "jp": "ピヨピヨ",
+      "romaji": "piyopiyo",
+      "vi": "Piyo Piyo",
+      "startMs": 91000
+    },
+    {
+      "sourceStartMs": 93000,
+      "jp": "ピヨピヨ",
+      "romaji": "piyopiyo",
+      "vi": "Piyo Piyo",
+      "startMs": 93000
+    },
+    {
+      "sourceStartMs": 94000,
+      "jp": "ピヨピヨ",
+      "romaji": "piyopiyo",
+      "vi": "Piyo Piyo",
+      "startMs": 94000
+    },
+    {
+      "sourceStartMs": 97000,
+      "jp": "ピヨピヨ",
+      "romaji": "piyopiyo",
+      "vi": "Piyo Piyo",
+      "startMs": 97000
+    },
+    {
+      "sourceStartMs": 101000,
+      "jp": "ピヨピヨ パワーわざわざ廊後なパイカー",
+      "romaji": "piyopiyo pawaa wazawaza rou gona pai kaa",
+      "vi": "Piyo Piyo Piker, người nỗ lực hết sức để giành lấy quyền lực",
+      "startMs": 101000
+    }
+  ]
+}

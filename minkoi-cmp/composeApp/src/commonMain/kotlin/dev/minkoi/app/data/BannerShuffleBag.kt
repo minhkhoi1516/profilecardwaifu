@@ -53,6 +53,7 @@ object MinkoiBannerMasters {
         "nakanomiku/pc/06" to "nakanomiku/phone/05",
         "nakanomiku/pc/08" to "nakanomiku/phone/13",
         "nakanomiku/pc/10" to "nakanomiku/phone/03",
+        "hoshinoruby/pc/03" to "hoshinoruby/phone/11",
         "sakuramiku/pc/02" to "sakuramiku/phone/03",
         "sakuramiku/pc/03" to "sakuramiku/phone/04",
         "sakuramiku/pc/04" to "sakuramiku/phone/05",

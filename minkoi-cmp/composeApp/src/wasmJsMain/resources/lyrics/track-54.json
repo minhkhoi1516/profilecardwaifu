@@ -1,0 +1,317 @@
+{
+  "trackId": 54,
+  "title": "CRAZY FOR YOU",
+  "artist": "焼塩檸檬（CV: 若山詩音）",
+  "source": "user-supplied:CRAZY FOR YOU - 焼塩檸檬（CV_ 若山詩音）.txt",
+  "durationMs": 243487,
+  "status": "draft",
+  "confidence": "draft",
+  "syncLevel": "line",
+  "timingStatus": "source-unverified",
+  "reviewNotes": [
+    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations."
+  ],
+  "lines": [
+    {
+      "sourceStartMs": 740,
+      "jp": "届け この思いよ",
+      "romaji": "todoke kono omoi yo",
+      "vi": "Mang lại cảm giác này",
+      "startMs": 740
+    },
+    {
+      "sourceStartMs": 3760,
+      "jp": "夜空はキミへの滑走路",
+      "romaji": "yozora wa kimi e no kassou ro",
+      "vi": "Bầu trời đêm là đường băng cho bạn",
+      "startMs": 3760
+    },
+    {
+      "sourceStartMs": 6750,
+      "jp": "ハートを揺らすよ キミの声",
+      "romaji": "haato wo yurasu yo kimi no koe",
+      "vi": "Giọng nói của bạn sẽ làm rung động trái tim tôi",
+      "startMs": 6750
+    },
+    {
+      "sourceStartMs": 12440,
+      "jp": "お願い これ以上 じらさないで",
+      "romaji": "onegai kore ijou jirasanai de",
+      "vi": "Làm ơn đừng trêu chọc tôi nữa.",
+      "startMs": 12440
+    },
+    {
+      "sourceStartMs": 15300,
+      "jp": "かけ引きなんてできなくって",
+      "romaji": "kake biki nante dekinakutsute",
+      "vi": "Tôi không thể chơi trò chơi với bạn",
+      "startMs": 15300
+    },
+    {
+      "sourceStartMs": 18670,
+      "jp": "今すぐ会いたいよ I'm just crazy for you",
+      "romaji": "ima sugu aitai yo I'm just crazy for you",
+      "vi": "Tôi muốn gặp bạn ngay bây giờ Tôi phát điên vì bạn",
+      "startMs": 18670
+    },
+    {
+      "sourceStartMs": 36010,
+      "jp": "気付いたら ウトウトしてたみたい",
+      "romaji": "kizuitara utouto shi teta mitai",
+      "vi": "Tôi nghĩ tôi đã ngủ gật khi thức dậy.",
+      "startMs": 36010
+    },
+    {
+      "sourceStartMs": 42370,
+      "jp": "こんな真夜中 ひとりきり",
+      "romaji": "konna mayonaka hitori kiri",
+      "vi": "Một mình giữa đêm như thế này",
+      "startMs": 42370
+    },
+    {
+      "sourceStartMs": 48230,
+      "jp": "ケータイ握りしめてた手に",
+      "romaji": "keetai nigirishime teta te ni",
+      "vi": "Trên tay đang nắm chặt chiếc điện thoại",
+      "startMs": 48230
+    },
+    {
+      "sourceStartMs": 53280,
+      "jp": "残る着信 キミの名前",
+      "romaji": "nokoru chakushin kimi no namae",
+      "vi": "Còn lại gọi tên em",
+      "startMs": 53280
+    },
+    {
+      "sourceStartMs": 59210,
+      "jp": "会いたい、会えない、もどかしくって",
+      "romaji": "aitai, aenai, modokashikutsute",
+      "vi": "Tôi muốn gặp bạn, tôi không thể nhìn thấy bạn, tôi thất vọng",
+      "startMs": 59210
+    },
+    {
+      "sourceStartMs": 65140,
+      "jp": "知りたい、触れたい",
+      "romaji": "shiritai, furetai",
+      "vi": "Tôi muốn biết, tôi muốn chạm vào",
+      "startMs": 65140
+    },
+    {
+      "sourceStartMs": 68420,
+      "jp": "心奪ったのはキミなんだ",
+      "romaji": "kokoro ubatsuta no wa kimina nda",
+      "vi": "Bạn là người đã đánh cắp trái tim tôi",
+      "startMs": 68420
+    },
+    {
+      "sourceStartMs": 71710,
+      "jp": "届け この思いよ",
+      "romaji": "todoke kono omoi yo",
+      "vi": "Mang lại cảm giác này",
+      "startMs": 71710
+    },
+    {
+      "sourceStartMs": 74760,
+      "jp": "夜空はキミへの滑走路",
+      "romaji": "yozora wa kimi e no kassou ro",
+      "vi": "Bầu trời đêm là đường băng cho bạn",
+      "startMs": 74760
+    },
+    {
+      "sourceStartMs": 77760,
+      "jp": "ハートを揺らすよ キミの声",
+      "romaji": "haato wo yurasu yo kimi no koe",
+      "vi": "Giọng nói của bạn sẽ làm rung động trái tim tôi",
+      "startMs": 77760
+    },
+    {
+      "sourceStartMs": 83450,
+      "jp": "お願い これ以上 じらさないで",
+      "romaji": "onegai kore ijou jirasanai de",
+      "vi": "Làm ơn đừng trêu chọc tôi nữa.",
+      "startMs": 83450
+    },
+    {
+      "sourceStartMs": 86410,
+      "jp": "かけ引きなんてできなくって",
+      "romaji": "kake biki nante dekinakutsute",
+      "vi": "Tôi không thể chơi trò chơi với bạn",
+      "startMs": 86410
+    },
+    {
+      "sourceStartMs": 89670,
+      "jp": "今すぐ会いたいよ I'm just crazy for you",
+      "romaji": "ima sugu aitai yo I'm just crazy for you",
+      "vi": "Tôi muốn gặp bạn ngay bây giờ Tôi phát điên vì bạn",
+      "startMs": 89670
+    },
+    {
+      "sourceStartMs": 107520,
+      "jp": "ねえ明日こそは言えるかな",
+      "romaji": "nee ashita koso wa ieru ka na",
+      "vi": "Này, ngày mai tôi có thể nói được không?",
+      "startMs": 107520
+    },
+    {
+      "sourceStartMs": 113290,
+      "jp": "きっとそのためならわたし",
+      "romaji": "kitto sono tamenara watashi",
+      "vi": "Tôi chắc chắn đó là lý do tại sao",
+      "startMs": 113290
+    },
+    {
+      "sourceStartMs": 119330,
+      "jp": "ちょっとズルいコにだってなりそう",
+      "romaji": "chotto zuru i ko ni datte nari sou",
+      "vi": "Có vẻ như cô ấy sẽ có một chút lừa dối",
+      "startMs": 119330
+    },
+    {
+      "sourceStartMs": 124320,
+      "jp": "全身 I miss you 震えだした",
+      "romaji": "zenshin I miss you furue dashita",
+      "vi": "Toàn thân tôi bắt đầu run rẩy, tôi nhớ em.",
+      "startMs": 124320
+    },
+    {
+      "sourceStartMs": 130370,
+      "jp": "声を、聴きたい、高鳴る鼓動",
+      "romaji": "koe wo, kikitai, takanaru kodou",
+      "vi": "Tôi muốn nghe giọng nói của bạn, nhịp tim đập rộn ràng của tôi",
+      "startMs": 130370
+    },
+    {
+      "sourceStartMs": 136290,
+      "jp": "待てない、伝えたい",
+      "romaji": "matenai, tsutaetai",
+      "vi": "Tôi không thể đợi được, tôi muốn nói với bạn",
+      "startMs": 136290
+    },
+    {
+      "sourceStartMs": 139400,
+      "jp": "ああ飛び出してしまいそうなんだ",
+      "romaji": "aa tobidashite shimai souna nda",
+      "vi": "Ôi, tôi cảm thấy như mình sắp nhảy ra ngoài.",
+      "startMs": 139400
+    },
+    {
+      "sourceStartMs": 154810,
+      "jp": "止まれ この不安よ",
+      "romaji": "tomare kono fuan yo",
+      "vi": "Hãy chấm dứt sự lo lắng này.",
+      "startMs": 154810
+    },
+    {
+      "sourceStartMs": 157820,
+      "jp": "今頃どんな夢見てるの？",
+      "romaji": "imagoro donna yumemi teru no?",
+      "vi": "Bạn đang mơ về điều gì trong những ngày này?",
+      "startMs": 157820
+    },
+    {
+      "sourceStartMs": 160930,
+      "jp": "頭の中はキミだらけ",
+      "romaji": "atama no naka wa kimi darake",
+      "vi": "Đầu tôi tràn ngập hình ảnh của bạn",
+      "startMs": 160930
+    },
+    {
+      "sourceStartMs": 166600,
+      "jp": "目が合うだけじゃ足りなくって",
+      "romaji": "me ga au dake ja tarinakutsute",
+      "vi": "Chỉ cần giao tiếp bằng mắt là không đủ\n10:30| Tôi muốn đến gần hơn",
+      "startMs": 166600
+    },
+    {
+      "sourceStartMs": 169590,
+      "jp": "もっと近づいてみたくって",
+      "romaji": "motto chikazuite mitakutsute",
+      "vi": "Em muốn thử đến gần cậu hơn",
+      "startMs": 169590
+    },
+    {
+      "sourceStartMs": 172560,
+      "jp": "こんなに素直になれるってはじめてかも",
+      "romaji": "konnani sunao ni nareru tte hajimete kamo",
+      "vi": "Có lẽ đây là lần đầu tiên tôi thành thật như vậy.",
+      "startMs": 172560
+    },
+    {
+      "sourceStartMs": 178460,
+      "jp": "届け この思いよ",
+      "romaji": "todoke kono omoi yo",
+      "vi": "Mang lại cảm giác này",
+      "startMs": 178460
+    },
+    {
+      "sourceStartMs": 181440,
+      "jp": "夜空はキミへの滑走路",
+      "romaji": "yozora wa kimi e no kassou ro",
+      "vi": "Bầu trời đêm là đường băng cho bạn",
+      "startMs": 181440
+    },
+    {
+      "sourceStartMs": 184410,
+      "jp": "ハートを揺らすよ キミの声",
+      "romaji": "haato wo yurasu yo kimi no koe",
+      "vi": "Giọng nói của bạn sẽ làm rung động trái tim tôi",
+      "startMs": 184410
+    },
+    {
+      "sourceStartMs": 190270,
+      "jp": "お願い これ以上 じらさないで",
+      "romaji": "onegai kore ijou jirasanai de",
+      "vi": "Làm ơn đừng trêu chọc tôi nữa.",
+      "startMs": 190270
+    },
+    {
+      "sourceStartMs": 193110,
+      "jp": "かけ引きなんてできなくって",
+      "romaji": "kake biki nante dekinakutsute",
+      "vi": "Tôi không thể chơi trò chơi với bạn",
+      "startMs": 193110
+    },
+    {
+      "sourceStartMs": 196420,
+      "jp": "今すぐ会いたいよ I'm just crazy for you",
+      "romaji": "ima sugu aitai yo I'm just crazy for you",
+      "vi": "Tôi muốn gặp bạn ngay bây giờ Tôi phát điên vì bạn",
+      "startMs": 196420
+    },
+    {
+      "sourceStartMs": 202240,
+      "jp": "今すぐ会いたいよ I'm just crazy for you",
+      "romaji": "ima sugu aitai yo I'm just crazy for you",
+      "vi": "Tôi muốn gặp bạn ngay bây giờ Tôi phát điên vì bạn",
+      "startMs": 202240
+    },
+    {
+      "sourceStartMs": 207340,
+      "jp": "ラララ ラララ ララララララ",
+      "romaji": "rarara rarara rararararara",
+      "vi": "La la la la la la la la la la la",
+      "startMs": 207340
+    },
+    {
+      "sourceStartMs": 213410,
+      "jp": "ラララ ラララ ララララララ",
+      "romaji": "rarara rarara rararararara",
+      "vi": "La la la la la la la la la la la",
+      "startMs": 213410
+    },
+    {
+      "sourceStartMs": 219250,
+      "jp": "ラララ ラララ ララララララ",
+      "romaji": "rarara rarara rararararara",
+      "vi": "La la la la la la la la la la la",
+      "startMs": 219250
+    },
+    {
+      "sourceStartMs": 225280,
+      "jp": "ラララ ラララ ララララララ",
+      "romaji": "rarara rarara rararararara",
+      "vi": "La la la la la la la la la la la",
+      "startMs": 225280
+    }
+  ]
+}

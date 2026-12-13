@@ -18,6 +18,7 @@ import dev.minkoi.app.coui.CouiMaterialBlurDefaults
 import dev.minkoi.app.coui.CouiSquircleShape
 import dev.minkoi.app.coui.CouiTheme
 import dev.minkoi.app.coui.couiMaterialBlur
+import top.yukonga.miuix.kmp.layout.SheetMotion
 import top.yukonga.miuix.kmp.overlay.OverlayBottomSheet
 
 /**
@@ -76,6 +77,7 @@ fun MobileBottomSheet(
         dragHandleColor = colors.labelTertiary.copy(alpha = 0.45f),
         allowDismiss = true,
         enableNestedScroll = true,
+        motion = SheetMotion.Glass,
         content = content,
     )
 }

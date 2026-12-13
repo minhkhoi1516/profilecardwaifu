@@ -2,6 +2,11 @@ package dev.minkoi.app.ui.shared
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableDoubleStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import dev.minkoi.app.bridge.DiscordPresenceState
@@ -28,11 +33,12 @@ import dev.minkoi.app.ui.zen.ZenLyricLayerHarmony
  */
 @Stable
 class PlaybackClockState {
-    var currentTimeSec: Double = 0.0
-    var durationSec: Double = 0.0
+    internal val position = mutableDoubleStateOf(0.0)
+    var currentTimeSec: Double by position
+    var durationSec: Double by mutableDoubleStateOf(0.0)
     var clockText: String = "0:00"
     /** 60fps interpolated playhead (ms); only advanced while playing AND a lyrics surface is mounted. */
-    var livePlaybackMs: Long = 0L
+    var livePlaybackMs: Long by mutableLongStateOf(0L)
     var isScrubbingOrHovering: Boolean = false
 
     /** Fraction `0..1` of the current track, safe for degenerate/unknown durations. */
@@ -61,7 +67,7 @@ data class MinkoiUiState(
     val trackIndexDisplay: Int,
     val totalTracksCount: Int,
     val isPlaying: Boolean,
-    val currentTimeSec: Double,
+    val currentTime: State<Double>,
     val durationSec: Double,
     val isRemainingTimeMode: Boolean,
     val volumePercent: Int,
@@ -90,7 +96,7 @@ data class MinkoiUiState(
     val lyricsEditorDraft: String,
     val lyricsEditorPreviewMsg: String?,
     val playlistSearchQuery: String,
-    val clockText: String,
+    val wallClock: State<String>,
     val discordPresence: DiscordPresenceState?,
     val sfxEnabled: Boolean,
     val hapticEnabled: Boolean,
@@ -105,7 +111,9 @@ data class MinkoiUiState(
     val audioErrorMessage: String? = null,
     val isHapticSupported: Boolean = false,
     val isReducedMotion: Boolean = false,
-)
+) {
+    val currentTimeSec: Double get() = currentTime.value
+}
 
 /**
  * Typed UI callbacks consumed by both Desktop and Mobile shells and all 6 overlay views.
@@ -195,7 +203,7 @@ data class MinkoiUiActions(
     val onInspectTrack14Transcript: () -> Unit = {},
     val onOpenSpotifyMetadata: () -> Unit = {},
     val onSliderFocusChange: (Boolean) -> Unit = {},
-    val onPersonaHoverWarmup: (String) -> Unit = {},
+    val onPersonaHoverWarmup: (String, Boolean) -> Unit = { _, _ -> },
 )
 
 /**

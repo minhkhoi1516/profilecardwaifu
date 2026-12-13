@@ -1,6 +1,9 @@
 package dev.minkoi.app.ui.zen
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -45,6 +48,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.graphics.Shadow as TextShadow
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -80,6 +87,7 @@ import dev.minkoi.app.data.LyricLine
 import dev.minkoi.app.data.LyricsDocument
 import dev.minkoi.app.data.LyricsEngine
 import dev.minkoi.app.data.LyricsLayerMode
+import dev.minkoi.app.data.LyricsSyncLevel
 import dev.minkoi.app.data.MinkoiPersona
 import dev.minkoi.app.data.MinkoiTrack
 import dev.minkoi.app.data.ZenBreathingPhase
@@ -91,6 +99,7 @@ import dev.minkoi.app.liquid.LiquidButtonStyle
 import dev.minkoi.app.perf.PerfTier
 import dev.minkoi.app.ui.shared.FaIcon
 import dev.minkoi.app.ui.shared.MinkoiIcons
+import dev.minkoi.app.ui.shared.TimedLyricFill
 import dev.minkoi.app.ui.shared.pickTextFont
 import top.yukonga.miuix.kmp.basic.Text
 import kotlin.math.abs
@@ -175,6 +184,8 @@ fun ZenModeOverlay(
     onNext: () -> Unit,
     onToggleZenLyrics: () -> Unit,
     onExitZen: () -> Unit,
+    rotateBanners: Boolean = true,
+    onToggleRotateBanners: () -> Unit = {},
     isDocumentHidden: () -> Boolean = { false },
     modifier: Modifier = Modifier,
     isDark: Boolean = true,
@@ -190,14 +201,8 @@ fun ZenModeOverlay(
     onSelectZenCustomHex: (Long) -> Unit = {},
     onToggleZenLayerHarmony: () -> Unit = {},
     alwaysLiveDockBackdrop: Boolean = true,
+    isReducedMotion: Boolean = false,
 ) {
-    val resolvedZenColors = resolveZenLyricColors(
-        preset = zenColorPreset,
-        customHex = zenCustomHex,
-        harmony = zenLayerHarmony,
-        personaAccent = Color(persona.accentHex),
-        sample = wallpaperInkSample,
-    )
     val latestZenProgress by rememberUpdatedState(zenProgress)
     val isMounted by remember(isZenMode) {
         derivedStateOf { isZenMode || latestZenProgress() > 0.005f }
@@ -211,6 +216,18 @@ fun ZenModeOverlay(
     val fonts = CouiTheme.fonts
     val personaAccent = remember(persona.accentHex) { Color(persona.accentHex) }
     val personaAccentSecondary = remember(persona.accentSecondaryHex) { Color(persona.accentSecondaryHex) }
+    val resolvedZenColors = remember(
+        zenColorPreset, zenCustomHex, zenLayerHarmony, personaAccent, personaAccentSecondary, wallpaperInkSample,
+    ) {
+        resolveZenLyricColors(
+            preset = zenColorPreset,
+            customHex = zenCustomHex,
+            harmony = zenLayerHarmony,
+            personaAccent = personaAccent,
+            sample = wallpaperInkSample,
+            personaAccentSecondary = personaAccentSecondary,
+        )
+    }
     val backdropDismissInteraction = remember { MutableInteractionSource() }
     val hintInteraction = remember { MutableInteractionSource() }
 
@@ -222,7 +239,7 @@ fun ZenModeOverlay(
                     Modifier.clickable(
                         interactionSource = backdropDismissInteraction,
                         indication = null,
-                        onClick = onExitZen,
+                        onClick = if (isZenPaletteOpen) onCloseZenPalette else onExitZen,
                     )
                 } else {
                     Modifier
@@ -248,13 +265,13 @@ fun ZenModeOverlay(
                     indication = null,
                     onClick = onExitZen,
                 )
-                // Spec §3: replace the muddy `0x6E10141E` overlay with the calibrated translucent
-                // COUI zenHint blur pill (100% Spec-conformant glass, no flat card).
                 .couiMaterialBlur(
                     backdrop = stageBackdrop,
                     style = CouiMaterialBlurDefaults.zenHint(isDark),
                     shape = Capsule(),
                     cornerRadius = CouiSquircleDefaults.FullRadius,
+                    edgeRefraction = 7.dp,
+                    elasticStretch = if (isReducedMotion) 0.dp else 10.dp,
                 )
                 .clip(Capsule())
                 .padding(horizontal = 16.dp, vertical = 8.dp),
@@ -290,21 +307,24 @@ fun ZenModeOverlay(
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
             // Borderless Zen Ink Lyrics (ZERO background, ZERO blur box, ZERO card!)
-            Box(
+            AnimatedVisibility(
+                visible = showZenLyrics,
                 modifier = Modifier.graphicsLayer {
                     val morph = computeZenMorphState(latestZenProgress())
                     alpha = morph.dockAlpha
                     translationY = (morph.dockTranslateYDp * 0.6f).dp.toPx()
                 },
-                contentAlignment = Alignment.Center,
+                enter = if (isReducedMotion) EnterTransition.None else fadeIn(),
+                exit = if (isReducedMotion) ExitTransition.None else fadeOut(),
             ) {
                 ZenAmbientLyricsBand(
                     isMobile = isMobile,
-                    lyricsDoc = lyricsDoc,
+                    trackTitle = track.name,
+                    lyricsDoc = lyricsDoc?.takeIf { it.trackId == track.id },
                     currentTimeMs = currentTimeMs,
                     userOffsetSec = userOffsetSec,
                     layerMode = layerMode,
-                    showZenLyrics = showZenLyrics,
+                    reducedMotion = isReducedMotion,
                     resolvedColors = resolvedZenColors,
                 )
             }
@@ -347,6 +367,8 @@ fun ZenModeOverlay(
                         onTogglePlay = onTogglePlay,
                         onNext = onNext,
                         onToggleZenLyrics = onToggleZenLyrics,
+                        rotateBanners = rotateBanners,
+                        onToggleRotateBanners = onToggleRotateBanners,
                         onExitZen = onExitZen,
                         isZenPaletteOpen = isZenPaletteOpen,
                         onToggleZenPalette = onToggleZenPalette,
@@ -368,6 +390,8 @@ fun ZenModeOverlay(
                         onTogglePlay = onTogglePlay,
                         onNext = onNext,
                         onToggleZenLyrics = onToggleZenLyrics,
+                        rotateBanners = rotateBanners,
+                        onToggleRotateBanners = onToggleRotateBanners,
                         onExitZen = onExitZen,
                         isZenPaletteOpen = isZenPaletteOpen,
                         onToggleZenPalette = onToggleZenPalette,
@@ -393,11 +417,12 @@ private class HeldLineHolder {
 @Composable
 private fun ZenAmbientLyricsBand(
     isMobile: Boolean,
+    trackTitle: String,
     lyricsDoc: LyricsDocument?,
     currentTimeMs: () -> Long,
     userOffsetSec: Float,
     layerMode: LyricsLayerMode,
-    showZenLyrics: Boolean,
+    reducedMotion: Boolean,
     resolvedColors: ZenLyricResolvedColors = resolveZenLyricColors(
         preset = ZenLyricColorPreset.Auto,
         customHex = 0xFFC084FCL,
@@ -407,14 +432,43 @@ private fun ZenAmbientLyricsBand(
     ),
 ) {
     val fonts = CouiTheme.fonts
+    val fallback = remember(lyricsDoc, layerMode) {
+        when {
+            lyricsDoc == null -> null
+            lyricsDoc.isInstrumental || lyricsDoc.syncLevel == LyricsSyncLevel.Instrumental -> "Bản không lời"
+            lyricsDoc.syncLevel == LyricsSyncLevel.Plain -> "Lời chưa có thời gian · xem toàn bài trong Lyrics"
+            lyricsDoc.syncLevel == LyricsSyncLevel.Restricted ||
+                lyricsDoc.syncLevel == LyricsSyncLevel.Unavailable || lyricsDoc.lines.isEmpty() -> "Chưa có lời cho bài này"
+            lyricsDoc.lines.none { line ->
+                (layerMode.showJp && line.jp.isNotBlank()) ||
+                    (layerMode.showRomaji && line.romaji.isNotBlank()) ||
+                    (layerMode.showVi && line.vi.isNotBlank())
+            } -> "Tầng lời đã chọn chưa có nội dung"
+            else -> null
+        }
+    }
+    if (fallback != null) {
+        Column(
+            modifier = Modifier.widthIn(max = if (isMobile) 356.dp else 620.dp).padding(horizontal = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            ZenInkText(trackTitle, resolvedColors.jpSung, pickTextFont(trackTitle, fonts.display, fonts.jp),
+                if (isMobile) 16.sp else 20.sp, FontWeight.Bold, resolvedColors)
+            ZenInkText(fallback, resolvedColors.viColor, fonts.sans,
+                if (isMobile) 12.5.sp else 14.sp, FontWeight.Medium, resolvedColors)
+        }
+        return
+    }
     val latestCurrentTimeMs by rememberUpdatedState(currentTimeMs)
+    val docOffset = lyricsDoc?.offsetMs ?: 0L
+    val userOffset = if (userOffsetSec.isFinite()) (userOffsetSec.toDouble() * 1000.0).roundToLong() else 0L
+    val wordSynced = isZenWordSynced(lyricsDoc?.syncLevel)
 
-    val breathing by remember(lyricsDoc, userOffsetSec, showZenLyrics) {
+    val breathing by remember(lyricsDoc, userOffset) {
         derivedStateOf {
-            if (!showZenLyrics) return@derivedStateOf ZenBreathingState(-1, ZenBreathingPhase.Hidden, 0L)
             val doc = lyricsDoc ?: return@derivedStateOf ZenBreathingState(-1, ZenBreathingPhase.Hidden, 0L)
-            val userOffMs = if (userOffsetSec.isFinite()) (userOffsetSec.toDouble() * 1000.0).roundToLong() else 0L
-            val effectiveMs = maxOf(0L, latestCurrentTimeMs() + doc.offsetMs + userOffMs)
+            val effectiveMs = maxOf(0L, latestCurrentTimeMs() + docOffset + userOffset)
             LyricsEngine.computeZenBreathing(doc, effectiveMs)
         }
     }
@@ -423,12 +477,12 @@ private fun ZenAmbientLyricsBand(
     val activeLine = lyricsDoc?.lines?.getOrNull(breathing.lineIndex)
     val isVisiblePhase = breathing.phase == ZenBreathingPhase.Visible ||
         breathing.phase == ZenBreathingPhase.TailHold
-    val shouldShow = showZenLyrics && isVisiblePhase && activeLine != null
+    val shouldShow = isVisiblePhase && activeLine != null
 
     val breathingAlphaState = animateFloatAsState(
         targetValue = if (shouldShow) 1f else 0f,
         animationSpec = tween(
-            durationMillis = if (shouldShow) 300 else 420,
+            durationMillis = if (reducedMotion) 0 else if (shouldShow) 300 else 420,
             easing = FastOutSlowInEasing,
         ),
         label = "zenLyricBreathingAlpha",
@@ -439,6 +493,7 @@ private fun ZenAmbientLyricsBand(
     val breathingShiftDpState = animateFloatAsState(
         targetValue = when {
             shouldShow -> 0f
+            reducedMotion -> 0f
             !isLyricsVisible -> 6f
             breathing.phase == ZenBreathingPhase.BreathingOut -> -4f
             else -> 6f
@@ -473,8 +528,16 @@ private fun ZenAmbientLyricsBand(
     ) {
         AnimatedContent(
             targetState = displayLine,
-            transitionSpec = { fadeIn(tween(280)) togetherWith fadeOut(tween(200)) },
-            label = "zenLyricCrossfade",
+            transitionSpec = {
+                val transition = if (reducedMotion) {
+                    EnterTransition.None togetherWith ExitTransition.None
+                } else {
+                    // Fade through so outgoing and incoming glyphs never sit on top of each other.
+                    fadeIn(tween(175, delayMillis = 90)) togetherWith fadeOut(tween(90))
+                }
+                transition.using(null)
+            },
+            label = "zenLyricLine",
         ) { line ->
             val showJp = layerMode.showJp && line.jp.isNotBlank()
             val showRomaji = layerMode.showRomaji && line.romaji.isNotBlank()
@@ -492,7 +555,9 @@ private fun ZenAmbientLyricsBand(
                         fontFamily = pickTextFont(line.jp, fonts.display, fonts.jp),
                         fontSize = if (isMobile) 18.sp else 23.sp,
                         fontWeight = FontWeight.Bold,
-                        strokeDp = resolvedColors.outlineWidthDp.dp,
+                        ink = resolvedColors,
+                        sweepLine = line.takeIf { wordSynced && LyricsEngine.containsJapanese(line.jp) },
+                        nowMs = { latestCurrentTimeMs() + docOffset + userOffset },
                     )
                 }
                 if (showRomaji) {
@@ -502,7 +567,9 @@ private fun ZenAmbientLyricsBand(
                         fontFamily = pickTextFont(line.romaji, fonts.sans, fonts.jp),
                         fontSize = if (isMobile) 12.5.sp else 14.5.sp,
                         fontWeight = FontWeight.SemiBold,
-                        strokeDp = resolvedColors.outlineWidthDp.dp,
+                        ink = resolvedColors,
+                        sweepLine = line.takeIf { wordSynced && !LyricsEngine.containsJapanese(line.jp) },
+                        nowMs = { latestCurrentTimeMs() + docOffset + userOffset },
                     )
                 }
                 if (showVi) {
@@ -512,7 +579,7 @@ private fun ZenAmbientLyricsBand(
                         fontFamily = pickTextFont(line.vi, fonts.sans, fonts.jp),
                         fontSize = if (isMobile) 12.5.sp else 14.sp,
                         fontWeight = FontWeight.Medium,
-                        strokeDp = resolvedColors.outlineWidthDp.dp,
+                        ink = resolvedColors,
                     )
                 }
                 if (!hasAnyEnabledText) {
@@ -520,11 +587,11 @@ private fun ZenAmbientLyricsBand(
                     if (fallbackText.isNotBlank()) {
                         ZenInkText(
                             text = fallbackText,
-                            color = Color(0xFFFAFBFF),
+                            color = resolvedColors.jpSung,
                             fontFamily = pickTextFont(fallbackText, fonts.display, fonts.jp),
                             fontSize = if (isMobile) 17.sp else 21.sp,
                             fontWeight = FontWeight.Bold,
-                            strokeDp = 3.0.dp,
+                            ink = resolvedColors,
                         )
                     }
                 }
@@ -547,26 +614,31 @@ private fun ZenInkText(
     fontFamily: FontFamily?,
     fontSize: TextUnit,
     fontWeight: FontWeight,
-    strokeDp: Dp,
+    ink: ZenLyricResolvedColors,
+    sweepLine: LyricLine? = null,
+    nowMs: () -> Long = { 0L },
 ) {
     val density = LocalDensity.current
-    val strokePx = with(density) { strokeDp.toPx() }
+    val strokePx = with(density) {
+        // A rim sized for Japanese display text crowds the counters of small subtitles.
+        minOf(ink.outlineWidthDp.dp.toPx(), fontSize.toPx() * 0.15f)
+    }
     val strokeShadow = TextShadow(
-        color = Color(0xDE0C0F15),
+        color = ink.groundingShadowColor,
         offset = Offset(0f, 2f),
-        blurRadius = 6f,
+        blurRadius = with(density) { ink.groundingShadowBlurDp.dp.toPx() },
     )
-    val fillShadow = TextShadow(
-        color = Color(0xBD0C0F15),
-        offset = Offset(0f, 1.5f),
-        blurRadius = 4f,
-    )
+    val glow = if (ink.neonGlowBlurDp > 0f) TextShadow(
+        color = ink.neonGlowColor,
+        blurRadius = with(density) { ink.neonGlowBlurDp.dp.toPx() },
+    ) else null
     Box(contentAlignment = Alignment.Center) {
         // Outline stroke pass behind fill (`paint-order: stroke fill`)
         Text(
             text = text,
+            modifier = Modifier.clearAndSetSemantics {},
             style = TextStyle(
-                color = Color(0xEA11141B),
+                color = ink.outlineColor,
                 fontFamily = fontFamily,
                 fontSize = fontSize,
                 fontWeight = fontWeight,
@@ -576,17 +648,19 @@ private fun ZenInkText(
             ),
         )
         // Crisp luminous foreground fill directly over stroke
-        Text(
-            text = text,
-            style = TextStyle(
-                color = color,
-                fontFamily = fontFamily,
-                fontSize = fontSize,
-                fontWeight = fontWeight,
-                textAlign = TextAlign.Center,
-                shadow = fillShadow,
-            ),
+        val fillStyle = TextStyle(
+            color = color,
+            fontFamily = fontFamily,
+            fontSize = fontSize,
+            fontWeight = fontWeight,
+            textAlign = TextAlign.Center,
+            shadow = glow,
         )
+        if (sweepLine != null) {
+            TimedLyricFill(text, sweepLine, fillStyle, ink.jpUnsung, nowMs)
+        } else {
+            Text(text = text, style = fillStyle)
+        }
     }
 }
 
@@ -661,6 +735,8 @@ private fun DesktopZenLiquidDock(
     onNext: () -> Unit,
     onToggleZenLyrics: () -> Unit,
     onExitZen: () -> Unit,
+    rotateBanners: Boolean,
+    onToggleRotateBanners: () -> Unit,
     isZenPaletteOpen: Boolean = false,
     onToggleZenPalette: () -> Unit = {},
     alwaysLiveDockBackdrop: Boolean = true,
@@ -775,6 +851,8 @@ private fun DesktopZenLiquidDock(
                     onTogglePlay = onTogglePlay,
                     onNext = onNext,
                     onToggleZenLyrics = onToggleZenLyrics,
+                    rotateBanners = rotateBanners,
+                    onToggleRotateBanners = onToggleRotateBanners,
                     onExitZen = onExitZen,
                     isZenPaletteOpen = isZenPaletteOpen,
                     onToggleZenPalette = onToggleZenPalette,
@@ -809,6 +887,8 @@ private fun MobileZenLiquidDock(
     onNext: () -> Unit,
     onToggleZenLyrics: () -> Unit,
     onExitZen: () -> Unit,
+    rotateBanners: Boolean,
+    onToggleRotateBanners: () -> Unit,
     isZenPaletteOpen: Boolean = false,
     onToggleZenPalette: () -> Unit = {},
     alwaysLiveDockBackdrop: Boolean = true,
@@ -905,13 +985,15 @@ private fun MobileZenLiquidDock(
                     accentPrimary = accentPrimary,
                     isPlaying = isPlaying,
                     showZenLyrics = showZenLyrics,
-                    btnSize = 42.dp,
+                    btnSize = 36.dp,
                     playSize = 46.dp,
                     iconSize = 16.dp,
                     onPrev = onPrev,
                     onTogglePlay = onTogglePlay,
                     onNext = onNext,
                     onToggleZenLyrics = onToggleZenLyrics,
+                    rotateBanners = rotateBanners,
+                    onToggleRotateBanners = onToggleRotateBanners,
                     onExitZen = onExitZen,
                     isZenPaletteOpen = isZenPaletteOpen,
                     onToggleZenPalette = onToggleZenPalette,
@@ -946,6 +1028,8 @@ private fun ZenDockControls(
     onNext: () -> Unit,
     onToggleZenLyrics: () -> Unit,
     onExitZen: () -> Unit,
+    rotateBanners: Boolean,
+    onToggleRotateBanners: () -> Unit,
     isZenPaletteOpen: Boolean = false,
     onToggleZenPalette: () -> Unit = {},
     alwaysLiveDockBackdrop: Boolean = true,
@@ -1025,6 +1109,23 @@ private fun ZenDockControls(
                 .background(presetSwatchColor)
                 .border(1.dp, Color.White.copy(alpha = 0.55f), CircleShape),
         )
+    }
+    LiquidButton(
+        onClick = onToggleRotateBanners,
+        modifier = Modifier.semantics {
+            contentDescription = "Tự đổi hình nền"
+            stateDescription = if (rotateBanners) "Bật" else "Tắt"
+        },
+        backdrop = stageBackdrop,
+        isDark = true,
+        style = if (rotateBanners) LiquidButtonStyle.Tinted else LiquidButtonStyle.Transparent,
+        tint = accentPrimary,
+        minWidth = btnSize,
+        minHeight = btnSize,
+        contentPadding = PaddingValues(0.dp),
+        alwaysLiveBackdrop = alwaysLiveDockBackdrop,
+    ) {
+        FaIcon(MinkoiIcons.RotateLeft, fonts.faSolid, size = iconSize, tint = Color.White)
     }
     LiquidButton(
         onClick = onExitZen,

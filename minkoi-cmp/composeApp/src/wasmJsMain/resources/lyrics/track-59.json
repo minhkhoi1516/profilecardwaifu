@@ -1,0 +1,102 @@
+{
+  "trackId": 59,
+  "title": "プレパレード",
+  "artist": "温水和彦（CV: 梅田修一朗）, 温水佳樹（CV: 田中美海）",
+  "source": "user-supplied:プレパレード.txt",
+  "durationMs": 206602,
+  "status": "draft",
+  "confidence": "draft",
+  "syncLevel": "line",
+  "timingStatus": "source-unverified",
+  "reviewNotes": [
+    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations.",
+    "The trailing search/result label was omitted from the song lines."
+  ],
+  "lines": [
+    {
+      "sourceStartMs": 420,
+      "jp": "プレ! プレパラート! 強くなんかないけど プレ! プレパレード! いつか君を捕まえる!",
+      "romaji": "pure! pureparaato! tsuyoku nanka nai kedo pure! pure pareedo! itsuka kun wo tsukamaeru!",
+      "vi": "Trước! Chuẩn bị! Tôi không mạnh mẽ, nhưng Pre! Chuẩn bị! Tôi sẽ bắt được bạn vào một ngày nào đó!",
+      "startMs": 420
+    },
+    {
+      "sourceStartMs": 13620,
+      "jp": "プ・レ・プレパ プ・レ・プレパ プ・レ・プ レパ ワレテバリバリ プ・レ・プレパ プ・レ・プレパ プ・レ・プ レパ",
+      "romaji": "pu ・ re ・ purepa pu ・ re ・ purepa pu ・ re ・ pu repa waretebaribari pu ・ re ・ purepa pu ・ re ・ purepa pu ・ re ・ pu repa",
+      "vi": "Pu Le Prepa Pu Le Prepa Pu Le Prepa Warete Baribari Pu Le Prepa Pu Le Prepa Pu Le Prepa",
+      "startMs": 13620
+    },
+    {
+      "sourceStartMs": 24780,
+      "jp": "油断したら その指 チクチクアタック 覚悟し て 小さいけど 挟むの ミジンコみたいなアナタ",
+      "romaji": "yudan shitara sono yubi chikuchiku atakku kakugo shi te chiisai kedo hasamu no mijinko mitaina anata",
+      "vi": "Nếu bạn mất cảnh giác, hãy chuẩn bị tinh thần cho một cơn ngứa ran trên ngón tay của bạn. Nó tuy nhỏ nhưng bạn giống như loài daphnia.",
+      "startMs": 24780
+    },
+    {
+      "sourceStartMs": 37390,
+      "jp": "欲しいのは プラスチックなハート(プラス プ ラス ダケドマイナス) でもそれじゃつまらない そこに気付いた者 勝ち",
+      "romaji": "hoshii no wa purasuchikkuna haato (purasu pu rasu dakedomainasu) demo sore ja tsumaranai soko ni kizuita mono kachi",
+      "vi": "Thứ tôi muốn là một trái tim bằng nhựa (cộng cộng điểm trừ) nhưng điều đó thật nhàm chán. Ai nhận ra điều đó sẽ thắng.",
+      "startMs": 37390
+    },
+    {
+      "sourceStartMs": 49600,
+      "jp": "恋は甘くて 苦いもの 単純明快 複雑怪奇な代物 どうでもいい事ばっかり気にしたりするの どんな感じ? ソンな感じ 温厚篤実 エキセントリックなアナタ 強がる素振りを全身まとって太刀打ち 素直なだけだと刺激が強くて クラクラ 傷ついちゃうの 傷つけちゃうの 純情プレパ ラート",
+      "romaji": "koi wa amakute nigai mono tanjun meikai fukuzatsu kaikina shiromono dou demo ii koto bakkari ki ni shi tari suru no donna kanji? sonna kanji onkou tokujitsu ekisentorikkuna anata tsuyogaru soburi wo zenshin matotsute tachiuchi sunaona dakeda to shigeki ga tsuyokute kurakura kizutsui chau no kizutsuke chau no junjou purepa raato",
+      "vi": "Tình yêu có cả ngọt ngào lẫn cay đắng. Nó đơn giản và phức tạp. Cảm giác chỉ lo lắng về những điều không quan trọng là như thế nào? Bạn thật tốt bụng, dịu dàng và chân thành. Bạn thật lập dị. Bạn đang cố gắng chống lại mọi sự giả vờ mạnh mẽ. Nếu bạn chỉ thành thật thì nó quá kích thích. Bạn sẽ bị tổn thương. Bạn sẽ bị tổn thương. Sự chuẩn bị tinh khiết.",
+      "startMs": 49600
+    },
+    {
+      "sourceStartMs": 79860,
+      "jp": "プ・レ・プレパ プ・レ・プレパ プ・レ・プ レパ ワレテバリバリ プ・レ・プレパ プ・レ・プレパ プ・レ・プ レパ",
+      "romaji": "pu ・ re ・ purepa pu ・ re ・ purepa pu ・ re ・ pu repa waretebaribari pu ・ re ・ purepa pu ・ re ・ purepa pu ・ re ・ pu repa",
+      "vi": "Pu Le Prepa Pu Le Prepa Pu Le Prepa Warete Baribari Pu Le Prepa Pu Le Prepa Pu Le Prepa",
+      "startMs": 79860
+    },
+    {
+      "sourceStartMs": 93360,
+      "jp": "磨けばまだ 輝く 限界なんて ありえない 小さくても 誰にも 負けない何かがあるの",
+      "romaji": "migake ba mada kagayaku genkai nante ari enai chiisakute mo dare ni mo makenai nani ka ga aru no",
+      "vi": "Nếu bạn đánh bóng nó, nó vẫn sẽ tỏa sáng. Không có giới hạn. Dù nhỏ nhưng có một thứ không ai có thể đánh bại được.",
+      "startMs": 93360
+    },
+    {
+      "sourceStartMs": 105090,
+      "jp": "私から 近づくまで耐えてよ(タエテ タエテ コンキガダイジ) アナタから それ以上近づかれたら割れちゃ う",
+      "romaji": "watashi kara chikazuku made taete yo (taete taete konkigadaiji) anata kara sore ijou chikazuka retara ware cha u",
+      "vi": "Hãy kiên nhẫn cho đến khi tôi đến gần bạn (Taete Taete Konkigadaiji) Nếu bạn đến gần hơn nữa, nó sẽ vỡ.",
+      "startMs": 105090
+    },
+    {
+      "sourceStartMs": 120720,
+      "jp": "人は優しく 刺激的 気分爽快 難行苦行の代物 泣きたい時にもニコニコ笑ったりするの",
+      "romaji": "hito wa yasashiku shigeki teki kibun soukai nangyoukugyou no shiromono nakitai toki ni mo nikoniko waratsu tari suru no",
+      "vi": "Mọi người đều tốt bụng, kích thích và phấn khởi. Họ mỉm cười ngay cả khi họ cảm thấy muốn khóc.",
+      "startMs": 120720
+    },
+    {
+      "sourceStartMs": 130280,
+      "jp": "どんな感じ? 損な感じ 才気煥発 アクティブ全開なアナタ 強気な態度で奇襲を仕掛けて仇討ち 直進だけだと不安に駆られて ソワソワ 頭の中は いつも一人の 純情プレパレード",
+      "romaji": "donna kanji? sonna kanji saiki kanpatsu akuteibu zenkaina anata tsuyokina taido de kishuu wo shikakete kyuu uchi chokushin dakeda to fuan ni kara rete sowasowa atama no naka wa itsumo ichi nin no junjou pure pareedo",
+      "vi": "Nó có cảm giác như thế nào? Cảm giác như thua cuộc, bạn đầy tài năng, bạn chủ động, bạn đang trả thù bằng cách tung đòn tấn công bất ngờ với thái độ mạnh mẽ, bạn lo lắng vì bạn cứ đi thẳng, bạn bồn chồn trong đầu. Luôn có một cuộc diễu hành thuần khiết trong đầu bạn.",
+      "startMs": 130280
+    },
+    {
+      "sourceStartMs": 148380,
+      "jp": "恋は甘くて 苦いもの 単純明快 複雑怪奇な代物 どうでもいい事ばっかり気にしたりするの どんな感じ? ソンな感じ 温厚篤実 エキセントリックなアナタ 強がる素振りを全身まとって太刀打ち 素直なだけだと刺激が強くて クラクラ 傷ついちゃうの 傷つけちゃうの 純情プレパ ラート 頭の中は いつも一人の 純情プレパレード",
+      "romaji": "koi wa amakute nigai mono tanjun meikai fukuzatsu kaikina shiromono dou demo ii koto bakkari ki ni shi tari suru no donna kanji? sonna kanji onkou tokujitsu ekisentorikkuna anata tsuyogaru soburi wo zenshin matotsute tachiuchi sunaona dakeda to shigeki ga tsuyokute kurakura kizutsui chau no kizutsuke chau no junjou purepa raato atama no naka wa itsumo ichi nin no junjou pure pareedo",
+      "vi": "Tình yêu có cả ngọt ngào lẫn cay đắng. Nó đơn giản, nó phức tạp và nó lạ lùng. Chỉ quan tâm đến những thứ không quan trọng là như thế nào? Bạn thật tốt bụng, bạn dịu dàng, bạn lập dị, bạn đang cố gắng chống lại mọi sự giả vờ mạnh mẽ. Nếu bạn chỉ thành thật mà nói thì nó quá kích thích và khiến bạn choáng váng. Bạn sẽ bị tổn thương. Bạn sẽ bị tổn thương. Bạn là một người chuẩn bị có trái tim thuần khiết. Bạn luôn cô đơn trong đầu. Junjo trước cuộc diễu hành",
+      "startMs": 148380
+    },
+    {
+      "sourceStartMs": 199630,
+      "jp": "",
+      "romaji": "",
+      "vi": "",
+      "startMs": 199630,
+      "isInterlude": true
+    }
+  ]
+}

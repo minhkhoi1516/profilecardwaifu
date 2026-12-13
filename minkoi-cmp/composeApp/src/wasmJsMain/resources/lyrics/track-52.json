@@ -1,0 +1,499 @@
+{
+  "trackId": 52,
+  "title": "つよがるガール",
+  "artist": "ぼっちぼろまる, もっさ",
+  "source": "user-supplied:つよがるガール - ぼっちぼろまる, もっさ.txt",
+  "durationMs": 189518,
+  "status": "draft",
+  "confidence": "draft",
+  "syncLevel": "line",
+  "timingStatus": "source-unverified",
+  "reviewNotes": [
+    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations."
+  ],
+  "lines": [
+    {
+      "sourceStartMs": 250,
+      "jp": "負け！ 負け！ 負け！ 負け！",
+      "romaji": "make! make! make! make!",
+      "vi": "Thua! Thua! Thua! Thua!",
+      "startMs": 250
+    },
+    {
+      "sourceStartMs": 6220,
+      "jp": "負け！ け！ け！ け！ け！",
+      "romaji": "make! ke! ke! ke! ke!",
+      "vi": "Thua! tóc! tóc! tóc! tóc!",
+      "startMs": 6220
+    },
+    {
+      "sourceStartMs": 7860,
+      "jp": "つよがるガール！",
+      "romaji": "tsuyo garu gaaru!",
+      "vi": "Cô gái mạnh mẽ!",
+      "startMs": 7860
+    },
+    {
+      "sourceStartMs": 16500,
+      "jp": "モブキャラ視点の日々は",
+      "romaji": "mobukyara shiten no hibi wa",
+      "vi": "Ngày từ góc nhìn của một nhân vật mob",
+      "startMs": 16500
+    },
+    {
+      "sourceStartMs": 18090,
+      "jp": "騒がしすぎて 青春大戦争",
+      "romaji": "sawagashi sugite seishun dai sensou",
+      "vi": "Đại chiến tuổi trẻ quá ồn ào",
+      "startMs": 18090
+    },
+    {
+      "sourceStartMs": 20450,
+      "jp": "ご縁がない 間違いない",
+      "romaji": "go en ga nai machigainai",
+      "vi": "Không có nghi ngờ gì rằng không có kết nối",
+      "startMs": 20450
+    },
+    {
+      "sourceStartMs": 22680,
+      "jp": "ヒーローじゃないから",
+      "romaji": "hiiroo janai kara",
+      "vi": "Vì tôi không phải là anh hùng",
+      "startMs": 22680
+    },
+    {
+      "sourceStartMs": 24390,
+      "jp": "天然由来のプリンセス",
+      "romaji": "tennen yurai no purinsesu",
+      "vi": "Công chúa thiên nhiên",
+      "startMs": 24390
+    },
+    {
+      "sourceStartMs": 25850,
+      "jp": "今日もあっちこっち 敗北群像劇",
+      "romaji": "kyou mo atchi kotchi haiboku gun zou geki",
+      "vi": "Hôm nay cũng vậy đây đó, một vở kịch thất bại",
+      "startMs": 25850
+    },
+    {
+      "sourceStartMs": 28440,
+      "jp": "ドキドキして ズキズキする",
+      "romaji": "dokidoki shite zukizuki suru",
+      "vi": "Tim tôi đập thình thịch",
+      "startMs": 28440
+    },
+    {
+      "sourceStartMs": 30240,
+      "jp": "叶わぬ恋よ",
+      "romaji": "kanawanu koi yo",
+      "vi": "Đó là một tình yêu sẽ không thành hiện thực",
+      "startMs": 30240
+    },
+    {
+      "sourceStartMs": 32240,
+      "jp": "ぐるぐるぐるぐるぐるぐるぐるぐる",
+      "romaji": "guruguru guruguru guruguru guruguru",
+      "vi": "Quay cuồng, quay cuồng, quay cuồng mãi",
+      "startMs": 32240
+    },
+    {
+      "sourceStartMs": 34140,
+      "jp": "頭の中 意味不明で",
+      "romaji": "atama no naka imi fumeide",
+      "vi": "Trong đầu rối tung, chẳng hiểu gì",
+      "startMs": 34140
+    },
+    {
+      "sourceStartMs": 36190,
+      "jp": "ぐるぐるぐるぐるぐるぐるぐるぐる",
+      "romaji": "guruguru guruguru guruguru guruguru",
+      "vi": "Quay cuồng, quay cuồng, quay cuồng mãi",
+      "startMs": 36190
+    },
+    {
+      "sourceStartMs": 38040,
+      "jp": "謎に走りたくなって",
+      "romaji": "nazo ni hashiritaku natsute",
+      "vi": "Tôi bí ẩn muốn chạy",
+      "startMs": 38040
+    },
+    {
+      "sourceStartMs": 40110,
+      "jp": "涙がこぼれるまで",
+      "romaji": "namida ga koboreru made",
+      "vi": "Cho đến khi nước mắt rơi",
+      "startMs": 40110
+    },
+    {
+      "sourceStartMs": 43670,
+      "jp": "歯を食いしばって食いしばって",
+      "romaji": "ha wo kuishibatsute kuishibatsute",
+      "vi": "Cắn chặt răng và nghiến chặt răng.",
+      "startMs": 43670
+    },
+    {
+      "sourceStartMs": 45820,
+      "jp": "ピースして！",
+      "romaji": "piisu shite!",
+      "vi": "Hòa bình!",
+      "startMs": 45820
+    },
+    {
+      "sourceStartMs": 47120,
+      "jp": "そうさ",
+      "romaji": "sou sa",
+      "vi": "Có",
+      "startMs": 47120
+    },
+    {
+      "sourceStartMs": 47940,
+      "jp": "何度も何度も負けてやれ！",
+      "romaji": "nan do mo nan do mo makete yare!",
+      "vi": "Thua đi thua lại!",
+      "startMs": 47940
+    },
+    {
+      "sourceStartMs": 51360,
+      "jp": "涙 そのたび強くなる",
+      "romaji": "namida sono tabi tsuyoku naru",
+      "vi": "Nước mắt mỗi lúc một mạnh hơn",
+      "startMs": 51360
+    },
+    {
+      "sourceStartMs": 54970,
+      "jp": "きっといつかはいつかはハッピーエンド",
+      "romaji": "kitto itsuka wa itsuka wa happiiendo",
+      "vi": "Tôi chắc chắn một ngày nào đó sẽ có một kết thúc có hậu",
+      "startMs": 54970
+    },
+    {
+      "sourceStartMs": 59190,
+      "jp": "走れ！ 唯一無二の運命",
+      "romaji": "hashire! yuiitsu muni no unmei",
+      "vi": "Chạy! số phận độc nhất",
+      "startMs": 59190
+    },
+    {
+      "sourceStartMs": 63680,
+      "jp": "つよがるガールは最強！",
+      "romaji": "tsuyo garu gaaru wa saikyou!",
+      "vi": "Những cô gái mạnh mẽ là những người mạnh mẽ nhất!",
+      "startMs": 63680
+    },
+    {
+      "sourceStartMs": 65220,
+      "jp": "ふざけ騒ぎ 輝いてく",
+      "romaji": "fuzake sawagi kagayaite ku",
+      "vi": "Niềm vui tỏa sáng",
+      "startMs": 65220
+    },
+    {
+      "sourceStartMs": 67520,
+      "jp": "涙キラリ 泣き笑い",
+      "romaji": "namida kirari nakiwarai",
+      "vi": "Nước mắt lấp lánh, nước mắt và tiếng cười",
+      "startMs": 67520
+    },
+    {
+      "sourceStartMs": 69180,
+      "jp": "すごいビーム放つ",
+      "romaji": "sugoi biimu hanatsu",
+      "vi": "Bắn ra một chùm tia đáng kinh ngạc",
+      "startMs": 69180
+    },
+    {
+      "sourceStartMs": 71480,
+      "jp": "つよがるガールは最強！",
+      "romaji": "tsuyo garu gaaru wa saikyou!",
+      "vi": "Những cô gái mạnh mẽ là những người mạnh mẽ nhất!",
+      "startMs": 71480
+    },
+    {
+      "sourceStartMs": 73200,
+      "jp": "明日も今日も 負け戦で",
+      "romaji": "ashita mo kyou mo makeikusa de",
+      "vi": "Ngày mai và hôm nay, đó là một trận thua",
+      "startMs": 73200
+    },
+    {
+      "sourceStartMs": 75500,
+      "jp": "だけどスピンオフじゃない",
+      "romaji": "dakedo supin'ofu janai",
+      "vi": "Nhưng nó không phải là một spin-off\n10:30| Những ngày chúng ta là nhân vật chính",
+      "startMs": 75500
+    },
+    {
+      "sourceStartMs": 77160,
+      "jp": "ぼくら主役の日々",
+      "romaji": "boku ra shuyaku no hibi",
+      "vi": "Những ngày ta là nhân vật chính",
+      "startMs": 77160
+    },
+    {
+      "sourceStartMs": 79330,
+      "jp": "何年跨ぎのセンチメン",
+      "romaji": "nan nen matagi no senchi men",
+      "vi": "Tình cảm kéo dài nhiều năm",
+      "startMs": 79330
+    },
+    {
+      "sourceStartMs": 81060,
+      "jp": "報われぬまま 季節は過ぎる",
+      "romaji": "mukuwa renu mama kisetsu wa sugiru",
+      "vi": "Mùa giải trôi qua không có phần thưởng",
+      "startMs": 81060
+    },
+    {
+      "sourceStartMs": 83420,
+      "jp": "チャンスがない 見逃しがち",
+      "romaji": "chansu ga nai minogashi gachi",
+      "vi": "Không có cơ hội, dễ bỏ lỡ",
+      "startMs": 83420
+    },
+    {
+      "sourceStartMs": 85550,
+      "jp": "天才じゃないから",
+      "romaji": "tensai janai kara",
+      "vi": "Bởi vì tôi không phải là thiên tài",
+      "startMs": 85550
+    },
+    {
+      "sourceStartMs": 87350,
+      "jp": "あの手とこの手でババンバン",
+      "romaji": "ano te to kono te de babanban",
+      "vi": "Bambang bang bằng tay đó và tay này",
+      "startMs": 87350
+    },
+    {
+      "sourceStartMs": 88880,
+      "jp": "休まないで攻撃！ 命中3%",
+      "romaji": "yasumanaide kougeki! meichuu 3 %",
+      "vi": "Tấn công không ngừng nghỉ! Độ chính xác 3%",
+      "startMs": 88880
+    },
+    {
+      "sourceStartMs": 91470,
+      "jp": "キリがないな イタチごっこ",
+      "romaji": "kiri ga nai na itachi gokko",
+      "vi": "Không có hồi kết, đó là trò chơi mèo vờn chuột",
+      "startMs": 91470
+    },
+    {
+      "sourceStartMs": 93260,
+      "jp": "終わらぬロード",
+      "romaji": "owaranu roodo",
+      "vi": "Con đường vô tận",
+      "startMs": 93260
+    },
+    {
+      "sourceStartMs": 95170,
+      "jp": "ぐるぐるぐるぐるぐるぐるぐるぐる",
+      "romaji": "guruguru guruguru guruguru guruguru",
+      "vi": "Quay cuồng, quay cuồng, quay cuồng mãi",
+      "startMs": 95170
+    },
+    {
+      "sourceStartMs": 96960,
+      "jp": "作戦失敗コンティニューで",
+      "romaji": "sakusen shippai konteinyuu de",
+      "vi": "Khi vận hành thất bại Tiếp tục",
+      "startMs": 96960
+    },
+    {
+      "sourceStartMs": 99120,
+      "jp": "ぐるぐるぐるぐるぐるぐるぐるぐる",
+      "romaji": "guruguru guruguru guruguru guruguru",
+      "vi": "Quay cuồng, quay cuồng, quay cuồng mãi",
+      "startMs": 99120
+    },
+    {
+      "sourceStartMs": 100910,
+      "jp": "我に帰り 虚しいね",
+      "romaji": "waga ni kaeri munashii ne",
+      "vi": "Thật trống rỗng để quay lại với tôi",
+      "startMs": 100910
+    },
+    {
+      "sourceStartMs": 102950,
+      "jp": "諦められないこと",
+      "romaji": "akirame rarenai koto",
+      "vi": "Những điều bạn không thể từ bỏ",
+      "startMs": 102950
+    },
+    {
+      "sourceStartMs": 106940,
+      "jp": "胸に秘め",
+      "romaji": "mune ni hime",
+      "vi": "Ẩn trong ngực tôi",
+      "startMs": 106940
+    },
+    {
+      "sourceStartMs": 108280,
+      "jp": "だから",
+      "romaji": "dakara",
+      "vi": "Vì vậy",
+      "startMs": 108280
+    },
+    {
+      "sourceStartMs": 108950,
+      "jp": "毎日毎日駆けずって",
+      "romaji": "mainichi mainichi kakezu tte",
+      "vi": "Chạy mỗi ngày",
+      "startMs": 108950
+    },
+    {
+      "sourceStartMs": 112490,
+      "jp": "流れ星を探しにいく",
+      "romaji": "nagareboshi wo sagashi ni iku",
+      "vi": "Đi tìm sao băng",
+      "startMs": 112490
+    },
+    {
+      "sourceStartMs": 116020,
+      "jp": "そんな小さな小さなミラクルを",
+      "romaji": "sonna chiisana chiisana mirakuru wo",
+      "vi": "Một phép lạ nhỏ như vậy",
+      "startMs": 116020
+    },
+    {
+      "sourceStartMs": 120390,
+      "jp": "ずっと信じ続けながら",
+      "romaji": "zutto shinji tsuzuke nagara",
+      "vi": "Trong khi tiếp tục tin tưởng",
+      "startMs": 120390
+    },
+    {
+      "sourceStartMs": 131130,
+      "jp": "いつか大人になるけど",
+      "romaji": "itsuka otona ni naru kedo",
+      "vi": "Một ngày nào đó tôi sẽ lớn lên",
+      "startMs": 131130
+    },
+    {
+      "sourceStartMs": 134880,
+      "jp": "笑い話にはしない",
+      "romaji": "waraibanashi ni wa shinai",
+      "vi": "Đừng trêu chọc nó",
+      "startMs": 134880
+    },
+    {
+      "sourceStartMs": 138950,
+      "jp": "悔しい想い食べ尽くそう",
+      "romaji": "kuyashii omoi tabe tsukusou",
+      "vi": "Hãy ăn hết những tiếc nuối",
+      "startMs": 138950
+    },
+    {
+      "sourceStartMs": 142830,
+      "jp": "飛ばせ！ まっすぐ前へ",
+      "romaji": "toba se! massugu mae e",
+      "vi": "Hãy để nó bay! thẳng về phía trước",
+      "startMs": 142830
+    },
+    {
+      "sourceStartMs": 146270,
+      "jp": "何度も何度も泣いてきた",
+      "romaji": "nan do mo nan do mo naite kita",
+      "vi": "Tôi đã khóc hết lần này đến lần khác",
+      "startMs": 146270
+    },
+    {
+      "sourceStartMs": 149670,
+      "jp": "まるで主人公みたいに",
+      "romaji": "marude shujinkou mitai ni",
+      "vi": "Giống như nhân vật chính",
+      "startMs": 149670
+    },
+    {
+      "sourceStartMs": 153350,
+      "jp": "きっといつかはいつかは",
+      "romaji": "kitto itsuka wa itsuka wa",
+      "vi": "Tôi chắc chắn một ngày nào đó",
+      "startMs": 153350
+    },
+    {
+      "sourceStartMs": 156060,
+      "jp": "ヒロインになると胸に誓いながら",
+      "romaji": "hiroin ni naru to mune ni chikai nagara",
+      "vi": "Khi thề trở thành nữ anh hùng",
+      "startMs": 156060
+    },
+    {
+      "sourceStartMs": 162060,
+      "jp": "つよがるガールは最強！",
+      "romaji": "tsuyo garu gaaru wa saikyou!",
+      "vi": "Những cô gái mạnh mẽ là những người mạnh mẽ nhất!",
+      "startMs": 162060
+    },
+    {
+      "sourceStartMs": 163650,
+      "jp": "強い気持ち 貫いてく",
+      "romaji": "tsuyoi kimochi tsuranuite ku",
+      "vi": "Tôi sẽ bám chặt vào những cảm xúc mạnh mẽ của mình",
+      "startMs": 163650
+    },
+    {
+      "sourceStartMs": 165960,
+      "jp": "さよなら きっといつの日か",
+      "romaji": "sayonara kitto itsu no hi ka",
+      "vi": "Tạm biệt, chắc chắn một ngày nào đó",
+      "startMs": 165960
+    },
+    {
+      "sourceStartMs": 167520,
+      "jp": "悔し涙 流せ！",
+      "romaji": "kuyashinamida nagase!",
+      "vi": "Rơi nước mắt vì thất vọng!",
+      "startMs": 167520
+    },
+    {
+      "sourceStartMs": 169890,
+      "jp": "つよがるガールは最強！",
+      "romaji": "tsuyo garu gaaru wa saikyou!",
+      "vi": "Những cô gái mạnh mẽ là những người mạnh mẽ nhất!",
+      "startMs": 169890
+    },
+    {
+      "sourceStartMs": 171430,
+      "jp": "晴れた空を味わってく",
+      "romaji": "hareta sora wo ajiwatsute ku",
+      "vi": "Tận hưởng bầu trời trong xanh",
+      "startMs": 171430
+    },
+    {
+      "sourceStartMs": 173750,
+      "jp": "待つのはトゥルーエンディング",
+      "romaji": "matsu no wa touruuendingu",
+      "vi": "Chờ đợi cái kết thực sự",
+      "startMs": 173750
+    },
+    {
+      "sourceStartMs": 175540,
+      "jp": "ぼくら主役の日々",
+      "romaji": "boku ra shuyaku no hibi",
+      "vi": "Những ngày ta là nhân vật chính",
+      "startMs": 175540
+    },
+    {
+      "sourceStartMs": 177480,
+      "jp": "負け！ 負け！ 負け！ 負け！",
+      "romaji": "make! make! make! make!",
+      "vi": "Thua! Thua! Thua! Thua!",
+      "startMs": 177480
+    },
+    {
+      "sourceStartMs": 183430,
+      "jp": "負け！ け！ け！ け！ け！",
+      "romaji": "make! ke! ke! ke! ke!",
+      "vi": "Thua! tóc! tóc! tóc! tóc!",
+      "startMs": 183430
+    },
+    {
+      "sourceStartMs": 184720,
+      "jp": "つよがるガール！",
+      "romaji": "tsuyo garu gaaru!",
+      "vi": "Cô gái mạnh mẽ!",
+      "startMs": 184720
+    }
+  ]
+}

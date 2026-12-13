@@ -17,8 +17,8 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -28,6 +28,7 @@ import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.input.pointer.changedToDownIgnoreConsumed
 import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
@@ -35,9 +36,6 @@ import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.util.fastCoerceIn
 import androidx.compose.ui.util.fastFirstOrNull
-import com.kyant.backdrop.RuntimeShader
-import com.kyant.backdrop.asComposeShader
-import com.kyant.backdrop.isRuntimeShaderSupported
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -289,6 +287,16 @@ class DampedDragAnimation(
     }
 }
 
+internal fun pointerGlowBrush(position: Offset, radius: Float, alpha: Float): Brush =
+    Brush.radialGradient(
+        0f to Color.White.copy(alpha = alpha),
+        0.28f to Color(0xFFE4F1FF).copy(alpha = alpha * 0.70f),
+        0.68f to Color(0xFF9CCBFF).copy(alpha = alpha * 0.26f),
+        1f to Color(0x009CCBFF),
+        center = position,
+        radius = radius.coerceAtLeast(1f),
+    )
+
 class InteractiveHighlight(
     val animationScope: CoroutineScope,
     val position: (size: Size, offset: Offset) -> Offset = { _, offset -> offset },
@@ -298,31 +306,16 @@ class InteractiveHighlight(
     private val positionAnimationSpec = spring(0.5f, 300f, Offset.VisibilityThreshold)
     private val pressProgressAnimation = Animatable(0f, 0.001f)
     private val hoverProgressAnimation = Animatable(0f, 0.001f)
-    private val positionAnimation = Animatable(Offset.Zero, Offset.VectorConverter, Offset.VisibilityThreshold)
+    private var pointer by mutableStateOf(Offset.Zero)
+    private var dragOffset by mutableStateOf(Offset.Zero)
     private var startPosition = Offset.Zero
+    private var trackingPress = false
+    private var hovered = false
+    private var rebound: Job? = null
 
     val pressProgress: Float get() = pressProgressAnimation.value
     val hoverProgress: Float get() = hoverProgressAnimation.value
-    val pointerPosition: Offset get() = positionAnimation.value
-    val offset: Offset get() = positionAnimation.value - startPosition
-
-    private val shader = if (isRuntimeShaderSupported()) {
-        RuntimeShader(
-            """
-uniform float2 size;
-layout(color) uniform half4 color;
-uniform float radius;
-uniform float2 position;
-
-half4 main(float2 coord) {
-    float dist = distance(coord, position);
-    float intensity = smoothstep(radius, radius * 0.5, dist);
-    return color * intensity;
-}""",
-        )
-    } else {
-        null
-    }
+    val offset: Offset get() = dragOffset
 
     val drawHighlight: DrawScope.() -> Unit = {
         val press = pressProgressAnimation.value
@@ -331,29 +324,12 @@ half4 main(float2 coord) {
             val safeWidth = size.width.coerceAtLeast(1f)
             val safeHeight = size.height.coerceAtLeast(1f)
             val washAlpha = (0.08f * press + 0.03f * hover).coerceAtMost(0.11f)
-            if (shader != null) {
-                drawRect(Color.White.copy(alpha = washAlpha), blendMode = BlendMode.Plus)
-                shader.apply {
-                    val pos = position(size, positionAnimation.value)
-                    setFloatUniform("size", safeWidth, safeHeight)
-                    setColorUniform(
-                        "color",
-                        Color.White.copy(alpha = (0.15f * press + 0.07f * hover).coerceAtMost(0.22f)),
-                    )
-                    setFloatUniform("radius", size.minDimension.coerceAtLeast(1f) * 1.5f)
-                    setFloatUniform(
-                        "position",
-                        pos.x.fastCoerceIn(0f, safeWidth),
-                        pos.y.fastCoerceIn(0f, safeHeight),
-                    )
-                }
-                drawRect(ShaderBrush(shader.asComposeShader()), blendMode = BlendMode.Plus)
-            } else {
-                drawRect(
-                    Color.White.copy(alpha = (0.22f * press + 0.08f * hover).coerceAtMost(0.26f)),
-                    blendMode = BlendMode.Plus,
-                )
-            }
+            val point = position(size, pointer)
+            val center = Offset(point.x.fastCoerceIn(0f, safeWidth), point.y.fastCoerceIn(0f, safeHeight))
+            val radius = maxOf(size.minDimension * 1.8f, size.maxDimension * 0.52f)
+            val alpha = (0.25f * press + 0.15f * hover).coerceAtMost(0.34f)
+            drawRect(Color.White.copy(alpha = washAlpha), blendMode = BlendMode.Plus)
+            drawRect(brush = pointerGlowBrush(center, radius, alpha), blendMode = BlendMode.Plus)
         }
     }
 
@@ -362,79 +338,78 @@ half4 main(float2 coord) {
         drawContent()
     }
 
+    private fun setHovered(value: Boolean) {
+        if (hovered == value) return
+        hovered = value
+        animationScope.launch { hoverProgressAnimation.animateTo(if (value) 1f else 0f, hoverProgressAnimationSpec) }
+    }
+
+    private fun releasePress() {
+        trackingPress = false
+        animationScope.launch { pressProgressAnimation.animateTo(0f, pressProgressAnimationSpec) }
+        val released = dragOffset
+        rebound = animationScope.launch {
+            Animatable(released, Offset.VectorConverter).animateTo(Offset.Zero, positionAnimationSpec) {
+                dragOffset = value
+            }
+            dragOffset = Offset.Zero
+        }
+    }
+
     private val hoverModifier: Modifier = Modifier.pointerInput(animationScope) {
         awaitPointerEventScope {
             try {
                 while (true) {
                     val event = awaitPointerEvent(PointerEventPass.Initial)
                     when (event.type) {
-                        PointerEventType.Enter -> {
+                        PointerEventType.Enter, PointerEventType.Move -> {
                             val firstChange = event.changes.firstOrNull()
                             if (firstChange != null && firstChange.type != PointerType.Touch) {
-                                val pos = firstChange.position
-                                animationScope.launch {
-                                    launch { hoverProgressAnimation.animateTo(1f, hoverProgressAnimationSpec) }
-                                    if (pressProgressAnimation.value <= 0.01f) {
-                                        startPosition = pos
-                                        positionAnimation.snapTo(pos)
-                                    }
-                                }
+                                if (!trackingPress) pointer = firstChange.position
+                                setHovered(true)
                             }
                         }
-                        PointerEventType.Move -> {
-                            val firstChange = event.changes.firstOrNull()
-                            if (firstChange != null && firstChange.type != PointerType.Touch) {
-                                val pos = firstChange.position
-                                animationScope.launch {
-                                    if (hoverProgressAnimation.targetValue < 1f) {
-                                        launch { hoverProgressAnimation.animateTo(1f, hoverProgressAnimationSpec) }
-                                    }
-                                    if (pressProgressAnimation.value <= 0.01f) {
-                                        startPosition = pos
-                                        positionAnimation.snapTo(pos)
-                                    }
-                                }
-                            }
-                        }
-                        PointerEventType.Exit -> {
-                            animationScope.launch {
-                                hoverProgressAnimation.animateTo(0f, hoverProgressAnimationSpec)
-                            }
-                        }
+                        PointerEventType.Exit -> setHovered(false)
                     }
                 }
             } finally {
-                animationScope.launch {
-                    hoverProgressAnimation.animateTo(0f, hoverProgressAnimationSpec)
-                }
+                setHovered(false)
             }
         }
     }
 
+    /**
+     * Passive press tracker. It observes at the initial pass and never consumes, so a
+     * clickable child keeps its press semantics. It also sees a release even when that
+     * child consumed it, which stops the glow from staying pressed and holding on to the
+     * gesture stream after the pointer has gone.
+     */
     private val pressDragModifier: Modifier = Modifier.pointerInput(animationScope) {
-        inspectDragGestures(
-            consumeAxis = false,
-            onDragStart = { down ->
-                startPosition = down.position
-                animationScope.launch {
-                    launch { pressProgressAnimation.animateTo(1f, pressProgressAnimationSpec) }
-                    launch { positionAnimation.snapTo(startPosition) }
+        awaitPointerEventScope {
+            var activePointer: PointerId? = null
+            while (true) {
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+                val active = activePointer?.let { id ->
+                    event.changes.fastFirstOrNull { it.id == id }
                 }
-            },
-            onDragEnd = {
-                animationScope.launch {
-                    launch { pressProgressAnimation.animateTo(0f, pressProgressAnimationSpec) }
-                    launch { positionAnimation.animateTo(startPosition, positionAnimationSpec) }
+                if (active == null) {
+                    val down = event.changes.fastFirstOrNull { it.changedToDownIgnoreConsumed() }
+                        ?: continue
+                    activePointer = down.id
+                    rebound?.cancel()
+                    trackingPress = true
+                    startPosition = down.position
+                    pointer = down.position
+                    dragOffset = Offset.Zero
+                    animationScope.launch { pressProgressAnimation.animateTo(1f, pressProgressAnimationSpec) }
+                } else if (!active.pressed) {
+                    activePointer = null
+                    releasePress()
+                } else {
+                    pointer = active.position
+                    dragOffset = pointer - startPosition
                 }
-            },
-            onDragCancel = {
-                animationScope.launch {
-                    launch { pressProgressAnimation.animateTo(0f, pressProgressAnimationSpec) }
-                    launch { positionAnimation.animateTo(startPosition, positionAnimationSpec) }
-                }
-            },
-        ) { change, _ ->
-            animationScope.launch { positionAnimation.snapTo(change.position) }
+            }
         }
     }
 
@@ -447,9 +422,7 @@ half4 main(float2 coord) {
         .then(gestureModifier)
 
     fun reset() {
-        animationScope.launch {
-            launch { pressProgressAnimation.animateTo(0f, pressProgressAnimationSpec) }
-            launch { hoverProgressAnimation.animateTo(0f, hoverProgressAnimationSpec) }
-        }
+        if (trackingPress) releasePress()
+        setHovered(false)
     }
 }

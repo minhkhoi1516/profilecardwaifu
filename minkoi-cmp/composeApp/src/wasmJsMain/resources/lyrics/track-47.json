@@ -1,0 +1,324 @@
+{
+  "trackId": 47,
+  "title": "REVENGE OF B",
+  "artist": "B小町, ルビー(CV:伊駒ゆりえ), 有馬かな(CV:潘めぐみ), MEMちょ(CV:大久保瑠美)",
+  "source": "user-supplied:REVENGE OF B - B小町, ルビー(CV_伊駒ゆりえ), 有馬かな(CV_潘めぐみ), MEMちょ(CV_大久保瑠美).txt",
+  "durationMs": 181525,
+  "status": "draft",
+  "confidence": "draft",
+  "syncLevel": "line",
+  "timingStatus": "source-unverified",
+  "reviewNotes": [
+    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations."
+  ],
+  "lines": [
+    {
+      "sourceStartMs": 670,
+      "jp": "いつか あのドームいっぱいの",
+      "romaji": "itsuka ano doomu ippai no",
+      "vi": "Một ngày nào đó, mái vòm đó sẽ đầy",
+      "startMs": 670
+    },
+    {
+      "sourceStartMs": 3430,
+      "jp": "愛で君を染めるわ A・A・A・Ah",
+      "romaji": "ai de kimi wo someru wa A ・ A ・ A ・ Ah",
+      "vi": "Anh nhuộm em bằng tình yêu A・A・A・Ah",
+      "startMs": 3430
+    },
+    {
+      "sourceStartMs": 12800,
+      "jp": "私たちは星の子",
+      "romaji": "watashi tachi wa hoshi no ko",
+      "vi": "Chúng ta là con của những vì sao",
+      "startMs": 12800
+    },
+    {
+      "sourceStartMs": 14470,
+      "jp": "輝くために 生まれてきたのさ",
+      "romaji": "kagayaku tame ni umarete kita no sa",
+      "vi": "Tôi sinh ra để tỏa sáng",
+      "startMs": 14470
+    },
+    {
+      "sourceStartMs": 18850,
+      "jp": "君が望んでくれた",
+      "romaji": "kimi ga nozonde kureta",
+      "vi": "Bạn muốn nó",
+      "startMs": 18850
+    },
+    {
+      "sourceStartMs": 20220,
+      "jp": "一番光る 最推しになりたい",
+      "romaji": "ichiban hikaru sai oshi ni naritai",
+      "vi": "Tôi muốn trở thành người sáng giá nhất và được khuyên dùng nhiều nhất",
+      "startMs": 20220
+    },
+    {
+      "sourceStartMs": 23900,
+      "jp": "交差してゆくスポットライト",
+      "romaji": "kousa shite yuku supottoraito",
+      "vi": "Đèn pha giao nhau",
+      "startMs": 23900
+    },
+    {
+      "sourceStartMs": 26950,
+      "jp": "本番はこれから",
+      "romaji": "honban wa korekara",
+      "vi": "Sự việc thực sự bắt đầu ngay bây giờ",
+      "startMs": 26950
+    },
+    {
+      "sourceStartMs": 29710,
+      "jp": "見せて 君のロマンス",
+      "romaji": "misete kimi no romansu",
+      "vi": "Cho tôi thấy sự lãng mạn của bạn",
+      "startMs": 29710
+    },
+    {
+      "sourceStartMs": 31670,
+      "jp": "UOもグルグルグル",
+      "romaji": "UO mo guruguruguru",
+      "vi": "UO cũng là Guru Guru Guru",
+      "startMs": 31670
+    },
+    {
+      "sourceStartMs": 33610,
+      "jp": "地下から始まる逆襲劇",
+      "romaji": "chika kara hajimaru gyakushuu geki",
+      "vi": "Một cuộc phản công bắt đầu dưới lòng đất",
+      "startMs": 33610
+    },
+    {
+      "sourceStartMs": 36560,
+      "jp": "今に見てなさい あの手この手 make it",
+      "romaji": "ima ni mite nasai anotekonote make it",
+      "vi": "Hãy xem ngay bây giờ và làm bất cứ điều gì bạn có thể để làm được điều đó",
+      "startMs": 36560
+    },
+    {
+      "sourceStartMs": 39480,
+      "jp": "もう戻れない この道を進むしかない",
+      "romaji": "mou modorenai kono michi wo susumu shika nai",
+      "vi": "Tôi không thể quay lại, tôi không còn lựa chọn nào khác ngoài việc tiếp tục đi theo con đường này.",
+      "startMs": 39480
+    },
+    {
+      "sourceStartMs": 42390,
+      "jp": "尻尾掴んだチャンス 絶対に逃さない",
+      "romaji": "shippo tsukanda chansu zettai ni nogasanai",
+      "vi": "Tôi sẽ không bao giờ bỏ lỡ cơ hội tóm lấy cái đuôi của mình",
+      "startMs": 42390
+    },
+    {
+      "sourceStartMs": 46470,
+      "jp": "あなたのアイドルで、ずっといるために",
+      "romaji": "anata no aidoru de, zutto iru tame ni",
+      "vi": "Mãi mãi là thần tượng của bạn",
+      "startMs": 46470
+    },
+    {
+      "sourceStartMs": 51700,
+      "jp": "いつか、いつかあのドームいっぱいの",
+      "romaji": "itsuka, itsuka ano doomu ippai no",
+      "vi": "Một ngày nào đó, một ngày nào đó, mái vòm đó sẽ đầy",
+      "startMs": 51700
+    },
+    {
+      "sourceStartMs": 56130,
+      "jp": "サイリウムで君を染めてあげるわ",
+      "romaji": "sairiumu de kimi wo somete ageru wa",
+      "vi": "Tôi sẽ nhuộm bạn bằng mã đề",
+      "startMs": 56130
+    },
+    {
+      "sourceStartMs": 59510,
+      "jp": "後方腕組み彼氏ヅラしても ちゃんと泣かせちゃうから",
+      "romaji": "kouhou udegumi kareshi zura shite mo chanto nakase chau kara",
+      "vi": "Kể cả khi tôi khoanh tay sau lưng, tôi cũng sẽ làm bạn trai mình khóc.",
+      "startMs": 59510
+    },
+    {
+      "sourceStartMs": 64710,
+      "jp": "まだ足りない！ひときわキラめく一等星",
+      "romaji": "mada tarinai! hitokiwa kira meku ittousei",
+      "vi": "Vẫn chưa đủ! Một ngôi sao tỏa sáng rực rỡ",
+      "startMs": 64710
+    },
+    {
+      "sourceStartMs": 67680,
+      "jp": "満たされない！このままじゃ優等生",
+      "romaji": "mitasa renai! kono mama ja yuutousei",
+      "vi": "Không hài lòng! Với tốc độ này thì tôi là một học sinh danh dự",
+      "startMs": 67680
+    },
+    {
+      "sourceStartMs": 70400,
+      "jp": "届くわけない！？揃いも揃って what you gonna say?",
+      "romaji": "todoku wake nai!? soroi mo sorotsute what you gonna say?",
+      "vi": "Nó sẽ không đến! ? Tất cả cùng nhau, bạn sẽ nói gì?",
+      "startMs": 70400
+    },
+    {
+      "sourceStartMs": 74050,
+      "jp": "もう夢じゃない 夢じゃないリベンジ",
+      "romaji": "mou yume janai yume janai ribenji",
+      "vi": "Nó không còn là một giấc mơ nữa. Sự trả thù không còn là giấc mơ nữa.",
+      "startMs": 74050
+    },
+    {
+      "sourceStartMs": 79960,
+      "jp": "もう夢じゃない あの日のリベンジ",
+      "romaji": "mou yume janai ano hi no ribenji",
+      "vi": "Đó không còn là giấc mơ nữa, đó là sự trả thù cho ngày hôm đó",
+      "startMs": 79960
+    },
+    {
+      "sourceStartMs": 90350,
+      "jp": "私たちは星の子",
+      "romaji": "watashi tachi wa hoshi no ko",
+      "vi": "Chúng ta là con của những vì sao",
+      "startMs": 90350
+    },
+    {
+      "sourceStartMs": 91850,
+      "jp": "幸せになるため 生まれ変わったのさ",
+      "romaji": "shiawase ni naru tame umarekawatsuta no sa",
+      "vi": "Tôi được tái sinh để được hạnh phúc",
+      "startMs": 91850
+    },
+    {
+      "sourceStartMs": 96380,
+      "jp": "君が与えてくれた",
+      "romaji": "kimi ga ataete kureta",
+      "vi": "Bạn đã đưa nó cho tôi",
+      "startMs": 96380
+    },
+    {
+      "sourceStartMs": 97720,
+      "jp": "愛に全力で応えていたい",
+      "romaji": "ai ni zenryoku de kotaete itai",
+      "vi": "Tôi muốn đáp lại tình yêu bằng tất cả sức lực của mình",
+      "startMs": 97720
+    },
+    {
+      "sourceStartMs": 102020,
+      "jp": "目が眩むような",
+      "romaji": "me ga kuramu youna",
+      "vi": "rực rỡ",
+      "startMs": 102020
+    },
+    {
+      "sourceStartMs": 104530,
+      "jp": "行き過ぎたセットリスト",
+      "romaji": "ikisugita setto risuto",
+      "vi": "Danh sách thiết lập quá mức",
+      "startMs": 104530
+    },
+    {
+      "sourceStartMs": 107380,
+      "jp": "乗りこなしてワンマン",
+      "romaji": "norikonashite wanman",
+      "vi": "Cưỡi một người\n10:30| Trước mặt tôi là một vòng tròn",
+      "startMs": 107380
+    },
+    {
+      "sourceStartMs": 108930,
+      "jp": "目の前はグルグル",
+      "romaji": "me no mae wa guruguru",
+      "vi": "Trước mắt cứ quay cuồng",
+      "startMs": 108930
+    },
+    {
+      "sourceStartMs": 110700,
+      "jp": "チカチカ光が交わり合い あの日がフラッシュバック",
+      "romaji": "chikachika hikari ga majiwari ai ano hi ga furasshu bakku",
+      "vi": "Ánh đèn nhấp nháy giao nhau, hồi tưởng về ngày ấy",
+      "startMs": 110700
+    },
+    {
+      "sourceStartMs": 114020,
+      "jp": "ホント誰のせい？いや笑えるくらい君のせい",
+      "romaji": "honto dare no sei? iya waraeru kurai kimi no sei",
+      "vi": "Ai thực sự có lỗi? Không, lỗi của bạn nhiều đến mức tôi có thể cười",
+      "startMs": 114020
+    },
+    {
+      "sourceStartMs": 116930,
+      "jp": "全部全部君だ 全部全部君だ 全部全部君だ",
+      "romaji": "zenbu zenbu kunda zenbu zenbu kunda zenbu zenbu kunda",
+      "vi": "Tất cả là về bạn Tất cả là về bạn Tất cả là về bạn Tất cả là về bạn",
+      "startMs": 116930
+    },
+    {
+      "sourceStartMs": 121380,
+      "jp": "全部君のせいだ",
+      "romaji": "zenbu kun no seida",
+      "vi": "Tất cả là lỗi của bạn",
+      "startMs": 121380
+    },
+    {
+      "sourceStartMs": 134170,
+      "jp": "あなたのアイドルで、ずっといるために",
+      "romaji": "anata no aidoru de, zutto iru tame ni",
+      "vi": "Mãi mãi là thần tượng của bạn",
+      "startMs": 134170
+    },
+    {
+      "sourceStartMs": 139550,
+      "jp": "いつか、いつかあのドームいっぱいの",
+      "romaji": "itsuka, itsuka ano doomu ippai no",
+      "vi": "Một ngày nào đó, một ngày nào đó, mái vòm đó sẽ đầy",
+      "startMs": 139550
+    },
+    {
+      "sourceStartMs": 143890,
+      "jp": "サイリウムで君を染めてあげるわ",
+      "romaji": "sairiumu de kimi wo somete ageru wa",
+      "vi": "Tôi sẽ nhuộm bạn bằng mã đề",
+      "startMs": 143890
+    },
+    {
+      "sourceStartMs": 147330,
+      "jp": "後方腕組み彼氏ヅラしても ちゃんと泣かせちゃうから",
+      "romaji": "kouhou udegumi kareshi zura shite mo chanto nakase chau kara",
+      "vi": "Kể cả khi tôi khoanh tay sau lưng, tôi cũng sẽ làm bạn trai mình khóc.",
+      "startMs": 147330
+    },
+    {
+      "sourceStartMs": 152570,
+      "jp": "まだ足りない！ひときわキラめく一等星",
+      "romaji": "mada tarinai! hitokiwa kira meku ittousei",
+      "vi": "Vẫn chưa đủ! Một ngôi sao tỏa sáng rực rỡ",
+      "startMs": 152570
+    },
+    {
+      "sourceStartMs": 155460,
+      "jp": "満たされない！このままじゃ優等生",
+      "romaji": "mitasa renai! kono mama ja yuutousei",
+      "vi": "Không hài lòng! Với tốc độ này thì tôi là một học sinh danh dự",
+      "startMs": 155460
+    },
+    {
+      "sourceStartMs": 158250,
+      "jp": "届くわけない！？揃いも揃って what you gonna say?",
+      "romaji": "todoku wake nai!? soroi mo sorotsute what you gonna say?",
+      "vi": "Nó sẽ không đến! ? Tất cả cùng nhau, bạn sẽ nói gì?",
+      "startMs": 158250
+    },
+    {
+      "sourceStartMs": 161730,
+      "jp": "もう夢じゃない 夢じゃないリベンジ",
+      "romaji": "mou yume janai yume janai ribenji",
+      "vi": "Nó không còn là một giấc mơ nữa. Sự trả thù không còn là giấc mơ nữa.",
+      "startMs": 161730
+    },
+    {
+      "sourceStartMs": 167650,
+      "jp": "もう夢じゃない あの日のリベンジ",
+      "romaji": "mou yume janai ano hi no ribenji",
+      "vi": "Đó không còn là giấc mơ nữa, đó là sự trả thù cho ngày hôm đó",
+      "startMs": 167650
+    }
+  ]
+}

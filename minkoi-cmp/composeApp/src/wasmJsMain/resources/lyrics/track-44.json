@@ -1,0 +1,746 @@
+{
+  "trackId": 44,
+  "title": "POP IN 2 - ルビー Solo Ver.-",
+  "artist": "B小町, ルビー(CV:伊駒ゆりえ)",
+  "source": "user-supplied:POP IN 2 - ルビー Solo Ver.-.txt",
+  "durationMs": 267076,
+  "status": "draft",
+  "confidence": "draft",
+  "syncLevel": "line",
+  "timingStatus": "source-unverified",
+  "reviewNotes": [
+    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations."
+  ],
+  "lines": [
+    {
+      "sourceStartMs": 4930,
+      "jp": "POP IN, POP IN 2",
+      "romaji": "POP IN, POP IN 2",
+      "vi": "POP IN, POP IN 2",
+      "startMs": 4930
+    },
+    {
+      "sourceStartMs": 9540,
+      "jp": "BOY!",
+      "romaji": "BOY!",
+      "vi": "CON TRAI!",
+      "startMs": 9540
+    },
+    {
+      "sourceStartMs": 10370,
+      "jp": "POP IN, POP IN 2",
+      "romaji": "POP IN, POP IN 2",
+      "vi": "POP IN, POP IN 2",
+      "startMs": 10370
+    },
+    {
+      "sourceStartMs": 15160,
+      "jp": "か・くして",
+      "romaji": "ka ・ kushi te",
+      "vi": "Và thế là",
+      "startMs": 15160
+    },
+    {
+      "sourceStartMs": 17990,
+      "jp": "どこへどこへどこへも連れてって",
+      "romaji": "doko e doko e doko e mo tsurete tsute",
+      "vi": "Đưa em đi xa, xa, đến bất cứ đâu",
+      "startMs": 17990
+    },
+    {
+      "sourceStartMs": 20880,
+      "jp": "ひ・みつデート",
+      "romaji": "hi ・ mitsu deeto",
+      "vi": "Buổi hẹn bí mật",
+      "startMs": 20880
+    },
+    {
+      "sourceStartMs": 23430,
+      "jp": "キミはキミはキミは探せるかな？",
+      "romaji": "kimi wa kimi wa kimi wa sagaseru ka na?",
+      "vi": "Bạn có thể tìm thấy nó?",
+      "startMs": 23430
+    },
+    {
+      "sourceStartMs": 26160,
+      "jp": "あらわるあたしは行く先々",
+      "romaji": "ara waru atashi wa iku sakizaki",
+      "vi": "Tôi xuất hiện ở bất cứ nơi nào tôi đến",
+      "startMs": 26160
+    },
+    {
+      "sourceStartMs": 28810,
+      "jp": "あと先ざきなら考えない",
+      "romaji": "ato saki zakinara kangaenai",
+      "vi": "Tôi không cần phải suy nghĩ về những gì tiếp theo.",
+      "startMs": 28810
+    },
+    {
+      "sourceStartMs": 31580,
+      "jp": "パカラパカラ！ 馬もびっくり玉手箱",
+      "romaji": "pakarapakara! uma mo bikkuri tamatebako",
+      "vi": "Pakarapakara! Ngay cả con ngựa cũng ngạc nhiên trước chiếc hộp",
+      "startMs": 31580
+    },
+    {
+      "sourceStartMs": 34390,
+      "jp": "手っ取り早くトリコになれ（あぁ～）",
+      "romaji": "tettoribayaku toriko ni nare （aa ～）",
+      "vi": "Hãy nhanh chóng trở thành Toriko (Ah~)",
+      "startMs": 34390
+    },
+    {
+      "sourceStartMs": 37120,
+      "jp": "だってアクスタだけじゃ足りないでしょ？",
+      "romaji": "datte akusuta dake ja tarinaidesho?",
+      "vi": "Vì chỉ Axta thôi là chưa đủ phải không?",
+      "startMs": 37120
+    },
+    {
+      "sourceStartMs": 42670,
+      "jp": "一瞬たりとも 離れない がぶっ！",
+      "romaji": "isshun tari to mo hanarenai gabutsu!",
+      "vi": "Tôi sẽ không rời xa bạn dù chỉ một giây! Gabu!",
+      "startMs": 42670
+    },
+    {
+      "sourceStartMs": 49400,
+      "jp": "アイらびゅポップゅー",
+      "romaji": "ai ra byu poppu yu -",
+      "vi": "Mắt Yêu Pop",
+      "startMs": 49400
+    },
+    {
+      "sourceStartMs": 50360,
+      "jp": "よそ見しないでね",
+      "romaji": "yosomi shinaide ne",
+      "vi": "Đừng nhìn đi chỗ khác",
+      "startMs": 50360
+    },
+    {
+      "sourceStartMs": 52040,
+      "jp": "愛あらわに結局は",
+      "romaji": "ai arawa ni kekkyoku wa",
+      "vi": "Cuối cùng tình yêu cũng được bộc lộ",
+      "startMs": 52040
+    },
+    {
+      "sourceStartMs": 53750,
+      "jp": "おんりゅーじゃん！",
+      "romaji": "onri yu - jan!",
+      "vi": "Onryujan!",
+      "startMs": 53750
+    },
+    {
+      "sourceStartMs": 54870,
+      "jp": "行く先々現る",
+      "romaji": "yukusaki (kurikaesi) genru",
+      "vi": "Xuất hiện ở mọi nơi bạn đến",
+      "startMs": 54870
+    },
+    {
+      "sourceStartMs": 56470,
+      "jp": "ポップゅらーびゅー",
+      "romaji": "poppu yura - byu -",
+      "vi": "Chế độ xem Popura",
+      "startMs": 56470
+    },
+    {
+      "sourceStartMs": 57650,
+      "jp": "ず～っと隣でね",
+      "romaji": "zu ～ tto tonaride ne",
+      "vi": "Luôn bên cạnh tôi",
+      "startMs": 57650
+    },
+    {
+      "sourceStartMs": 60280,
+      "jp": "ポッケから POP IN",
+      "romaji": "pokke kara POP IN",
+      "vi": "ĐĂNG VÀO từ túi của bạn",
+      "startMs": 60280
+    },
+    {
+      "sourceStartMs": 61580,
+      "jp": "忍ばせ POP IN 2",
+      "romaji": "shinoba se POP IN 2",
+      "vi": "Ẩn POP TRONG 2",
+      "startMs": 61580
+    },
+    {
+      "sourceStartMs": 63090,
+      "jp": "踏んだり蹴ったり POP IN",
+      "romaji": "fun dari ketsu tari POP IN",
+      "vi": "Bước lên hoặc đá POP IN",
+      "startMs": 63090
+    },
+    {
+      "sourceStartMs": 64230,
+      "jp": "かくれんBOY",
+      "romaji": "kakuren BOY",
+      "vi": "Kakuren CẬU BÉ",
+      "startMs": 64230
+    },
+    {
+      "sourceStartMs": 65730,
+      "jp": "ポッケから POP IN",
+      "romaji": "pokke kara POP IN",
+      "vi": "ĐĂNG VÀO từ túi của bạn",
+      "startMs": 65730
+    },
+    {
+      "sourceStartMs": 66990,
+      "jp": "忍ばせ POP IN 2",
+      "romaji": "shinoba se POP IN 2",
+      "vi": "Ẩn POP TRONG 2",
+      "startMs": 66990
+    },
+    {
+      "sourceStartMs": 68460,
+      "jp": "ぴょん！ 現る POP IN アイドル",
+      "romaji": "pyon! genru POP IN aidoru",
+      "vi": "Pyon! Xuất hiện thần tượng POP IN",
+      "startMs": 68460
+    },
+    {
+      "sourceStartMs": 71130,
+      "jp": "POP IN Happy 2 U!",
+      "romaji": "POP IN Happy 2 U!",
+      "vi": "POP IN Happy 2 U!",
+      "startMs": 71130
+    },
+    {
+      "sourceStartMs": 74570,
+      "jp": "POP IN, POP IN 2",
+      "romaji": "POP IN, POP IN 2",
+      "vi": "POP IN, POP IN 2",
+      "startMs": 74570
+    },
+    {
+      "sourceStartMs": 79030,
+      "jp": "BOY!",
+      "romaji": "BOY!",
+      "vi": "CON TRAI!",
+      "startMs": 79030
+    },
+    {
+      "sourceStartMs": 80060,
+      "jp": "POP IN, POP IN 2",
+      "romaji": "POP IN, POP IN 2",
+      "vi": "POP IN, POP IN 2",
+      "startMs": 80060
+    },
+    {
+      "sourceStartMs": 83940,
+      "jp": "",
+      "romaji": "",
+      "vi": "",
+      "startMs": 83940,
+      "isInterlude": true
+    },
+    {
+      "sourceStartMs": 90310,
+      "jp": "ハ・グして",
+      "romaji": "ha ・ gu shite",
+      "vi": "Ôm nó đi",
+      "startMs": 90310
+    },
+    {
+      "sourceStartMs": 92980,
+      "jp": "乙女乙女乙女の上目して",
+      "romaji": "otome otome otome no uwame shite",
+      "vi": "Otome Otome Otome cấp trên của Otome",
+      "startMs": 92980
+    },
+    {
+      "sourceStartMs": 95730,
+      "jp": "ひ・みつシェイク",
+      "romaji": "hi ・ mitsu shieiku",
+      "vi": "Xin chào Mitsu Shake",
+      "startMs": 95730
+    },
+    {
+      "sourceStartMs": 98370,
+      "jp": "あまくあまくあまくかき混ぜるの",
+      "romaji": "amaku amaku amaku kakimazeru no",
+      "vi": "Khuấy hỗn hợp",
+      "startMs": 98370
+    },
+    {
+      "sourceStartMs": 101170,
+      "jp": "群がるやつらは行く先々",
+      "romaji": "muragaru yatsu ra wa iku sakizaki",
+      "vi": "Đám đông đi khắp mọi nơi",
+      "startMs": 101170
+    },
+    {
+      "sourceStartMs": 103820,
+      "jp": "La-ta-ta 歌えば列ができちゃう",
+      "romaji": "La-ta-ta utae ba retsu ga deki chau",
+      "vi": "La-ta-ta Nếu hát sẽ có lời",
+      "startMs": 103820
+    },
+    {
+      "sourceStartMs": 106600,
+      "jp": "パカラパカラ！ 馬車もひっくり変える予感",
+      "romaji": "pakarapakara! basha mo hitsu kuri kaeru yokan",
+      "vi": "Pakarapakara! Tôi có cảm giác cỗ xe cũng sẽ bị lộn ngược.",
+      "startMs": 106600
+    },
+    {
+      "sourceStartMs": 109240,
+      "jp": "手っ取り早くキュートになれ（あぁ～）",
+      "romaji": "tettoribayaku kyuuto ni nare （aa ～）",
+      "vi": "Trở nên dễ thương nhanh chóng (Ah~)",
+      "startMs": 109240
+    },
+    {
+      "sourceStartMs": 112120,
+      "jp": "キラキラ流る星に乗って",
+      "romaji": "kirakira nagareru hoshi ni notsute",
+      "vi": "Cưỡi trên những vì sao lấp lánh",
+      "startMs": 112120
+    },
+    {
+      "sourceStartMs": 114980,
+      "jp": "時代をまわっても",
+      "romaji": "jidai wo mawatsute mo",
+      "vi": "Ngay cả sau thời gian",
+      "startMs": 114980
+    },
+    {
+      "sourceStartMs": 117520,
+      "jp": "1+2に成る 式は love? がぶっ！",
+      "romaji": "1 + 2 ni naru shiki wa love? gabutsu!",
+      "vi": "Công thức trở thành 1+2 là tình yêu? Gabu!",
+      "startMs": 117520
+    },
+    {
+      "sourceStartMs": 122930,
+      "jp": "アイらびゅポップゅー",
+      "romaji": "ai ra byu poppu yu -",
+      "vi": "Mắt Yêu Pop",
+      "startMs": 122930
+    },
+    {
+      "sourceStartMs": 123950,
+      "jp": "置いてかないでね",
+      "romaji": "oite kanaide ne",
+      "vi": "Đừng bỏ tôi lại phía sau",
+      "startMs": 123950
+    },
+    {
+      "sourceStartMs": 125730,
+      "jp": "愛増し増し全力の",
+      "romaji": "ai mashi mashi zenryoku no",
+      "vi": "Càng ngày càng có nhiều tình yêu",
+      "startMs": 125730
+    },
+    {
+      "sourceStartMs": 127590,
+      "jp": "おんりゅー Dance!",
+      "romaji": "onri yu - Dance!",
+      "vi": "Vũ điệu Onryu!",
+      "startMs": 127590
+    },
+    {
+      "sourceStartMs": 128390,
+      "jp": "行く先々絡まる",
+      "romaji": "iku sakizaki karamaru",
+      "vi": "Bị vướng vào mọi nơi bạn đi",
+      "startMs": 128390
+    },
+    {
+      "sourceStartMs": 130090,
+      "jp": "ポップゅらーびゅー",
+      "romaji": "poppu yura - byu -",
+      "vi": "Chế độ xem Popura",
+      "startMs": 130090
+    },
+    {
+      "sourceStartMs": 131160,
+      "jp": "ず～っと繋いでね？",
+      "romaji": "zu ～ tto tsunaide ne?",
+      "vi": "Chỉ cần giữ nó kết nối, được chứ?",
+      "startMs": 131160
+    },
+    {
+      "sourceStartMs": 133960,
+      "jp": "ポッケから POP IN",
+      "romaji": "pokke kara POP IN",
+      "vi": "ĐĂNG VÀO từ túi của bạn",
+      "startMs": 133960
+    },
+    {
+      "sourceStartMs": 135130,
+      "jp": "狂わせ POP IN 2",
+      "romaji": "kuruwa se POP IN 2",
+      "vi": "Điên POP TRONG 2",
+      "startMs": 135130
+    },
+    {
+      "sourceStartMs": 136640,
+      "jp": "行ったり来たり POP IN",
+      "romaji": "itsu tari ki tari POP IN",
+      "vi": "Qua lại POP IN",
+      "startMs": 136640
+    },
+    {
+      "sourceStartMs": 137750,
+      "jp": "フラストレーション",
+      "romaji": "furasutoreeshon",
+      "vi": "Thất vọng",
+      "startMs": 137750
+    },
+    {
+      "sourceStartMs": 139330,
+      "jp": "ポッケから POP IN",
+      "romaji": "pokke kara POP IN",
+      "vi": "ĐĂNG VÀO từ túi của bạn",
+      "startMs": 139330
+    },
+    {
+      "sourceStartMs": 140480,
+      "jp": "狂わせ POP IN 2",
+      "romaji": "kuruwa se POP IN 2",
+      "vi": "Điên POP TRONG 2",
+      "startMs": 140480
+    },
+    {
+      "sourceStartMs": 142090,
+      "jp": "ひゅん！ 隠れる POP IN アイドル",
+      "romaji": "hi yun! kakureru POP IN aidoru",
+      "vi": "Hyun! Thần tượng POP IN ẩn",
+      "startMs": 142090
+    },
+    {
+      "sourceStartMs": 145010,
+      "jp": "おい！ おい！ おい！ おい！",
+      "romaji": "oi! oi! oi! oi!",
+      "vi": "Chào! Chào! Chào! Chào!",
+      "startMs": 145010
+    },
+    {
+      "sourceStartMs": 147840,
+      "jp": "おい！ おい！ おい！ ふふー！",
+      "romaji": "oi! oi! oi! fu fu -!",
+      "vi": "Chào! Chào! Chào! Hehe!",
+      "startMs": 147840
+    },
+    {
+      "sourceStartMs": 150600,
+      "jp": "おい！ おい！ おい！ おい！",
+      "romaji": "oi! oi! oi! oi!",
+      "vi": "Chào! Chào! Chào! Chào!",
+      "startMs": 150600
+    },
+    {
+      "sourceStartMs": 153380,
+      "jp": "おい！ おい！ おい！ ふふー！",
+      "romaji": "oi! oi! oi! fu fu -!",
+      "vi": "Chào! Chào! Chào! Hehe!",
+      "startMs": 153380
+    },
+    {
+      "sourceStartMs": 155860,
+      "jp": "ううんー POP IN!",
+      "romaji": "uun - POP IN!",
+      "vi": "Ừm ĐĂNG VÀO!",
+      "startMs": 155860
+    },
+    {
+      "sourceStartMs": 158570,
+      "jp": "ううんー POP IN! POP IN 2!",
+      "romaji": "uun - POP IN! POP IN 2!",
+      "vi": "Ừm ĐĂNG VÀO! BẬT VÀO 2!",
+      "startMs": 158570
+    },
+    {
+      "sourceStartMs": 161280,
+      "jp": "ううんー POP IN!",
+      "romaji": "uun - POP IN!",
+      "vi": "Ừm ĐĂNG VÀO!",
+      "startMs": 161280
+    },
+    {
+      "sourceStartMs": 163930,
+      "jp": "ううんー POP IN! POP IN 2!",
+      "romaji": "uun - POP IN! POP IN 2!",
+      "vi": "Ừm ĐĂNG VÀO! BẬT VÀO 2!",
+      "startMs": 163930
+    },
+    {
+      "sourceStartMs": 168010,
+      "jp": "どこそこ？ ロコモコ!？ わかるかなぁ？",
+      "romaji": "doko soko? rokomoko!? wakaru ka naa?",
+      "vi": "Ở đâu? Loco moco!? Bạn hiểu không?",
+      "startMs": 168010
+    },
+    {
+      "sourceStartMs": 170730,
+      "jp": "客席まぎれてかなり不安っ",
+      "romaji": "kyakuseki magirete kanari fuan tsu",
+      "vi": "Tôi bị khán giả bối rối và khá lo lắng.",
+      "startMs": 170730
+    },
+    {
+      "sourceStartMs": 173510,
+      "jp": "どこどこどこどこ？ わかるかなぁ？",
+      "romaji": "doko doko doko doko? wakaru ka naa?",
+      "vi": "Ở đâu, ở đâu, ở đâu? Bạn hiểu không?",
+      "startMs": 173510
+    },
+    {
+      "sourceStartMs": 176030,
+      "jp": "どこにいたってキミが一番",
+      "romaji": "doko ni itatsute kimi ga ichiban",
+      "vi": "Bạn là người giỏi nhất dù bạn ở đâu",
+      "startMs": 176030
+    },
+    {
+      "sourceStartMs": 178930,
+      "jp": "ねぇ あそんで？",
+      "romaji": "nee asonde?",
+      "vi": "Này, chơi nhé?",
+      "startMs": 178930
+    },
+    {
+      "sourceStartMs": 179940,
+      "jp": "変わるがわる着せ替えごっこ",
+      "romaji": "kawaru ga waru kise kae gokko",
+      "vi": "Trò chơi thay đồ",
+      "startMs": 179940
+    },
+    {
+      "sourceStartMs": 181940,
+      "jp": "上？ 下？ 横？ あっぷっぷのぷー",
+      "romaji": "ue? shita? yoko? atsu puppunopu -",
+      "vi": "Bên trên? dưới? bên cạnh? Appuppu no poo",
+      "startMs": 181940
+    },
+    {
+      "sourceStartMs": 184320,
+      "jp": "天国地獄大地獄 かわいいは作れると申しとく",
+      "romaji": "tengoku jigoku dai jigoku kawaii wa tsukureru to moushi toku",
+      "vi": "Thiên đường, địa ngục, địa ngục vĩ đại Tôi nói tôi có thể làm thứ gì đó dễ thương",
+      "startMs": 184320
+    },
+    {
+      "sourceStartMs": 187170,
+      "jp": "ねぇ いつでも呼んで？ ついてく360°",
+      "romaji": "nee itsu demo yonde? tsuite ku 360 °",
+      "vi": "Này, bạn có thể gọi cho tôi bất cứ lúc nào được không? Theo dõi 360°",
+      "startMs": 187170
+    },
+    {
+      "sourceStartMs": 189980,
+      "jp": "ドックドクン夢中 Chu毒",
+      "romaji": "dokkudokun muchuu Chu doku",
+      "vi": "Chu độc",
+      "startMs": 189980
+    },
+    {
+      "sourceStartMs": 195260,
+      "jp": "ドックドクン夢中 Chu毒",
+      "romaji": "dokkudokun muchuu Chu doku",
+      "vi": "Chu độc",
+      "startMs": 195260
+    },
+    {
+      "sourceStartMs": 199400,
+      "jp": "アイらびゅポップゅー",
+      "romaji": "ai ra byu poppu yu -",
+      "vi": "Mắt Yêu Pop",
+      "startMs": 199400
+    },
+    {
+      "sourceStartMs": 200480,
+      "jp": "置いてかないでね",
+      "romaji": "oite kanaide ne",
+      "vi": "Đừng bỏ tôi lại phía sau",
+      "startMs": 200480
+    },
+    {
+      "sourceStartMs": 201960,
+      "jp": "愛増し増し全力のおんりゅー Dance!",
+      "romaji": "ai mashi mashi zenryoku no onri yu - Dance!",
+      "vi": "Thêm tình yêu, thêm sức mạnh, Vũ điệu Onryu!",
+      "startMs": 201960
+    },
+    {
+      "sourceStartMs": 204880,
+      "jp": "Da, da, da, da",
+      "romaji": "Da, da, da, da",
+      "vi": "Đa, đa, đa, đa",
+      "startMs": 204880
+    },
+    {
+      "sourceStartMs": 206240,
+      "jp": "Da-da-da-da-da-da-da-da-da-da-da-da-dance!",
+      "romaji": "Da-da-da-da-da-da-da-da-da-da-da-da-dance!",
+      "vi": "Da-da-da-da-da-da-da-da-da-da-da-da-nhảy đi!",
+      "startMs": 206240
+    },
+    {
+      "sourceStartMs": 210230,
+      "jp": "アイらびゅポップゅー",
+      "romaji": "ai ra byu poppu yu -",
+      "vi": "Mắt Yêu Pop",
+      "startMs": 210230
+    },
+    {
+      "sourceStartMs": 211320,
+      "jp": "よそ見しないでね",
+      "romaji": "yosomi shinaide ne",
+      "vi": "Đừng nhìn đi chỗ khác",
+      "startMs": 211320
+    },
+    {
+      "sourceStartMs": 212990,
+      "jp": "愛あらわに結局はおんりゅーじゃん！",
+      "romaji": "ai arawa ni kekkyoku wa onri yu - jan!",
+      "vi": "Hãy thể hiện tình yêu của bạn, nhưng cuối cùng, bạn sẽ hạnh phúc!",
+      "startMs": 212990
+    },
+    {
+      "sourceStartMs": 215680,
+      "jp": "行く先々現るポップゅらーびゅー",
+      "romaji": "yukusaki (kurikaesi) genru poppu yura - byu -",
+      "vi": "Video bật lên xuất hiện ở mọi nơi bạn đến",
+      "startMs": 215680
+    },
+    {
+      "sourceStartMs": 218450,
+      "jp": "ず～っと隣でね",
+      "romaji": "zu ～ tto tonaride ne",
+      "vi": "Luôn bên cạnh tôi",
+      "startMs": 218450
+    },
+    {
+      "sourceStartMs": 221260,
+      "jp": "ポッケから POP IN",
+      "romaji": "pokke kara POP IN",
+      "vi": "ĐĂNG VÀO từ túi của bạn",
+      "startMs": 221260
+    },
+    {
+      "sourceStartMs": 222350,
+      "jp": "忍ばせ POP IN 2",
+      "romaji": "shinoba se POP IN 2",
+      "vi": "Ẩn POP TRONG 2",
+      "startMs": 222350
+    },
+    {
+      "sourceStartMs": 223850,
+      "jp": "踏んだり蹴ったり POP IN",
+      "romaji": "fun dari ketsu tari POP IN",
+      "vi": "Bước lên hoặc đá POP IN",
+      "startMs": 223850
+    },
+    {
+      "sourceStartMs": 225110,
+      "jp": "かくれんBOY",
+      "romaji": "kakuren BOY",
+      "vi": "Kakuren CẬU BÉ",
+      "startMs": 225110
+    },
+    {
+      "sourceStartMs": 226560,
+      "jp": "ポッケから POP IN",
+      "romaji": "pokke kara POP IN",
+      "vi": "ĐĂNG VÀO từ túi của bạn",
+      "startMs": 226560
+    },
+    {
+      "sourceStartMs": 227820,
+      "jp": "忍ばせ POP IN 2",
+      "romaji": "shinoba se POP IN 2",
+      "vi": "Ẩn POP TRONG 2",
+      "startMs": 227820
+    },
+    {
+      "sourceStartMs": 229370,
+      "jp": "ぴょん！ 現る POP IN アイドル",
+      "romaji": "pyon! genru POP IN aidoru",
+      "vi": "Pyon! Xuất hiện thần tượng POP IN",
+      "startMs": 229370
+    },
+    {
+      "sourceStartMs": 232140,
+      "jp": "POP IN Happy 2 U!",
+      "romaji": "POP IN Happy 2 U!",
+      "vi": "POP IN Happy 2 U!",
+      "startMs": 232140
+    },
+    {
+      "sourceStartMs": 234780,
+      "jp": "POP IN Happy 2 U!",
+      "romaji": "POP IN Happy 2 U!",
+      "vi": "POP IN Happy 2 U!",
+      "startMs": 234780
+    },
+    {
+      "sourceStartMs": 237420,
+      "jp": "Happy chu U?",
+      "romaji": "Happy chu U?",
+      "vi": "Chúc bạn vui vẻ?",
+      "startMs": 237420
+    },
+    {
+      "sourceStartMs": 238740,
+      "jp": "Happy 2 U!",
+      "romaji": "Happy 2 U!",
+      "vi": "Chúc mừng 2 bạn!",
+      "startMs": 238740
+    },
+    {
+      "sourceStartMs": 240830,
+      "jp": "POP IN, POP IN 2",
+      "romaji": "POP IN, POP IN 2",
+      "vi": "POP IN, POP IN 2",
+      "startMs": 240830
+    },
+    {
+      "sourceStartMs": 245420,
+      "jp": "BOY!",
+      "romaji": "BOY!",
+      "vi": "CON TRAI!",
+      "startMs": 245420
+    },
+    {
+      "sourceStartMs": 246370,
+      "jp": "POP IN, POP IN 2",
+      "romaji": "POP IN, POP IN 2",
+      "vi": "POP IN, POP IN 2",
+      "startMs": 246370
+    },
+    {
+      "sourceStartMs": 251770,
+      "jp": "POP IN, POP IN 2",
+      "romaji": "POP IN, POP IN 2",
+      "vi": "POP IN, POP IN 2",
+      "startMs": 251770
+    },
+    {
+      "sourceStartMs": 256160,
+      "jp": "BOY!",
+      "romaji": "BOY!",
+      "vi": "CON TRAI!",
+      "startMs": 256160
+    },
+    {
+      "sourceStartMs": 257320,
+      "jp": "POP IN, POP IN 2",
+      "romaji": "POP IN, POP IN 2",
+      "vi": "POP IN, POP IN 2",
+      "startMs": 257320
+    },
+    {
+      "sourceStartMs": 259100,
+      "jp": "",
+      "romaji": "",
+      "vi": "",
+      "startMs": 259100,
+      "isInterlude": true
+    }
+  ]
+}

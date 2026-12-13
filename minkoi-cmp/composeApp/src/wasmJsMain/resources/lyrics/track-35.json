@@ -1,0 +1,534 @@
+{
+  "trackId": 35,
+  "title": "アイドル",
+  "artist": "YOASOBI",
+  "source": "user-supplied:アイドル - YOASOBI.txt",
+  "durationMs": 213290,
+  "status": "draft",
+  "confidence": "draft",
+  "syncLevel": "line",
+  "timingStatus": "source-unverified",
+  "reviewNotes": [
+    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations."
+  ],
+  "lines": [
+    {
+      "sourceStartMs": 560,
+      "jp": "無敵の笑顔で荒らすメディア",
+      "romaji": "muteki no egao de arasu media",
+      "vi": "Khuấy đảo truyền thông bằng nụ cười không ai địch nổi",
+      "startMs": 560
+    },
+    {
+      "sourceStartMs": 3110,
+      "jp": "知りたいその秘密ミステリアス",
+      "romaji": "shiritai sono himitsu misuteriasu",
+      "vi": "Ai cũng muốn biết bí mật đầy bí ẩn của em",
+      "startMs": 3110
+    },
+    {
+      "sourceStartMs": 6100,
+      "jp": "抜けてるとこさえ彼女のエリア",
+      "romaji": "nuke teru toko sae kanojo no eria",
+      "vi": "Ngay cả vẻ đãng trí cũng là nét riêng em giữ cho mình",
+      "startMs": 6100
+    },
+    {
+      "sourceStartMs": 9050,
+      "jp": "完璧で嘘つきな君は",
+      "romaji": "kanpeki de usotsukina kimi wa",
+      "vi": "Em hoàn hảo và rất giỏi nói dối",
+      "startMs": 9050
+    },
+    {
+      "sourceStartMs": 11780,
+      "jp": "天才的なアイドル様",
+      "romaji": "tensai tekina aidoru sama",
+      "vi": "Một thần tượng thiên tài",
+      "startMs": 11780
+    },
+    {
+      "sourceStartMs": 14700,
+      "jp": "(Oh, my savior, oh, my saving grace)",
+      "romaji": "(Oh, my savior, oh, my saving grace)",
+      "vi": "(Ôi, vị cứu tinh của tôi, ôi, ân sủng cứu rỗi của tôi)",
+      "startMs": 14700
+    },
+    {
+      "sourceStartMs": 17250,
+      "jp": "今日何食べた？",
+      "romaji": "kyou nani tabeta?",
+      "vi": "Hôm nay bạn đã ăn gì?",
+      "startMs": 17250
+    },
+    {
+      "sourceStartMs": 18650,
+      "jp": "好きな本は？",
+      "romaji": "sukina hon wa?",
+      "vi": "Cuốn sách yêu thích của bạn là gì?",
+      "startMs": 18650
+    },
+    {
+      "sourceStartMs": 20250,
+      "jp": "遊びに行くならどこに行くの？",
+      "romaji": "asobi ni ikunara doko ni iku no?",
+      "vi": "Bạn sẽ đi đâu để giải trí?",
+      "startMs": 20250
+    },
+    {
+      "sourceStartMs": 23050,
+      "jp": "何も食べてない",
+      "romaji": "nani mo tabe tenai",
+      "vi": "Tôi chưa ăn gì cả",
+      "startMs": 23050
+    },
+    {
+      "sourceStartMs": 24550,
+      "jp": "それは内緒",
+      "romaji": "sore wa naisho",
+      "vi": "Đó là một bí mật",
+      "startMs": 24550
+    },
+    {
+      "sourceStartMs": 26090,
+      "jp": "何を聞かれても のらりくらり",
+      "romaji": "nani wo kika rete mo norarikurari",
+      "vi": "Dù bạn có hỏi gì đi chăng nữa, hãy thư giãn",
+      "startMs": 26090
+    },
+    {
+      "sourceStartMs": 28550,
+      "jp": "そう 淡々と",
+      "romaji": "sou tantan to",
+      "vi": "Vâng, bình tĩnh",
+      "startMs": 28550
+    },
+    {
+      "sourceStartMs": 30020,
+      "jp": "だけど燦々と",
+      "romaji": "dakedo sansan to",
+      "vi": "Nhưng rực rỡ",
+      "startMs": 30020
+    },
+    {
+      "sourceStartMs": 31470,
+      "jp": "見えそうで見えない秘密は蜜の味",
+      "romaji": "mie soude mienai himitsu wa mitsu no aji",
+      "vi": "Bí mật tưởng chừng như vô hình nhưng không thể thấy được chính là hương vị của mật ong",
+      "startMs": 31470
+    },
+    {
+      "sourceStartMs": 34320,
+      "jp": "あれもないないない",
+      "romaji": "are mo nai nai nai",
+      "vi": "Không có điều đó.",
+      "startMs": 34320
+    },
+    {
+      "sourceStartMs": 35620,
+      "jp": "これもないないない",
+      "romaji": "kore mo nai nai nai",
+      "vi": "Điều này cũng không thể được",
+      "startMs": 35620
+    },
+    {
+      "sourceStartMs": 37340,
+      "jp": "好きなタイプは？",
+      "romaji": "sukina taipu wa?",
+      "vi": "Loại yêu thích của bạn là gì?",
+      "startMs": 37340
+    },
+    {
+      "sourceStartMs": 38460,
+      "jp": "相手は？",
+      "romaji": "aite wa?",
+      "vi": "Bên kia là ai?",
+      "startMs": 38460
+    },
+    {
+      "sourceStartMs": 38870,
+      "jp": "さあ 答えて",
+      "romaji": "saa kotaete",
+      "vi": "Bây giờ hãy trả lời tôi",
+      "startMs": 38870
+    },
+    {
+      "sourceStartMs": 40300,
+      "jp": "「誰かを好きになることなんて私分からなくてさ」",
+      "romaji": "「 dare ka wo suki ni naru koto nante watashi wakaranakute sa」",
+      "vi": "“Tôi không biết cảm giác yêu một người là như thế nào.”",
+      "startMs": 40300
+    },
+    {
+      "sourceStartMs": 45980,
+      "jp": "嘘か本当か知り得ない",
+      "romaji": "uso ka hontou ka shiri enai",
+      "vi": "Tôi không biết đó là lời nói dối hay sự thật",
+      "startMs": 45980
+    },
+    {
+      "sourceStartMs": 48820,
+      "jp": "そんな言葉にまた一人堕ちる",
+      "romaji": "sonna kotoba ni mata ichi nin ochiru",
+      "vi": "Tôi lại rơi vào những lời đó một lần nữa",
+      "startMs": 48820
+    },
+    {
+      "sourceStartMs": 52630,
+      "jp": "また好きにさせる",
+      "romaji": "mata suki ni sa seru",
+      "vi": "Làm cho anh yêu em lần nữa",
+      "startMs": 52630
+    },
+    {
+      "sourceStartMs": 54790,
+      "jp": "誰もが目を奪われてく",
+      "romaji": "dare mo ga me wo ubawa rete ku",
+      "vi": "Mọi người sẽ bị mê hoặc",
+      "startMs": 54790
+    },
+    {
+      "sourceStartMs": 57690,
+      "jp": "君は完璧で究極のアイドル",
+      "romaji": "kimi wa kanpeki de kyuukyoku no aidoru",
+      "vi": "Bạn là thần tượng hoàn hảo và tuyệt đỉnh",
+      "startMs": 57690
+    },
+    {
+      "sourceStartMs": 60810,
+      "jp": "金輪際現れない",
+      "romaji": "konrinzai arawarenai",
+      "vi": "Không thể xuất hiện gần Kanawa",
+      "startMs": 60810
+    },
+    {
+      "sourceStartMs": 63500,
+      "jp": "一番星の生まれ変わり あぁ",
+      "romaji": "ichiban boshi no umarekawari aa",
+      "vi": "Sự tái sinh của ngôi sao đầu tiên, ah",
+      "startMs": 63500
+    },
+    {
+      "sourceStartMs": 67270,
+      "jp": "その笑顔で愛してるで",
+      "romaji": "sono egao de aishi teru de",
+      "vi": "Anh yêu em với nụ cười ấy",
+      "startMs": 67270
+    },
+    {
+      "sourceStartMs": 69930,
+      "jp": "誰も彼も虜にしていく",
+      "romaji": "dare mo kare mo toriko ni shite iku",
+      "vi": "Mọi người cũng quyến rũ anh ấy.\n10:30| Đôi mắt đó, những lời nói đó",
+      "startMs": 69930
+    },
+    {
+      "sourceStartMs": 72860,
+      "jp": "その瞳がその言葉が",
+      "romaji": "sono hitomi ga sono kotoba ga",
+      "vi": "Ánh mắt ấy, những lời ấy",
+      "startMs": 72860
+    },
+    {
+      "sourceStartMs": 75430,
+      "jp": "嘘でも それは完全なアイ",
+      "romaji": "uso de mo sore wa kanzenna ai",
+      "vi": "Dù là dối trá thì đó cũng hoàn toàn là sự thật",
+      "startMs": 75430
+    },
+    {
+      "sourceStartMs": 78550,
+      "jp": "はいはい あの子は特別です",
+      "romaji": "hai hai ano ko wa tokubetsudesu",
+      "vi": "Vâng, vâng, đứa trẻ đó thật đặc biệt.",
+      "startMs": 78550
+    },
+    {
+      "sourceStartMs": 81450,
+      "jp": "我々はハナからおまけです",
+      "romaji": "wareware wa hana kara omakedesu",
+      "vi": "Chúng tôi là thêm từ Hana",
+      "startMs": 81450
+    },
+    {
+      "sourceStartMs": 83880,
+      "jp": "お星さまの引き立て役Bです",
+      "romaji": "o hoshi sama no hikitate yaku Bdesu",
+      "vi": "Đây là phần bù của ngôi sao B.",
+      "startMs": 83880
+    },
+    {
+      "sourceStartMs": 87180,
+      "jp": "全てがあの子のお陰なわけない",
+      "romaji": "subete ga ano ko no okagena wakenai",
+      "vi": "Tất cả không thể là do đứa trẻ đó.",
+      "startMs": 87180
+    },
+    {
+      "sourceStartMs": 89860,
+      "jp": "洒落臭い",
+      "romaji": "sharakusai",
+      "vi": "phong cách",
+      "startMs": 89860
+    },
+    {
+      "sourceStartMs": 90980,
+      "jp": "妬み 嫉妬なんてないわけがない",
+      "romaji": "netami shitto nante nai wake ga nai",
+      "vi": "Ghen tị Không thể nào không có ghen tị",
+      "startMs": 90980
+    },
+    {
+      "sourceStartMs": 92970,
+      "jp": "これはネタじゃない",
+      "romaji": "kore wa neta janai",
+      "vi": "Đây không phải là một trò đùa",
+      "startMs": 92970
+    },
+    {
+      "sourceStartMs": 94030,
+      "jp": "からこそ許せない",
+      "romaji": "kara koso yurusenai",
+      "vi": "Đó là lý do tại sao tôi không thể tha thứ",
+      "startMs": 94030
+    },
+    {
+      "sourceStartMs": 95220,
+      "jp": "完璧じゃない君じゃ許せない",
+      "romaji": "kanpeki janai kimi ja yurusenai",
+      "vi": "Tôi không thể tha thứ cho bạn vì bạn không hoàn hảo",
+      "startMs": 95220
+    },
+    {
+      "sourceStartMs": 97250,
+      "jp": "自分を許せない",
+      "romaji": "jibun wo yurusenai",
+      "vi": "Tôi không thể tha thứ cho chính mình",
+      "startMs": 97250
+    },
+    {
+      "sourceStartMs": 98340,
+      "jp": "誰よりも強い君以外は認めない",
+      "romaji": "dare yori mo tsuyoi kimi igai wa mitomenai",
+      "vi": "Tôi sẽ không chấp nhận bất cứ ai ngoài bạn, người mạnh mẽ hơn bất kỳ ai khác.",
+      "startMs": 98340
+    },
+    {
+      "sourceStartMs": 101090,
+      "jp": "誰もが信じ崇めてる",
+      "romaji": "dare mo ga shinji agame teru",
+      "vi": "Mọi người đều tin tưởng và tôn thờ",
+      "startMs": 101090
+    },
+    {
+      "sourceStartMs": 103960,
+      "jp": "まさに最強で無敵のアイドル",
+      "romaji": "masani saikyou de muteki no aidoru",
+      "vi": "Thực sự là thần tượng mạnh mẽ và bất khả chiến bại",
+      "startMs": 103960
+    },
+    {
+      "sourceStartMs": 107100,
+      "jp": "弱点なんて見当たらない",
+      "romaji": "jakuten nante miataranai",
+      "vi": "Tôi không thấy bất kỳ điểm yếu nào.",
+      "startMs": 107100
+    },
+    {
+      "sourceStartMs": 109620,
+      "jp": "一番星を宿してる",
+      "romaji": "ichiban hoshi wo yadoshi teru",
+      "vi": "Nó chứa ngôi sao đầu tiên",
+      "startMs": 109620
+    },
+    {
+      "sourceStartMs": 112790,
+      "jp": "弱いとこなんて見せちゃダメダメ",
+      "romaji": "yowai toko nante mise cha damedame",
+      "vi": "Đừng để lộ điểm yếu của bạn",
+      "startMs": 112790
+    },
+    {
+      "sourceStartMs": 115740,
+      "jp": "知りたくないとこは見せずに",
+      "romaji": "shiritakunai toko wa misezu ni",
+      "vi": "Đừng cho tôi thấy bất cứ điều gì bạn không muốn biết",
+      "startMs": 115740
+    },
+    {
+      "sourceStartMs": 118480,
+      "jp": "唯一無二じゃなくちゃイヤイヤ",
+      "romaji": "yuiitsu muni janaku cha iya iya",
+      "vi": "Tôi không muốn nó là duy nhất",
+      "startMs": 118480
+    },
+    {
+      "sourceStartMs": 121460,
+      "jp": "それこそ本物のアイ",
+      "romaji": "sore koso honmono no ai",
+      "vi": "Đó là con mắt thật",
+      "startMs": 121460
+    },
+    {
+      "sourceStartMs": 124830,
+      "jp": "得意の笑顔で沸かすメディア",
+      "romaji": "tokui no egao de wakasu media",
+      "vi": "Phương tiện truyền thông khiến bạn thích thú với nụ cười đặc biệt của mình",
+      "startMs": 124830
+    },
+    {
+      "sourceStartMs": 128070,
+      "jp": "隠しきる この秘密だけは",
+      "romaji": "kakushi kiru kono himitsu dake wa",
+      "vi": "Đây là bí mật duy nhất tôi có thể giấu.",
+      "startMs": 128070
+    },
+    {
+      "sourceStartMs": 130770,
+      "jp": "愛してるって嘘で積むキャリア",
+      "romaji": "aishi teru tte uso de tsumu kyaria",
+      "vi": "Xây dựng sự nghiệp bằng cách nói dối rằng anh yêu em",
+      "startMs": 130770
+    },
+    {
+      "sourceStartMs": 134460,
+      "jp": "これこそ私なりの愛だ",
+      "romaji": "kore koso watashi nari no aida",
+      "vi": "Đây là kiểu tình yêu của tôi",
+      "startMs": 134460
+    },
+    {
+      "sourceStartMs": 137670,
+      "jp": "流れる汗も綺麗なアクア",
+      "romaji": "nagareru ase mo kireina akua",
+      "vi": "Aqua với mồ hôi chảy tuyệt đẹp",
+      "startMs": 137670
+    },
+    {
+      "sourceStartMs": 140970,
+      "jp": "ルビーを隠したこの瞼",
+      "romaji": "rubii wo kakushita kono mabuta",
+      "vi": "Mí mắt này ẩn giấu những viên hồng ngọc",
+      "startMs": 140970
+    },
+    {
+      "sourceStartMs": 143750,
+      "jp": "歌い 踊り 舞う私はマリア",
+      "romaji": "utai odori mau watashi wa maria",
+      "vi": "Tôi hát, nhảy và nhảy như Maria",
+      "startMs": 143750
+    },
+    {
+      "sourceStartMs": 147260,
+      "jp": "そう 嘘はとびきりの愛だ",
+      "romaji": "sou uso wa tobikiri no aida",
+      "vi": "Vâng, lời nói dối là một tình yêu phi thường",
+      "startMs": 147260
+    },
+    {
+      "sourceStartMs": 151230,
+      "jp": "誰かに愛されたことも",
+      "romaji": "dare ka ni aisa reta koto mo",
+      "vi": "Đã được ai đó yêu thương",
+      "startMs": 151230
+    },
+    {
+      "sourceStartMs": 154290,
+      "jp": "誰かのこと愛したこともない",
+      "romaji": "dare ka no koto aishita koto mo nai",
+      "vi": "Tôi chưa từng yêu ai",
+      "startMs": 154290
+    },
+    {
+      "sourceStartMs": 157730,
+      "jp": "そんな私の嘘がいつか本当になること",
+      "romaji": "sonna watashi no uso ga itsuka hontouni naru koto",
+      "vi": "Rằng lời nói dối của tôi một ngày nào đó sẽ trở thành sự thật",
+      "startMs": 157730
+    },
+    {
+      "sourceStartMs": 163550,
+      "jp": "（信じてる）",
+      "romaji": "（shinji teru）",
+      "vi": "(tôi tin)",
+      "startMs": 163550
+    },
+    {
+      "sourceStartMs": 164750,
+      "jp": "いつかきっと全部手に入れる",
+      "romaji": "itsuka kitto zenbu te ni ireru",
+      "vi": "Tôi chắc chắn một ngày nào đó tôi sẽ có được tất cả",
+      "startMs": 164750
+    },
+    {
+      "sourceStartMs": 167980,
+      "jp": "私はそう 欲張りなアイドル",
+      "romaji": "watashi wa sou yokubarina aidoru",
+      "vi": "Tôi là một thần tượng tham lam",
+      "startMs": 167980
+    },
+    {
+      "sourceStartMs": 171230,
+      "jp": "等身大でみんなのこと",
+      "romaji": "toushin dai de minna no koto",
+      "vi": "Phiên bản kích thước thật của mọi người",
+      "startMs": 171230
+    },
+    {
+      "sourceStartMs": 173720,
+      "jp": "ちゃんと愛したいから",
+      "romaji": "chanto aishitai kara",
+      "vi": "Bởi vì anh muốn yêu em đúng cách",
+      "startMs": 173720
+    },
+    {
+      "sourceStartMs": 176550,
+      "jp": "今日も嘘をつくの",
+      "romaji": "kyou mo uso wo tsuku no",
+      "vi": "Hôm nay tôi sẽ lại nói dối",
+      "startMs": 176550
+    },
+    {
+      "sourceStartMs": 178710,
+      "jp": "この言葉がいつか本当になる日を願って",
+      "romaji": "kono kotoba ga itsuka hontouni naru hi wo negatsute",
+      "vi": "Tôi hy vọng rằng một ngày nào đó những lời này sẽ trở thành sự thật",
+      "startMs": 178710
+    },
+    {
+      "sourceStartMs": 183190,
+      "jp": "それでもまだ君と君にだけは言えずにいたけど",
+      "romaji": "soredemo mada kimi to kimi ni dake wa iezu ni ita kedo",
+      "vi": "Mặc dù vậy, tôi vẫn không thể nói cho bạn và chỉ bạn.",
+      "startMs": 183190
+    },
+    {
+      "sourceStartMs": 188370,
+      "jp": "あぁ やっと言えた",
+      "romaji": "aa yatto ieta",
+      "vi": "À, cuối cùng tôi cũng đã nói rồi.",
+      "startMs": 188370
+    },
+    {
+      "sourceStartMs": 190330,
+      "jp": "これは絶対嘘じゃない",
+      "romaji": "kore wa zettai uso janai",
+      "vi": "Đây chắc chắn không phải là lời nói dối",
+      "startMs": 190330
+    },
+    {
+      "sourceStartMs": 192630,
+      "jp": "愛してる",
+      "romaji": "aishi teru",
+      "vi": "tôi yêu bạn",
+      "startMs": 192630
+    },
+    {
+      "sourceStartMs": 205720,
+      "jp": "(Oh, my savior, my true savior, my saving grace)",
+      "romaji": "(Oh, my savior, my true savior, my saving grace)",
+      "vi": "(Ôi, vị cứu tinh của tôi, vị cứu tinh thực sự của tôi, ân sủng cứu rỗi của tôi)",
+      "startMs": 205720
+    }
+  ]
+}

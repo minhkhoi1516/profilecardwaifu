@@ -10,9 +10,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.platform.Font as SkikoFont
 import dev.minkoi.app.data.MinkoiPersona
 import dev.minkoi.app.data.MinkoiTrack
+import dev.minkoi.app.data.MinkoiCatalog
 import dev.minkoi.app.perf.HardwareCapabilityProfile
 import dev.minkoi.app.perf.classifyLegacyOrWeakGpu
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -21,6 +23,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.suspendCancellableCoroutine
 import org.jetbrains.skia.Image
 import org.jetbrains.skia.Rect
+import org.jetbrains.skia.SamplingMode
 import org.jetbrains.skia.Surface
 import kotlin.coroutines.resume
 import kotlin.math.ceil
@@ -523,46 +526,46 @@ class WebMediaBridge : MinkoiMediaBridge {
     override suspend fun loadImageBitmap(url: String, maxPhysicalPx: Int): ImageBitmap? {
         val encoded = safeEncodeUrl(url)
         if (encoded.isEmpty()) return null
-        val bucket = sizeBucketPx(maxPhysicalPx)
+        val maxEdge = if (encoded.startsWith("banners-4k/") || MinkoiCatalog.hasNativeBannerPool(encoded)) 3840 else 2048
+        val bucket = sizeBucketPx(maxPhysicalPx, maxEdge)
         val key = "$encoded|$bucket"
-        imageLru[key]?.let { return it }
+        imageLru.remove(key)?.let { cached ->
+            imageLru[key] = cached
+            return cached
+        }
 
-        val cachedInflight = inflightImages[key]
-        val deferred: Deferred<ImageBitmap?> = if (cachedInflight != null) {
-            cachedInflight
-        } else {
-            // Owned by the bridge's SupervisorJob so cancelling a hover prefetch can never
-            // cancel an in-flight active banner load.
-            val created = bridgeScope.async { fetchAndDecodeCapped(encoded, bucket) }
+        // The bridge owns the decode and publishes it once before any caller resumes.
+        // A cancelled hover or obsolete wallpaper request must not cancel a shared load
+        // or swallow cancellation and publish an obsolete result in the caller.
+        val deferred = inflightImages[key] ?: bridgeScope.async(start = CoroutineStart.LAZY) {
+            fetchAndDecodeCapped(encoded, bucket)?.also { bitmap ->
+                imageLru[key] = bitmap
+                trimImageLru()
+            }
+        }.also { created ->
             inflightImages[key] = created
             created.invokeOnCompletion {
                 if (inflightImages[key] === created) inflightImages.remove(key)
             }
-            created
         }
-
-        val bitmap = try {
-            deferred.await()
-        } catch (_: Throwable) {
-            null
-        }
-        if (bitmap != null) {
-            imageLru[key] = bitmap
-            trimImageLru()
-        }
-        return bitmap
+        return deferred.await()
     }
 
-    private fun sizeBucketPx(maxPhysicalPx: Int): Int {
-        val capped = maxPhysicalPx.coerceIn(64, 2048)
+    private fun sizeBucketPx(maxPhysicalPx: Int, maxEdge: Int): Int {
+        val capped = maxPhysicalPx.coerceIn(64, maxEdge)
         return ((capped + 255) / 256) * 256
     }
 
     private fun trimImageLru() {
         val limit = recommendedImageCacheLimit()
-        while (imageLru.size > limit) {
-            val oldestKey = imageLru.keys.firstOrNull() ?: break
-            imageLru.remove(oldestKey)
+        val megabytes = if ((cachedHardwareProfile?.deviceMemoryGb ?: 8f) <= 4f) 48 else 80
+        val byteBudget = megabytes * 1024L * 1024L
+        fun bytes(bitmap: ImageBitmap) = bitmap.width.toLong() * bitmap.height * 4
+        var retainedBytes = imageLru.values.sumOf(::bytes)
+        val entries = imageLru.entries.iterator()
+        while (imageLru.size > 1 && (imageLru.size > limit || retainedBytes > byteBudget)) {
+            retainedBytes -= bytes(entries.next().value)
+            entries.remove()
         }
     }
 
@@ -602,6 +605,9 @@ class WebMediaBridge : MinkoiMediaBridge {
                         decoded,
                         Rect.makeWH(width.toFloat(), height.toFloat()),
                         Rect.makeWH(targetW.toFloat(), targetH.toFloat()),
+                        SamplingMode.MITCHELL,
+                        null,
+                        true,
                     )
                     val shot = raster.makeImageSnapshot()
                     snapshot = shot
@@ -856,8 +862,6 @@ class WebMediaBridge : MinkoiMediaBridge {
             isLegacyOrWeakGpu = classifyLegacyOrWeakGpu(
                 renderer = jsProbeRenderer(),
                 shadingLangVersion = jsProbeShadingLanguageVersion(),
-                hardwareConcurrency = jsProbeHardwareConcurrency(),
-                deviceMemoryGb = jsProbeDeviceMemoryGb(),
             ),
             hardwareConcurrency = jsProbeHardwareConcurrency(),
             deviceMemoryGb = jsProbeDeviceMemoryGb(),
@@ -1841,7 +1845,13 @@ private fun jsRegisterKeydown(
     handler: (String, Boolean, Boolean, Boolean) -> Boolean,
 ): Unit = js(
     """(() => {
-        window.addEventListener('keydown', (e) => {
+        let keyboardNavigation = false;
+        let ownsSpace = false;
+        const isSpace = (e) => e.code === 'Space' || e.key === ' ' || e.key === 'Spacebar';
+        const consume = (e) => { e.preventDefault(); e.stopPropagation(); };
+        window.addEventListener('pointerdown', () => { keyboardNavigation = false; }, true);
+        window.addEventListener('blur', () => { ownsSpace = false; });
+        const dispatch = (e, key) => {
             let active = document.activeElement;
             while (active && active.shadowRoot && active.shadowRoot.activeElement) {
                 active = active.shadowRoot.activeElement;
@@ -1853,7 +1863,36 @@ private fun jsRegisterKeydown(
                 return t === 'input' || t === 'textarea' || t === 'select' || Boolean(el.isContentEditable);
             };
             const inInput = isEditable(active) || path.some(isEditable);
-            const handled = handler(String(e.key || ''), Boolean(e.shiftKey), Boolean(e.ctrlKey || e.metaKey), inInput);
+            return handler(key, Boolean(e.shiftKey), Boolean(e.ctrlKey || e.metaKey), inInput);
+        };
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Tab') keyboardNavigation = true;
+            if (!isSpace(e)) return;
+            if (!e.repeat) {
+                // Keyboard-focused controls own both events. A pointer-focused Compose control
+                // must not receive Space if the player takes it: clickable acts on keyup.
+                const nativeControl = e.composedPath().some((el) => el.matches?.(
+                    'button, a[href], summary, [role="button"], [role="tab"], [role="slider"], [role^="menuitem"]'
+                ));
+                ownsSpace = !keyboardNavigation && !nativeControl &&
+                    !e.defaultPrevented && !e.isComposing && !e.altKey && dispatch(e, ' ');
+            }
+            if (ownsSpace) consume(e);
+        }, true);
+        window.addEventListener('keyup', (e) => {
+            if (!isSpace(e) || !ownsSpace) return;
+            ownsSpace = false;
+            consume(e);
+        }, true);
+        window.addEventListener('keydown', (e) => {
+            if (isSpace(e) || e.isComposing || e.altKey) return;
+            // The root owns Escape precedence even when a focused Compose control
+            // has already prevented the browser's default for that key.
+            if (e.defaultPrevented && e.key !== 'Escape') return;
+            const canRepeat = e.key === 'PageUp' || e.key === 'PageDown' ||
+                (!e.shiftKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight'));
+            if (e.repeat && !canRepeat) return;
+            const handled = dispatch(e, String(e.key || ''));
             if (handled) {
                 e.preventDefault();
             }
@@ -2046,10 +2085,6 @@ private fun jsRunHardwareProbe(): Unit = js(
                 try {
                     const lose = gl.getExtension('WEBGL_lose_context');
                     if (lose) lose.loseContext();
-                } catch (_) {}
-                try {
-                    const ext = gl.getExtension('WEBGL_lose_context');
-                    if (ext && typeof ext.loseContext === 'function') ext.loseContext();
                 } catch (_) {}
                 window.__minkoiProbeContextsActive = Math.max(0, window.__minkoiProbeContextsActive - 1);
             }

@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
@@ -44,6 +45,8 @@ import com.kyant.backdrop.effects.vibrancy
 import com.kyant.backdrop.highlight.Highlight
 import com.kyant.backdrop.shadow.Shadow
 import com.kyant.shapes.Capsule
+import dev.minkoi.app.effects.rememberMotionPhase
+import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -75,6 +78,7 @@ fun LiquidButton(
     contentPadding: PaddingValues = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
     alwaysLiveBackdrop: Boolean = false,
     enabled: Boolean = true,
+    pulseRim: Boolean = false,
     content: @Composable RowScope.() -> Unit,
 ) {
     val animationScope = rememberCoroutineScope()
@@ -91,6 +95,18 @@ fun LiquidButton(
     val shape: Shape = remember(cornerRadius) {
         if (cornerRadius == Dp.Unspecified) Capsule() else RoundedCornerShape(cornerRadius)
     }
+    val playbackRim = if (pulseRim && enabled) {
+        val phase = rememberMotionPhase(active = true, periodSeconds = 2.8f)
+        Modifier.drawWithCache {
+            val outline = shape.createOutline(size, layoutDirection, this)
+            val stroke = Stroke(width = 2.dp.toPx())
+            onDrawWithContent {
+                drawContent()
+                val breath = (1f - cos(phase.value * 2f * PI.toFloat())) * 0.5f
+                drawOutline(outline, Color.White.copy(alpha = 0.22f * breath), style = stroke)
+            }
+        }
+    } else Modifier
 
     val resolvedTint: Color = when (style) {
         LiquidButtonStyle.Tinted -> tint
@@ -110,6 +126,27 @@ fun LiquidButton(
                 (enabled && (interactiveHighlight.pressProgress > 0.01f || interactiveHighlight.hoverProgress > 0.01f))
         }
     }
+
+    val motionModifier = if (enabled) Modifier.graphicsLayer {
+        val width = size.width.coerceAtLeast(1f)
+        val height = size.height.coerceAtLeast(1f)
+        val progress = interactiveHighlight.pressProgress
+        val hoverLift = interactiveHighlight.hoverProgress * (1f - progress)
+        val dragScale = 3.5.dp.toPx() / height
+        val scale = lerp(1f, 1f + dragScale, progress) + 0.012f * hoverLift
+        val maxOffset = size.minDimension.coerceAtLeast(1f)
+        val offset = interactiveHighlight.offset
+        translationX = maxOffset * tanh(0.05f * offset.x / maxOffset)
+        translationY = maxOffset * tanh(0.05f * offset.y / maxOffset)
+
+        val offsetAngle = atan2(offset.y, offset.x)
+        scaleX = scale +
+            dragScale * abs(cos(offsetAngle) * offset.x / size.maxDimension.coerceAtLeast(1f)) *
+            (width / height).fastCoerceAtMost(1f)
+        scaleY = scale +
+            dragScale * abs(sin(offsetAngle) * offset.y / size.maxDimension.coerceAtLeast(1f)) *
+            (height / width).fastCoerceAtMost(1f)
+    } else Modifier
 
     val backdropOrRestingModifier = if (isLiveBackdrop) {
         Modifier.drawBackdrop(
@@ -147,32 +184,6 @@ fun LiquidButton(
                         Color.Black.copy(alpha = if (isDark) 0.24f else 0.08f)
                     },
                 )
-            },
-            layerBlock = if (enabled) {
-                {
-                    val width = size.width.coerceAtLeast(1f)
-                    val height = size.height.coerceAtLeast(1f)
-                    val progress = interactiveHighlight.pressProgress
-                    val hoverLift = interactiveHighlight.hoverProgress * (1f - progress)
-                    val scale = lerp(1f, 1f + 3.5.dp.toPx() / height, progress) + 0.012f * hoverLift
-
-                    val maxOffset = size.minDimension.coerceAtLeast(1f)
-                    val initialDerivative = 0.05f
-                    val offset = interactiveHighlight.offset
-                    translationX = maxOffset * tanh(initialDerivative * offset.x / maxOffset)
-                    translationY = maxOffset * tanh(initialDerivative * offset.y / maxOffset)
-
-                    val maxDragScale = 3.5.dp.toPx() / height
-                    val offsetAngle = atan2(offset.y, offset.x)
-                    scaleX = scale +
-                        maxDragScale * abs(cos(offsetAngle) * offset.x / size.maxDimension.coerceAtLeast(1f)) *
-                        (width / height).fastCoerceAtMost(1f)
-                    scaleY = scale +
-                        maxDragScale * abs(sin(offsetAngle) * offset.y / size.maxDimension.coerceAtLeast(1f)) *
-                        (height / width).fastCoerceAtMost(1f)
-                }
-            } else {
-                null
             },
             onDrawSurface = {
                 if (resolvedTint.isSpecified) {
@@ -235,8 +246,10 @@ fun LiquidButton(
                 role = Role.Button,
                 onClick = onClick,
             )
+            .then(motionModifier)
             .then(backdropOrRestingModifier)
             .clip(shape)
+            .then(playbackRim)
             .then(if (enabled) interactiveHighlight.drawModifier else Modifier)
             .then(if (!enabled) Modifier.alpha(0.55f) else Modifier)
             .defaultMinSize(minWidth = minWidth, minHeight = minHeight)

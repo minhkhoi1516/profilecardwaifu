@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -34,6 +35,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import dev.minkoi.app.liquid.InteractiveHighlight
 
 enum class CouiButtonVariant {
     Primary,
@@ -58,6 +60,7 @@ fun CouiButton(
     borderColor: Color = Color.Unspecified,
     contentPadding: PaddingValues = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
     onHaptic: (() -> Unit)? = null,
+    movingHighlight: Boolean = false,
     content: @Composable RowScope.() -> Unit,
 ) {
     val colors = CouiTheme.colors
@@ -69,6 +72,12 @@ fun CouiButton(
     val pressAlpha = remember { Animatable(0f) }
     val hoverAlpha = remember { Animatable(0f) }
     val maskSpring = remember { spring<Float>(dampingRatio = 1f, stiffness = 438.65f) }
+    val highlight = if (enabled && movingHighlight) {
+        val scope = rememberCoroutineScope()
+        remember(scope) { InteractiveHighlight(scope) }
+    } else {
+        null
+    }
 
     LaunchedEffect(enabled, touchMotion.touching, isPressed) {
         pressAlpha.animateTo(if (enabled && (touchMotion.touching || isPressed)) 1f else 0f, maskSpring)
@@ -99,6 +108,7 @@ fun CouiButton(
     Box(
         modifier = modifier
             .then(if (enabled) Modifier.pointerHoverIcon(PointerIcon.Hand) else Modifier)
+            .then(highlight?.gestureModifier ?: Modifier)
             .semantics { role = Role.Button }
             .couiTouchMotion(
                 interactionSource = interactionSource,
@@ -109,6 +119,7 @@ fun CouiButton(
             .clip(shape)
             .then(if (bgBrush != null) Modifier.background(bgBrush, shape) else Modifier.background(bgColor, shape))
             .then(if (resolvedBorder.alpha > 0f) Modifier.border(1.dp, resolvedBorder, shape) else Modifier)
+            .then(highlight?.drawModifier ?: Modifier)
             .drawBehind {
                 val h = hoverAlpha.value
                 if (h > 0f) drawRect(colors.hover, alpha = h.coerceIn(0f, 1f))

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,7 +43,7 @@ const val SEEK_TIME_SCRUB_ALPHA = 0.18f
 @Composable
 fun SeekTimeText(
     kind: SeekTimeKind,
-    fallbackCurrentSec: Double,
+    fallbackCurrentTime: State<Double>,
     fallbackDurationSec: Double,
     playbackClock: PlaybackClockState?,
     color: Color,
@@ -51,7 +52,6 @@ fun SeekTimeText(
     fontWeight: FontWeight,
     modifier: Modifier = Modifier,
 ) {
-    val currentSec = playbackClock?.currentTimeSec ?: fallbackCurrentSec
     val clockDurationSec = playbackClock?.durationSec ?: Double.NaN
     val durationSec = if (clockDurationSec.isFinite() && clockDurationSec > 0.0) {
         clockDurationSec
@@ -60,8 +60,9 @@ fun SeekTimeText(
     }
     val scrubActive = playbackClock?.isScrubbingOrHovering == true
     val text = when (kind) {
-        SeekTimeKind.Current -> MinkoiCatalog.formatTimeSec(currentSec)
+        SeekTimeKind.Current -> MinkoiCatalog.formatTimeSec(playbackClock?.currentTimeSec ?: fallbackCurrentTime.value)
         SeekTimeKind.Remaining -> {
+            val currentSec = playbackClock?.currentTimeSec ?: fallbackCurrentTime.value
             val remaining = (durationSec - currentSec).coerceAtLeast(0.0)
             "-${MinkoiCatalog.formatTimeSec(remaining)}"
         }
@@ -80,14 +81,10 @@ fun SeekTimeText(
     )
 }
 
-/**
- * Leaf header clock pill body reading ONLY [PlaybackClockState.clockText] (falls back to the
- * shell-provided text when the clock has not been wired yet).
- */
+/** Wall clock for the header. Track position belongs to the seek controls. */
 @Composable
 fun ClockLabel(
-    fallbackClockText: String,
-    playbackClock: PlaybackClockState?,
+    wallClock: State<String>,
     color: Color,
     fontFamily: FontFamily,
     fontSize: TextUnit,
@@ -95,7 +92,7 @@ fun ClockLabel(
     modifier: Modifier = Modifier,
 ) {
     Text(
-        text = playbackClock?.clockText ?: fallbackClockText,
+        text = wallClock.value,
         color = color,
         fontFamily = fontFamily,
         fontSize = fontSize,
@@ -110,8 +107,7 @@ fun ClockLabel(
  */
 @Composable
 fun DesktopClockPill(
-    fallbackClockText: String,
-    playbackClock: PlaybackClockState?,
+    wallClock: State<String>,
     textColor: Color,
     zoneColor: Color,
     fontFamily: FontFamily,
@@ -124,8 +120,7 @@ fun DesktopClockPill(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         ClockLabel(
-            fallbackClockText = fallbackClockText,
-            playbackClock = playbackClock,
+            wallClock = wallClock,
             color = textColor,
             fontFamily = fontFamily,
             fontSize = 11.sp,
@@ -148,7 +143,7 @@ fun DesktopClockPill(
  */
 @Composable
 fun MobileClockSubRow(
-    fallbackCurrentSec: Double,
+    fallbackCurrentTime: State<Double>,
     fallbackDurationSec: Double,
     isRemainingTimeMode: Boolean,
     playbackClock: PlaybackClockState?,
@@ -167,7 +162,7 @@ fun MobileClockSubRow(
     ) {
         SeekTimeText(
             kind = SeekTimeKind.Current,
-            fallbackCurrentSec = fallbackCurrentSec,
+            fallbackCurrentTime = fallbackCurrentTime,
             fallbackDurationSec = fallbackDurationSec,
             playbackClock = playbackClock,
             color = currentColor,
@@ -177,7 +172,7 @@ fun MobileClockSubRow(
         )
         SeekTimeText(
             kind = if (isRemainingTimeMode) SeekTimeKind.Remaining else SeekTimeKind.Duration,
-            fallbackCurrentSec = fallbackCurrentSec,
+            fallbackCurrentTime = fallbackCurrentTime,
             fallbackDurationSec = fallbackDurationSec,
             playbackClock = playbackClock,
             color = secondaryColor,

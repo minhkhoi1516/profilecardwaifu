@@ -1,0 +1,668 @@
+{
+  "trackId": 45,
+  "title": "Say What?",
+  "artist": "B小町, ルビー(CV:伊駒ゆりえ), 有馬かな(CV:潘めぐみ), MEMちょ(CV:大久保瑠美)",
+  "source": "user-supplied:Say What_.txt",
+  "durationMs": 211618,
+  "status": "draft",
+  "confidence": "draft",
+  "syncLevel": "line",
+  "timingStatus": "source-unverified",
+  "reviewNotes": [
+    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations."
+  ],
+  "lines": [
+    {
+      "sourceStartMs": 2360,
+      "jp": "生まれ変わった その先へ",
+      "romaji": "umarekawatsuta sono saki e",
+      "vi": "Tái sinh và hơn thế nữa",
+      "startMs": 2360
+    },
+    {
+      "sourceStartMs": 6820,
+      "jp": "(Take back, Take back)",
+      "romaji": "(Take back, Take back)",
+      "vi": "(Lấy lại, lấy lại)",
+      "startMs": 6820
+    },
+    {
+      "sourceStartMs": 9870,
+      "jp": "新世代の幕を開けよう",
+      "romaji": "shin sedai no maku wo akeyou",
+      "vi": "Hãy bắt đầu một thế hệ mới",
+      "startMs": 9870
+    },
+    {
+      "sourceStartMs": 15830,
+      "jp": "Now open it up",
+      "romaji": "Now open it up",
+      "vi": "Bây giờ hãy mở nó ra",
+      "startMs": 15830
+    },
+    {
+      "sourceStartMs": 17790,
+      "jp": "Ah ah ah",
+      "romaji": "Ah ah ah",
+      "vi": "À à à à",
+      "startMs": 17790
+    },
+    {
+      "sourceStartMs": 19810,
+      "jp": "Beyond the limits",
+      "romaji": "Beyond the limits",
+      "vi": "Vượt quá giới hạn",
+      "startMs": 19810
+    },
+    {
+      "sourceStartMs": 21550,
+      "jp": "Ah ah ah",
+      "romaji": "Ah ah ah",
+      "vi": "À à à à",
+      "startMs": 21550
+    },
+    {
+      "sourceStartMs": 23430,
+      "jp": "軽く突破して",
+      "romaji": "karuku toppa shite",
+      "vi": "Vượt qua dễ dàng",
+      "startMs": 23430
+    },
+    {
+      "sourceStartMs": 25220,
+      "jp": "Ah ah ah",
+      "romaji": "Ah ah ah",
+      "vi": "À à à à",
+      "startMs": 25220
+    },
+    {
+      "sourceStartMs": 27560,
+      "jp": "Beyond the limits",
+      "romaji": "Beyond the limits",
+      "vi": "Vượt quá giới hạn",
+      "startMs": 27560
+    },
+    {
+      "sourceStartMs": 29060,
+      "jp": "Ah ah ah",
+      "romaji": "Ah ah ah",
+      "vi": "À à à à",
+      "startMs": 29060
+    },
+    {
+      "sourceStartMs": 32960,
+      "jp": "Ready and Steady",
+      "romaji": "Ready and Steady",
+      "vi": "Sẵn sàng và ổn định",
+      "startMs": 32960
+    },
+    {
+      "sourceStartMs": 33720,
+      "jp": "マイクを頂戴",
+      "romaji": "maiku wo choudai",
+      "vi": "Đưa micro cho tôi",
+      "startMs": 33720
+    },
+    {
+      "sourceStartMs": 34870,
+      "jp": "かますよShowtime yeah",
+      "romaji": "kamasu yo Showtime yeah",
+      "vi": "Kamasuyo Lịch chiếu vâng",
+      "startMs": 34870
+    },
+    {
+      "sourceStartMs": 36520,
+      "jp": "めざすんなら頂上",
+      "romaji": "mezasu nnara choujou",
+      "vi": "Hướng tới đỉnh cao",
+      "startMs": 36520
+    },
+    {
+      "sourceStartMs": 37790,
+      "jp": "この可愛さ特上",
+      "romaji": "kono kawai sa toku jou",
+      "vi": "Sự dễ thương này thật đặc biệt",
+      "startMs": 37790
+    },
+    {
+      "sourceStartMs": 38840,
+      "jp": "そう 天下無双 (ねっ)",
+      "romaji": "sou tenka musou (netsu)",
+      "vi": "Đúng rồi, Tenka Musou (neh)",
+      "startMs": 38840
+    },
+    {
+      "sourceStartMs": 40030,
+      "jp": "楽しみたい",
+      "romaji": "tanoshi mitai",
+      "vi": "Tôi muốn vui vẻ",
+      "startMs": 40030
+    },
+    {
+      "sourceStartMs": 41570,
+      "jp": "ただ背負わずに",
+      "romaji": "tada seowazu ni",
+      "vi": "Đừng chỉ mang nó trên lưng",
+      "startMs": 41570
+    },
+    {
+      "sourceStartMs": 43700,
+      "jp": "この天才的頭脳のデータベース",
+      "romaji": "kono tensai teki zunou no deetabeesu",
+      "vi": "Cơ sở dữ liệu của bộ óc thiên tài này",
+      "startMs": 43700
+    },
+    {
+      "sourceStartMs": 45500,
+      "jp": "それ参照するだけで私のペース",
+      "romaji": "sore sanshou suru dake de watashi no peesu",
+      "vi": "Chỉ cần xem nó theo tốc độ của tôi",
+      "startMs": 45500
+    },
+    {
+      "sourceStartMs": 48010,
+      "jp": "ただの優等生なんて",
+      "romaji": "tada no yuutousei nante",
+      "vi": "Chỉ là học sinh danh dự",
+      "startMs": 48010
+    },
+    {
+      "sourceStartMs": 49720,
+      "jp": "過小評価ゴメンです",
+      "romaji": "kashou hyouka gomendesu",
+      "vi": "Tôi xin lỗi vì đã đánh giá thấp bạn.",
+      "startMs": 49720
+    },
+    {
+      "sourceStartMs": 51830,
+      "jp": "今から魅せてあげる",
+      "romaji": "ima kara misete ageru",
+      "vi": "Bây giờ tôi sẽ cho bạn thấy sự quyến rũ của tôi",
+      "startMs": 51830
+    },
+    {
+      "sourceStartMs": 53610,
+      "jp": "(高みの見物しちゃおうか)",
+      "romaji": "(takami no kenbutsu shi chaou ka)",
+      "vi": "(Chúng ta hãy nhìn vào độ cao)",
+      "startMs": 53610
+    },
+    {
+      "sourceStartMs": 55800,
+      "jp": "Take2ないけど大丈夫？",
+      "romaji": "Take2 nai kedo daijoubu?",
+      "vi": "Có ổn không nếu tôi không có Take2?",
+      "startMs": 55800
+    },
+    {
+      "sourceStartMs": 57660,
+      "jp": "一発勝負で決めちゃって？",
+      "romaji": "ichi hatsu shoubu de kime chatsute?",
+      "vi": "Bạn đã quyết định nó trong một lần?",
+      "startMs": 57660
+    },
+    {
+      "sourceStartMs": 59460,
+      "jp": "ハート射止めてあげる",
+      "romaji": "haato itomete ageru",
+      "vi": "Tôi sẽ giành được trái tim của bạn",
+      "startMs": 59460
+    },
+    {
+      "sourceStartMs": 61150,
+      "jp": "(中途半端じゃ終わんないよ)",
+      "romaji": "(chuutohanpa ja owannai yo)",
+      "vi": "(Nó sẽ không kết thúc giữa chừng)",
+      "startMs": 61150
+    },
+    {
+      "sourceStartMs": 64520,
+      "jp": "Say what？",
+      "romaji": "Say what？",
+      "vi": "Nói gì cơ?",
+      "startMs": 64520
+    },
+    {
+      "sourceStartMs": 66470,
+      "jp": "Say what？",
+      "romaji": "Say what？",
+      "vi": "Nói gì cơ?",
+      "startMs": 66470
+    },
+    {
+      "sourceStartMs": 68320,
+      "jp": "Say what？",
+      "romaji": "Say what？",
+      "vi": "Nói gì cơ?",
+      "startMs": 68320
+    },
+    {
+      "sourceStartMs": 70630,
+      "jp": "安い言葉じゃ届かないでしょ",
+      "romaji": "yasui kotoba ja todokanaidesho",
+      "vi": "Những lời rẻ tiền sẽ không đến được với bạn.",
+      "startMs": 70630
+    },
+    {
+      "sourceStartMs": 74440,
+      "jp": "逆境乗りこなして",
+      "romaji": "gyakkyou norikonashite",
+      "vi": "Vượt qua nghịch cảnh",
+      "startMs": 74440
+    },
+    {
+      "sourceStartMs": 77650,
+      "jp": "(Take back)",
+      "romaji": "(Take back)",
+      "vi": "(Lấy lại)",
+      "startMs": 77650
+    },
+    {
+      "sourceStartMs": 78420,
+      "jp": "Keep on 見せかけだけじゃもう",
+      "romaji": "Keep on misekake dake ja mou",
+      "vi": "Tiếp tục Nó không còn chỉ là một mặt tiền",
+      "startMs": 78420
+    },
+    {
+      "sourceStartMs": 82450,
+      "jp": "くだんない つまんない",
+      "romaji": "kudan nai tsumannai",
+      "vi": "nhàm chán nhàm chán",
+      "startMs": 82450
+    },
+    {
+      "sourceStartMs": 84580,
+      "jp": "ブレーキ外して",
+      "romaji": "bureeki hazushite",
+      "vi": "Tháo phanh",
+      "startMs": 84580
+    },
+    {
+      "sourceStartMs": 86330,
+      "jp": "Keep on ノンストップで突き進め",
+      "romaji": "Keep on nonsutoppu de tsukisusume",
+      "vi": "Tiếp tục tiến về phía trước không ngừng",
+      "startMs": 86330
+    },
+    {
+      "sourceStartMs": 90170,
+      "jp": "壊して 拓いて",
+      "romaji": "kowashite hiraite",
+      "vi": "Phá hủy và mở ra",
+      "startMs": 90170
+    },
+    {
+      "sourceStartMs": 92160,
+      "jp": "Why not？",
+      "romaji": "Why not？",
+      "vi": "Tại sao không?",
+      "startMs": 92160
+    },
+    {
+      "sourceStartMs": 93100,
+      "jp": "(Take back)",
+      "romaji": "(Take back)",
+      "vi": "(Lấy lại)",
+      "startMs": 93100
+    },
+    {
+      "sourceStartMs": 95820,
+      "jp": "いつも胸にある",
+      "romaji": "itsumo mune ni aru",
+      "vi": "Luôn ở trong trái tim tôi",
+      "startMs": 95820
+    },
+    {
+      "sourceStartMs": 96760,
+      "jp": "言葉をSpit it out",
+      "romaji": "kotoba wo Spit it out",
+      "vi": "Nhổ nó ra từ",
+      "startMs": 96760
+    },
+    {
+      "sourceStartMs": 97770,
+      "jp": "それがオリジナル",
+      "romaji": "sore ga orijinaru",
+      "vi": "Đó là bản gốc",
+      "startMs": 97770
+    },
+    {
+      "sourceStartMs": 98650,
+      "jp": "(Heat up, heat up)",
+      "romaji": "(Heat up, heat up)",
+      "vi": "(Làm nóng lên, làm nóng lên)",
+      "startMs": 98650
+    },
+    {
+      "sourceStartMs": 99660,
+      "jp": "きっとクセになる",
+      "romaji": "kitto kuse ni naru",
+      "vi": "Chắc chắn bạn sẽ nghiện nó",
+      "startMs": 99660
+    },
+    {
+      "sourceStartMs": 100610,
+      "jp": "君はのめり込む",
+      "romaji": "kimi wa nomerikomu",
+      "vi": "Bạn đang hấp thụ",
+      "startMs": 100610
+    },
+    {
+      "sourceStartMs": 101470,
+      "jp": "生きる糧になる",
+      "romaji": "ikiru kate ni naru",
+      "vi": "Trở thành nguồn sống",
+      "startMs": 101470
+    },
+    {
+      "sourceStartMs": 102730,
+      "jp": "(Amirite？)",
+      "romaji": "(Amirite？)",
+      "vi": "(Amirit?)",
+      "startMs": 102730
+    },
+    {
+      "sourceStartMs": 103510,
+      "jp": "異なる経験合わせて錬成",
+      "romaji": "kotonaru keiken awasete rensei",
+      "vi": "Cùng nhau rèn giũa những trải nghiệm khác nhau",
+      "startMs": 103510
+    },
+    {
+      "sourceStartMs": 107070,
+      "jp": "歴史の目撃者にしてあげる",
+      "romaji": "rekishi no mokugeki sha ni shite ageru",
+      "vi": "Tôi sẽ biến bạn thành nhân chứng lịch sử",
+      "startMs": 107070
+    },
+    {
+      "sourceStartMs": 110850,
+      "jp": "Beginner から",
+      "romaji": "Beginner kara",
+      "vi": "Từ người mới bắt đầu",
+      "startMs": 110850
+    },
+    {
+      "sourceStartMs": 111820,
+      "jp": "駆け上がってく Stardom",
+      "romaji": "kake agatsute ku Stardom",
+      "vi": "Ngôi sao đang nổi lên",
+      "startMs": 111820
+    },
+    {
+      "sourceStartMs": 113410,
+      "jp": "気がついたらなってる Superstar",
+      "romaji": "kigatsuitara natsu teru Superstar",
+      "vi": "Siêu sao",
+      "startMs": 113410
+    },
+    {
+      "sourceStartMs": 115250,
+      "jp": "なんて簡単にゃいかないかな？",
+      "romaji": "nante kantan nya ikanai ka na?",
+      "vi": "Không phải là nó dễ dàng như vậy sao?",
+      "startMs": 115250
+    },
+    {
+      "sourceStartMs": 118510,
+      "jp": "でもインスタントに",
+      "romaji": "demo insutanto ni",
+      "vi": "Nhưng ngay lập tức",
+      "startMs": 118510
+    },
+    {
+      "sourceStartMs": 120070,
+      "jp": "得られちゃうFake wordsに",
+      "romaji": "e rare chau Fake words ni",
+      "vi": "Những từ giả mạo bạn có thể nhận được",
+      "startMs": 120070
+    },
+    {
+      "sourceStartMs": 121920,
+      "jp": "振り回されないように",
+      "romaji": "furimawasa renai you ni",
+      "vi": "Đừng dao động",
+      "startMs": 121920
+    },
+    {
+      "sourceStartMs": 123760,
+      "jp": "そうただ遠くの一点にフォーカスして",
+      "romaji": "sou tada tooku no ichi ten ni fookasu shite",
+      "vi": "Chỉ cần tập trung vào một điểm ở xa",
+      "startMs": 123760
+    },
+    {
+      "sourceStartMs": 126690,
+      "jp": "狙うのは大器晩成",
+      "romaji": "nerau no wa taikibansei",
+      "vi": "Nhắm đến những cây nở muộn lớn",
+      "startMs": 126690
+    },
+    {
+      "sourceStartMs": 129590,
+      "jp": "じゃなくて前人未到の遥か上",
+      "romaji": "ja nakute zenjinmitou no haruka jou",
+      "vi": "Nó vượt xa mức chưa từng có.",
+      "startMs": 129590
+    },
+    {
+      "sourceStartMs": 133980,
+      "jp": "安い覚悟じゃ届かないでしょ",
+      "romaji": "yasui kakugo ja todokanaidesho",
+      "vi": "Bạn sẽ không đạt được điều đó nếu bạn chuẩn bị một cách rẻ tiền.",
+      "startMs": 133980
+    },
+    {
+      "sourceStartMs": 137710,
+      "jp": "逆境乗りこなして",
+      "romaji": "gyakkyou norikonashite",
+      "vi": "Vượt qua nghịch cảnh",
+      "startMs": 137710
+    },
+    {
+      "sourceStartMs": 142440,
+      "jp": "ノイズまみれの",
+      "romaji": "noizu mamire no",
+      "vi": "Đầy tiếng ồn",
+      "startMs": 142440
+    },
+    {
+      "sourceStartMs": 145910,
+      "jp": "0と1の海を泳ぐ",
+      "romaji": "0 to 1 no umi wo oyogu",
+      "vi": "Bơi trong biển 0 và 1",
+      "startMs": 145910
+    },
+    {
+      "sourceStartMs": 150020,
+      "jp": "余計なものは全部捨てて",
+      "romaji": "yokeina mono wa zenbu sutete",
+      "vi": "Vứt bỏ mọi thứ không cần thiết",
+      "startMs": 150020
+    },
+    {
+      "sourceStartMs": 158580,
+      "jp": "Say what？",
+      "romaji": "Say what？",
+      "vi": "Nói gì cơ?",
+      "startMs": 158580
+    },
+    {
+      "sourceStartMs": 160400,
+      "jp": "Say what？",
+      "romaji": "Say what？",
+      "vi": "Nói gì cơ?",
+      "startMs": 160400
+    },
+    {
+      "sourceStartMs": 162450,
+      "jp": "Say what？",
+      "romaji": "Say what？",
+      "vi": "Nói gì cơ?",
+      "startMs": 162450
+    },
+    {
+      "sourceStartMs": 163660,
+      "jp": "Now open it up",
+      "romaji": "Now open it up",
+      "vi": "Bây giờ hãy mở nó ra",
+      "startMs": 163660
+    },
+    {
+      "sourceStartMs": 165050,
+      "jp": "Keep on 見せかけだけじゃもう",
+      "romaji": "Keep on misekake dake ja mou",
+      "vi": "Tiếp tục Nó không còn chỉ là một mặt tiền",
+      "startMs": 165050
+    },
+    {
+      "sourceStartMs": 168950,
+      "jp": "くだんない つまんない",
+      "romaji": "kudan nai tsumannai",
+      "vi": "nhàm chán nhàm chán",
+      "startMs": 168950
+    },
+    {
+      "sourceStartMs": 170990,
+      "jp": "ブレーキ外して",
+      "romaji": "bureeki hazushite",
+      "vi": "Tháo phanh",
+      "startMs": 170990
+    },
+    {
+      "sourceStartMs": 172830,
+      "jp": "Keep on ノンストップで突き進め",
+      "romaji": "Keep on nonsutoppu de tsukisusume",
+      "vi": "Tiếp tục tiến về phía trước không ngừng",
+      "startMs": 172830
+    },
+    {
+      "sourceStartMs": 176520,
+      "jp": "壊して 拓いて",
+      "romaji": "kowashite hiraite",
+      "vi": "Phá hủy và mở ra",
+      "startMs": 176520
+    },
+    {
+      "sourceStartMs": 178440,
+      "jp": "次のステージへ",
+      "romaji": "tsugi no suteeji e",
+      "vi": "Đến giai đoạn tiếp theo",
+      "startMs": 178440
+    },
+    {
+      "sourceStartMs": 180480,
+      "jp": "自分自身の未来を",
+      "romaji": "jibun jishin no mirai wo",
+      "vi": "Tương lai của chính bạn",
+      "startMs": 180480
+    },
+    {
+      "sourceStartMs": 182330,
+      "jp": "奪われた愛を",
+      "romaji": "ubawa reta ai wo",
+      "vi": "Tình yêu bị đánh cắp",
+      "startMs": 182330
+    },
+    {
+      "sourceStartMs": 184400,
+      "jp": "Uh uh uh I will take it back",
+      "romaji": "Uh uh uh I will take it back",
+      "vi": "Uh uh uh tôi sẽ lấy lại",
+      "startMs": 184400
+    },
+    {
+      "sourceStartMs": 188120,
+      "jp": "途切れた想いを",
+      "romaji": "togireta omoi wo",
+      "vi": "Cảm xúc gián đoạn",
+      "startMs": 188120
+    },
+    {
+      "sourceStartMs": 190130,
+      "jp": "失った誓いを",
+      "romaji": "ushinatsuta chikai wo",
+      "vi": "Lời thề đã mất",
+      "startMs": 190130
+    },
+    {
+      "sourceStartMs": 191990,
+      "jp": "掴んで 手繰って",
+      "romaji": "tsukande tagutsute",
+      "vi": "lấy nó và lấy nó",
+      "startMs": 191990
+    },
+    {
+      "sourceStartMs": 193970,
+      "jp": "Why not？",
+      "romaji": "Why not？",
+      "vi": "Tại sao không?",
+      "startMs": 193970
+    },
+    {
+      "sourceStartMs": 194950,
+      "jp": "(Take back)",
+      "romaji": "(Take back)",
+      "vi": "(Lấy lại)",
+      "startMs": 194950
+    },
+    {
+      "sourceStartMs": 196300,
+      "jp": "Ah ah ah",
+      "romaji": "Ah ah ah",
+      "vi": "À à à à",
+      "startMs": 196300
+    },
+    {
+      "sourceStartMs": 198430,
+      "jp": "Beyond the limits",
+      "romaji": "Beyond the limits",
+      "vi": "Vượt quá giới hạn",
+      "startMs": 198430
+    },
+    {
+      "sourceStartMs": 199970,
+      "jp": "Ah ah ah",
+      "romaji": "Ah ah ah",
+      "vi": "À à à à",
+      "startMs": 199970
+    },
+    {
+      "sourceStartMs": 202060,
+      "jp": "軽く突破して",
+      "romaji": "karuku toppa shite",
+      "vi": "Vượt qua dễ dàng",
+      "startMs": 202060
+    },
+    {
+      "sourceStartMs": 203750,
+      "jp": "Ah ah ah",
+      "romaji": "Ah ah ah",
+      "vi": "À à à à",
+      "startMs": 203750
+    },
+    {
+      "sourceStartMs": 205930,
+      "jp": "Beyond the limits",
+      "romaji": "Beyond the limits",
+      "vi": "Vượt quá giới hạn",
+      "startMs": 205930
+    },
+    {
+      "sourceStartMs": 207560,
+      "jp": "Ah ah ah",
+      "romaji": "Ah ah ah",
+      "vi": "À à à à",
+      "startMs": 207560
+    },
+    {
+      "sourceStartMs": 209850,
+      "jp": "",
+      "romaji": "",
+      "vi": "",
+      "startMs": 209850,
+      "isInterlude": true
+    }
+  ]
+}

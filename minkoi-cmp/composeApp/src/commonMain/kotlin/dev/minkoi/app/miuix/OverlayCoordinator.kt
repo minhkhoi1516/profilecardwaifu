@@ -46,23 +46,31 @@ data class AnchorBoundsPx(
 @Stable
 class OverlayCoordinator {
     var active: MinkoiOverlayId by mutableStateOf(MinkoiOverlayId.None)
+        private set
 
     private val anchors = mutableStateMapOf<String, AnchorBoundsPx>()
+    private val desktopPopupBounds = mutableMapOf<MinkoiOverlayId, AnchorBoundsPx>()
 
     fun open(id: MinkoiOverlayId) {
+        if (active == id) return
+        desktopPopupBounds.remove(active)
         active = id
     }
 
     fun toggle(id: MinkoiOverlayId) {
-        active = if (id == MinkoiOverlayId.None || active == id) {
+        open(if (id == MinkoiOverlayId.None || active == id) {
             MinkoiOverlayId.None
         } else {
             id
-        }
+        })
     }
 
     fun closeAll() {
-        active = MinkoiOverlayId.None
+        open(MinkoiOverlayId.None)
+    }
+
+    fun close(id: MinkoiOverlayId) {
+        if (active == id) closeAll()
     }
 
     fun isOpen(id: MinkoiOverlayId): Boolean =
@@ -75,6 +83,12 @@ class OverlayCoordinator {
     }
 
     fun anchor(key: String): AnchorBoundsPx? = anchors[key]
+
+    fun updateDesktopPopupBounds(id: MinkoiOverlayId, bounds: AnchorBoundsPx) {
+        if (active == id) desktopPopupBounds[id] = bounds
+    }
+
+    fun desktopPopupBounds(id: MinkoiOverlayId): AnchorBoundsPx? = desktopPopupBounds[id]
 }
 
 @Composable

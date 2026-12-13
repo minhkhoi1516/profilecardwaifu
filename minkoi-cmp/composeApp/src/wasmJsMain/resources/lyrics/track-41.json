@@ -1,0 +1,457 @@
+{
+  "trackId": 41,
+  "title": "STAR☆T☆RAIN - NEW ARRANGE VER.",
+  "artist": "B小町, ルビー(CV:伊駒ゆりえ), 有馬かな(CV:潘めぐみ), MEMちょ(CV:大久保瑠美)",
+  "source": "user-supplied:STAR☆T☆RAIN - NEW ARRANGE VER. - B小町, ルビー(CV_伊駒ゆりえ), 有馬かな(CV_潘めぐみ), MEMちょ(CV_大久保瑠美).txt",
+  "durationMs": 232307,
+  "status": "draft",
+  "confidence": "draft",
+  "syncLevel": "line",
+  "timingStatus": "source-unverified",
+  "reviewNotes": [
+    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations."
+  ],
+  "lines": [
+    {
+      "sourceStartMs": 2160,
+      "jp": "(We! Are! STAR☆T☆RAIN)",
+      "romaji": "(We! Are! STAR☆T☆RAIN)",
+      "vi": "(Chúng tôi! Là! SAO☆T☆RAIN)",
+      "startMs": 2160
+    },
+    {
+      "sourceStartMs": 5320,
+      "jp": "(Check! Now! Come on! Come on! Come on! Come on!)",
+      "romaji": "(Check! Now! Come on! Come on! Come on! Come on!)",
+      "vi": "(Kiểm tra! Bây giờ! Cố lên! Cố lên! Cố lên! Cố lên!)",
+      "startMs": 5320
+    },
+    {
+      "sourceStartMs": 8560,
+      "jp": "(We! Are! STAR☆T☆RAIN)",
+      "romaji": "(We! Are! STAR☆T☆RAIN)",
+      "vi": "(Chúng tôi! Là! SAO☆T☆RAIN)",
+      "startMs": 8560
+    },
+    {
+      "sourceStartMs": 14030,
+      "jp": "難しいこと考えるよりも",
+      "romaji": "muzukashii koto kangaeru yori mo",
+      "vi": "Thay vì nghĩ đến những điều khó khăn",
+      "startMs": 14030
+    },
+    {
+      "sourceStartMs": 17220,
+      "jp": "もっとスウィートな愛を感じてたいの！",
+      "romaji": "motto suuiitona ai wo kanjite tai no!",
+      "vi": "Tôi muốn cảm nhận được tình yêu ngọt ngào hơn!",
+      "startMs": 17220
+    },
+    {
+      "sourceStartMs": 20940,
+      "jp": "良いも悪いも見た目じゃね？（見た目じゃね？）",
+      "romaji": "yoi mo warui mo mitame ja ne? （mitame ja ne?）",
+      "vi": "Nó không phải là tốt hay xấu dựa trên ngoại hình sao? (Không phải nó trông như thế nào sao?)",
+      "startMs": 20940
+    },
+    {
+      "sourceStartMs": 23600,
+      "jp": "大人しそうなほど騙されるの！",
+      "romaji": "otonashi souna hodo damasa reru no!",
+      "vi": "Tôi ngốc nghếch đến nỗi cảm thấy mình là người trầm lặng!",
+      "startMs": 23600
+    },
+    {
+      "sourceStartMs": 27300,
+      "jp": "Be all right 今は運に身を任せ ああ",
+      "romaji": "Be all right ima wa un ni mi wo makase aa",
+      "vi": "Được rồi, bây giờ tôi sẽ phó mặc nó cho vận may của mình, ồ",
+      "startMs": 27300
+    },
+    {
+      "sourceStartMs": 30710,
+      "jp": "（いつもそうさ 一瞬が勝負）",
+      "romaji": "（itsumo sou sa isshun ga shoubu）",
+      "vi": "(Luôn là như vậy, mỗi khoảnh khắc đều có giá trị)",
+      "startMs": 30710
+    },
+    {
+      "sourceStartMs": 33620,
+      "jp": "Be all right 君はどっちが良い？",
+      "romaji": "Be all right kimi wa dotchi ga yoi?",
+      "vi": "Được rồi Bạn thích cái nào hơn?",
+      "startMs": 33620
+    },
+    {
+      "sourceStartMs": 36730,
+      "jp": "大切なことはそう見えないの",
+      "romaji": "taisetsuna koto wa sou mienai no",
+      "vi": "Những điều quan trọng dường như không như vậy",
+      "startMs": 36730
+    },
+    {
+      "sourceStartMs": 42390,
+      "jp": "そうこれはSTAR☆T☆RAIN",
+      "romaji": "sou kore wa STAR☆T☆RAIN",
+      "vi": "Vâng, đây là STAR☆T☆RAIN",
+      "startMs": 42390
+    },
+    {
+      "sourceStartMs": 44680,
+      "jp": "乗っていこうよ！",
+      "romaji": "notsute ikou yo!",
+      "vi": "Cùng đi nào!",
+      "startMs": 44680
+    },
+    {
+      "sourceStartMs": 46270,
+      "jp": "きっとずっと 止まらないから",
+      "romaji": "kitto zutto tomaranai kara",
+      "vi": "Tôi chắc chắn nó sẽ không dừng lại mãi mãi",
+      "startMs": 46270
+    },
+    {
+      "sourceStartMs": 49650,
+      "jp": "さあ手を上げて 振り回して",
+      "romaji": "saa te wo agete furimawashite",
+      "vi": "Bây giờ hãy giơ tay lên và vẫy nó xung quanh",
+      "startMs": 49650
+    },
+    {
+      "sourceStartMs": 52800,
+      "jp": "まだまだ行くよ！",
+      "romaji": "madamada iku yo!",
+      "vi": "Tôi vẫn đi!",
+      "startMs": 52800
+    },
+    {
+      "sourceStartMs": 55230,
+      "jp": "そうこれがSTAR☆T☆RAIN",
+      "romaji": "sou kore ga STAR☆T☆RAIN",
+      "vi": "Vâng, đây là STAR☆T☆RAIN",
+      "startMs": 55230
+    },
+    {
+      "sourceStartMs": 57640,
+      "jp": "もっと騒いで！",
+      "romaji": "motto sawaide!",
+      "vi": "Làm ồn ào hơn nữa!",
+      "startMs": 57640
+    },
+    {
+      "sourceStartMs": 59260,
+      "jp": "きっとずっと 終わらないから",
+      "romaji": "kitto zutto owaranai kara",
+      "vi": "Tôi chắc chắn nó sẽ không bao giờ kết thúc",
+      "startMs": 59260
+    },
+    {
+      "sourceStartMs": 62690,
+      "jp": "さあ手を上げて 振り回して",
+      "romaji": "saa te wo agete furimawashite",
+      "vi": "Bây giờ hãy giơ tay lên và vẫy nó xung quanh",
+      "startMs": 62690
+    },
+    {
+      "sourceStartMs": 65880,
+      "jp": "もっと騒いで楽しみたい君と",
+      "romaji": "motto sawaide tanoshi mitai kun to",
+      "vi": "Với bạn, người muốn gây ồn ào và vui vẻ hơn",
+      "startMs": 65880
+    },
+    {
+      "sourceStartMs": 71500,
+      "jp": "恥ずかしくて遠慮しちゃうなら",
+      "romaji": "hazukashikute enryo shi chaunara",
+      "vi": "Nếu bạn ngại ngùng và ngại ngùng",
+      "startMs": 71500
+    },
+    {
+      "sourceStartMs": 74790,
+      "jp": "その甘いラブを奪っちゃいたいの！",
+      "romaji": "sono amai rabu wo ubatsu cha itai no!",
+      "vi": "Tôi muốn đánh cắp tình yêu ngọt ngào đó!",
+      "startMs": 74790
+    },
+    {
+      "sourceStartMs": 78560,
+      "jp": "幸か不幸かはさじ加減？（さじ加減？）",
+      "romaji": "kou ka fukou ka wa saji kagen? （saji kagen?）",
+      "vi": "Đó là vấn đề may mắn hay xui xẻo? (Có bao nhiêu thìa?)",
+      "startMs": 78560
+    },
+    {
+      "sourceStartMs": 81040,
+      "jp": "ちょっと危なっかしい子がタイプでしょ！",
+      "romaji": "chotto abunakkashii ko ga taipudesho!",
+      "vi": "Kiểu của bạn có lẽ hơi nguy hiểm một chút!",
+      "startMs": 81040
+    },
+    {
+      "sourceStartMs": 85090,
+      "jp": "Break it out 迫る困難ぶち壊せ ああ",
+      "romaji": "Break it out semaru konnan buchikowase aa",
+      "vi": "Hãy phá vỡ đi, phá vỡ những khó khăn đang đến gần, ah",
+      "startMs": 85090
+    },
+    {
+      "sourceStartMs": 88690,
+      "jp": "（見逃すな 瞬間的チャンス）",
+      "romaji": "（minogasu na shunkan teki chansu）",
+      "vi": "(Đừng bỏ lỡ cơ hội nhất thời)",
+      "startMs": 88690
+    },
+    {
+      "sourceStartMs": 91330,
+      "jp": "Break it out 君はそっちが良い？",
+      "romaji": "Break it out kimi wa sotchi ga yoi?",
+      "vi": "Phá vỡ nó ra Bạn có thích điều đó không?",
+      "startMs": 91330
+    },
+    {
+      "sourceStartMs": 94300,
+      "jp": "とびきりの嘘も愛情だよずっと",
+      "romaji": "tobikiri no uso mo aijouda yo zutto",
+      "vi": "Ngay cả những lời nói dối lớn nhất vẫn là tình yêu",
+      "startMs": 94300
+    },
+    {
+      "sourceStartMs": 99460,
+      "jp": "ねえ分かるでしょ（分かるでしょ！）",
+      "romaji": "nee wakarudesho （wakarudesho!）",
+      "vi": "Này, bạn hiểu rồi (bạn hiểu rồi!)\n10:30| Vâng, bây giờ là STAR☆T☆RAIN",
+      "startMs": 99460
+    },
+    {
+      "sourceStartMs": 103190,
+      "jp": "そう今はSTAR☆T☆RAIN",
+      "romaji": "sou ima wa STAR☆T☆RAIN",
+      "vi": "Phải, giờ đây là STAR☆T☆RAIN",
+      "startMs": 103190
+    },
+    {
+      "sourceStartMs": 105670,
+      "jp": "降ろさないよ！",
+      "romaji": "orosanai yo!",
+      "vi": "Tôi sẽ không làm bạn thất vọng!",
+      "startMs": 105670
+    },
+    {
+      "sourceStartMs": 107090,
+      "jp": "絶対後悔させないからさ",
+      "romaji": "zettai koukai sa senai kara sa",
+      "vi": "Tôi sẽ không bao giờ làm bạn phải hối tiếc.",
+      "startMs": 107090
+    },
+    {
+      "sourceStartMs": 110540,
+      "jp": "何十何百回何千回だって",
+      "romaji": "nan juu nan hyaku kai nan sen kai datte",
+      "vi": "Hàng chục, hàng trăm, hàng nghìn lần",
+      "startMs": 110540
+    },
+    {
+      "sourceStartMs": 113800,
+      "jp": "君に歌うよ！",
+      "romaji": "kimi ni utau yo!",
+      "vi": "Tôi sẽ hát cho bạn nghe!",
+      "startMs": 113800
+    },
+    {
+      "sourceStartMs": 115810,
+      "jp": "そう今がSTAR☆T☆RAIN",
+      "romaji": "sou ima ga STAR☆T☆RAIN",
+      "vi": "Vâng, bây giờ là STAR☆T☆RAIN",
+      "startMs": 115810
+    },
+    {
+      "sourceStartMs": 118490,
+      "jp": "踊って跳んで！",
+      "romaji": "odotsute tonde!",
+      "vi": "Nhảy và nhảy!",
+      "startMs": 118490
+    },
+    {
+      "sourceStartMs": 120010,
+      "jp": "絶対後悔したくないからさ",
+      "romaji": "zettai koukai shitakunai kara sa",
+      "vi": "Bởi vì tôi chắc chắn không muốn hối tiếc.",
+      "startMs": 120010
+    },
+    {
+      "sourceStartMs": 123220,
+      "jp": "何千何万回何億回だって",
+      "romaji": "nan sen nan man kai nan oku kai datte",
+      "vi": "Hàng nghìn, hàng triệu, hàng tỷ lần",
+      "startMs": 123220
+    },
+    {
+      "sourceStartMs": 126700,
+      "jp": "永遠に進み続けるよ君と",
+      "romaji": "eien ni susumi tsuzukeru yo kimi to",
+      "vi": "Anh sẽ tiếp tục tiến về phía trước mãi mãi cùng em",
+      "startMs": 126700
+    },
+    {
+      "sourceStartMs": 136330,
+      "jp": "一切合切もう曝け出せばいい",
+      "romaji": "issaigassai mou baku ke dase ba ii",
+      "vi": "Hãy phơi bày mọi thứ ngay bây giờ",
+      "startMs": 136330
+    },
+    {
+      "sourceStartMs": 139550,
+      "jp": "なんてアドバイス「どういうつもり？」",
+      "romaji": "nante adobaisu 「 douiu tsumori?」",
+      "vi": "Lời khuyên kiểu gì: “Ý bạn là gì?”",
+      "startMs": 139550
+    },
+    {
+      "sourceStartMs": 142810,
+      "jp": "一体全体もう何を信じたら",
+      "romaji": "ittaizentai mou nani wo shinjitara",
+      "vi": "Tôi nên tin cái quái gì đây?",
+      "startMs": 142810
+    },
+    {
+      "sourceStartMs": 146020,
+      "jp": "いいの？！ どれも嘘に見えるよ！",
+      "romaji": "ii no?! dore mo uso ni mieru yo!",
+      "vi": "Có ổn không? ! Mọi thứ dường như là một lời nói dối!",
+      "startMs": 146020
+    },
+    {
+      "sourceStartMs": 164920,
+      "jp": "Be all right とりあえず運に身を任せ ああ",
+      "romaji": "Be all right toriaezu un ni mi wo makase aa",
+      "vi": "Được rồi, hãy để bản thân gặp may mắn lúc này, ah",
+      "startMs": 164920
+    },
+    {
+      "sourceStartMs": 168550,
+      "jp": "（今がそうさ 一瞬が勝負）",
+      "romaji": "（ima ga sou sa isshun ga shoubu）",
+      "vi": "(Bây giờ là lúc, mọi khoảnh khắc đều có giá trị)",
+      "startMs": 168550
+    },
+    {
+      "sourceStartMs": 171320,
+      "jp": "Be all right 君はこっちが良い！",
+      "romaji": "Be all right kimi wa kotchi ga yoi!",
+      "vi": "Sẽ ổn thôi Điều này tốt hơn cho bạn!",
+      "startMs": 171320
+    },
+    {
+      "sourceStartMs": 174260,
+      "jp": "大切なことはそう見せないの",
+      "romaji": "taisetsuna koto wa sou misenai no",
+      "vi": "Đừng thể hiện những điều quan trọng theo cách đó",
+      "startMs": 174260
+    },
+    {
+      "sourceStartMs": 180000,
+      "jp": "ついてきて！",
+      "romaji": "tsuite kite!",
+      "vi": "Hãy theo tôi!",
+      "startMs": 180000
+    },
+    {
+      "sourceStartMs": 181490,
+      "jp": "最後までSTAR☆T☆RAIN",
+      "romaji": "saigo made STAR☆T☆RAIN",
+      "vi": "STAR☆T☆RAIN cho đến cuối cùng",
+      "startMs": 181490
+    },
+    {
+      "sourceStartMs": 183850,
+      "jp": "乗っていこうよ！",
+      "romaji": "notsute ikou yo!",
+      "vi": "Cùng đi nào!",
+      "startMs": 183850
+    },
+    {
+      "sourceStartMs": 185680,
+      "jp": "きっとずっと 止まらないから",
+      "romaji": "kitto zutto tomaranai kara",
+      "vi": "Tôi chắc chắn nó sẽ không dừng lại mãi mãi",
+      "startMs": 185680
+    },
+    {
+      "sourceStartMs": 188890,
+      "jp": "さあ手を上げて 振り回して",
+      "romaji": "saa te wo agete furimawashite",
+      "vi": "Bây giờ hãy giơ tay lên và vẫy nó xung quanh",
+      "startMs": 188890
+    },
+    {
+      "sourceStartMs": 192250,
+      "jp": "まだまだ行くよ！",
+      "romaji": "madamada iku yo!",
+      "vi": "Tôi vẫn đi!",
+      "startMs": 192250
+    },
+    {
+      "sourceStartMs": 194440,
+      "jp": "そうこれがSTAR☆T☆RAIN",
+      "romaji": "sou kore ga STAR☆T☆RAIN",
+      "vi": "Vâng, đây là STAR☆T☆RAIN",
+      "startMs": 194440
+    },
+    {
+      "sourceStartMs": 196740,
+      "jp": "もっと騒いで！",
+      "romaji": "motto sawaide!",
+      "vi": "Làm ồn ào hơn nữa!",
+      "startMs": 196740
+    },
+    {
+      "sourceStartMs": 198340,
+      "jp": "きっとずっと 終わらないから",
+      "romaji": "kitto zutto owaranai kara",
+      "vi": "Tôi chắc chắn nó sẽ không bao giờ kết thúc",
+      "startMs": 198340
+    },
+    {
+      "sourceStartMs": 201840,
+      "jp": "さあ手を上げて 振り回して",
+      "romaji": "saa te wo agete furimawashite",
+      "vi": "Bây giờ hãy giơ tay lên và vẫy nó xung quanh",
+      "startMs": 201840
+    },
+    {
+      "sourceStartMs": 204980,
+      "jp": "もっと叫んでいこう！",
+      "romaji": "motto sakende ikou!",
+      "vi": "Hãy hét lên nhiều hơn nữa!",
+      "startMs": 204980
+    },
+    {
+      "sourceStartMs": 207540,
+      "jp": "永遠に君を楽しませて魅せるから",
+      "romaji": "eien ni kimi wo tanoshima sete miseru kara",
+      "vi": "Tôi sẽ giải trí và quyến rũ bạn mãi mãi",
+      "startMs": 207540
+    },
+    {
+      "sourceStartMs": 214910,
+      "jp": "(We! Are! STAR☆T☆RAIN)",
+      "romaji": "(We! Are! STAR☆T☆RAIN)",
+      "vi": "(Chúng tôi! Là! SAO☆T☆RAIN)",
+      "startMs": 214910
+    },
+    {
+      "sourceStartMs": 218170,
+      "jp": "(Check! Now! Come on! Come on! Come on! Come on!)",
+      "romaji": "(Check! Now! Come on! Come on! Come on! Come on!)",
+      "vi": "(Kiểm tra! Bây giờ! Cố lên! Cố lên! Cố lên! Cố lên!)",
+      "startMs": 218170
+    },
+    {
+      "sourceStartMs": 221220,
+      "jp": "(We! Are! STAR☆T☆RAIN)",
+      "romaji": "(We! Are! STAR☆T☆RAIN)",
+      "vi": "(Chúng tôi! Là! SAO☆T☆RAIN)",
+      "startMs": 221220
+    }
+  ]
+}

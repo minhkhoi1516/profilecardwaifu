@@ -1,37 +1,73 @@
 package dev.minkoi.app.miuix
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.kyant.backdrop.Backdrop
 import dev.minkoi.app.coui.CouiMaterialBlurDefaults
 import dev.minkoi.app.coui.CouiSquircleShape
 import dev.minkoi.app.coui.CouiTheme
 import dev.minkoi.app.coui.couiMaterialBlur
+import top.yukonga.miuix.kmp.basic.ListPopupDefaults
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
+
+private operator fun AnchorBoundsPx.contains(point: Offset): Boolean =
+    point.x in left..right && point.y in top..bottom
+
+/** Observe outside taps without inserting a full-screen hit target over the player's buttons. */
+fun Modifier.desktopPopoverOutsideTap(coordinator: OverlayCoordinator): Modifier = pointerInput(coordinator) {
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        val opened = coordinator.active
+        val bounds = coordinator.desktopPopupBounds(opened) ?: return@awaitEachGesture
+        if (down.position in bounds) return@awaitEachGesture
+        while (true) {
+            val pointer = awaitPointerEvent(PointerEventPass.Final).changes
+                .firstOrNull { it.id == down.id } ?: break
+            if ((pointer.position - down.position).getDistance() > viewConfiguration.touchSlop) break
+            if (!pointer.pressed) {
+                // If the clicked control has already opened a different menu, leave it open.
+                coordinator.close(opened)
+                break
+            }
+        }
+    }
+}
 
 enum class PopoverPlacement {
     BelowLeft,
@@ -194,52 +230,51 @@ private class AnchorHolder {
 
 /**
  * Non-blocking desktop anchored popover:
- * - Zero darkened fullscreen scrim (100% transparent outside tap catcher for live multitasking + backdrop clarity).
- * - Interruptible Miuix spring morph (`dampingRatio = 0.86f`, `stiffness = 420f`, scale `0.90f -> 1.0f`, alpha `0f -> 1f`).
+ * - Dismisses on outside taps through the root observer, with no scrim or hit-blocking layer.
+ * - Uses Miuix list-popup fraction and opacity specs. The narrower scale range keeps forms readable.
  * - COUI `CouiMaterialBlurDefaults.dialog(isDark)` + `CouiSquircleShape(24.dp)` surface without mobile drag handle.
- * - Unmounts completely when `!visible && progress <= 0.005f` (zero hit-testing or GPU passes at rest).
+ * - Unmounts as soon as Miuix's exit opacity has settled.
  */
 @Composable
 fun DesktopAnchoredPopover(
-    visible: Boolean,
+    coordinator: OverlayCoordinator,
+    id: MinkoiOverlayId,
     anchor: AnchorBoundsPx?,
     placement: PopoverPlacement,
     width: Dp,
     maxHeight: Dp,
     stageBackdrop: Backdrop,
-    onDismiss: () -> Unit,
+    reducedMotion: Boolean,
     content: @Composable () -> Unit,
 ) {
-    val progress = remember { Animatable(0f) }
-    val springSpec = remember {
-        spring<Float>(
-            dampingRatio = 0.86f,
-            stiffness = 420f,
-            visibilityThreshold = 0.001f,
-        )
-    }
-
     val anchorHolder = remember { AnchorHolder() }
     if (anchor != null) {
         anchorHolder.value = anchor
     }
     val resolvedAnchor = anchor ?: anchorHolder.value
-    val targetOpen = visible && resolvedAnchor != null
-
-    LaunchedEffect(targetOpen) {
-        progress.animateTo(
-            targetValue = if (targetOpen) 1f else 0f,
-            animationSpec = springSpec,
-        )
-    }
+    val targetOpen = coordinator.isOpen(id) && resolvedAnchor != null
+    val target = if (targetOpen) 1f else 0f
+    val progress = animateFloatAsState(
+        targetValue = target,
+        animationSpec = if (reducedMotion) snap() else ListPopupDefaults.FractionAnimationSpec,
+        label = "desktopPopoverScale",
+    )
+    val opacity = animateFloatAsState(
+        targetValue = target,
+        animationSpec = when {
+            reducedMotion -> snap()
+            targetOpen -> ListPopupDefaults.AlphaEnterAnimationSpec
+            else -> ListPopupDefaults.AlphaExitAnimationSpec
+        },
+        label = "desktopPopoverOpacity",
+    )
 
     val isAnimatingOpen by remember {
-        derivedStateOf { progress.value > 0.005f }
+        derivedStateOf { opacity.value > 0.005f }
     }
     val isMounted = targetOpen || isAnimatingOpen
     if (!isMounted || resolvedAnchor == null) return
 
-    val latestOnDismiss by rememberUpdatedState(onDismiss)
     val latestAnchor by rememberUpdatedState(resolvedAnchor)
     val latestPlacement by rememberUpdatedState(placement)
 
@@ -247,6 +282,8 @@ fun DesktopAnchoredPopover(
     val dialogStyle = remember(isDark) { CouiMaterialBlurDefaults.dialog(isDark) }
     val shape = remember { CouiSquircleShape(24.dp) }
     val originHolder = remember { PopoverTransformOriginHolder() }
+    val exitLayer = rememberGraphicsLayer()
+    val measuredHeight = remember { mutableIntStateOf(0) }
 
     val density = LocalDensity.current
     val edgePadPx = with(density) { 12.dp.toPx() }
@@ -255,24 +292,8 @@ fun DesktopAnchoredPopover(
     val targetMaxHeightPx = with(density) { maxHeight.roundToPx() }.coerceAtLeast(1)
 
     Layout(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().zIndex(if (targetOpen) 1f else 0f),
         content = {
-            // 100% transparent tap catcher — never renders a dark scrim over the live stage.
-            // Detaches immediately when visible becomes false so closing springs never block clicks.
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .then(
-                        if (visible) {
-                            Modifier.pointerInput(Unit) {
-                                detectTapGestures { latestOnDismiss() }
-                            }
-                        } else {
-                            Modifier
-                        },
-                    ),
-            )
-
             Box(
                 modifier = Modifier
                     .width(width)
@@ -282,36 +303,52 @@ fun DesktopAnchoredPopover(
                         val scale = 0.90f + 0.10f * p
                         scaleX = scale
                         scaleY = scale
-                        alpha = p.coerceIn(0f, 1f)
+                        alpha = opacity.value
                         transformOrigin = TransformOrigin(originHolder.x, originHolder.y)
+                    }
+                    .onGloballyPositioned { coordinates ->
+                        val bounds = coordinates.boundsInRoot()
+                        coordinator.updateDesktopPopupBounds(
+                            id,
+                            AnchorBoundsPx(bounds.left, bounds.top, bounds.right, bounds.bottom),
+                        )
                     }
                     .couiMaterialBlur(
                         backdrop = stageBackdrop,
                         style = dialogStyle,
                         shape = shape,
                     )
-                    .clip(shape)
-                    .pointerInput(Unit) {
-                        // Absorb taps landing on blank surface padding so they don't fall through to dismiss layer.
-                        detectTapGestures { }
-                    },
+                    .clip(shape),
             ) {
-                content()
+                if (targetOpen) {
+                    Box(
+                        Modifier.onSizeChanged { measuredHeight.intValue = it.height }
+                            .pointerInput(Unit) { detectTapGestures { } }
+                            .drawWithContent {
+                                exitLayer.record { this@drawWithContent.drawContent() }
+                                drawLayer(exitLayer)
+                            },
+                    ) {
+                        content()
+                    }
+                } else {
+                    // Retain only the last painted content for exit. Its controls are gone immediately.
+                    Box(
+                        Modifier.width(width).height(with(density) { measuredHeight.intValue.toDp() })
+                            .drawWithContent { drawLayer(exitLayer) },
+                    )
+                }
             }
         },
     ) { measurables, constraints ->
         val vw = constraints.maxWidth.coerceAtLeast(1)
         val vh = constraints.maxHeight.coerceAtLeast(1)
 
-        val outsidePlaceable = measurables[0].measure(
-            Constraints.fixed(width = vw, height = vh),
-        )
-
         val maxAllowedW = (vw - (2f * edgePadPx).roundToInt()).coerceAtLeast(1)
         val maxAllowedH = (vh - (2f * edgePadPx).roundToInt()).coerceAtLeast(1)
         val popoverW = min(targetWidthPx, maxAllowedW)
         val popoverH = min(targetMaxHeightPx, maxAllowedH)
-        val popoverPlaceable = measurables[1].measure(
+        val popoverPlaceable = measurables.single().measure(
             Constraints(
                 minWidth = popoverW,
                 maxWidth = popoverW,
@@ -334,7 +371,6 @@ fun DesktopAnchoredPopover(
         originHolder.y = placementResult.originFracY
 
         layout(vw, vh) {
-            outsidePlaceable.placeRelative(0, 0)
             popoverPlaceable.placeRelative(
                 x = placementResult.left.roundToInt(),
                 y = placementResult.top.roundToInt(),

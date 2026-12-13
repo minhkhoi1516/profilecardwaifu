@@ -11,11 +11,13 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.dp
 import kotlin.math.PI
 import kotlin.math.abs
@@ -90,7 +92,7 @@ private fun spawnParticle(mode: String, w: Float, h: Float, randomY: Boolean): A
         "stardust" -> AmbientParticle(
             x = sx,
             y = if (randomY) Random.nextFloat() * h else h + 10f,
-            size = depth * 1.6f + 0.6f,
+            size = depth * 2.5f + 1.1f,
             speedX = (Random.nextFloat() - 0.5f) * 0.08f,
             speedY = -(depth * 0.25f + 0.10f),
             swaySpeed = 0.02f + Random.nextFloat() * 0.03f,
@@ -101,7 +103,7 @@ private fun spawnParticle(mode: String, w: Float, h: Float, randomY: Boolean): A
             flipSpeed = 0f,
             baseAlpha = depth * 0.45f + 0.22f,
             alpha = depth * 0.45f + 0.22f,
-            isVariant = false,
+            isVariant = depth > 0.66f,
         )
 
         "ocean" -> AmbientParticle(
@@ -121,10 +123,31 @@ private fun spawnParticle(mode: String, w: Float, h: Float, randomY: Boolean): A
             isVariant = false,
         )
 
+        "ruby-stage", "anna-breeze" -> {
+            val ruby = mode == "ruby-stage"
+            val alpha = 0.42f + depth * 0.34f
+            AmbientParticle(
+                x = sx,
+                y = if (randomY) Random.nextFloat() * h else h + 12f,
+                size = 2.2f + depth * 4.0f,
+                speedX = if (ruby) (Random.nextFloat() - 0.5f) * 0.34f else 0.55f + depth * 1.1f,
+                speedY = if (ruby) -0.24f - depth * 0.44f else -0.10f - depth * 0.26f,
+                swaySpeed = 0.012f + depth * 0.035f,
+                swayAngle = Random.nextFloat() * (2f * PI.toFloat()),
+                rotation = 0f,
+                rotSpeed = 0f,
+                flip = 0f,
+                flipSpeed = 0f,
+                baseAlpha = alpha,
+                alpha = alpha,
+                isVariant = depth > 0.63f,
+            )
+        }
+
         else -> AmbientParticle(
             x = sx,
             y = if (randomY) Random.nextFloat() * h else h + 10f,
-            size = depth * 1.6f + 0.65f,
+            size = depth * 2.4f + 1.1f,
             speedX = (Random.nextFloat() - 0.5f) * 0.10f,
             speedY = -(depth * 0.35f + 0.15f),
             swaySpeed = 0.025f + Random.nextFloat() * 0.035f,
@@ -135,14 +158,13 @@ private fun spawnParticle(mode: String, w: Float, h: Float, randomY: Boolean): A
             flipSpeed = 0f,
             baseAlpha = depth * 0.48f + 0.25f,
             alpha = depth * 0.48f + 0.25f,
-            isVariant = false,
+            isVariant = depth > 0.70f,
         )
     }
 }
 
 /**
- * Exact 5-theme adaptive ambient particles (`snow`, `stardust`, `sakura`, `twilight`, `ocean`)
- * with LTPS Mobile particle caps (`16` normal / `24` Zen on Mobile vs `28` normal / `42` Zen on Desktop)
+ * Adaptive ambient particles with mobile and desktop particle budgets
  * and clean loop parking when the host document is hidden.
  */
 @Composable
@@ -156,6 +178,7 @@ fun AdaptiveParticlesLayer(
     modifier: Modifier = Modifier,
     maxCountOverride: Int? = null,
     isReducedMotion: Boolean = false,
+    subject: Rect? = null,
 ) {
     val maxPoolSize = maxCountOverride?.coerceIn(1, 64) ?: if (isMobile) 24 else 42
     val activeCount = when {
@@ -184,8 +207,8 @@ fun AdaptiveParticlesLayer(
 
     val visibilityEpoch = rememberDocumentVisibilityEpoch()
 
-    LaunchedEffect(particleTheme, maxPoolSize, visibilityEpoch) {
-        if (latestIsDocumentHidden()) return@LaunchedEffect
+    LaunchedEffect(particleTheme, maxPoolSize, visibilityEpoch, isReducedMotion) {
+        if (isReducedMotion || latestIsDocumentHidden()) return@LaunchedEffect
         var lastNanos = 0L
         var keepRunning = true
         while (keepRunning) {
@@ -280,7 +303,17 @@ fun AdaptiveParticlesLayer(
             val p = sim.particles[i]
             val px = p.x.coerceIn(-24f, size.width + 24f)
             val py = p.y.coerceIn(-24f, size.height + 24f)
-            val a = (p.alpha * alphaBoost).coerceIn(0f, 1f)
+            val x = px / size.width
+            val y = py / size.height
+            val subjectAlpha = if (subject == null) 1f else {
+                val distance = maxOf(subject.left - x, x - subject.right, subject.top - y, y - subject.bottom)
+                val fade = (distance / .08f).coerceIn(0f, 1f)
+                .22f + .78f * fade * fade * (3f - 2f * fade)
+            }
+            val lyricX = ((.35f - abs(x - .5f)) / .12f).coerceIn(0f, 1f)
+            val lyricY = ((.13f - abs(y - .815f)) / .065f).coerceIn(0f, 1f)
+            val attenuation = minOf(subjectAlpha, 1f - .58f * zen * lyricX * lyricY)
+            val a = (p.alpha * alphaBoost * attenuation).coerceIn(0f, 1f)
 
             when (particleTheme) {
                 "sakura" -> {
@@ -291,42 +324,38 @@ fun AdaptiveParticlesLayer(
                     petalPath.moveTo(0f, -s)
                     petalPath.cubicTo(s * 0.8f, -s * 0.4f, s * 0.7f, s * 0.6f, 0f, s)
                     petalPath.cubicTo(-s * 0.7f, s * 0.6f, -s * 0.8f, -s * 0.4f, 0f, -s)
-                    val fillCol = if (p.isVariant) Color(0xFFFFB7C5) else Color(0xFFFB7185)
+                    val fillCol = lerp(accent, Color(0xFFFFD6DF), if (p.isVariant) .58f else .23f)
                     withTransform({
                         translate(px, py)
                         rotate(p.rotation * (180f / PI.toFloat()), Offset.Zero)
                         scale(1f, safeFlip, Offset.Zero)
                     }) {
                         drawPath(petalPath, fillCol.copy(alpha = a))
-                        drawPath(petalPath, Color.White.copy(alpha = a * 0.4f), style = Stroke(width = 0.6f))
+                        drawPath(petalPath, Color(0xFF553444).copy(alpha = a * .26f), style = Stroke(width = 0.8.dp.toPx()))
                     }
                 }
 
                 "snow" -> {
                     val r = p.size * (1f + zen * (0.60f + p.size * 0.22f)) * density
                     val coreColor = if (p.isVariant) Color(0xFFE0F2FE) else Color.White
-                    val glowR = (r * (if (p.isVariant) 3.4f else 2.2f)).coerceAtLeast(1f)
+                    val glowR = (r * (if (p.isVariant) 2.4f else 1.8f)).coerceAtLeast(1f)
                     drawCircle(
                         brush = Brush.radialGradient(
-                            colors = listOf(coreColor.copy(alpha = a * 0.55f), Color.Transparent),
+                            colors = listOf(coreColor.copy(alpha = a * 0.35f), Color.Transparent),
                             center = Offset(px, py),
                             radius = glowR,
                         ),
                         radius = glowR,
                         center = Offset(px, py),
                     )
+                    drawCircle(Color(0xFF39506D).copy(alpha = a * .28f), radius = r + .55.dp.toPx(), center = Offset(px, py))
                     drawCircle(coreColor.copy(alpha = a), radius = r, center = Offset(px, py))
                 }
 
                 "ocean" -> {
                     val r = p.size * (1f + zen * 0.45f) * density
-                    drawCircle(color = Color(0xFF22D3EE).copy(alpha = a * 0.22f), radius = r, center = Offset(px, py))
-                    drawCircle(
-                        color = accent.copy(alpha = a * 0.85f),
-                        radius = r,
-                        center = Offset(px, py),
-                        style = Stroke(width = 0.9.dp.toPx()),
-                    )
+                    drawCircle(Color(0xFF164454).copy(alpha = a * .38f), radius = r * .85f, center = Offset(px, py))
+                    drawCircle(Color(0xFFACE7E9).copy(alpha = a * .6f), radius = r * .72f, center = Offset(px, py))
                     drawCircle(
                         color = Color.White.copy(alpha = a * 0.7f),
                         radius = (r * 0.25f).coerceAtLeast(1f),
@@ -334,20 +363,41 @@ fun AdaptiveParticlesLayer(
                     )
                 }
 
+                "ruby-stage", "anna-breeze" -> {
+                    val margin = (abs(px / size.width - 0.5f) * 2f).coerceIn(0f, 1f)
+                    val strength = a * (0.76f + margin * 0.24f)
+                    val r = p.size * (1f + zen * 0.2f) * density
+                    val center = Offset(px, py)
+                    if (particleTheme == "ruby-stage") {
+                        val gold = Color(0xFFFFD191)
+                        val rose = Color(0xFFFFA5C7)
+                        if (p.isVariant) {
+                            val tint = gold.copy(alpha = strength)
+                            drawCircle(Color(0xFF764758).copy(alpha = strength * .28f), r * .51f, center)
+                            drawLine(tint, Offset(px - r * 0.7f, py), Offset(px + r * 0.7f, py), 1.05.dp.toPx())
+                            drawLine(tint, Offset(px, py - r), Offset(px, py + r), 1.05.dp.toPx())
+                            drawCircle(Color.White.copy(alpha = strength * 0.85f), 0.74.dp.toPx(), center)
+                        } else {
+                            drawCircle(rose.copy(alpha = strength), r * 0.44f, center)
+                        }
+                    } else {
+                        val tip = Offset(px + r * 3f, py - r * 0.68f)
+                        val tint = if (p.isVariant) Color(0xFFFBE0AB) else Color(0xFFB8ECFF)
+                        drawLine(Color(0xFF2F566E).copy(alpha = strength * .32f), center, tip, 2.dp.toPx())
+                        drawLine(tint.copy(alpha = strength * 0.88f), center, tip, 1.15.dp.toPx())
+                    }
+                }
+
                 else -> {
-                    val col = if (particleTheme == "stardust") Color(0xFFFBBF24) else accent
-                    val r = p.size * (1f + zen * 0.85f) * density
-                    val glowR = (r * 3.8f).coerceAtLeast(2f)
-                    drawCircle(
-                        brush = Brush.radialGradient(
-                            colors = listOf(col.copy(alpha = a * 0.62f), Color.Transparent),
-                            center = Offset(px, py),
-                            radius = glowR,
-                        ),
-                        radius = glowR,
-                        center = Offset(px, py),
-                    )
-                    drawCircle(col.copy(alpha = a), radius = r, center = Offset(px, py))
+                    val col = if (particleTheme == "stardust") Color(0xFFF8D994)
+                        else lerp(accent, Color(0xFFE9DEFA), .48f)
+                    val r = p.size * (1f + zen * 0.45f) * density
+                    val center = Offset(px, py)
+                    drawCircle(Color(0xFF342C48).copy(alpha = a * .32f), radius = r + .4.dp.toPx(), center = center)
+                    drawCircle(col.copy(alpha = a), radius = r, center = center)
+                    if (p.isVariant) {
+                        drawCircle(Color.White.copy(alpha = a * .66f), radius = r * .44f, center = center)
+                    }
                 }
             }
         }

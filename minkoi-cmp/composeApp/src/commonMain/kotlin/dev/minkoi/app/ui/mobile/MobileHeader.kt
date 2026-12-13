@@ -17,8 +17,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kyant.backdrop.Backdrop
@@ -34,16 +35,13 @@ import dev.minkoi.app.ui.shared.ClockLabel
 import dev.minkoi.app.ui.shared.MinkoiIcons
 import dev.minkoi.app.ui.shared.MinkoiUiActions
 import dev.minkoi.app.ui.shared.MinkoiUiState
-import dev.minkoi.app.ui.shared.PlaybackClockState
-import dev.minkoi.app.ui.shared.StatusPulseDot
 import top.yukonga.miuix.kmp.basic.Text
 
 /**
  * Dedicated compact 1-row MINKOI 5.5 Mobile Header (`< 861dp`):
- * - Pure COUI 17 `CouiMaterialBlurDefaults.header(isDark)` + `CouiSquircleShape(20.dp)` surface.
- * - Left: `MK` monogram, `MINKOI` `V5` brand mark, and compact pulsing status indicator.
- * - Right: 2 pure AndroidLiquidGlass action buttons (`More ⋮` opening Miuix BottomSheet, `Theme ☀/☾`).
- *   (Zen entry lives on the dedicated floating bottom-right `#zen-fab` in [MinkoiMobileLayout].)
+ * - Soft COUI glass with the `MK` monogram, `MINKOI` `V5` wordmark and ICT clock.
+ * - Right: 3 pure AndroidLiquidGlass action buttons (`Zen ⛶`, `More ⋮` opening Miuix BottomSheet,
+ *   `Theme ☀/☾`), matching the legacy 5.5 header order.
  */
 @Composable
 fun MobileHeader(
@@ -51,21 +49,15 @@ fun MobileHeader(
     actions: MinkoiUiActions,
     stageBackdrop: Backdrop,
     onOpenMore: () -> Unit,
+    compact: Boolean,
     modifier: Modifier = Modifier,
-    isPulseActive: Boolean = true,
-    playbackClock: PlaybackClockState? = null,
 ) {
     val colors = CouiTheme.colors
     val fonts = CouiTheme.fonts
-    val headerShape = remember { CouiSquircleShape(20.dp, CouiSquircleDefaults.Weight) }
+    val headerShape = remember { CouiSquircleShape(25.dp, CouiSquircleDefaults.Weight) }
     val blurStyle = remember(state.isDark) { CouiMaterialBlurDefaults.header(state.isDark) }
     val monoShape = remember { CouiSquircleShape(10.dp, CouiSquircleDefaults.Weight) }
     val capsuleShape = remember { CouiSquircleShape(CouiSquircleDefaults.FullRadius, CouiSquircleDefaults.CapsuleWeight) }
-
-    val presenceOnline = state.discordPresence?.isOnline ?: true
-    // Legacy hides `.status-indicator-pill` on mobile (`style-responsive.css:104-106`) — keep the
-    // label available for desktop-only surfaces instead of rendering it in the compact header.
-    val statusLabel = state.discordPresence?.label?.takeIf { it.isNotBlank() }?.uppercase() ?: "AVAILABLE"
 
     Row(
         modifier = modifier
@@ -74,13 +66,14 @@ fun MobileHeader(
                 backdrop = stageBackdrop,
                 style = blurStyle,
                 shape = headerShape,
-                cornerRadius = 20.dp,
+                edgeRefraction = 9.dp,
+                elasticStretch = if (state.isReducedMotion) 0.dp else 12.dp,
             )
             .padding(horizontal = 12.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // Left: Compact Brand Monogram + MINKOI V5 + Live Status Micro-Row
+        // On narrow screens the wall clock lives under the wordmark.
         Row(
             modifier = Modifier.weight(1f),
             horizontalArrangement = Arrangement.spacedBy(9.dp),
@@ -144,25 +137,40 @@ fun MobileHeader(
                         )
                     }
                 }
+                if (compact) {
+                    ClockLabel(
+                        wallClock = state.wallClock,
+                        color = colors.labelPrimary,
+                        fontFamily = fonts.mono,
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier
+                            .couiMaterialBlur(
+                                stageBackdrop, CouiMaterialBlurDefaults.clock(state.isDark), capsuleShape,
+                                elasticStretch = if (state.isReducedMotion) 0.dp else 6.dp,
+                            )
+                            .padding(horizontal = 5.dp, vertical = 1.dp),
+                    )
+                }
             }
         }
 
-        // Right: Live ICT clock (legacy keeps `.live-clock-pill` visible on mobile, zone tag hidden)
-        // + Compact Pure AndroidLiquidGlass Actions (`More ⋮`, `Theme ☀/☾`)
+        // Right: ICT wall-clock pill on roomy phones (stacked under the wordmark when compact)
+        // + compact Liquid Glass actions.
         Row(
             horizontalArrangement = Arrangement.spacedBy(7.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(
+            if (!compact) Box(
                 modifier = Modifier
-                    .clip(capsuleShape)
-                    .background(colors.transparentButton, capsuleShape)
-                    .border(0.75.dp, colors.cardBorder, capsuleShape)
-                    .padding(horizontal = 8.dp, vertical = 4.dp),
+                    .couiMaterialBlur(
+                        stageBackdrop, CouiMaterialBlurDefaults.clock(state.isDark), capsuleShape,
+                        elasticStretch = if (state.isReducedMotion) 0.dp else 7.dp,
+                    )
+                    .padding(horizontal = 10.dp, vertical = 5.dp),
             ) {
                 ClockLabel(
-                    fallbackClockText = state.clockText,
-                    playbackClock = playbackClock,
+                    wallClock = state.wallClock,
                     color = colors.labelPrimary,
                     fontFamily = fonts.mono,
                     fontSize = 10.sp,
@@ -171,29 +179,11 @@ fun MobileHeader(
             }
 
             LiquidButton(
-                onClick = onOpenMore,
-                backdrop = stageBackdrop,
-                isDark = state.isDark,
-                style = LiquidButtonStyle.Surface,
-                cornerRadius = 12.dp,
-                minWidth = 36.dp,
-                minHeight = 36.dp,
-                contentPadding = PaddingValues(0.dp),
-            ) {
-                FaIcon(
-                    glyph = MinkoiIcons.EllipsisVertical,
-                    family = fonts.faSolid,
-                    size = 13.5.dp,
-                    tint = colors.labelPrimary,
-                )
-            }
-
-            LiquidButton(
                 onClick = actions.onEnterZen,
                 backdrop = stageBackdrop,
                 isDark = state.isDark,
                 style = LiquidButtonStyle.Surface,
-                cornerRadius = 12.dp,
+                cornerRadius = 15.dp,
                 minWidth = 36.dp,
                 minHeight = 36.dp,
                 contentPadding = PaddingValues(0.dp),
@@ -203,6 +193,26 @@ fun MobileHeader(
                     family = fonts.faSolid,
                     size = 13.5.dp,
                     tint = colors.labelPrimary,
+                    modifier = Modifier.clearAndSetSemantics { contentDescription = "Mở chế độ Zen" },
+                )
+            }
+
+            LiquidButton(
+                onClick = onOpenMore,
+                backdrop = stageBackdrop,
+                isDark = state.isDark,
+                style = LiquidButtonStyle.Surface,
+                cornerRadius = 15.dp,
+                minWidth = 36.dp,
+                minHeight = 36.dp,
+                contentPadding = PaddingValues(0.dp),
+            ) {
+                FaIcon(
+                    glyph = MinkoiIcons.EllipsisVertical,
+                    family = fonts.faSolid,
+                    size = 13.5.dp,
+                    tint = colors.labelPrimary,
+                    modifier = Modifier.clearAndSetSemantics { contentDescription = "Tùy chọn" },
                 )
             }
 
@@ -211,7 +221,7 @@ fun MobileHeader(
                 backdrop = stageBackdrop,
                 isDark = state.isDark,
                 style = LiquidButtonStyle.Surface,
-                cornerRadius = 12.dp,
+                cornerRadius = 15.dp,
                 minWidth = 36.dp,
                 minHeight = 36.dp,
                 contentPadding = PaddingValues(0.dp),
@@ -221,6 +231,9 @@ fun MobileHeader(
                     family = fonts.faSolid,
                     size = 13.5.dp,
                     tint = colors.labelPrimary,
+                    modifier = Modifier.clearAndSetSemantics {
+                        contentDescription = if (state.isDark) "Đổi sang giao diện sáng" else "Đổi sang giao diện tối"
+                    },
                 )
             }
         }

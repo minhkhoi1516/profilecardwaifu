@@ -1,9 +1,15 @@
 package dev.minkoi.app.ui
 
-import androidx.compose.animation.Crossfade
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.spring
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.updateTransition
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -25,10 +31,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
@@ -44,6 +52,7 @@ import dev.minkoi.app.bridge.DiscordPresenceState
 import dev.minkoi.app.bridge.MinkoiFontPack
 import dev.minkoi.app.bridge.MinkoiMediaBridge
 import dev.minkoi.app.bridge.isValidDiscordUserId
+import dev.minkoi.app.coui.CouiMaterialBlurDefaults
 import dev.minkoi.app.coui.CouiPreBakedBackdrop
 import dev.minkoi.app.coui.LocalCouiPreBakedBackdrop
 import dev.minkoi.app.coui.MinkoiHybridTheme
@@ -61,12 +70,19 @@ import dev.minkoi.app.data.MinkoiBannerMasters
 import dev.minkoi.app.data.MinkoiCatalog
 import dev.minkoi.app.data.MinkoiPersona
 import dev.minkoi.app.data.MinkoiTrack
+import dev.minkoi.app.data.bannerFace
+import dev.minkoi.app.data.protectedBannerFrame
 import dev.minkoi.app.effects.AdaptiveParticlesLayer
+import dev.minkoi.app.effects.BannerBreeze
+import dev.minkoi.app.effects.bannerMotion
+import dev.minkoi.app.effects.bannerMotionForUrl
 import dev.minkoi.app.effects.FluidBackgroundShaderLayer
 import dev.minkoi.app.effects.normalizeVisualizerStyleId
 import dev.minkoi.app.effects.rememberDocumentVisibilityEpoch
+import dev.minkoi.app.effects.rememberMotionPhase
 import dev.minkoi.app.miuix.MinkoiOverlayId
 import dev.minkoi.app.miuix.rememberOverlayCoordinator
+import dev.minkoi.app.miuix.desktopPopoverOutsideTap
 import dev.minkoi.app.perf.HardwareCapabilityProfile
 import dev.minkoi.app.perf.PerfMode
 import dev.minkoi.app.perf.PerfTier
@@ -91,13 +107,17 @@ import dev.minkoi.app.ui.zen.computeZenMorphState
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
 import top.yukonga.miuix.kmp.basic.Scaffold
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
+import top.yukonga.miuix.kmp.anim.folmeSpring
 import kotlin.random.Random
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Clock
 import kotlin.time.TimeSource
 
 private const val KEY_THEME = "minkoi_theme"
@@ -116,6 +136,8 @@ private const val KEY_VIZ_REACTIVITY = "minkoi_visualizer_reactivity"
 private const val KEY_LYRICS_MODE = "minkoi_lyrics_mode"
 private const val KEY_LYRICS_LAYERS = "minkoi_lyrics_layers"
 private const val KEY_ZEN_LYRICS_VISIBLE = "minkoi_zen_lyrics_visible"
+private const val KEY_ZEN_ROTATE_BANNERS = "minkoi_zen_rotate_banners"
+private val ZenBannerDissolveEasing = CubicBezierEasing(.42f, 0f, .58f, 1f)
 private const val KEY_SFX = "minkoi_sfx"
 private const val KEY_HAPTIC = "minkoi_haptic"
 private const val KEY_IQOO_DISMISSED = "minkoi_iqoo_dismissed"
@@ -134,7 +156,6 @@ private const val KEY_PLAYER_VOLUME = "minkoi_player_volume"
 
 private const val PROFILE_PUBLIC_URL = "https://pro5-waifu-minkoi.vercel.app"
 private const val DISCORD_USER_ID = "" // Dormant by default — zero Lanyard HTTP requests when empty
-private const val BANNER_CACHE_MAX_SIZE = 16
 
 @Immutable
 private data class DisplayedBanner(
@@ -166,7 +187,8 @@ private fun serializeIntSet(ids: Set<Int>): String =
 
 internal fun sanitizeFavoriteTrackIds(ids: Set<Int>): Set<Int> {
     if (ids.isEmpty()) return emptySet()
-    val validIds = MinkoiCatalog.tracks.mapTo(HashSet(MinkoiCatalog.tracks.size)) { it.id }
+    val playable = MinkoiCatalog.displayPlaylist
+    val validIds = playable.mapTo(HashSet(playable.size)) { it.id }
     return ids.filterTo(LinkedHashSet()) { it in validIds }
 }
 
@@ -184,7 +206,7 @@ internal fun shouldHandleGlobalShortcut(
     if (ctrlOrMeta) return false
     if (key == "Escape") return true
     if (domInInput || composeTextInputFocused) return false
-    // A focused slider owns unshifted Arrow/Home/End; Shift+Arrow stays a global ±5s seek nudge.
+    // A focused slider owns unshifted Arrow/Home/End; Shift+Arrow stays a global track shortcut.
     if (isSliderFocused && !shift && key in SLIDER_OWNED_KEYS) return false
     return true
 }
@@ -358,17 +380,8 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
         val overlayCoordinator = rememberOverlayCoordinator()
         val scrollState = rememberScrollState()
         val stageBackdrop = rememberLayerBackdrop()
-        val zenAnim = remember { Animatable(0f) }
-        val zenSpringSpec = remember {
-            spring<Float>(
-                dampingRatio = 0.88f,
-                stiffness = 300f,
-                visibilityThreshold = 0.001f,
-            )
-        }
         val bannerBags = remember { HashMap<String, BannerShuffleBag>() }
         val recentMastersByPersona = remember { HashMap<String, MutableList<String>>() }
-        val bannerBitmapCache = remember { LinkedHashMap<String, ImageBitmap>() }
 
         // Silent capability probe (hardware strings stay inside bridge/ + perf/).
         val hardwareProfile: HardwareCapabilityProfile = remember { mediaBridge.probeHardwareProfile() }
@@ -389,7 +402,11 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
             val saved = mediaBridge.readStorage(KEY_THEME) ?: mediaBridge.readStorage(KEY_THEME_LEGACY)
             mutableStateOf(saved != "light")
         }
-        var currentPersona by remember { mutableStateOf(MinkoiCatalog.personas.first()) }
+        var currentPersona by remember {
+            val saved = mediaBridge.readStorage(KEY_PERSONA_INDEX)?.toIntOrNull()
+                ?.let { MinkoiCatalog.personas.getOrNull(it) }
+            mutableStateOf(saved ?: MinkoiCatalog.personas.first())
+        }
 
         var favoriteIds by remember {
             val parsed = sanitizeFavoriteTrackIds(parseIntSet(mediaBridge.readStorage(KEY_FAV_TRACKS)))
@@ -445,8 +462,11 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
             mutableFloatStateOf(saved.coerceIn(0.45f, 1.45f))
         }
         var lyricsViewMode by remember {
-            val saved = mediaBridge.readStorage(KEY_LYRICS_MODE)
-            mutableStateOf(if (saved.equals("full", ignoreCase = true)) "full" else "karaoke")
+            val saved = mediaBridge.readStorage(KEY_LYRICS_MODE)?.lowercase()
+            mutableStateOf(when (saved) {
+                "full", "floating" -> saved
+                else -> "karaoke"
+            })
         }
         var lyricsLayerMode by remember {
             mutableStateOf(LyricsLayerMode.fromKey(mediaBridge.readStorage(KEY_LYRICS_LAYERS)))
@@ -502,11 +522,14 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
         val latestNavListState = rememberUpdatedState(navList)
 
         var currentTrack by remember {
-            mutableStateOf(navList.firstOrNull() ?: MinkoiCatalog.displayPlaylist.first())
+            val saved = mediaBridge.readStorage(KEY_PLAYER_TRACK_IDX)?.toIntOrNull()
+                ?.let { MinkoiCatalog.displayPlaylist.getOrNull(it) }
+                ?.takeIf { track -> navList.any { it.id == track.id } }
+            mutableStateOf(saved ?: navList.firstOrNull() ?: MinkoiCatalog.displayPlaylist.first())
         }
         var isPlaying by remember { mutableStateOf(false) }
         var isScrubbing by remember { mutableStateOf(false) }
-        var currentTimeSec by remember { mutableStateOf(0.0) }
+        var currentTimeSec by playbackClock.position
         var durationSec by remember { mutableStateOf(currentTrack.durationMs / 1000.0) }
         var isRemainingTimeMode by remember { mutableStateOf(false) }
         var volumePercent by remember { mutableIntStateOf(45) }
@@ -528,8 +551,21 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
         var lyricsReloadEpoch by remember { mutableIntStateOf(0) }
 
         var isZenMode by remember { mutableStateOf(false) }
+        var rotateZenBanners by remember(mediaBridge) {
+            mutableStateOf(mediaBridge.readStorage(KEY_ZEN_ROTATE_BANNERS) != "0")
+        }
+        val zenAnim = animateFloatAsState(
+            targetValue = if (isZenMode) 1f else 0f,
+            animationSpec = if (isReducedMotion) snap() else folmeSpring(
+                damping = 0.9f,
+                response = 0.38f,
+                visibilityThreshold = 0.001f,
+            ),
+            label = "zenMorph",
+        )
+        val isPageVisible = remember(visibilityEpoch, mediaBridge) { !mediaBridge.isDocumentHidden() }
         var isTextInputFocused by remember { mutableStateOf(false) }
-        var clockText by remember { mutableStateOf(mediaBridge.getCurrentClockText()) }
+        val wallClock = remember(mediaBridge) { mutableStateOf(mediaBridge.getCurrentClockText()) }
         var discordPresence by remember { mutableStateOf<DiscordPresenceState?>(null) }
         var avatarBitmaps by remember { mutableStateOf<Map<String, ImageBitmap>>(emptyMap()) }
 
@@ -551,10 +587,17 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
             if (hapticEnabled) mediaBridge.triggerHaptic(durationMs)
         }
 
-        fun pickNextBanner(persona: MinkoiPersona, mobile: Boolean, excludeUrl: String?): String {
-            val pool = if (mobile) persona.phoneBanners else persona.pcBanners
+        var personaWarmup by remember { mutableStateOf<Pair<String, Job>?>(null) }
+        val portraitViewport = maxWidth <= viewportHeightDp
+        val latestPortraitViewport by rememberUpdatedState(portraitViewport)
+
+        fun usesPhoneBanner(mobile: Boolean): Boolean = mobile && latestPortraitViewport
+
+        fun pickNextBanner(persona: MinkoiPersona, mobile: Boolean, excludeUrl: String?, commit: Boolean = true): String {
+            val phone = usesPhoneBanner(mobile)
+            val pool = if (phone) persona.phoneBanners else persona.pcBanners
             if (pool.isEmpty()) return ""
-            val bagKey = "${persona.key}:${if (mobile) "phone" else "pc"}"
+            val bagKey = "${persona.key}:${if (phone) "phone" else "pc"}"
             val bag = bannerBags.getOrPut(bagKey) {
                 BannerShuffleBag(pool = pool, masterOf = MinkoiBannerMasters::masterOf)
             }
@@ -563,6 +606,7 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
             val pick = bag.peek(recentMasters = recentMasters, excluded = excluded)
                 ?: bag.peek(recentMasters = emptyList(), excluded = emptySet())
             if (pick != null) {
+                if (!commit) return pick.src
                 bag.commit(pick)
                 val master = MinkoiBannerMasters.masterOf(pick.src)
                 recentMasters.remove(master)
@@ -581,6 +625,12 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
         var displayedBanner by remember {
             mutableStateOf(DisplayedBanner(url = activeBannerUrl, bitmap = null))
         }
+        val wallpaperTransition = updateTransition(displayedBanner, label = "minkoiWallpaper")
+        val breezePhase = rememberMotionPhase(
+            active = displayedBanner.bitmap != null && isPageVisible && !isReducedMotion,
+            periodSeconds = bannerMotion(currentPersona.key).period,
+            maxFps = if (effectivePerfTier == PerfTier.Smooth) 20 else 30,
+        )
         var lastBannerMobileMode by remember { mutableStateOf(isMobile) }
 
         // ------------------------------------------------------------------
@@ -709,6 +759,8 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
         }
 
         fun selectPersonaByKey(personaKey: String) {
+            personaWarmup?.second?.cancel()
+            personaWarmup = null
             val mobile = latestIsMobileState.value
             if (personaKey == currentPersona.key) {
                 val nextUrl = pickNextBanner(currentPersona, mobile, activeBannerUrl)
@@ -831,10 +883,13 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
         }
 
         // Breakpoint switch (`>= 861dp` <-> `< 861dp`): swap pcBanners <-> phoneBanners & close overlays
-        LaunchedEffect(isMobile) {
+        LaunchedEffect(isMobile, portraitViewport) {
             if (lastBannerMobileMode != isMobile) {
                 lastBannerMobileMode = isMobile
                 overlayCoordinator.closeAll()
+            }
+            val pool = if (usesPhoneBanner(isMobile)) currentPersona.phoneBanners else currentPersona.pcBanners
+            if (activeBannerUrl !in pool) {
                 val nextUrl = pickNextBanner(currentPersona, isMobile, null)
                 if (nextUrl.isNotBlank()) {
                     activeBannerUrl = nextUrl
@@ -842,56 +897,106 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
             }
         }
 
-        // Async Wallpaper loader with bounded LRU cache (never flashes blank during swap)
-        LaunchedEffect(activeBannerUrl) {
-            if (activeBannerUrl.isBlank()) return@LaunchedEffect
-            val cached = bannerBitmapCache.remove(activeBannerUrl)
-            if (cached != null) {
-                bannerBitmapCache[activeBannerUrl] = cached
-                displayedBanner = DisplayedBanner(activeBannerUrl, cached)
-                return@LaunchedEffect
+        val viewportWidthPx = with(density) { maxWidth.roundToPx() }
+        val viewportHeightPx = with(density) { viewportHeightDp.roundToPx() }
+        // Cover-crop can need a wider source than the visible portion of the viewport.
+        val wallpaperEdge = if (isMobile) {
+            maxOf(viewportHeightPx, (viewportWidthPx * 2.18f).roundToInt())
+        } else {
+            maxOf(viewportWidthPx, viewportHeightPx * 2)
+        }
+        val wallpaperDecodePx = ((wallpaperEdge + 255) / 256 * 256).coerceIn(256, 3840)
+        val latestWallpaperDecodePx by rememberUpdatedState(wallpaperDecodePx)
+        val ambientSubject = remember(displayedBanner, viewportWidthPx, viewportHeightPx) {
+            val bitmap = displayedBanner.bitmap
+            val face = bannerFace(displayedBanner.url)
+            if (bitmap == null || face == null || viewportWidthPx <= 0 || viewportHeightPx <= 0) {
+                null
+            } else {
+                val width = viewportWidthPx.toFloat()
+                val height = viewportHeightPx.toFloat()
+                val frame = protectedBannerFrame(bitmap.width.toFloat(), bitmap.height.toFloat(), width, height, face)
+                Rect(
+                    (frame.left + frame.width * face.left / 1000f) / width,
+                    (frame.top + frame.height * face.top / 1000f) / height,
+                    (frame.left + frame.width * face.right / 1000f) / width,
+                    (frame.top + frame.height * face.bottom / 1000f) / height,
+                )
             }
-            val loaded = mediaBridge.loadImageBitmap(activeBannerUrl)
+        }
+
+        suspend fun loadBanner(url: String, decodePx: Int): ImageBitmap? {
+            if (MinkoiCatalog.hasNativeBannerPool(url)) return mediaBridge.loadImageBitmap(url, decodePx)
+            val highResolutionUrl = "banners-4k/${url.removePrefix("assets/banners/")}"
+            return mediaBridge.loadImageBitmap(highResolutionUrl, decodePx)
+                ?: mediaBridge.loadImageBitmap(url, decodePx)
+        }
+
+        // Retain the previous picture until the bridge decodes its replacement.
+        LaunchedEffect(mediaBridge, activeBannerUrl, wallpaperDecodePx) {
+            val url = activeBannerUrl
+            if (url.isBlank()) return@LaunchedEffect
+            val loaded = loadBanner(url, wallpaperDecodePx)
             if (loaded != null) {
-                bannerBitmapCache[activeBannerUrl] = loaded
-                while (bannerBitmapCache.size > BANNER_CACHE_MAX_SIZE) {
-                    val oldestKey = bannerBitmapCache.keys.firstOrNull() ?: break
-                    bannerBitmapCache.remove(oldestKey)
+                displayedBanner = DisplayedBanner(url, loaded)
+            }
+        }
+
+        // One wake-up per swap while listening. Pauses and hidden tabs preserve the remainder.
+        val bannerCountdown = remember(isZenMode, rotateZenBanners, activeBannerUrl) {
+            mutableLongStateOf(Random.nextLong(60_000L, 120_001L))
+        }
+        LaunchedEffect(bannerCountdown, isPlaying, isPageVisible) {
+            if (!isZenMode || !rotateZenBanners || !isPlaying || !isPageVisible) return@LaunchedEffect
+            val started = TimeSource.Monotonic.markNow()
+            try {
+                delay(bannerCountdown.longValue)
+                if (isZenMode && rotateZenBanners && isPlaying && !mediaBridge.isDocumentHidden()) {
+                    val next = pickNextBanner(currentPersona, latestIsMobileState.value, displayedBanner.url)
+                    if (next.isNotBlank()) activeBannerUrl = next
                 }
-                displayedBanner = DisplayedBanner(activeBannerUrl, loaded)
+            } finally {
+                bannerCountdown.longValue =
+                    (bannerCountdown.longValue - started.elapsedNow().inWholeMilliseconds).coerceAtLeast(0L)
             }
         }
 
         // Pre-baked `Smooth` COUI wallpaper + Zen ink contrast sample.
         // Rebuilt ONLY when (banner url, bitmap, mode, tier, viewport bucket) change.
-        val viewportWidthPx = with(density) { maxWidth.roundToPx() }
-        val viewportHeightPx = with(density) { viewportHeightDp.roundToPx() }
-        val viewportBucketPx = remember(viewportWidthPx, viewportHeightPx) {
-            couiViewportBucketPx(viewportWidthPx, viewportHeightPx)
-        }
+        val viewportWidthBucket = couiViewportBucketPx(viewportWidthPx, 0)
+        val viewportHeightBucket = couiViewportBucketPx(0, viewportHeightPx)
         LaunchedEffect(
             displayedBanner.url,
             displayedBanner.bitmap,
             isDark,
             effectivePerfTier,
-            viewportBucketPx,
+            viewportWidthBucket,
+            viewportHeightBucket,
             isMobile,
+            isReducedMotion,
         ) {
-            val bitmap = displayedBanner.bitmap
+            val banner = displayedBanner
+            val bitmap = banner.bitmap
             if (bitmap == null) {
                 wallpaperInkSample = WallpaperInkSample.DefaultDarkScene
                 preBakedBackdrop = null
                 return@LaunchedEffect
             }
-            wallpaperInkSample = runCatching {
+            val face = bannerFace(banner.url)
+            val sampledInk = runCatching {
                 sampleWallpaperZenInk(
                     source = bitmap,
                     viewportW = viewportWidthPx,
                     viewportH = viewportHeightPx,
                     isMobile = isMobile,
-                    isDarkTheme = isDark,
+                    bannerScale = 1f,
+                    face = face,
                 )
             }.getOrNull() ?: WallpaperInkSample.DefaultDarkScene
+            if (isZenMode && !isReducedMotion) {
+                snapshotFlow { wallpaperTransition.currentState == banner }.first { it }
+            }
+            wallpaperInkSample = sampledInk
 
             preBakedBackdrop = if (effectivePerfTier == PerfTier.Smooth && !isReducedMotion) {
                 val blurred = runCatching {
@@ -900,12 +1005,16 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
                         viewportW = viewportWidthPx,
                         viewportH = viewportHeightPx,
                         isDark = isDark,
-                        blurRadiusPx = 78f,
+                        blurRadiusPx = CouiMaterialBlurDefaults.card(isDark).blurRadiusPx,
+                        face = face,
                     )
                 }.getOrNull()
                 if (blurred == null) {
                     null
                 } else {
+                    if (preBakedBackdrop != null) {
+                        snapshotFlow { wallpaperTransition.currentState == banner }.first { it }
+                    }
                     CouiPreBakedBackdrop(
                         blurredBitmap = blurred,
                         viewportWidthPx = viewportWidthPx,
@@ -918,38 +1027,46 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
             }
         }
 
-        // Bounded raw rAF perf probe (<= 1.6s windows, at most 2 idle probes then silent).
-        LaunchedEffect(perfEngine, isPlaying, isReducedMotion) {
-            if (isReducedMotion) return@LaunchedEffect
-            while (true) {
-                val start = withFrameNanos { it }
-                var last = start
-                var frames = 0
-                val samples = ArrayList<Float>(96)
-                while (frames < 96) {
+        // Measure steady foreground rendering only. Hidden tabs, wallpaper swaps,
+        // and explicit quality modes must not contribute to an Auto decision.
+        // A confirmed legacy renderer already has a fixed Auto ceiling.
+        val isWallpaperTransitioning = wallpaperTransition.isRunning
+        LaunchedEffect(perfEngine, perfMode, isPlaying, isPageVisible, isWallpaperTransitioning, isReducedMotion) {
+            if (perfMode != PerfMode.Auto || perfEngine.hardware.isLegacyOrWeakGpu ||
+                !isPageVisible || isWallpaperTransitioning || isReducedMotion
+            ) {
+                return@LaunchedEffect
+            }
+            if (!isPlaying && perfEngine.idleProbesRemaining == 0) return@LaunchedEffect
+            perfEngine.resetFrameStreaks()
+            delay(350L)
+            val samples = FloatArray(96)
+            while (isPlaying || perfEngine.idleProbesRemaining > 0) {
+                var last = withFrameNanos { it }
+                var count = 0
+                var total = 0f
+                repeat(samples.size) {
                     val now = withFrameNanos { it }
-                    val deltaMs = ((now - last) / 1_000_000f)
-                    if (deltaMs.isFinite() && deltaMs > 0f) samples += deltaMs.coerceIn(0.1f, 250f)
+                    val deltaMs = (now - last) / 1_000_000f
+                    if (deltaMs > 0f) {
+                        val sample = deltaMs.coerceIn(0.1f, 250f)
+                        samples[count++] = sample
+                        total += sample
+                    }
                     last = now
-                    frames += 1
                 }
-                if (samples.size >= 8) {
-                    val sorted = samples.sorted()
-                    val avg = samples.sum() / samples.size
-                    val p95Idx = (((sorted.size - 1) * 0.95f).toInt()).coerceIn(0, sorted.lastIndex)
-                    val p10Idx = ((sorted.size - 1) * 0.10f).toInt().coerceIn(0, sorted.lastIndex)
+                if (!isPageVisible || mediaBridge.isDocumentHidden() || wallpaperTransition.isRunning) break
+                if (count >= 8) {
+                    samples.sort(0, count)
                     val tier = perfEngine.recordFrameWindow(
-                        avgMs = avg,
-                        p95Ms = sorted[p95Idx],
-                        p10Ms = sorted[p10Idx],
+                        avgMs = total / count,
+                        p95Ms = samples[((count - 1) * 0.95f).toInt()],
+                        p10Ms = samples[((count - 1) * 0.10f).toInt()],
                     )
                     if (tier != effectivePerfTier) effectivePerfTier = tier
                 }
-                if (!isPlaying) {
-                    val stillProbing = perfEngine.consumeIdleProbe()
-                    if (!stillProbing) break
-                }
-                delay(120L)
+                if (!isPlaying) perfEngine.consumeIdleProbe()
+                delay(1_000L)
             }
         }
 
@@ -1022,28 +1139,33 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
         }
 
         // ICT Live Clock (1000ms on BOTH Desktop & Mobile; paused in Zen / hidden tab)
-        LaunchedEffect(isZenMode, visibilityEpoch) {
+        LaunchedEffect(mediaBridge, isZenMode, visibilityEpoch) {
             if (isZenMode || mediaBridge.isDocumentHidden()) return@LaunchedEffect
             while (!mediaBridge.isDocumentHidden()) {
-                clockText = mediaBridge.getCurrentClockText()
-                delay(1000L)
+                val nowMs = Clock.System.now().toEpochMilliseconds()
+                wallClock.value = mediaBridge.getCurrentClockText()
+                delay(1008L - nowMs.mod(1000L))
             }
         }
 
-        // Mirror the coarse playback state into the leaf-isolated clock holder (no shell reads).
-        LaunchedEffect(currentTimeSec, durationSec) {
-            playbackClock.currentTimeSec = currentTimeSec
+        val lyricsSurfaceMounted = isZenMode || overlayCoordinator.isOpen(MinkoiOverlayId.Lyrics)
+        val runLiveLyricsClock = isPlaying && lyricsSurfaceMounted && isPageVisible
+        // Mirror coarse state without overwriting the live playhead between consecutive frames.
+        LaunchedEffect(durationSec) {
             playbackClock.durationSec = durationSec
-            if (!playbackClock.isScrubbingOrHovering) {
-                playbackClock.livePlaybackMs = (currentTimeSec * 1000.0).toLong().coerceAtLeast(0L)
+        }
+        LaunchedEffect(runLiveLyricsClock) {
+            if (runLiveLyricsClock) return@LaunchedEffect
+            snapshotFlow { currentTimeSec }.collect { seconds ->
+                if (!playbackClock.isScrubbingOrHovering) {
+                    playbackClock.livePlaybackMs = (seconds * 1000.0).toLong().coerceAtLeast(0L)
+                }
             }
         }
 
         // 60fps interpolated playhead, active ONLY while playing AND a lyrics surface is mounted.
-        LaunchedEffect(isPlaying, isZenMode, lyricsDoc, currentTrack.id, effectivePerfTier) {
-            if (!isPlaying) return@LaunchedEffect
-            val lyricsSurfaceMounted = isZenMode || overlayCoordinator.isOpen(MinkoiOverlayId.Lyrics)
-            if (!lyricsSurfaceMounted) return@LaunchedEffect
+        LaunchedEffect(runLiveLyricsClock, currentTrack.id) {
+            if (!runLiveLyricsClock) return@LaunchedEffect
             while (true) {
                 val live = mediaBridge.getCurrentTimeSec()
                 if (live.isFinite() && live >= 0.0) {
@@ -1126,12 +1248,7 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
             } else {
                 lyricsDoc = null
                 lyricsDiagnostics = null
-                // Zero-404 gate: only the 27 bundled repository tracks are ever fetched.
-                val rawJson = if (track.id in MinkoiCatalog.lyricsSourceTrackIds) {
-                    mediaBridge.fetchLyricsJson("js/lyrics/data/track-${track.id}.json")
-                } else {
-                    null
-                }
+                val rawJson = MinkoiCatalog.lyricsSourcePath(track.id)?.let { mediaBridge.fetchLyricsJson(it) }
                 parseRepositoryLyricsSafely(rawJson, track)
             }
 
@@ -1202,14 +1319,6 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
                 }
                 delay(30_000L)
             }
-        }
-
-        // Zen Mode 3-phase interruptible Miuix spring (`0f <-> 1f`)
-        LaunchedEffect(isZenMode) {
-            zenAnim.animateTo(
-                targetValue = if (isZenMode) 1f else 0f,
-                animationSpec = zenSpringSpec,
-            )
         }
 
         // Zen Screen Wake Lock + automatic re-acquire on tab visibility resume
@@ -1300,6 +1409,7 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
 
                 return when (key) {
                     " ", "Spacebar" -> {
+                        if (overlayCoordinator.active != MinkoiOverlayId.None || isZenPaletteOpen) return false
                         togglePlayPause()
                         true
                     }
@@ -1498,30 +1608,35 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
             overlayCoordinator.open(MinkoiOverlayId.Lyrics)
         }
 
-        fun warmupPersonaBanner(personaKey: String) {
-            if (!hardwareProfile.allowPrefetch()) return
-            if (isReducedMotion) return
+        fun warmupPersonaBanner(personaKey: String, isHovered: Boolean) {
+            if (!isHovered && personaWarmup?.first != personaKey) return
+            personaWarmup?.second?.cancel()
+            personaWarmup = null
+            if (!isHovered || !hardwareProfile.allowPrefetch() || isReducedMotion) return
             val persona = MinkoiCatalog.findPersonaByKey(personaKey) ?: return
-            val pool = if (isMobile) persona.phoneBanners else persona.pcBanners
-            val url = pool.firstOrNull() ?: return
-            if (bannerBitmapCache.containsKey(url)) return
-            scope.launch {
-                runCatching { mediaBridge.loadImageBitmap(url, 1024) }
+            val job = scope.launch {
+                // Ignore pointer sweeps. Peek without consuming the shuffle choice, so
+                // the click awaits the same high-resolution decode and cache entry.
+                delay(200L)
+                if (latestIsMobileState.value || mediaBridge.isDocumentHidden()) return@launch
+                val exclude = activeBannerUrl.takeIf { currentPersona.key == persona.key }
+                val url = pickNextBanner(persona, mobile = false, excludeUrl = exclude, commit = false)
+                if (url.isNotBlank()) loadBanner(url, latestWallpaperDecodePx)
             }
+            personaWarmup = personaKey to job
         }
 
-        val trackIndexInList = remember(currentTrack.id, navList) {
-            val idx = navList.indexOfFirst { it.id == currentTrack.id }
-            if (idx >= 0) idx + 1 else (MinkoiCatalog.displayPlaylist.indexOfFirst { it.id == currentTrack.id }.coerceAtLeast(0) + 1)
+        val trackIndexInList = remember(currentTrack.id) {
+            MinkoiCatalog.displayPlaylist.indexOfFirst { it.id == currentTrack.id }.coerceAtLeast(0) + 1
         }
         val uiState = MinkoiUiState(
             isDark = isDark,
             currentPersona = currentPersona,
             currentTrack = currentTrack,
             trackIndexDisplay = trackIndexInList,
-            totalTracksCount = navList.size,
+            totalTracksCount = MinkoiCatalog.displayPlaylist.size,
             isPlaying = isPlaying,
-            currentTimeSec = currentTimeSec,
+            currentTime = playbackClock.position,
             durationSec = durationSec,
             isRemainingTimeMode = isRemainingTimeMode,
             volumePercent = volumePercent,
@@ -1550,7 +1665,7 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
             lyricsEditorDraft = lyricsEditorDraft,
             lyricsEditorPreviewMsg = lyricsEditorPreviewMsg,
             playlistSearchQuery = playlistSearchQuery,
-            clockText = clockText,
+            wallClock = wallClock,
             discordPresence = discordPresence,
             sfxEnabled = sfxEnabled,
             hapticEnabled = hapticEnabled,
@@ -2051,7 +2166,7 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
                 onInspectTrack14Transcript = ::inspectTrack14Transcript,
                 onOpenSpotifyMetadata = ::openSpotifyMetadata,
                 onSliderFocusChange = { focused -> isSliderFocused = focused },
-                onPersonaHoverWarmup = { personaKey -> warmupPersonaBanner(personaKey) },
+                onPersonaHoverWarmup = ::warmupPersonaBanner,
             )
         }
 
@@ -2073,7 +2188,11 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
                 containerColor = Color.Transparent,
                 contentWindowInsets = WindowInsets(0, 0, 0, 0),
             ) { _ ->
-                Box(modifier = Modifier.fillMaxSize()) {
+                Box(
+                    modifier = Modifier.fillMaxSize().then(
+                        if (isDesktop) Modifier.desktopPopoverOutsideTap(overlayCoordinator) else Modifier,
+                    ),
+                ) {
                     // Layer 1: Live Stage captured by `stageBackdrop`
                     // (Base color + High-quality Wallpaper Crossfade w/ Zen scale + Atmospheric Scrim + Fluid SKSL + Particles)
                     Box(
@@ -2082,22 +2201,31 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
                             .layerBackdrop(stageBackdrop)
                             .background(if (isDark) Color(0xFF0A0C12) else Color(0xFFEAE7DF)),
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .graphicsLayer {
-                                    val s = computeZenMorphState(zenAnim.value).bannerScale
-                                    scaleX = s
-                                    scaleY = s
+                        Box(modifier = Modifier.fillMaxSize()) {
+                            wallpaperTransition.AnimatedContent(
+                                transitionSpec = {
+                                    val fraction = when {
+                                        isReducedMotion -> snap()
+                                        isZenMode -> tween<Float>(1350, easing = ZenBannerDissolveEasing)
+                                        else -> tween<Float>(520, easing = FastOutSlowInEasing)
+                                    }
+                                    // The outgoing opaque image stays underneath until the
+                                    // new image is opaque, so the stage color never leaks through.
+                                    fadeIn(fraction) togetherWith ExitTransition.KeepUntilTransitionsFinished
                                 },
-                        ) {
-                            Crossfade(
-                                targetState = displayedBanner,
-                                animationSpec = tween(durationMillis = 520),
-                                label = "minkoiWallpaperCrossfade",
                             ) { banner ->
                                 val bmp = banner.bitmap
-                                if (bmp != null) {
+                                val face = remember(banner.url) { bannerFace(banner.url) }
+                                if (bmp != null && face != null) {
+                                    BannerBreeze(
+                                        bitmap = bmp,
+                                        face = face,
+                                        matte = if (isDark) Color(0xFF0A0C12) else Color(0xFFEAE7DF),
+                                        phase = if (isReducedMotion) null else ({ breezePhase.value }),
+                                        motion = bannerMotionForUrl(banner.url),
+                                        modifier = Modifier.fillMaxSize(),
+                                    )
+                                } else if (bmp != null) {
                                     Image(
                                         bitmap = bmp,
                                         contentDescription = null,
@@ -2176,6 +2304,7 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
                                 perfConfig.maxDesktopParticles
                             },
                             isReducedMotion = isReducedMotion,
+                            subject = ambientSubject,
                             modifier = Modifier.fillMaxSize(),
                         )
                     }
@@ -2218,6 +2347,7 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
                             actions = uiActions,
                             overlayCoordinator = overlayCoordinator,
                             stageBackdrop = stageBackdrop,
+                            livePlaybackMs = { playbackClock.livePlaybackMs },
                         )
                     } else {
                         MobileSheetHost(
@@ -2225,6 +2355,7 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
                             actions = uiActions,
                             overlayCoordinator = overlayCoordinator,
                             stageBackdrop = stageBackdrop,
+                            livePlaybackMs = { playbackClock.livePlaybackMs },
                         )
                     }
 
@@ -2246,9 +2377,7 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
                             sanitizeFiniteFloat((pos / effDur).toFloat(), 0f, 1f, 0f)
                         },
                         lyricsDoc = lyricsDoc,
-                        currentTimeMs = {
-                            if (currentTimeSec.isFinite()) (currentTimeSec * 1000.0).roundToLong() else 0L
-                        },
+                        currentTimeMs = { playbackClock.livePlaybackMs },
                         userOffsetSec = lyricsOffsetSec,
                         layerMode = lyricsLayerMode,
                         showZenLyrics = showZenLyrics,
@@ -2263,6 +2392,12 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
                             playSfxIfEnabled("selection")
                         },
                         onExitZen = { setZenModeEnabled(false) },
+                        rotateBanners = rotateZenBanners,
+                        onToggleRotateBanners = {
+                            rotateZenBanners = !rotateZenBanners
+                            mediaBridge.writeStorage(KEY_ZEN_ROTATE_BANNERS, if (rotateZenBanners) "1" else "0")
+                            playSfxIfEnabled("selection")
+                        },
                         isDocumentHidden = mediaBridge::isDocumentHidden,
                         isDark = isDark,
                         effectiveTier = effectivePerfTier,
@@ -2280,6 +2415,7 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
                         onSelectZenCustomHex = { hex -> selectZenCustomHex(hex) },
                         onToggleZenLayerHarmony = { toggleZenLayerHarmony() },
                         alwaysLiveDockBackdrop = effectivePerfTier == PerfTier.High,
+                        isReducedMotion = isReducedMotion,
                     )
 
                     // Layer 5: Floating Luxury COUI Toast Host

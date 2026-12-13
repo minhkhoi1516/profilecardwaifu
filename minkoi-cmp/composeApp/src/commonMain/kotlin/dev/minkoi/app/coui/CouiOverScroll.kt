@@ -74,8 +74,7 @@ fun Modifier.couiOverScrollHorizontal(
 /**
  * Allows the entire COUI sheet (`#main-card`) to be gently stretched like soft natural rubber
  * when dragged vertically on viewports where the page does not scroll (`enabled = { pageScroll.maxValue == 0 }`).
- * On scrollable viewports (Mobile), `couiOverScrollVertical()` already provides authentic RK4 rubber overscroll,
- * so disabling this prevents double-stretching or gesture conflicts with scrolling, buttons, or sliders.
+ * Keep it disabled while the page can scroll so it does not compete with scroll gestures.
  */
 @Composable
 fun Modifier.couiRubberSheetStretch(

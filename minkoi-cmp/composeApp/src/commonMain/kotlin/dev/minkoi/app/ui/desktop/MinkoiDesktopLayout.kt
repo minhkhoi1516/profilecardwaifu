@@ -25,12 +25,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerHoverIcon
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.semantics.Role
@@ -46,7 +50,6 @@ import dev.minkoi.app.coui.CouiSquircleDefaults
 import dev.minkoi.app.coui.CouiSquircleShape
 import dev.minkoi.app.coui.CouiTheme
 import dev.minkoi.app.coui.couiMaterialBlur
-import dev.minkoi.app.coui.couiOverScrollVertical
 import dev.minkoi.app.coui.couiRubberSheetStretch
 import dev.minkoi.app.data.LyricsEngine
 import dev.minkoi.app.data.MinkoiCatalog
@@ -108,7 +111,7 @@ private fun Modifier.registerOverlayAnchor(
 /**
  * Dedicated MINKOI 5.5 Desktop Studio Shell (`>= 861dp`):
  * - Pure COUI 17 `DesktopHeader` & `#main-card` (`CouiMaterialBlur`, `CouiSquircleShape`,
- *   `couiOverScrollVertical`, `couiRubberSheetStretch(enabled = { scrollState.maxValue == 0 })`,
+ *   `couiRubberSheetStretch(enabled = { scrollState.maxValue == 0 })`,
  *   and 3×3 `WaifuPersonaCard` collection grid).
  * - Pure AndroidLiquidGlass `#audio-category-nav`, `LiquidButton`s (resting `alwaysLiveBackdrop = false`,
  *   Hero Play `alwaysLiveBackdrop = true`), Seek `LiquidSlider` with hover-without-click lyric preview,
@@ -141,6 +144,10 @@ fun MinkoiDesktopLayout(
     val latestZenProgress by rememberUpdatedState(zenProgress)
     val visibilityEpoch = rememberDocumentVisibilityEpoch()
     val isPageVisible = remember(visibilityEpoch, isDocumentHidden) { !isDocumentHidden() }
+    val headerScrollThreshold = with(LocalDensity.current) { 12.dp.roundToPx() }
+    val isHeaderScrolled by remember(scrollState, headerScrollThreshold) {
+        derivedStateOf { scrollState.value > headerScrollThreshold }
+    }
 
     // Recompose at most once on Zen threshold crossings — zero per-frame recompositions during spring morph.
     val isZenScrollLocked by remember {
@@ -154,11 +161,10 @@ fun MinkoiDesktopLayout(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .couiOverScrollVertical()
                 .couiRubberSheetStretch(
                     enabled = { scrollState.maxValue == 0 && latestZenProgress() < 0.02f },
                 )
-                .verticalScroll(scrollState, enabled = !isZenScrollLocked)
+                .verticalScroll(scrollState, overscrollEffect = null, enabled = !isZenScrollLocked)
                 .padding(horizontal = 24.dp, vertical = 14.dp),
             contentAlignment = Alignment.TopCenter,
         ) {
@@ -177,7 +183,7 @@ fun MinkoiDesktopLayout(
                     onMoreClick = actions.onToggleMore,
                     isMoreOpen = overlayCoordinator.isOpen(MinkoiOverlayId.More),
                     isPulseActive = isCardVisible && isPageVisible,
-                    playbackClock = playbackClock,
+                    isScrolled = isHeaderScrolled,
                     modifier = Modifier.graphicsLayer {
                         val morph = computeZenMorphState(latestZenProgress())
                         alpha = morph.headerAlpha
@@ -193,6 +199,7 @@ fun MinkoiDesktopLayout(
                         message = message,
                         onRetry = actions.onRetryAudio,
                         onSkip = actions.onSkipBrokenTrack,
+                        isReducedMotion = state.isReducedMotion,
                         modifier = Modifier.padding(horizontal = 2.dp),
                     )
                 }
@@ -213,6 +220,8 @@ fun MinkoiDesktopLayout(
                             style = cardBlur,
                             shape = cardShape,
                             cornerRadius = cardRadius,
+                            edgeRefraction = 12.dp,
+                            elasticStretch = if (state.isReducedMotion) 0.dp else 20.dp,
                         ),
                 ) {
                     Row(modifier = Modifier.fillMaxWidth()) {
@@ -255,6 +264,7 @@ fun MinkoiDesktopLayout(
                             cardBackdrop = cardBackdrop,
                             isCardVisible = isCardVisible,
                             isDocumentHidden = isDocumentHidden,
+                            isPageVisible = isPageVisible,
                             modifier = Modifier
                                 .weight(1f)
                                 .padding(horizontal = 26.dp, vertical = 20.dp),
@@ -492,6 +502,7 @@ private fun DesktopRightColumn(
     cardBackdrop: Backdrop,
     isCardVisible: Boolean,
     isDocumentHidden: () -> Boolean,
+    isPageVisible: Boolean,
     modifier: Modifier = Modifier,
     playbackClock: PlaybackClockState? = null,
 ) {
@@ -608,6 +619,7 @@ private fun DesktopRightColumn(
             stageBackdrop = cardBackdrop,
             onCategoryClick = actions.onCategoryTagClick,
             onToggleFavorite = { actions.onToggleFavorite(state.currentTrack.id) },
+            activeFilter = state.activeFilter,
         )
 
         // 4. 4 Track Utility Buttons (`Sleep` · `EQ` · `Lyrics` · `Playlist`) -> Non-Blocking Anchored Popovers
@@ -710,7 +722,7 @@ private fun DesktopRightColumn(
             ) {
                 SeekTimeText(
                     kind = SeekTimeKind.Current,
-                    fallbackCurrentSec = state.currentTimeSec,
+                    fallbackCurrentTime = state.currentTime,
                     fallbackDurationSec = effectiveDurationSec,
                     playbackClock = playbackClock,
                     color = colors.accentInk,
@@ -721,7 +733,7 @@ private fun DesktopRightColumn(
                 val timeToggleInteraction = remember { MutableInteractionSource() }
                 SeekTimeText(
                     kind = if (state.isRemainingTimeMode) SeekTimeKind.Remaining else SeekTimeKind.Duration,
-                    fallbackCurrentSec = state.currentTimeSec,
+                    fallbackCurrentTime = state.currentTime,
                     fallbackDurationSec = effectiveDurationSec,
                     playbackClock = playbackClock,
                     color = colors.labelTertiary,
@@ -819,6 +831,7 @@ private fun DesktopRightColumn(
                 minHeight = 58.dp,
                 contentPadding = PaddingValues(0.dp),
                 alwaysLiveBackdrop = state.effectivePerfTier == PerfTier.High,
+                pulseRim = state.isPlaying && isCardVisible && isPageVisible && !state.isReducedMotion,
             ) {
                 FaIcon(
                     glyph = if (state.isPlaying) MinkoiIcons.Pause else MinkoiIcons.Play,
@@ -964,7 +977,7 @@ private fun DesktopRightColumn(
                     )
                 }
                 Text(
-                    text = "8 PERSONAS · CLICK TO EQUIP",
+                    text = "${MinkoiCatalog.personas.size} PERSONAS · CLICK TO EQUIP",
                     color = colors.labelTertiary,
                     fontFamily = fonts.mono,
                     fontSize = 9.5.sp,
@@ -975,6 +988,7 @@ private fun DesktopRightColumn(
 
             val slots: List<MinkoiPersona?> = remember { MinkoiCatalog.personas + listOf(null) }
             val onHaptic = if (state.hapticEnabled) actions.onTriggerHaptic else null
+            val warmupBanner by rememberUpdatedState(actions.onPersonaHoverWarmup)
             slots.chunked(3).forEach { rowSlots ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -986,9 +1000,22 @@ private fun DesktopRightColumn(
                                 persona = slot,
                                 avatarBitmap = state.avatarBitmaps[slot.avatarPath],
                                 isSelected = slot.key == state.currentPersona.key,
+                                movingHighlight = !state.isReducedMotion,
                                 onHaptic = onHaptic,
                                 onClick = { actions.onSelectPersona(slot.key) },
-                                modifier = Modifier.weight(1f),
+                                modifier = Modifier.weight(1f).pointerInput(slot.key) {
+                                    awaitPointerEventScope {
+                                        while (true) {
+                                            val event = awaitPointerEvent()
+                                            if (event.changes.any { it.type == PointerType.Mouse }) {
+                                                when (event.type) {
+                                                    PointerEventType.Enter -> warmupBanner(slot.key, true)
+                                                    PointerEventType.Exit -> warmupBanner(slot.key, false)
+                                                }
+                                            }
+                                        }
+                                    }
+                                },
                             )
                         } else {
                             NewPersonaPlaceholderCard(
@@ -1006,6 +1033,7 @@ private fun DesktopRightColumn(
         BackgroundPlaybackNoticeBanner(
             visible = !state.iqooNoticeDismissed,
             onDismiss = actions.onDismissIqooNotice,
+            isReducedMotion = state.isReducedMotion,
         )
 
         // 10. Editorial Footer Credits
