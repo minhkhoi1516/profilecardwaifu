@@ -145,6 +145,7 @@ data class PerfTierConfig(
 class PerfTierEngine(
     val hardware: HardwareCapabilityProfile,
     initialMode: PerfMode = PerfMode.Auto,
+    preferSmoothOnStart: Boolean = false,
 ) {
     var userMode: PerfMode = initialMode
         private set
@@ -152,7 +153,9 @@ class PerfTierEngine(
     var detectedHighHz: Boolean = false
         private set
 
-    var autoTier: PerfTier = if (hardware.isLegacyOrWeakGpu) PerfTier.Smooth else PerfTier.High
+    private val initialRecoveryWindows = if (preferSmoothOnStart) 5 else 2
+
+    var autoTier: PerfTier = if (hardware.isLegacyOrWeakGpu || preferSmoothOnStart) PerfTier.Smooth else PerfTier.High
         private set
 
     var sessionDemotionCount: Int = 0
@@ -236,7 +239,11 @@ class PerfTierEngine(
                 heavyStreak = 0
                 // A failed upgrade needs a longer proving period. A transient
                 // load can no longer pin a capable device to Smooth for the session.
-                val recoveryWindows = 2 shl (sessionDemotionCount - 1).coerceIn(0, 3)
+                val recoveryWindows = if (sessionDemotionCount == 0) {
+                    initialRecoveryWindows
+                } else {
+                    2 shl (sessionDemotionCount - 1).coerceIn(0, 3)
+                }
                 if (healthyStreak >= recoveryWindows &&
                     autoTier == PerfTier.Smooth &&
                     !hardware.isLegacyOrWeakGpu

@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.skiaCanvas
 import dev.minkoi.app.bridge.AudioReactivityStore
 import org.jetbrains.skia.BlendMode as SkiaBlendMode
 import org.jetbrains.skia.Canvas as SkiaCanvas
+import org.jetbrains.skia.Image
 import org.jetbrains.skia.ImageInfo
 import org.jetbrains.skia.Paint as SkiaPaint
 import org.jetbrains.skia.Rect as SkiaRect
@@ -36,6 +37,7 @@ private const val FLUID_BG_SKSL = """
 uniform float2 u_resolution;
 uniform float u_time;
 uniform float u_bass;
+uniform float u_detail;
 uniform float3 u_accent;
 uniform float3 u_accentSecondary;
 
@@ -76,17 +78,26 @@ half4 main(float2 fragCoord) {
     float t = u_time * 0.12;
     float bassImpact = u_bass * 0.65;
 
-    float2 q = float2(
-        fbm2(p + float2(0.0, t * 0.8)),
-        fbm2(p + float2(t * 0.6, 0.0))
-    );
-
-    float2 r = float2(
-        fbm2(p + 2.2 * q + float2(1.7, 9.2) + 0.15 * t + bassImpact * 0.3),
-        fbm2(p + 2.2 * q + float2(8.3, 2.8) + 0.12 * t - bassImpact * 0.2)
-    );
-
-    float f = fbm3(p + 3.0 * r + bassImpact * 0.5);
+    float2 q;
+    float2 r;
+    float f;
+    if (u_detail > 0.5) {
+        q = float2(
+            fbm2(p + float2(0.0, t * 0.8)),
+            fbm2(p + float2(t * 0.6, 0.0))
+        );
+        r = float2(
+            fbm2(p + 2.2 * q + float2(1.7, 9.2) + 0.15 * t + bassImpact * 0.3),
+            fbm2(p + 2.2 * q + float2(8.3, 2.8) + 0.12 * t - bassImpact * 0.2)
+        );
+        f = fbm3(p + 3.0 * r + bassImpact * 0.5);
+    } else {
+        // Keep the flowing, audio-reactive color field without hashing multiple
+        // noise octaves for every pixel on a slower renderer.
+        q = 0.5 + 0.5 * sin(float2(p.y + t * 0.8, p.x - t * 0.6));
+        r = 0.5 + 0.5 * sin(p + q * 2.1 + float2(t, -t) * 0.4 + bassImpact);
+        f = 0.46 + 0.26 * sin(p.x + p.y + 2.4 * r.x - 1.7 * r.y + bassImpact);
+    }
 
     float3 colDeep = float3(0.02, 0.03, 0.07);
     float3 colAccent = mix(u_accent, u_accentSecondary, clamp(length(r) * 0.48, 0.0, 0.55));
@@ -109,22 +120,25 @@ private class FluidOffscreenSurfaceCache {
     private var surface: Surface? = null
     private var width: Int = 0
     private var height: Int = 0
+    var image: Image? = null
+    var frame: FluidFrame? = null
 
     fun obtain(canvas: SkiaCanvas, targetW: Int, targetH: Int): Surface? {
-        val recCtx = canvas.recordingContext ?: return null
         val existing = surface
         if (existing != null && width == targetW && height == targetH && !existing.isClosed) {
             return existing
         }
-        existing?.close()
-        val created = runCatching {
-            canvas.surface?.makeSurface(targetW, targetH)
-                ?: Surface.makeRenderTarget(
-                    context = recCtx,
-                    budgeted = false,
-                    imageInfo = ImageInfo.makeN32Premul(targetW, targetH),
-                )
-        }.getOrNull()
+        dispose()
+        val created = canvas.recordingContext?.let { context ->
+            runCatching {
+                canvas.surface?.makeSurface(targetW, targetH)
+                    ?: Surface.makeRenderTarget(
+                        context = context,
+                        budgeted = false,
+                        imageInfo = ImageInfo.makeN32Premul(targetW, targetH),
+                    )
+            }.getOrNull()
+        }
         surface = created
         width = if (created != null) targetW else 0
         height = if (created != null) targetH else 0
@@ -132,12 +146,21 @@ private class FluidOffscreenSurfaceCache {
     }
 
     fun dispose() {
+        invalidateFrame()
         surface?.close()
         surface = null
         width = 0
         height = 0
     }
+
+    fun invalidateFrame() {
+        image?.close()
+        image = null
+        frame = null
+    }
 }
+
+private data class FluidFrame(val time: Float, val bass: Float, val primary: Color, val secondary: Color, val detailed: Boolean)
 
 @Composable
 actual fun FluidBackgroundShaderLayer(
@@ -151,6 +174,7 @@ actual fun FluidBackgroundShaderLayer(
     maxPixelBudget: Int,
     targetFps: Int,
     isReducedMotion: Boolean,
+    detailed: Boolean,
 ) {
     // NOTE: no early `return` here — the RuntimeEffect / offscreen cache MUST stay alive in this
     // one stable composition slot across Zen toggles and tier switches (zero recompile, zero
@@ -231,7 +255,6 @@ actual fun FluidBackgroundShaderLayer(
 
     Canvas(modifier = modifier) {
         val _frame = drawTick.longValue
-        val _audio = reactivityStore.frameTick
         if (latestIsZenMode || latestIsDocumentHidden()) return@Canvas
         if (size.width < 2f || size.height < 2f) return@Canvas
 
@@ -245,64 +268,65 @@ actual fun FluidBackgroundShaderLayer(
         val scaledH = (size.height * renderScale).roundToInt().coerceAtLeast(2)
 
         if (effect != null && shaderBuilder != null) {
-            val primary = latestAccentPrimary
-            val secondary = latestAccentSecondary
-            shaderBuilder.apply {
+            val frame = FluidFrame(animState.elapsedSec, animState.smoothBass, latestAccentPrimary, latestAccentSecondary, detailed)
+            fun makeShader() = shaderBuilder.apply {
                 uniform("u_resolution", scaledW.toFloat(), scaledH.toFloat())
-                uniform("u_time", animState.elapsedSec)
-                uniform("u_bass", animState.smoothBass)
-                uniform("u_accent", primary.red, primary.green, primary.blue)
-                uniform("u_accentSecondary", secondary.red, secondary.green, secondary.blue)
-            }
-            val skiaShader = shaderBuilder.makeShader()
-            try {
-                drawIntoCanvas { canvas ->
-                    val skCanvas = canvas.skiaCanvas
-                    val targetSurface = surfaceCache.obtain(skCanvas, scaledW, scaledH)
-                    if (targetSurface != null) {
+                uniform("u_time", frame.time)
+                uniform("u_bass", frame.bass)
+                uniform("u_detail", if (frame.detailed) 1f else 0f)
+                uniform("u_accent", frame.primary.red, frame.primary.green, frame.primary.blue)
+                uniform("u_accentSecondary", frame.secondary.red, frame.secondary.green, frame.secondary.blue)
+            }.makeShader()
+            drawIntoCanvas { canvas ->
+                val skCanvas = canvas.skiaCanvas
+                val targetSurface = surfaceCache.obtain(skCanvas, scaledW, scaledH)
+                skiaPaint.alpha = (layerAlpha * 255f).toInt().coerceIn(0, 255)
+                skiaPaint.blendMode = if (dark) SkiaBlendMode.SCREEN else SkiaBlendMode.SRC_OVER
+                if (targetSurface != null) {
+                    // Other animated layers can redraw the stage between fluid clock ticks.
+                    // Reuse the rendered fluid frame until its uniforms actually change.
+                    if (surfaceCache.frame != frame) {
+                        surfaceCache.invalidateFrame()
                         val offscreenCanvas = targetSurface.canvas
-                        offscreenCanvas.clear(0)
-                        offscreenPaint.shader = skiaShader
-                        offscreenPaint.alpha = 255
-                        offscreenPaint.blendMode = SkiaBlendMode.SRC
-                        offscreenCanvas.drawRect(
-                            SkiaRect.makeWH(scaledW.toFloat(), scaledH.toFloat()),
-                            offscreenPaint,
-                        )
-                        offscreenPaint.shader = null
-
-                        val snapshot = targetSurface.makeImageSnapshot()
+                        val shader = makeShader()
                         try {
-                            skiaPaint.shader = null
-                            skiaPaint.alpha = (layerAlpha * 255f).toInt().coerceIn(0, 255)
-                            skiaPaint.blendMode = if (dark) SkiaBlendMode.SCREEN else SkiaBlendMode.SRC_OVER
-                            skCanvas.drawImageRect(
-                                snapshot,
+                            offscreenPaint.shader = shader
+                            offscreenPaint.blendMode = SkiaBlendMode.SRC
+                            offscreenCanvas.drawRect(
                                 SkiaRect.makeWH(scaledW.toFloat(), scaledH.toFloat()),
-                                SkiaRect.makeWH(size.width, size.height),
-                                SamplingMode.LINEAR,
-                                skiaPaint,
-                                false,
+                                offscreenPaint,
                             )
                         } finally {
-                            snapshot.close()
+                            offscreenPaint.shader = null
+                            shader.close()
                         }
-                    } else {
-                        skiaPaint.shader = skiaShader
-                        skiaPaint.alpha = (layerAlpha * 255f).toInt().coerceIn(0, 255)
-                        skiaPaint.blendMode = if (dark) SkiaBlendMode.SCREEN else SkiaBlendMode.SRC_OVER
-                        skCanvas.save()
+                        surfaceCache.image = targetSurface.makeImageSnapshot()
+                        surfaceCache.frame = frame
+                    }
+                    skCanvas.drawImageRect(
+                        checkNotNull(surfaceCache.image),
+                        SkiaRect.makeWH(scaledW.toFloat(), scaledH.toFloat()),
+                        SkiaRect.makeWH(size.width, size.height),
+                        SamplingMode.LINEAR,
+                        skiaPaint,
+                        false,
+                    )
+                } else {
+                    val shader = makeShader()
+                    skCanvas.save()
+                    try {
+                        skiaPaint.shader = shader
                         skCanvas.scale(size.width / scaledW.toFloat(), size.height / scaledH.toFloat())
                         skCanvas.drawRect(
                             SkiaRect.makeWH(scaledW.toFloat(), scaledH.toFloat()),
                             skiaPaint,
                         )
+                    } finally {
                         skCanvas.restore()
                         skiaPaint.shader = null
+                        shader.close()
                     }
                 }
-            } finally {
-                skiaShader.close()
             }
         } else {
             drawRect(

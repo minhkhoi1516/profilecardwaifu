@@ -276,7 +276,18 @@ fun AdaptiveParticlesLayer(
         }
     }
 
-    val petalPath = remember { Path() }
+    val petalPath = remember {
+        Path().apply {
+            moveTo(0f, -1f)
+            cubicTo(.8f, -.4f, .7f, .6f, 0f, 1f)
+            cubicTo(-.7f, .6f, -.8f, -.4f, 0f, -1f)
+        }
+    }
+    val snowGlow = remember {
+        listOf(Color.White, Color(0xFFE0F2FE)).map { color ->
+            Brush.radialGradient(listOf(color.copy(alpha = .35f), Color.Transparent), Offset.Zero, 1f)
+        }
+    }
     Canvas(modifier = modifier.fillMaxSize()) {
         val _tick = drawTick.longValue
         if (latestIsDocumentHidden()) return@Canvas
@@ -320,18 +331,14 @@ fun AdaptiveParticlesLayer(
                     val s = p.size * (1f + zen * 0.25f)
                     val flipScale = sin(p.flip).coerceIn(-1f, 1f)
                     val safeFlip = if (abs(flipScale) < 0.12f) 0.12f else flipScale
-                    petalPath.reset()
-                    petalPath.moveTo(0f, -s)
-                    petalPath.cubicTo(s * 0.8f, -s * 0.4f, s * 0.7f, s * 0.6f, 0f, s)
-                    petalPath.cubicTo(-s * 0.7f, s * 0.6f, -s * 0.8f, -s * 0.4f, 0f, -s)
                     val fillCol = lerp(accent, Color(0xFFFFD6DF), if (p.isVariant) .58f else .23f)
                     withTransform({
                         translate(px, py)
                         rotate(p.rotation * (180f / PI.toFloat()), Offset.Zero)
-                        scale(1f, safeFlip, Offset.Zero)
+                        scale(s, s * safeFlip, Offset.Zero)
                     }) {
                         drawPath(petalPath, fillCol.copy(alpha = a))
-                        drawPath(petalPath, Color(0xFF553444).copy(alpha = a * .26f), style = Stroke(width = 0.8.dp.toPx()))
+                        drawPath(petalPath, Color(0xFF553444).copy(alpha = a * .26f), style = Stroke(width = 0.8.dp.toPx() / s))
                     }
                 }
 
@@ -339,15 +346,12 @@ fun AdaptiveParticlesLayer(
                     val r = p.size * (1f + zen * (0.60f + p.size * 0.22f)) * density
                     val coreColor = if (p.isVariant) Color(0xFFE0F2FE) else Color.White
                     val glowR = (r * (if (p.isVariant) 2.4f else 1.8f)).coerceAtLeast(1f)
-                    drawCircle(
-                        brush = Brush.radialGradient(
-                            colors = listOf(coreColor.copy(alpha = a * 0.35f), Color.Transparent),
-                            center = Offset(px, py),
-                            radius = glowR,
-                        ),
-                        radius = glowR,
-                        center = Offset(px, py),
-                    )
+                    withTransform({
+                        translate(px, py)
+                        scale(glowR, glowR, Offset.Zero)
+                    }) {
+                        drawCircle(snowGlow[if (p.isVariant) 1 else 0], radius = 1f, center = Offset.Zero, alpha = a)
+                    }
                     drawCircle(Color(0xFF39506D).copy(alpha = a * .28f), radius = r + .55.dp.toPx(), center = Offset(px, py))
                     drawCircle(coreColor.copy(alpha = a), radius = r, center = Offset(px, py))
                 }

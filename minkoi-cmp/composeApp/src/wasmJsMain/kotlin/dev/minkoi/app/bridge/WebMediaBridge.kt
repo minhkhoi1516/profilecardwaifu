@@ -21,7 +21,11 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.suspendCancellableCoroutine
+import org.jetbrains.skia.Bitmap
+import org.jetbrains.skia.Codec
+import org.jetbrains.skia.Data
 import org.jetbrains.skia.Image
+import org.jetbrains.skia.ImageInfo
 import org.jetbrains.skia.Rect
 import org.jetbrains.skia.SamplingMode
 import org.jetbrains.skia.Surface
@@ -581,6 +585,11 @@ class WebMediaBridge : MinkoiMediaBridge {
      */
     private suspend fun fetchAndDecodeCapped(encodedUrl: String, maxPhysicalPx: Int): ImageBitmap? {
         val bytes = fetchBytes(encodedUrl) ?: return null
+        if (maxPhysicalPx <= 2048 &&
+            (encodedUrl.startsWith("banners-4k/") || MinkoiCatalog.hasNativeBannerPool(encodedUrl))
+        ) {
+            decodeScaledWebp(bytes, maxPhysicalPx)?.let { return it }
+        }
         var fullRes: Image? = null
         var surface: Surface? = null
         var snapshot: Image? = null
@@ -620,6 +629,38 @@ class WebMediaBridge : MinkoiMediaBridge {
             try { snapshot?.close() } catch (_: Throwable) {}
             try { surface?.close() } catch (_: Throwable) {}
             try { fullRes?.close() } catch (_: Throwable) {}
+        }
+    }
+
+    /** Decode reduced WebP dimensions directly, avoiding a full 4K raster and a resize pass. */
+    private fun decodeScaledWebp(bytes: ByteArray, maxPhysicalPx: Int): ImageBitmap? {
+        var data: Data? = null
+        var codec: Codec? = null
+        var bitmap: Bitmap? = null
+        var image: Image? = null
+        return try {
+            val encoded = Data.makeFromBytes(bytes).also { data = it }
+            val decoder = Codec.makeFromData(encoded).also { codec = it }
+            val source = decoder.imageInfo
+            val longest = maxOf(source.width, source.height)
+            if (longest <= maxPhysicalPx || minOf(source.width, source.height) <= 0) return null
+
+            val scale = maxPhysicalPx.toFloat() / longest
+            val width = (source.width * scale).toInt().coerceAtLeast(1)
+            val height = (source.height * scale).toInt().coerceAtLeast(1)
+            val pixels = Bitmap().also { bitmap = it }
+            if (!pixels.allocPixels(ImageInfo.makeN32Premul(width, height, source.colorSpace))) return null
+            decoder.readPixels(pixels)
+            val scaled = Image.makeFromBitmap(pixels.setImmutable()).also { image = it }
+            scaled.toComposeImageBitmap()
+        } catch (_: Throwable) {
+            // Older decoders can reject scaled input; retain the existing resize fallback.
+            null
+        } finally {
+            image?.close()
+            bitmap?.close()
+            codec?.close()
+            data?.close()
         }
     }
 

@@ -24,4 +24,5 @@ expect fun FluidBackgroundShaderLayer(
     maxPixelBudget: Int = 240_000,
     targetFps: Int = 60,
     isReducedMotion: Boolean = false,
+    detailed: Boolean = true,
 )

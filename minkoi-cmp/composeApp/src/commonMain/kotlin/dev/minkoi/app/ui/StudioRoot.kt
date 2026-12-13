@@ -73,9 +73,7 @@ import dev.minkoi.app.data.MinkoiTrack
 import dev.minkoi.app.data.bannerFace
 import dev.minkoi.app.data.protectedBannerFrame
 import dev.minkoi.app.effects.AdaptiveParticlesLayer
-import dev.minkoi.app.effects.BannerBreeze
-import dev.minkoi.app.effects.bannerMotion
-import dev.minkoi.app.effects.bannerMotionForUrl
+import dev.minkoi.app.effects.BannerDrift
 import dev.minkoi.app.effects.FluidBackgroundShaderLayer
 import dev.minkoi.app.effects.normalizeVisualizerStyleId
 import dev.minkoi.app.effects.rememberDocumentVisibilityEpoch
@@ -389,6 +387,7 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
             PerfTierEngine(
                 hardware = hardwareProfile,
                 initialMode = PerfMode.fromStorageKey(mediaBridge.readStorage(KEY_PERF_MODE)),
+                preferSmoothOnStart = isMobile,
             )
         }
         val playbackClock = remember { PlaybackClockState() }
@@ -626,10 +625,11 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
             mutableStateOf(DisplayedBanner(url = activeBannerUrl, bitmap = null))
         }
         val wallpaperTransition = updateTransition(displayedBanner, label = "minkoiWallpaper")
-        val breezePhase = rememberMotionPhase(
+        val smoothWallpaper = effectivePerfTier == PerfTier.Smooth
+        val driftPhase = rememberMotionPhase(
             active = displayedBanner.bitmap != null && isPageVisible && !isReducedMotion,
-            periodSeconds = bannerMotion(currentPersona.key).period,
-            maxFps = if (effectivePerfTier == PerfTier.Smooth) 20 else 30,
+            periodSeconds = if (smoothWallpaper) 18f else 14f,
+            maxFps = if (smoothWallpaper) 20 else 30,
         )
         var lastBannerMobileMode by remember { mutableStateOf(isMobile) }
 
@@ -2199,6 +2199,9 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
                         modifier = Modifier
                             .fillMaxSize()
                             .layerBackdrop(stageBackdrop)
+                            // The visible stage and the glass both draw this recording.
+                            // Keep the wallpaper, shader and particles in one reusable layer.
+                            .graphicsLayer()
                             .background(if (isDark) Color(0xFF0A0C12) else Color(0xFFEAE7DF)),
                     ) {
                         Box(modifier = Modifier.fillMaxSize()) {
@@ -2217,12 +2220,10 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
                                 val bmp = banner.bitmap
                                 val face = remember(banner.url) { bannerFace(banner.url) }
                                 if (bmp != null && face != null) {
-                                    BannerBreeze(
+                                    BannerDrift(
                                         bitmap = bmp,
                                         face = face,
-                                        matte = if (isDark) Color(0xFF0A0C12) else Color(0xFFEAE7DF),
-                                        phase = if (isReducedMotion) null else ({ breezePhase.value }),
-                                        motion = bannerMotionForUrl(banner.url),
+                                        phase = if (isReducedMotion) null else ({ driftPhase.value }),
                                         modifier = Modifier.fillMaxSize(),
                                     )
                                 } else if (bmp != null) {
@@ -2287,6 +2288,7 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
                             maxPixelBudget = perfConfig.fluidMaxPixels,
                             targetFps = perfConfig.fluidTargetFps,
                             isReducedMotion = isReducedMotion,
+                            detailed = effectivePerfTier == PerfTier.High,
                             modifier = Modifier.fillMaxSize(),
                         )
 

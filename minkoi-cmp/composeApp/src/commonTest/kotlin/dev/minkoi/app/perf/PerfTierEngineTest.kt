@@ -8,6 +8,19 @@ import kotlin.test.assertTrue
 class PerfTierEngineTest {
 
     @Test
+    fun smooth_start_can_promote_and_never_overrides_explicit_high() {
+        val engine = PerfTierEngine(HardwareCapabilityProfile(), preferSmoothOnStart = true)
+        assertEquals(PerfTier.Smooth, engine.effectiveTier)
+        engine.setUserMode(PerfMode.High)
+        assertEquals(PerfTier.High, engine.effectiveTier)
+        engine.setUserMode(PerfMode.Auto)
+        repeat(4) {
+            assertEquals(PerfTier.Smooth, engine.recordFrameWindow(16.5f, 17f, 16f))
+        }
+        assertEquals(PerfTier.High, engine.recordFrameWindow(16.5f, 17f, 16f))
+    }
+
+    @Test
     fun perf_mode_storage_key_roundtrip_cycle_and_generic_ui_labels() {
         assertEquals(PerfMode.Auto, PerfMode.fromStorageKey(null))
         assertEquals(PerfMode.Auto, PerfMode.fromStorageKey("unknown"))
