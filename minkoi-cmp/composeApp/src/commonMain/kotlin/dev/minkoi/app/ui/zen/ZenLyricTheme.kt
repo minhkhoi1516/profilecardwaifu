@@ -132,13 +132,14 @@ enum class ZenLyricColorPreset(
     val labelVi: String,
     val swatchHex: Long,
 ) {
-    Auto("auto", "Tự động", 0xFFFAFBFFL),
+    Auto("auto", "Theo ảnh", 0xFFB9DBF0L),
+    Duet("duet", "Hai tông", 0xFFD8CCFFL),
     Waifu("waifu", "Theo Waifu", 0xFF38BDF8L),
     NeonCyan("neon_cyan", "Neon Cyan", 0xFF64F4FFL),
     NeonSakura("neon_sakura", "Neon Sakura", 0xFFFF82DDL),
     NeonGold("neon_gold", "Neon Vàng nắng", 0xFFFFDC73L),
     NeonMint("neon_mint", "Neon Mint", 0xFF6BFFBFL),
-    Ivory("ivory", "Trắng ngà", 0xFFFAF6ECL),
+    Ivory("ivory", "Điện ảnh", 0xFFFAF6ECL),
     Custom("custom", "Tùy chỉnh", 0xFFC084FCL);
 
     companion object {
@@ -195,6 +196,7 @@ data class ZenLyricResolvedColors(
     val groundingShadowBlurDp: Float,
     val neonGlowColor: Color,
     val neonGlowBlurDp: Float,
+    val leadTint: Color? = null,
 )
 
 /**
@@ -215,9 +217,13 @@ fun resolveZenLyricColors(
     val safeStdDev = if (sample.stdDev.isFinite()) sample.stdDev else WallpaperInkSample.DefaultDarkScene.stdDev
     val busyT = (safeStdDev / 0.32f).coerceIn(0f, 1f)
     val opaqueAccent = personaAccent.copy(alpha = 1f)
-    val personaTint = blendOpaque(opaqueAccent, personaAccentSecondary, 0.32f)
-    val autoAccent = sample.sceneTint?.let { blendOpaque(personaTint, it, .48f) } ?: personaTint
-    val autoDarkSung = blendOpaque(Color(0xFF151924), autoAccent, lerpFloat(0.29f, 0.16f, busyT))
+    val autoAccent = sample.sceneTint?.let { blendOpaque(opaqueAccent, it, .20f) } ?: opaqueAccent
+    val secondaryAccent = sample.sceneTint?.let { blendOpaque(personaAccentSecondary, it, .16f) }
+        ?: personaAccentSecondary
+    val duet = preset == ZenLyricColorPreset.Duet
+    val autoDarkSung = if (duet) duetInk(opaqueAccent, dark = true) else editorialInk(autoAccent, dark = true)
+    val autoDarkTint = if (duet) duetInk(personaAccentSecondary, dark = true, secondary = true)
+        else editorialInk(secondaryAccent, dark = true)
 
     val jpSung: Color
     val jpUnsung: Color
@@ -229,23 +235,34 @@ fun resolveZenLyricColors(
     val neonGlowBlurDp: Float
     // A bright average can hide a dark silhouette crossing the lyrics. Require
     // sufficient contrast in the darker part of the band as well.
-    val autoUsesDarkInk = preset == ZenLyricColorPreset.Auto &&
+    val adaptive = preset == ZenLyricColorPreset.Auto || duet
+    val autoUsesDarkInk = adaptive &&
         sample.preferDarkInk &&
         sample.avgLuminance.isFinite() &&
         sample.avgLuminance >= 0.45f &&
         sample.darkP10Contrast * (DARK_INK_LUM + 0.05) /
-        (srgbRelativeLuminance(autoDarkSung) + 0.05) >= 4.5
+        (maxOf(srgbRelativeLuminance(autoDarkSung), srgbRelativeLuminance(autoDarkTint)) + 0.05) >= 4.5
     val isDarkInkMode = autoUsesDarkInk
+    var leadTint: Color? = null
 
     when (preset) {
-        ZenLyricColorPreset.Auto -> {
-            // Legacy `zen-ink.js:47-52` mixes the persona accent into the Auto base instead of
-            // painting flat greyscale, so the auto palette stays tinted and clearly layered.
-            val accentTint = lerpFloat(0.23f, 0.11f, busyT)
+        ZenLyricColorPreset.Auto, ZenLyricColorPreset.Duet -> {
             val baseUnsung = if (autoUsesDarkInk) Color(0xFF556074) else Color(0xFFB4BCCB)
-            jpSung = if (autoUsesDarkInk) autoDarkSung else blendOpaque(Color(0xFFFAFBFF), autoAccent, accentTint)
-            jpUnsung = blendOpaque(baseUnsung, autoAccent, accentTint * 0.6f)
-            val p10Contrast = if (autoUsesDarkInk) sample.darkP10Contrast else sample.lightP10Contrast
+            jpSung = when {
+                autoUsesDarkInk -> autoDarkSung
+                duet -> duetInk(opaqueAccent, dark = false)
+                else -> editorialInk(autoAccent, dark = false)
+            }
+            val secondary = when {
+                autoUsesDarkInk -> autoDarkTint
+                duet -> duetInk(personaAccentSecondary, dark = false, secondary = true)
+                else -> editorialInk(secondaryAccent, dark = false)
+            }
+            leadTint = if (duet) secondary else blendOpaque(jpSung, secondary, .68f)
+            jpUnsung = blendOpaque(baseUnsung, jpSung, .24f)
+            val weakestInk = minOf(srgbRelativeLuminance(jpSung), srgbRelativeLuminance(secondary))
+            val p10Contrast = if (autoUsesDarkInk) sample.darkP10Contrast else
+                (sample.lightP10Contrast * (weakestInk + .05) / (LIGHT_INK_LUM + .05)).toFloat()
             // Mixed or mid-tone backgrounds can be hard to read even when the scene is
             // smooth. Strengthen the edge and shadow without washing out the wallpaper.
             val contrastNeed = if (p10Contrast.isFinite()) ((4.5f - p10Contrast) / 3.5f).coerceIn(0f, 1f) else 0f
@@ -400,6 +417,7 @@ fun resolveZenLyricColors(
         groundingShadowBlurDp = groundingShadowBlurDp,
         neonGlowColor = neonGlowColor,
         neonGlowBlurDp = neonGlowBlurDp,
+        leadTint = leadTint,
     )
 }
 
@@ -412,7 +430,30 @@ internal fun ZenLyricResolvedColors.withCueTint(step: Int): ZenLyricResolvedColo
         jpSung = blendOpaque(jpSung, neutral, amount * .46f),
         romajiColor = blendOpaque(romajiColor, neutral, amount * .32f),
         viColor = blendOpaque(viColor, neutral, amount * .20f),
+        leadTint = leadTint?.let { blendOpaque(it, neutral, amount * .22f) },
     )
+}
+
+private fun editorialInk(color: Color, dark: Boolean): Color {
+    val (hue, saturation) = rgbToHsl(color)
+    return hslToColor(hue, (saturation * .82f).coerceAtMost(.68f), if (dark) .19f else .83f)
+}
+
+private fun duetInk(color: Color, dark: Boolean, secondary: Boolean = false): Color {
+    val (hue, saturation) = rgbToHsl(color)
+    val chroma = (saturation * .92f).coerceAtMost(.85f)
+    val lightness = if (dark) {
+        if (secondary) .23f else .16f
+    } else {
+        if (secondary) .83f else .88f
+    }
+    val tint = hslToColor(hue, chroma, lightness)
+    val lum = srgbRelativeLuminance(tint)
+    return when {
+        dark && lum > .10 -> blendOpaque(tint, Color.Black, .22f)
+        !dark && lum < .58 -> blendOpaque(tint, Color.White, .22f)
+        else -> tint
+    }
 }
 
 private fun lerpFloat(start: Float, end: Float, t: Float): Float =

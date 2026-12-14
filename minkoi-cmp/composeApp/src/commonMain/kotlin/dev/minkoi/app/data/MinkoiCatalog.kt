@@ -20,6 +20,8 @@ data class MinkoiPersona(
     val phoneBanners: List<String>,
     val accentHex: Long,
     val accentSecondaryHex: Long,
+    val zenLyricAccentHex: Long,
+    val zenLyricSecondaryHex: Long,
     val particleTheme: String,
     val quotes: List<String>,
 )
@@ -108,6 +110,8 @@ object MinkoiCatalog {
             phoneBanners = numberedBanners("alya", "phone", 18),
             accentHex = 0xFF38BDF8L,
             accentSecondaryHex = 0xFFF43F5EL,
+            zenLyricAccentHex = 0xFF5BC8F5L,
+            zenLyricSecondaryHex = 0xFFFF819BL,
             particleTheme = "snow",
             quotes = listOf(
                 "Было бы неплохо... (Nếu như vậy thì tốt biết mấy...)",
@@ -126,6 +130,8 @@ object MinkoiCatalog {
             phoneBanners = numberedBanners("mahiru", "phone", 11),
             accentHex = 0xFFFBBF24L,
             accentSecondaryHex = 0xFFF59E0BL,
+            zenLyricAccentHex = 0xFFFABB45L,
+            zenLyricSecondaryHex = 0xFFFFE2A3L,
             particleTheme = "stardust",
             quotes = listOf(
                 "Cậu lại lười biếng rồi à, Amane-kun?",
@@ -144,6 +150,8 @@ object MinkoiCatalog {
             phoneBanners = numberedBanners("kaoruko", "phone", 10),
             accentHex = 0xFFFB7185L,
             accentSecondaryHex = 0xFFFDA4AFL,
+            zenLyricAccentHex = 0xFFA985D9L,
+            zenLyricSecondaryHex = 0xFFE6C6AAL,
             particleTheme = "sakura",
             quotes = listOf(
                 "Bánh ngọt ở tiệm bánh của tớ thơm ngon lắm đấy!",
@@ -162,6 +170,8 @@ object MinkoiCatalog {
             phoneBanners = numberedBanners("sakuramiku", "phone", 8),
             accentHex = 0xFFF472B6L,
             accentSecondaryHex = 0xFFFB7185L,
+            zenLyricAccentHex = 0xFFEE73AEL,
+            zenLyricSecondaryHex = 0xFF89DAAEL,
             particleTheme = "sakura",
             quotes = listOf(
                 "Trò chơi tình yêu này, tớ nhất định sẽ là người kết thúc nó!",
@@ -180,6 +190,8 @@ object MinkoiCatalog {
             phoneBanners = numberedBanners("shinobu", "phone", 5),
             accentHex = 0xFFA855F7L,
             accentSecondaryHex = 0xFF818CF8L,
+            zenLyricAccentHex = 0xFF955DEAL,
+            zenLyricSecondaryHex = 0xFF7899FFL,
             particleTheme = "twilight",
             quotes = listOf(
                 "Trăng đêm nay đẹp lắm đúng không?",
@@ -198,6 +210,8 @@ object MinkoiCatalog {
             phoneBanners = numberedBanners("hinako", "phone", 10),
             accentHex = 0xFFF9A8D4L,
             accentSecondaryHex = 0xFFFB7185L,
+            zenLyricAccentHex = 0xFFE59672L,
+            zenLyricSecondaryHex = 0xFFAD527BL,
             particleTheme = "twilight",
             quotes = listOf(
                 "Cuốn sách này ẩn chứa một câu chuyện rất đặc biệt...",
@@ -216,6 +230,8 @@ object MinkoiCatalog {
             phoneBanners = numberedBanners("umi", "phone", 11),
             accentHex = 0xFF22D3EEL,
             accentSecondaryHex = 0xFF0EA5E9L,
+            zenLyricAccentHex = 0xFF25CBCDL,
+            zenLyricSecondaryHex = 0xFF7CE0CEL,
             particleTheme = "ocean",
             quotes = listOf(
                 "Biển sớm mai luôn mang lại cảm giác bình yên nhất...",
@@ -234,6 +250,8 @@ object MinkoiCatalog {
             phoneBanners = numberedBanners("nakanomiku", "phone", 15),
             accentHex = 0xFF3B82F6L,
             accentSecondaryHex = 0xFF60A5FAL,
+            zenLyricAccentHex = 0xFF5779D9L,
+            zenLyricSecondaryHex = 0xFFADB9F4L,
             particleTheme = "sakura",
             quotes = listOf(
                 "Đợi tớ một chút... nếu là cậu thì lúc nào tớ cũng sẵn sàng lắng nghe.",
@@ -252,6 +270,8 @@ object MinkoiCatalog {
             phoneBanners = numberedBanners("hoshinoruby", "phone", 11),
             accentHex = 0xFFF970ABL,
             accentSecondaryHex = 0xFFFFC373L,
+            zenLyricAccentHex = 0xFFF6509BL,
+            zenLyricSecondaryHex = 0xFFFFAF68L,
             particleTheme = "ruby-stage",
             quotes = listOf("À, mình cũng được nhảy rồi!"),
         ),
@@ -266,6 +286,8 @@ object MinkoiCatalog {
             phoneBanners = numberedBanners("yanamianna", "phone", 16),
             accentHex = 0xFF56B6F9L,
             accentSecondaryHex = 0xFFF5C86AL,
+            zenLyricAccentHex = 0xFF659EEBL,
+            zenLyricSecondaryHex = 0xFFF1CF66L,
             particleTheme = "anna-breeze",
             quotes = listOf("Cá ngừ mayo là tinh hoa trí tuệ loài người đấy."),
         ),

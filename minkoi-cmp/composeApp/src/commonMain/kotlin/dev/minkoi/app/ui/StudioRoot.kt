@@ -148,6 +148,7 @@ private const val KEY_PERF_MODE = "minkoi_perf_mode"
 private const val KEY_ZEN_LYRIC_COLOR = "minkoi_zen_lyric_color"
 private const val KEY_ZEN_LYRIC_CUSTOM_HEX = "minkoi_zen_lyric_custom_hex"
 private const val KEY_ZEN_LYRIC_HARMONY = "minkoi_zen_lyric_harmony"
+private const val KEY_ZEN_ESTIMATE_LYRIC_GAPS = "minkoi_zen_estimate_lyric_gaps"
 private const val KEY_PERSONA_INDEX = "minkoi_persona_index"
 private const val KEY_PLAYER_TRACK_IDX = "minkoi_player_track_idx"
 private const val KEY_PLAYER_VOLUME = "minkoi_player_volume"
@@ -498,6 +499,9 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
         }
         var zenLyricHarmony by remember {
             mutableStateOf(ZenLyricLayerHarmony.fromKey(mediaBridge.readStorage(KEY_ZEN_LYRIC_HARMONY)))
+        }
+        var estimateZenLyricGaps by remember {
+            mutableStateOf(mediaBridge.readStorage(KEY_ZEN_ESTIMATE_LYRIC_GAPS) == "1")
         }
         var isZenPaletteOpen by remember { mutableStateOf(false) }
         var isSliderFocused by remember { mutableStateOf(false) }
@@ -2421,6 +2425,12 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
                         zenColorPreset = zenLyricColorPreset,
                         zenCustomHex = zenLyricCustomHex,
                         zenLayerHarmony = zenLyricHarmony,
+                        estimateLyricGaps = estimateZenLyricGaps,
+                        onToggleEstimateLyricGaps = {
+                            estimateZenLyricGaps = !estimateZenLyricGaps
+                            mediaBridge.writeStorage(KEY_ZEN_ESTIMATE_LYRIC_GAPS, if (estimateZenLyricGaps) "1" else "0")
+                            playSfxIfEnabled("selection")
+                        },
                         isZenPaletteOpen = isZenPaletteOpen,
                         onToggleZenPalette = {
                             isZenPaletteOpen = !isZenPaletteOpen

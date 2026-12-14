@@ -548,7 +548,11 @@ object LyricsEngine {
         return raw.takeIf { it.isNotEmpty() }?.replace(WHITESPACE_COLLAPSE_RE, " ")
     }
 
-    fun computeZenBreathing(doc: LyricsDocument?, currentTimeMs: Long): ZenBreathingState {
+    fun computeZenBreathing(
+        doc: LyricsDocument?,
+        currentTimeMs: Long,
+        estimateLongGaps: Boolean = false,
+    ): ZenBreathingState {
         if (doc == null || doc.isInstrumental) {
             return ZenBreathingState(-1, ZenBreathingPhase.Hidden, 0L)
         }
@@ -581,7 +585,13 @@ object LyricsEngine {
         if (ans < 0) return ZenBreathingState(-1, ZenBreathingPhase.Hidden, 0L)
 
         val active = lines[ans]
-        val activeEnd = if (active.isInterlude) active.startMs else active.verifiedZenVocalEnd()
+        val nextStart = lines.getOrNull(ans + 1)?.startMs ?: doc.durationMs
+        val activeEnd = if (active.isInterlude) {
+            active.startMs
+        } else {
+            active.verifiedZenVocalEnd()
+                ?: if (estimateLongGaps) active.estimatedZenVocalEnd(nextStart) else null
+        }
         if (activeEnd == null || (!active.isInterlude && currentTimeMs <= activeEnd)) {
             return ZenBreathingState(ans, ZenBreathingPhase.Visible, 0L)
         }
@@ -641,6 +651,20 @@ object LyricsEngine {
             if (tokenEnd != null && tokenEnd > tokenStart) end = maxOf(end, tokenEnd)
         }
         return end
+    }
+
+    private fun LyricLine.estimatedZenVocalEnd(nextStart: Long?): Long? {
+        if (nextStart == null || hasExplicitEnd || tokens.isNotEmpty() || nextStart - startMs < 7_500L) return null
+        // This opt-in timing is display-only. Leave more room for a long phrase,
+        // and don't flash the text off just before the next line.
+        val displayMs = if (jp.isNotBlank()) {
+            jp.count { it.isLetterOrDigit() } * 320L + 1_500L
+        } else {
+            val text = romaji.ifBlank { vi }
+            text.count { it.isLetterOrDigit() } * 150L + 1_500L
+        }
+        val estimatedEnd = startMs + displayMs.coerceAtLeast(5_000L)
+        return estimatedEnd.takeIf { nextStart - it >= 2_000L }
     }
 
     fun computeTapToSyncOffsetSec(
@@ -1304,10 +1328,13 @@ object LyricsEngine {
             val correctedEnd = (m["correctedEndMs"] as? Number)?.toLong()
             val startMs = correctedStart
                 ?: (m["startMs"] as? Number)?.toLong()
+                ?: (m["sourceStartMs"] as? Number)?.toLong()
                 ?: (m["time"] as? Number)?.let { (it.toDouble() * 1000.0).roundToLong() }
                 ?: parseTimecodeToMs(m["begin"] as? String)
-            val endMs = correctedEnd
+            val hasCorrectedEnd = correctedEnd != null && startMs != null && correctedEnd > startMs
+            val endMs = correctedEnd.takeIf { hasCorrectedEnd }
                 ?: (m["endMs"] as? Number)?.toLong()
+                ?: (m["sourceEndMs"] as? Number)?.toLong()
                 ?: (m["endTime"] as? Number)?.let { (it.toDouble() * 1000.0).roundToLong() }
                 ?: parseTimecodeToMs(m["end"] as? String)
 
@@ -1338,8 +1365,8 @@ object LyricsEngine {
                 else -> ""
             }
             val isInterlude = (m["isInterlude"] as? Boolean) ?: false
-            val endTimingSource = (m["endTimingSource"] as? String).orEmpty()
-            val explicitEndFlag = m["hasExplicitEnd"] as? Boolean
+            val endTimingSource = if (hasCorrectedEnd) "corrected" else (m["endTimingSource"] as? String).orEmpty()
+            val explicitEndFlag = if (hasCorrectedEnd) true else m["hasExplicitEnd"] as? Boolean
 
             RawLine(
                 startMs = startMs,

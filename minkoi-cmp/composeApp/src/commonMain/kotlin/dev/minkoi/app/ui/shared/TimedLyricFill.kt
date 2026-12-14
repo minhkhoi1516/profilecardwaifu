@@ -7,6 +7,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.clipPath
@@ -63,10 +64,12 @@ internal fun TimedLyricFill(
     unsung: Color,
     nowMs: () -> Long,
     modifier: Modifier = Modifier,
+    sungBrush: Brush? = null,
 ) {
     val ranges = remember(text, line) { mapTimedRanges(text, line) }
+    val sungStyle = if (sungBrush != null) style.copy(brush = sungBrush) else style
     if (ranges.isEmpty()) {
-        Text(text = text, style = style, modifier = modifier)
+        Text(text = text, style = sungStyle, modifier = modifier)
         return
     }
 
@@ -76,7 +79,7 @@ internal fun TimedLyricFill(
         Text(text = text, style = style.copy(color = unsung))
         Text(
             text = text,
-            style = style,
+            style = sungStyle,
             onTextLayout = { layout -> measured.value = ranges.map { it.measure(layout) } },
             modifier = Modifier
                 .clearAndSetSemantics {}

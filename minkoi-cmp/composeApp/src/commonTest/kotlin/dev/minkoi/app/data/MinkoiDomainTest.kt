@@ -149,6 +149,37 @@ class MinkoiDomainTest {
         assertEquals(ZenBreathingPhase.Visible, LyricsEngine.computeZenBreathing(doc, 9300L).phase)
     }
 
+    @Test fun zen_long_gap_estimate_is_opt_in_and_keeps_short_gaps_visible() {
+        val doc = LyricsDocument(
+            trackId = 1, title = "", artist = "", syncLevel = LyricsSyncLevel.Line,
+            source = "test", confidence = "draft",
+            lines = listOf(
+                LyricLine(1000L, null, "短い歌", "", ""),
+                LyricLine(12000L, null, "次の歌", "", ""),
+                LyricLine(18000L, null, "最後", "", ""),
+            ),
+        )
+        assertEquals(ZenBreathingPhase.Visible, LyricsEngine.computeZenBreathing(doc, 7000L).phase)
+        assertEquals(ZenBreathingPhase.TailHold, LyricsEngine.computeZenBreathing(doc, 6150L, true).phase)
+        assertEquals(ZenBreathingPhase.BreathingOut, LyricsEngine.computeZenBreathing(doc, 7000L, true).phase)
+        assertEquals(1, LyricsEngine.computeZenBreathing(doc, 12000L, true).lineIndex)
+        assertEquals(ZenBreathingPhase.Visible, LyricsEngine.computeZenBreathing(doc, 17500L, true).phase)
+    }
+
+    @Test fun zen_json_uses_a_valid_corrected_end_instead_of_the_old_inferred_boundary() {
+        val track = MinkoiCatalog.tracks.first()
+        val doc = LyricsEngine.parseAuto(
+            """{"syncLevel":"line","lines":[
+                {"sourceStartMs":1000,"endMs":9000,"correctedEndMs":4000,"endTimingSource":"next-line-boundary","hasExplicitEnd":false,"jp":"歌"},
+                {"startMs":9000,"jp":"次"}]}""",
+            track,
+            "test",
+        )
+        assertEquals(4000L, doc.lines.first().endMs)
+        assertEquals(ZenBreathingPhase.Visible, LyricsEngine.computeZenBreathing(doc, 3950L).phase)
+        assertEquals(ZenBreathingPhase.BreathingOut, LyricsEngine.computeZenBreathing(doc, 4500L).phase)
+    }
+
     @Test fun elrc_multi_word_span_preserves_word_tokens_and_whitespace() {
         val track = MinkoiCatalog.tracks.first()
         val elrc = "[00:12.00]<00:12.00>Hello world<00:13.50>"

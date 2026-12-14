@@ -1,6 +1,7 @@
 package dev.minkoi.app.ui.zen
 
 import androidx.compose.ui.graphics.Color
+import dev.minkoi.app.data.MinkoiCatalog
 import kotlin.math.pow
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -99,8 +100,8 @@ class ZenLyricThemeTest {
     }
 
     @Test
-    fun all_eight_presets_and_custom_enforce_100_percent_opaque_foregrounds() {
-        assertEquals(8, ZenLyricColorPreset.entries.size)
+    fun presets_and_custom_enforce_100_percent_opaque_foregrounds() {
+        assertEquals(9, ZenLyricColorPreset.entries.size)
         val darkSample = WallpaperInkSample.DefaultDarkScene
         val brightSample = WallpaperInkSample(true, 1.1f, 15.0f, 0.90f, 0.08f)
         val personaAccents = listOf(Color(0xFF38BDF8), Color(0xFFFBBF24), Color(0xFFFB7185), Color(0xFFA855F7))
@@ -134,6 +135,63 @@ class ZenLyricThemeTest {
             assertEquals(1.0f, resolved.jpUnsung.alpha)
             assertEquals(1.0f, resolved.romajiColor.alpha)
             assertEquals(1.0f, resolved.viColor.alpha)
+        }
+    }
+
+    @Test
+    fun duet_uses_two_readable_inks_and_reverses_both_on_bright_artwork() {
+        val bright = WallpaperInkSample(true, 1.1f, 16f, .92f, .06f)
+        val night = WallpaperInkSample.DefaultDarkScene
+        for (sample in listOf(bright, night)) {
+            val ink = resolveZenLyricColors(
+                ZenLyricColorPreset.Duet, 0, ZenLyricLayerHarmony.Unified,
+                Color(0xFF38BDF8), sample, Color(0xFFF43F5E),
+            )
+            val tint = requireNotNull(ink.leadTint)
+            assertNotEquals(ink.jpSung, tint)
+            assertTrue(ink.jpSung.blue > ink.jpSung.red, "Alya's first tint stays blue")
+            assertTrue(tint.red > tint.blue, "Alya's second tint stays rose")
+            for (fill in listOf(ink.jpSung, tint)) {
+                assertEquals(1f, fill.alpha)
+                if (sample.preferDarkInk) assertTrue(linearLuminance(fill) < .13f)
+                else assertTrue(linearLuminance(fill) > .55f)
+            }
+        }
+    }
+
+    @Test
+    fun duet_uses_both_persona_accents_instead_of_a_fixed_second_color() {
+        val sample = WallpaperInkSample.DefaultDarkScene
+        val alya = resolveZenLyricColors(
+            ZenLyricColorPreset.Duet, 0, ZenLyricLayerHarmony.Unified,
+            Color(0xFF38BDF8), sample, Color(0xFFF43F5E),
+        )
+        val ruby = resolveZenLyricColors(
+            ZenLyricColorPreset.Duet, 0, ZenLyricLayerHarmony.Unified,
+            Color(0xFFF970AB), sample, Color(0xFFFFC373),
+        )
+        assertNotEquals(alya.jpSung, ruby.jpSung)
+        assertNotEquals(alya.leadTint, ruby.leadTint)
+    }
+
+    @Test
+    fun every_persona_has_its_own_zen_inks_in_both_adaptive_styles() {
+        val personas = MinkoiCatalog.personas
+        val accents = personas.flatMap { listOf(it.zenLyricAccentHex, it.zenLyricSecondaryHex) }
+        assertEquals(personas.size * 2, accents.toSet().size, "Zen ink colors must not be shared between personas")
+        val bright = WallpaperInkSample(true, 1.1f, 16f, .9f, .06f)
+        for (sample in listOf(WallpaperInkSample.DefaultDarkScene, bright)) {
+            for (preset in listOf(ZenLyricColorPreset.Auto, ZenLyricColorPreset.Duet)) {
+                val pairs = personas.map {
+                    val ink = resolveZenLyricColors(
+                        preset, 0, ZenLyricLayerHarmony.Unified,
+                        Color(it.zenLyricAccentHex), sample, Color(it.zenLyricSecondaryHex),
+                    )
+                    setOf(ink.jpSung, requireNotNull(ink.leadTint))
+                }
+                assertTrue(pairs.all { it.size == 2 })
+                assertEquals(personas.size, pairs.toSet().size, "$preset palettes must stay distinct after contrast correction")
+            }
         }
     }
 
@@ -189,7 +247,8 @@ class ZenLyricThemeTest {
         val mixed = resolveZenLyricColors(ZenLyricColorPreset.Auto, 0L, ZenLyricLayerHarmony.Unified, primary, sample, secondary)
         val neon = resolveZenLyricColors(ZenLyricColorPreset.NeonSakura, 0L, ZenLyricLayerHarmony.Unified, primary, sample, secondary)
 
-        assertTrue(mixed.jpSung.red > auto.jpSung.red)
+        assertEquals(auto.jpSung, mixed.jpSung)
+        assertTrue(requireNotNull(mixed.leadTint).red > requireNotNull(auto.leadTint).red)
         assertTrue(linearLuminance(mixed.jpSung) >= 0.55f)
         assertEquals(0f, mixed.neonGlowBlurDp)
         assertEquals(Color(0xFFFF82DD), neon.jpSung)

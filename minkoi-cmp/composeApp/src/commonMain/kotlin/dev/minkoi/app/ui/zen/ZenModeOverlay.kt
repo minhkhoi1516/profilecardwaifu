@@ -14,6 +14,11 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,6 +29,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -35,21 +41,26 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.graphics.Shadow as TextShadow
@@ -193,6 +204,8 @@ fun ZenModeOverlay(
     zenColorPreset: ZenLyricColorPreset = ZenLyricColorPreset.Auto,
     zenCustomHex: Long = 0xFFC084FCL,
     zenLayerHarmony: ZenLyricLayerHarmony = ZenLyricLayerHarmony.Unified,
+    estimateLyricGaps: Boolean = false,
+    onToggleEstimateLyricGaps: () -> Unit = {},
     isZenPaletteOpen: Boolean = false,
     onToggleZenPalette: () -> Unit = {},
     onCloseZenPalette: () -> Unit = {},
@@ -215,16 +228,18 @@ fun ZenModeOverlay(
     val fonts = CouiTheme.fonts
     val personaAccent = remember(persona.accentHex) { Color(persona.accentHex) }
     val personaAccentSecondary = remember(persona.accentSecondaryHex) { Color(persona.accentSecondaryHex) }
+    val lyricAccent = Color(persona.zenLyricAccentHex)
+    val lyricSecondary = Color(persona.zenLyricSecondaryHex)
     val resolvedZenColors = remember(
-        zenColorPreset, zenCustomHex, zenLayerHarmony, personaAccent, personaAccentSecondary, wallpaperInkSample,
+        zenColorPreset, zenCustomHex, zenLayerHarmony, lyricAccent, lyricSecondary, wallpaperInkSample,
     ) {
         resolveZenLyricColors(
             preset = zenColorPreset,
             customHex = zenCustomHex,
             harmony = zenLayerHarmony,
-            personaAccent = personaAccent,
+            personaAccent = lyricAccent,
             sample = wallpaperInkSample,
-            personaAccentSecondary = personaAccentSecondary,
+            personaAccentSecondary = lyricSecondary,
         )
     }
     val backdropDismissInteraction = remember { MutableInteractionSource() }
@@ -324,7 +339,8 @@ fun ZenModeOverlay(
                     userOffsetSec = userOffsetSec,
                     layerMode = layerMode,
                     reducedMotion = isReducedMotion,
-                    dynamicInk = zenColorPreset == ZenLyricColorPreset.Auto,
+                    dynamicInk = zenColorPreset == ZenLyricColorPreset.Auto || zenColorPreset == ZenLyricColorPreset.Duet,
+                    estimateLyricGaps = estimateLyricGaps,
                     resolvedColors = resolvedZenColors,
                 )
             }
@@ -342,14 +358,19 @@ fun ZenModeOverlay(
                 verticalArrangement = Arrangement.Bottom,
             ) {
                 if (isZenPaletteOpen) {
-                    ZenPaletteStrip(
+                    ZenPaletteSheet(
                         stageBackdrop = stageBackdrop,
+                        accent = lyricAccent,
+                        accentSecondary = lyricSecondary,
+                        sceneTint = wallpaperInkSample.sceneTint,
                         preset = zenColorPreset,
                         customHex = zenCustomHex,
                         harmony = zenLayerHarmony,
                         onSelectPreset = onSelectZenColorPreset,
                         onSelectCustomHex = onSelectZenCustomHex,
                         onToggleHarmony = onToggleZenLayerHarmony,
+                        estimateLyricGaps = estimateLyricGaps,
+                        onToggleEstimateLyricGaps = onToggleEstimateLyricGaps,
                         onClose = onCloseZenPalette,
                         modifier = Modifier.padding(bottom = 10.dp),
                     )
@@ -373,7 +394,8 @@ fun ZenModeOverlay(
                         isZenPaletteOpen = isZenPaletteOpen,
                         onToggleZenPalette = onToggleZenPalette,
                         alwaysLiveDockBackdrop = alwaysLiveDockBackdrop,
-                        presetSwatchColor = Color(zenColorPreset.swatchHex),
+                        presetSwatchColor = resolvedZenColors.jpSung,
+                        presetSwatchTint = resolvedZenColors.leadTint,
                     )
                 } else {
                     DesktopZenLiquidDock(
@@ -396,7 +418,8 @@ fun ZenModeOverlay(
                         isZenPaletteOpen = isZenPaletteOpen,
                         onToggleZenPalette = onToggleZenPalette,
                         alwaysLiveDockBackdrop = alwaysLiveDockBackdrop,
-                        presetSwatchColor = Color(zenColorPreset.swatchHex),
+                        presetSwatchColor = resolvedZenColors.jpSung,
+                        presetSwatchTint = resolvedZenColors.leadTint,
                     )
                 }
             }
@@ -424,6 +447,7 @@ private fun ZenAmbientLyricsBand(
     layerMode: LyricsLayerMode,
     reducedMotion: Boolean,
     dynamicInk: Boolean = false,
+    estimateLyricGaps: Boolean = false,
     resolvedColors: ZenLyricResolvedColors = resolveZenLyricColors(
         preset = ZenLyricColorPreset.Auto,
         customHex = 0xFFC084FCL,
@@ -466,11 +490,11 @@ private fun ZenAmbientLyricsBand(
     val userOffset = if (userOffsetSec.isFinite()) (userOffsetSec.toDouble() * 1000.0).roundToLong() else 0L
     val wordSynced = isZenWordSynced(lyricsDoc?.syncLevel)
 
-    val breathing by remember(lyricsDoc, userOffset) {
+    val breathing by remember(lyricsDoc, userOffset, estimateLyricGaps) {
         derivedStateOf {
             val doc = lyricsDoc ?: return@derivedStateOf -1 to ZenBreathingPhase.Hidden
             val effectiveMs = maxOf(0L, latestCurrentTimeMs() + docOffset + userOffset)
-            val state = LyricsEngine.computeZenBreathing(doc, effectiveMs)
+            val state = LyricsEngine.computeZenBreathing(doc, effectiveMs, estimateLyricGaps)
             state.lineIndex to state.phase
         }
     }
@@ -570,6 +594,7 @@ private fun ZenAmbientLyricsBand(
                         ink = lineInk,
                         sweepLine = line.takeIf { wordSynced && LyricsEngine.containsJapanese(line.jp) },
                         nowMs = { latestCurrentTimeMs() + docOffset + userOffset },
+                        useLeadTint = true,
                     )
                 }
                 if (showRomaji) {
@@ -582,6 +607,7 @@ private fun ZenAmbientLyricsBand(
                         ink = lineInk,
                         sweepLine = line.takeIf { wordSynced && !LyricsEngine.containsJapanese(line.jp) },
                         nowMs = { latestCurrentTimeMs() + docOffset + userOffset },
+                        useLeadTint = !showJp,
                     )
                 }
                 if (showVi) {
@@ -604,6 +630,7 @@ private fun ZenAmbientLyricsBand(
                             fontSize = if (isMobile) 17.sp else 21.sp,
                             fontWeight = FontWeight.Bold,
                             ink = lineInk,
+                            useLeadTint = true,
                         )
                     }
                 }
@@ -629,11 +656,12 @@ private fun ZenInkText(
     ink: ZenLyricResolvedColors,
     sweepLine: LyricLine? = null,
     nowMs: () -> Long = { 0L },
+    useLeadTint: Boolean = false,
 ) {
     val density = LocalDensity.current
     val strokePx = with(density) {
         // A rim sized for Japanese display text crowds the counters of small subtitles.
-        minOf(ink.outlineWidthDp.dp.toPx(), fontSize.toPx() * 0.15f)
+        minOf(ink.outlineWidthDp.dp.toPx(), fontSize.toPx() * if (ink.leadTint != null) .115f else .15f)
     }
     val strokeShadow = TextShadow(
         color = ink.groundingShadowColor,
@@ -660,7 +688,7 @@ private fun ZenInkText(
             ),
         )
         // Crisp luminous foreground fill directly over stroke
-        val fillStyle = TextStyle(
+        val baseFillStyle = TextStyle(
             color = color,
             fontFamily = fontFamily,
             fontSize = fontSize,
@@ -668,10 +696,16 @@ private fun ZenInkText(
             textAlign = TextAlign.Center,
             shadow = glow,
         )
+        val tint = ink.leadTint
+        val leadBrush = if (useLeadTint && tint != null) {
+            remember(color, tint) {
+                Brush.horizontalGradient(0f to color, .38f to color, .60f to tint, 1f to tint)
+            }
+        } else null
         if (sweepLine != null) {
-            TimedLyricFill(text, sweepLine, fillStyle, ink.jpUnsung, nowMs)
+            TimedLyricFill(text, sweepLine, baseFillStyle, ink.jpUnsung, nowMs, sungBrush = leadBrush)
         } else {
-            Text(text = text, style = fillStyle)
+            Text(text = text, style = if (leadBrush != null) baseFillStyle.copy(brush = leadBrush) else baseFillStyle)
         }
     }
 }
@@ -753,6 +787,7 @@ private fun DesktopZenLiquidDock(
     onToggleZenPalette: () -> Unit = {},
     alwaysLiveDockBackdrop: Boolean = true,
     presetSwatchColor: Color = Color(0xFFFAFBFF),
+    presetSwatchTint: Color? = null,
 ) {
     val fonts = CouiTheme.fonts
     val scope = rememberCoroutineScope()
@@ -870,6 +905,7 @@ private fun DesktopZenLiquidDock(
                     onToggleZenPalette = onToggleZenPalette,
                     alwaysLiveDockBackdrop = alwaysLiveDockBackdrop,
                     presetSwatchColor = presetSwatchColor,
+                    presetSwatchTint = presetSwatchTint,
                 )
             }
         }
@@ -905,6 +941,7 @@ private fun MobileZenLiquidDock(
     onToggleZenPalette: () -> Unit = {},
     alwaysLiveDockBackdrop: Boolean = true,
     presetSwatchColor: Color = Color(0xFFFAFBFF),
+    presetSwatchTint: Color? = null,
 ) {
     val fonts = CouiTheme.fonts
     val dockShape = remember { RoundedCornerShape(24.dp) }
@@ -1011,6 +1048,7 @@ private fun MobileZenLiquidDock(
                     onToggleZenPalette = onToggleZenPalette,
                     alwaysLiveDockBackdrop = alwaysLiveDockBackdrop,
                     presetSwatchColor = presetSwatchColor,
+                    presetSwatchTint = presetSwatchTint,
                 )
             }
         }
@@ -1046,6 +1084,7 @@ private fun ZenDockControls(
     onToggleZenPalette: () -> Unit = {},
     alwaysLiveDockBackdrop: Boolean = true,
     presetSwatchColor: Color = Color(0xFFFAFBFF),
+    presetSwatchTint: Color? = null,
 ) {
     val fonts = CouiTheme.fonts
     LiquidButton(
@@ -1105,6 +1144,10 @@ private fun ZenDockControls(
     }
     LiquidButton(
         onClick = onToggleZenPalette,
+        modifier = Modifier.semantics {
+            contentDescription = "Màu lời Zen"
+            stateDescription = if (isZenPaletteOpen) "Đang mở" else "Đang đóng"
+        },
         backdrop = stageBackdrop,
         isDark = true,
         style = if (isZenPaletteOpen) LiquidButtonStyle.Tinted else LiquidButtonStyle.Transparent,
@@ -1118,7 +1161,11 @@ private fun ZenDockControls(
             modifier = Modifier
                 .size(iconSize + 4.dp)
                 .clip(CircleShape)
-                .background(presetSwatchColor)
+                .background(remember(presetSwatchColor, presetSwatchTint) {
+                    presetSwatchTint?.let {
+                        Brush.horizontalGradient(.0f to presetSwatchColor, .48f to presetSwatchColor, .52f to it, 1f to it)
+                    } ?: SolidColor(presetSwatchColor)
+                })
                 .border(1.dp, Color.White.copy(alpha = 0.55f), CircleShape),
         )
     }
@@ -1188,110 +1235,201 @@ private fun ZenDockProgressRail(
     }
 }
 
-/**
- * Compact COUI-blurred Zen lyric color palette strip (`height <= 136dp`), rendered right above the
- * dock inside the bottom `Column` so it never collides with the lyrics or the top hint pill.
- *
- * Contains the 7 non-custom presets, the 12 curated custom swatches and the `Đồng bộ / Phân tầng dịu`
- * harmony toggle. Dismissal is handled by the shell (first `Escape` / outside tap closes ONLY the
- * palette), so this composable renders no scrim of its own.
- */
+private val zenFeaturedPalettes = listOf(ZenLyricColorPreset.Auto, ZenLyricColorPreset.Duet, ZenLyricColorPreset.Ivory)
+
 @Composable
-private fun ZenPaletteStrip(
+private fun ZenPaletteSheet(
     stageBackdrop: Backdrop,
+    accent: Color,
+    accentSecondary: Color,
+    sceneTint: Color?,
     preset: ZenLyricColorPreset,
     customHex: Long,
     harmony: ZenLyricLayerHarmony,
     onSelectPreset: (ZenLyricColorPreset) -> Unit,
     onSelectCustomHex: (Long) -> Unit,
     onToggleHarmony: () -> Unit,
+    estimateLyricGaps: Boolean,
+    onToggleEstimateLyricGaps: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = CouiTheme.colors
     val fonts = CouiTheme.fonts
-    val stripShape = remember { CouiSquircleShape(20.dp, CouiSquircleDefaults.Weight) }
-    val blurStyle = remember { CouiMaterialBlurDefaults.dialog(true) }
-    val presets = remember { ZenLyricColorPreset.entries.filter { it != ZenLyricColorPreset.Custom } }
+    val text = Color(0xFFF6F7FC)
+    val muted = Color(0xFFD8DCE7)
+    val rim = Color.White.copy(alpha = .19f)
+    val recessed = Color(0x42101725)
+    val controlFill = Color.White.copy(alpha = .09f)
+    val selectedFill = accent.copy(alpha = .23f)
+    val selectedRim = accent.copy(alpha = .65f)
+    val sheetShape = remember { CouiSquircleShape(28.dp, CouiSquircleDefaults.Weight) }
+    // The lens samples a rounded rectangle; the outer clip preserves the COUI contour.
+    val opticalShape = remember { RoundedCornerShape(20.dp) }
+    val previewShape = remember { CouiSquircleShape(15.dp, CouiSquircleDefaults.Weight) }
+    val pillShape = remember { Capsule() }
+    val glassTint = remember {
+        Brush.verticalGradient(listOf(Color(0xBA242C3D), Color(0xDD151A28)))
+    }
+    var showMore by remember { mutableStateOf(false) }
+    val extraPresets = remember {
+        ZenLyricColorPreset.entries.filter { it !in zenFeaturedPalettes && it != ZenLyricColorPreset.Custom }
+    }
+    val darkSample = remember(sceneTint) { WallpaperInkSample.DefaultDarkScene.copy(sceneTint = sceneTint) }
+    val brightSample = remember(sceneTint) { WallpaperInkSample(true, 1.1f, 16f, .9f, .06f, sceneTint) }
+    val preview = remember(preset, customHex, harmony, accent, accentSecondary, darkSample, brightSample) {
+        listOf(darkSample, brightSample).map { sample ->
+            resolveZenLyricColors(preset, customHex, harmony, accent, sample, accentSecondary)
+        }
+    }
 
     Column(
         modifier = modifier
-            .widthIn(max = 330.dp)
-            .heightIn(max = 136.dp)
-            .couiMaterialBlur(
+            .widthIn(max = 368.dp)
+            .fillMaxWidth()
+            .heightIn(max = 306.dp)
+            .shadow(16.dp, sheetShape, clip = false)
+            .clip(sheetShape)
+            .drawBackdrop(
                 backdrop = stageBackdrop,
-                style = blurStyle,
-                shape = stripShape,
+                shape = { opticalShape },
+                effects = {
+                    vibrancy()
+                    blur(10.dp.toPx())
+                    lens(
+                        refractionHeight = 20.dp.toPx(),
+                        refractionAmount = 24.dp.toPx(),
+                        chromaticAberration = true,
+                    )
+                },
+                highlight = { Highlight.Default.copy(alpha = .8f) },
+                shadow = null,
+                onDrawSurface = { drawRect(glassTint) },
             )
-            .clip(stripShape)
-            .padding(horizontal = 14.dp, vertical = 11.dp),
+            .border(1.dp, rim, sheetShape)
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "Màu chữ Zen",
-                color = colors.labelPrimary,
+                text = "Màu lời Zen",
+                color = text,
                 fontFamily = fonts.sans,
-                fontSize = 11.sp,
+                fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
                 modifier = Modifier.weight(1f),
             )
-            Text(
-                text = harmony.labelVi,
-                color = colors.accentInk,
-                fontFamily = fonts.sans,
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Medium,
-                maxLines = 1,
-                modifier = Modifier
-                    .clip(Capsule())
-                    .clickable(onClick = onToggleHarmony)
-                    .padding(horizontal = 8.dp, vertical = 3.dp),
-            )
-            Text(
-                text = "Đóng",
-                color = colors.labelTertiary,
-                fontFamily = fonts.sans,
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Medium,
-                maxLines = 1,
-                modifier = Modifier
-                    .clip(Capsule())
-                    .clickable(onClick = onClose)
-                    .padding(horizontal = 8.dp, vertical = 3.dp),
-            )
+            Box(
+                Modifier.defaultMinSize(minWidth = 56.dp, minHeight = 44.dp)
+                    .clip(pillShape).background(controlFill).clickable(role = Role.Button, onClick = onClose),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text("Đóng", color = muted, fontFamily = fonts.sans, fontSize = 12.sp)
+            }
         }
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            for (option in presets) {
-                ZenPaletteSwatch(
-                    color = Color(option.swatchHex),
-                    selected = preset == option,
-                    onClick = { onSelectPreset(option) },
-                )
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+            for ((index, ink) in preview.withIndex()) {
+                val light = index == 1
+                val sampleBackground = if (light) Color(0xFFE6DED1) else Color(0xFF202837)
+                val label = if (light) Color(0xFF484450) else Color(0xFFD0D3DB)
+                Column(
+                    modifier = Modifier.weight(1f).clip(previewShape).background(sampleBackground)
+                        .padding(horizontal = 8.dp, vertical = 8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    Text(if (light) "Nền sáng" else "Nền tối", color = label, fontFamily = fonts.sans, fontSize = 10.sp)
+                    ZenInkText("Hiiroo janai kara", ink.jpSung, fonts.sans, 14.sp, FontWeight.Bold, ink, useLeadTint = true)
+                    ZenInkText("ヒーローじゃないから", ink.romajiColor, fonts.jp, 10.sp, FontWeight.Medium, ink)
+                    ZenInkText("Vì mình đâu phải anh hùng", ink.viColor, fonts.sans, 10.sp, FontWeight.Medium, ink)
+                }
             }
         }
 
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(5.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth().clip(pillShape).background(recessed)
+                .border(1.dp, rim, pillShape).padding(3.dp).selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(3.dp),
         ) {
-            for (hex in ZEN_CUSTOM_SWATCHES) {
-                ZenPaletteSwatch(
-                    color = Color(hex),
-                    selected = preset == ZenLyricColorPreset.Custom && customHex == hex,
-                    onClick = { onSelectCustomHex(hex) },
-                    size = 15.dp,
+            for (option in zenFeaturedPalettes) {
+                val selected = preset == option
+                Box(
+                    modifier = Modifier.weight(1f).defaultMinSize(minHeight = 44.dp)
+                        .clip(pillShape)
+                        .background(if (selected) selectedFill else Color.Transparent)
+                        .border(1.dp, if (selected) selectedRim else Color.Transparent, pillShape)
+                        .selectable(selected, role = Role.RadioButton, onClick = { onSelectPreset(option) })
+                        .padding(horizontal = 5.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(option.labelVi, color = text, fontFamily = fonts.sans, fontSize = 12.sp,
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
+                }
+            }
+        }
+
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+            Box(
+                Modifier.weight(1f).defaultMinSize(minHeight = 44.dp).clip(pillShape).background(controlFill)
+                    .clickable(role = Role.Button, onClick = onToggleHarmony),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(harmony.labelVi, color = muted, fontFamily = fonts.sans, fontSize = 12.sp)
+            }
+            Box(
+                Modifier.weight(1f).defaultMinSize(minHeight = 44.dp).clip(pillShape).background(controlFill)
+                    .clickable(role = Role.Button) { showMore = !showMore },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(if (showMore) "Thu gọn" else if (preset in zenFeaturedPalettes) "Màu khác"
+                    else "${preset.labelVi} · Màu khác", color = muted, fontFamily = fonts.sans,
+                    fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+
+        if (showMore) {
+            for (options in extraPresets.chunked(3)) {
+                Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    for (option in options) {
+                        ZenPaletteSwatch(Color(option.swatchHex), option.labelVi, preset == option,
+                            selectedFill = selectedFill, selectedRim = selectedRim, labelColor = muted,
+                            onClick = { onSelectPreset(option) }, modifier = Modifier.weight(1f))
+                    }
+                }
+            }
+            Text("Màu tùy chỉnh", color = muted, fontFamily = fonts.sans, fontSize = 11.sp)
+            for (swatches in ZEN_CUSTOM_SWATCHES.chunked(6)) {
+                Row(Modifier.fillMaxWidth().selectableGroup()) {
+                    for (hex in swatches) {
+                        ZenPaletteSwatch(Color(hex), "Màu #${(hex and 0xFFFFFFL).toString(16).padStart(6, '0')}",
+                            preset == ZenLyricColorPreset.Custom && customHex == hex,
+                            selectedFill = selectedFill, selectedRim = selectedRim, labelColor = muted,
+                            onClick = { onSelectCustomHex(hex) }, modifier = Modifier.weight(1f), showLabel = false)
+                    }
+                }
+            }
+            Row(
+                Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp).clip(previewShape).background(recessed)
+                    .toggleable(estimateLyricGaps, role = Role.Switch, onValueChange = { onToggleEstimateLyricGaps() })
+                    .padding(horizontal = 8.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text("Ẩn trong khoảng nghỉ dài", color = text, fontFamily = fonts.sans, fontSize = 12.sp)
+                    Text("Ước lượng cho bài thiếu mốc kết thúc", color = muted, fontFamily = fonts.sans, fontSize = 10.sp)
+                }
+                Text(
+                    if (estimateLyricGaps) "Bật" else "Tắt",
+                    color = text,
+                    fontFamily = fonts.sans,
+                    fontSize = 11.sp,
+                    modifier = Modifier.clip(pillShape).background(if (estimateLyricGaps) selectedFill else controlFill)
+                        .padding(horizontal = 10.dp, vertical = 6.dp),
                 )
             }
         }
@@ -1301,20 +1439,32 @@ private fun ZenPaletteStrip(
 @Composable
 private fun ZenPaletteSwatch(
     color: Color,
+    label: String,
     selected: Boolean,
+    selectedFill: Color,
+    selectedRim: Color,
+    labelColor: Color,
     onClick: () -> Unit,
-    size: androidx.compose.ui.unit.Dp = 17.dp,
+    modifier: Modifier = Modifier,
+    showLabel: Boolean = true,
 ) {
-    Box(
-        modifier = Modifier
-            .size(size)
-            .clip(CircleShape)
-            .background(color)
-            .border(
-                width = if (selected) 2.dp else 1.dp,
-                color = if (selected) Color.White else Color.White.copy(alpha = 0.35f),
-                shape = CircleShape,
-            )
-            .clickable(onClick = onClick),
-    )
+    val shape = remember { Capsule() }
+    Row(
+        modifier = modifier.defaultMinSize(minHeight = 44.dp).clip(shape)
+            .background(if (selected) selectedFill else Color.Transparent)
+            .border(1.dp, if (selected) selectedRim else Color.Transparent, shape)
+            .selectable(selected, role = Role.RadioButton, onClick = onClick)
+            .semantics { if (!showLabel) contentDescription = label },
+        horizontalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier.size(if (showLabel) 12.dp else 22.dp).background(color, CircleShape)
+                .border(1.dp, if (selected) Color.White else Color.White.copy(alpha = .25f), CircleShape),
+        )
+        if (showLabel) {
+            Text(label, color = labelColor, fontFamily = CouiTheme.fonts.sans, fontSize = 10.sp,
+                maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
 }
