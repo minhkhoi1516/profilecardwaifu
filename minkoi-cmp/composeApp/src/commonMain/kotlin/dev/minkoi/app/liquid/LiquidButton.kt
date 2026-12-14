@@ -35,6 +35,7 @@ import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import dev.minkoi.app.coui.couiTouchMotion
 import androidx.compose.ui.util.fastCoerceAtMost
 import androidx.compose.ui.util.lerp
 import com.kyant.backdrop.Backdrop
@@ -79,6 +80,8 @@ fun LiquidButton(
     alwaysLiveBackdrop: Boolean = false,
     enabled: Boolean = true,
     pulseRim: Boolean = false,
+    useCouiTouchMotion: Boolean = false,
+    motionEnabled: Boolean = true,
     content: @Composable RowScope.() -> Unit,
 ) {
     val animationScope = rememberCoroutineScope()
@@ -86,8 +89,8 @@ fun LiquidButton(
         InteractiveHighlight(animationScope = animationScope)
     }
 
-    LaunchedEffect(enabled) {
-        if (!enabled) {
+    LaunchedEffect(enabled, motionEnabled) {
+        if (!enabled || !motionEnabled) {
             interactiveHighlight.reset()
         }
     }
@@ -127,7 +130,11 @@ fun LiquidButton(
         }
     }
 
-    val motionModifier = if (enabled) Modifier.graphicsLayer {
+    val motionModifier = if (!enabled || !motionEnabled) {
+        Modifier
+    } else if (useCouiTouchMotion) {
+        Modifier.couiTouchMotion(interactionSource = null)
+    } else Modifier.graphicsLayer {
         val width = size.width.coerceAtLeast(1f)
         val height = size.height.coerceAtLeast(1f)
         val progress = interactiveHighlight.pressProgress
@@ -146,7 +153,7 @@ fun LiquidButton(
         scaleY = scale +
             dragScale * abs(sin(offsetAngle) * offset.y / size.maxDimension.coerceAtLeast(1f)) *
             (height / width).fastCoerceAtMost(1f)
-    } else Modifier
+    }
 
     val backdropOrRestingModifier = if (isLiveBackdrop) {
         Modifier.drawBackdrop(
@@ -238,7 +245,7 @@ fun LiquidButton(
     Row(
         modifier = modifier
             .then(if (enabled) Modifier.pointerHoverIcon(PointerIcon.Hand) else Modifier)
-            .then(if (enabled) interactiveHighlight.gestureModifier else Modifier)
+            .then(if (enabled && motionEnabled) interactiveHighlight.gestureModifier else Modifier)
             .clickable(
                 interactionSource = null,
                 indication = null,
@@ -250,7 +257,7 @@ fun LiquidButton(
             .then(backdropOrRestingModifier)
             .clip(shape)
             .then(playbackRim)
-            .then(if (enabled) interactiveHighlight.drawModifier else Modifier)
+            .then(if (enabled && motionEnabled) interactiveHighlight.drawModifier else Modifier)
             .then(if (!enabled) Modifier.alpha(0.55f) else Modifier)
             .defaultMinSize(minWidth = minWidth, minHeight = minHeight)
             .padding(contentPadding),

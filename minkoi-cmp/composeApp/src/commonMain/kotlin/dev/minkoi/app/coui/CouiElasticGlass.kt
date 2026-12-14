@@ -35,7 +35,12 @@ private const val ControlPullRatio = 0.16f
 
 /** A glass surface pulls with the pointer and springs back without shifting the page layout. */
 @Composable
-internal fun Modifier.couiElasticGlass(stretch: Dp, shape: Shape, material: Modifier): Modifier {
+internal fun Modifier.couiElasticGlass(
+    stretch: Dp,
+    shape: Shape,
+    material: Modifier,
+    pullFromControls: Boolean = true,
+): Modifier {
     if (stretch <= 0.dp) return this.then(material)
 
     val scope = rememberCoroutineScope()
@@ -43,7 +48,7 @@ internal fun Modifier.couiElasticGlass(stretch: Dp, shape: Shape, material: Modi
     var lightPosition by remember { mutableStateOf(Offset.Zero) }
     var pullingSurface by remember { mutableStateOf(false) }
     return this
-        .pointerInput(stretch) {
+        .pointerInput(stretch, pullFromControls) {
             var reboundJob: Job? = null
             val slop = viewConfiguration.touchSlop
             val limit = stretch.toPx()
@@ -52,6 +57,7 @@ internal fun Modifier.couiElasticGlass(stretch: Dp, shape: Shape, material: Modi
                 // down, but sliders and tab strips can still claim their drag on move.
                 val down = awaitFirstDown(requireUnconsumed = false)
                 val fromControl = down.isConsumed
+                if (fromControl && !pullFromControls) return@awaitEachGesture
                 val pullLimit = if (fromControl) limit * ControlPullRatio else limit
                 val tracker = VelocityTracker()
                 tracker.addPosition(down.uptimeMillis, down.position)

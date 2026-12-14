@@ -7,13 +7,19 @@ import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -22,6 +28,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -33,6 +40,7 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -58,6 +66,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.Role
@@ -68,14 +77,17 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -93,7 +105,9 @@ import dev.minkoi.app.coui.CouiMaterialBlurDefaults
 import dev.minkoi.app.coui.CouiTheme
 import dev.minkoi.app.coui.CouiSquircleDefaults
 import dev.minkoi.app.coui.CouiSquircleShape
+import dev.minkoi.app.coui.couiElasticGlass
 import dev.minkoi.app.coui.couiMaterialBlur
+import dev.minkoi.app.coui.couiTouchMotion
 import dev.minkoi.app.data.LyricLine
 import dev.minkoi.app.data.LyricsDocument
 import dev.minkoi.app.data.LyricsEngine
@@ -103,6 +117,7 @@ import dev.minkoi.app.data.MinkoiPersona
 import dev.minkoi.app.data.MinkoiTrack
 import dev.minkoi.app.data.ZenBreathingPhase
 import dev.minkoi.app.effects.rememberDocumentVisibilityEpoch
+import dev.minkoi.app.liquid.DampedDragAnimation
 import dev.minkoi.app.liquid.InteractiveHighlight
 import dev.minkoi.app.liquid.LiquidButton
 import dev.minkoi.app.liquid.LiquidButtonStyle
@@ -112,6 +127,7 @@ import dev.minkoi.app.ui.shared.MinkoiIcons
 import dev.minkoi.app.ui.shared.TimedLyricFill
 import dev.minkoi.app.ui.shared.pickTextFont
 import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.anim.folmeSpring
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -357,9 +373,22 @@ fun ZenModeOverlay(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Bottom,
             ) {
-                if (isZenPaletteOpen) {
+                AnimatedVisibility(
+                    visible = isZenPaletteOpen,
+                    enter = if (isReducedMotion) EnterTransition.None else
+                        expandVertically(folmeSpring(damping = .84f, response = .34f), expandFrom = Alignment.Bottom, clip = false) +
+                            scaleIn(folmeSpring(damping = .8f, response = .36f), initialScale = .94f,
+                                transformOrigin = TransformOrigin(.5f, 1f)) +
+                            fadeIn(tween(160)),
+                    exit = if (isReducedMotion) ExitTransition.None else
+                        shrinkVertically(folmeSpring(damping = .94f, response = .28f), shrinkTowards = Alignment.Bottom, clip = false) +
+                            scaleOut(folmeSpring(damping = .94f, response = .28f), targetScale = .94f,
+                                transformOrigin = TransformOrigin(.5f, 1f)) +
+                            fadeOut(tween(125)),
+                ) {
                     ZenPaletteSheet(
                         stageBackdrop = stageBackdrop,
+                        reducedMotion = isReducedMotion,
                         accent = lyricAccent,
                         accentSecondary = lyricSecondary,
                         sceneTint = wallpaperInkSample.sceneTint,
@@ -1240,6 +1269,7 @@ private val zenFeaturedPalettes = listOf(ZenLyricColorPreset.Auto, ZenLyricColor
 @Composable
 private fun ZenPaletteSheet(
     stageBackdrop: Backdrop,
+    reducedMotion: Boolean,
     accent: Color,
     accentSecondary: Color,
     sceneTint: Color?,
@@ -1259,7 +1289,6 @@ private fun ZenPaletteSheet(
     val muted = Color(0xFFD8DCE7)
     val rim = Color.White.copy(alpha = .19f)
     val recessed = Color(0x42101725)
-    val controlFill = Color.White.copy(alpha = .09f)
     val selectedFill = accent.copy(alpha = .23f)
     val selectedRim = accent.copy(alpha = .65f)
     val sheetShape = remember { CouiSquircleShape(28.dp, CouiSquircleDefaults.Weight) }
@@ -1268,7 +1297,7 @@ private fun ZenPaletteSheet(
     val previewShape = remember { CouiSquircleShape(15.dp, CouiSquircleDefaults.Weight) }
     val pillShape = remember { Capsule() }
     val glassTint = remember {
-        Brush.verticalGradient(listOf(Color(0xBA242C3D), Color(0xDD151A28)))
+        Brush.verticalGradient(listOf(Color(0x80202837), Color(0xB0121622)))
     }
     var showMore by remember { mutableStateOf(false) }
     val extraPresets = remember {
@@ -1287,23 +1316,27 @@ private fun ZenPaletteSheet(
             .widthIn(max = 368.dp)
             .fillMaxWidth()
             .heightIn(max = 306.dp)
-            .shadow(16.dp, sheetShape, clip = false)
-            .clip(sheetShape)
-            .drawBackdrop(
-                backdrop = stageBackdrop,
-                shape = { opticalShape },
-                effects = {
-                    vibrancy()
-                    blur(10.dp.toPx())
-                    lens(
-                        refractionHeight = 20.dp.toPx(),
-                        refractionAmount = 24.dp.toPx(),
-                        chromaticAberration = true,
-                    )
-                },
-                highlight = { Highlight.Default.copy(alpha = .8f) },
-                shadow = null,
-                onDrawSurface = { drawRect(glassTint) },
+            .couiElasticGlass(
+                stretch = if (reducedMotion) 0.dp else 12.dp,
+                shape = sheetShape,
+                pullFromControls = false,
+                material = Modifier.shadow(16.dp, sheetShape, clip = false).clip(sheetShape)
+                    .drawBackdrop(
+                        backdrop = stageBackdrop,
+                        shape = { opticalShape },
+                        effects = {
+                            vibrancy()
+                            blur(10.dp.toPx())
+                            lens(
+                                refractionHeight = 20.dp.toPx(),
+                                refractionAmount = 24.dp.toPx(),
+                                chromaticAberration = true,
+                            )
+                        },
+                        highlight = { Highlight.Default.copy(alpha = .85f) },
+                        shadow = null,
+                        onDrawSurface = { drawRect(glassTint) },
+                    ),
             )
             .border(1.dp, rim, sheetShape)
             .verticalScroll(rememberScrollState())
@@ -1322,10 +1355,15 @@ private fun ZenPaletteSheet(
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.weight(1f),
             )
-            Box(
-                Modifier.defaultMinSize(minWidth = 56.dp, minHeight = 44.dp)
-                    .clip(pillShape).background(controlFill).clickable(role = Role.Button, onClick = onClose),
-                contentAlignment = Alignment.Center,
+            LiquidButton(
+                onClick = onClose,
+                backdrop = stageBackdrop,
+                isDark = true,
+                style = LiquidButtonStyle.Surface,
+                minWidth = 56.dp,
+                minHeight = 44.dp,
+                useCouiTouchMotion = true,
+                motionEnabled = !reducedMotion,
             ) {
                 Text("Đóng", color = muted, fontFamily = fonts.sans, fontSize = 12.sp)
             }
@@ -1350,40 +1388,31 @@ private fun ZenPaletteSheet(
             }
         }
 
-        Row(
-            modifier = Modifier.fillMaxWidth().clip(pillShape).background(recessed)
-                .border(1.dp, rim, pillShape).padding(3.dp).selectableGroup(),
-            horizontalArrangement = Arrangement.spacedBy(3.dp),
-        ) {
-            for (option in zenFeaturedPalettes) {
-                val selected = preset == option
-                Box(
-                    modifier = Modifier.weight(1f).defaultMinSize(minHeight = 44.dp)
-                        .clip(pillShape)
-                        .background(if (selected) selectedFill else Color.Transparent)
-                        .border(1.dp, if (selected) selectedRim else Color.Transparent, pillShape)
-                        .selectable(selected, role = Role.RadioButton, onClick = { onSelectPreset(option) })
-                        .padding(horizontal = 5.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(option.labelVi, color = text, fontFamily = fonts.sans, fontSize = 12.sp,
-                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
-                }
-            }
-        }
+        ZenPalettePresetTrack(stageBackdrop, preset, accent, text, reducedMotion, onSelectPreset)
 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-            Box(
-                Modifier.weight(1f).defaultMinSize(minHeight = 44.dp).clip(pillShape).background(controlFill)
-                    .clickable(role = Role.Button, onClick = onToggleHarmony),
-                contentAlignment = Alignment.Center,
+            LiquidButton(
+                onClick = onToggleHarmony,
+                backdrop = stageBackdrop,
+                isDark = true,
+                modifier = Modifier.weight(1f),
+                style = LiquidButtonStyle.Surface,
+                minHeight = 44.dp,
+                useCouiTouchMotion = true,
+                motionEnabled = !reducedMotion,
             ) {
-                Text(harmony.labelVi, color = muted, fontFamily = fonts.sans, fontSize = 12.sp)
+                Text(harmony.labelVi, color = muted, fontFamily = fonts.sans, fontSize = 12.sp,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            Box(
-                Modifier.weight(1f).defaultMinSize(minHeight = 44.dp).clip(pillShape).background(controlFill)
-                    .clickable(role = Role.Button) { showMore = !showMore },
-                contentAlignment = Alignment.Center,
+            LiquidButton(
+                onClick = { showMore = !showMore },
+                backdrop = stageBackdrop,
+                isDark = true,
+                modifier = Modifier.weight(1f),
+                style = LiquidButtonStyle.Surface,
+                minHeight = 44.dp,
+                useCouiTouchMotion = true,
+                motionEnabled = !reducedMotion,
             ) {
                 Text(if (showMore) "Thu gọn" else if (preset in zenFeaturedPalettes) "Màu khác"
                     else "${preset.labelVi} · Màu khác", color = muted, fontFamily = fonts.sans,
@@ -1397,6 +1426,7 @@ private fun ZenPaletteSheet(
                     for (option in options) {
                         ZenPaletteSwatch(Color(option.swatchHex), option.labelVi, preset == option,
                             selectedFill = selectedFill, selectedRim = selectedRim, labelColor = muted,
+                            reducedMotion = reducedMotion,
                             onClick = { onSelectPreset(option) }, modifier = Modifier.weight(1f))
                     }
                 }
@@ -1408,12 +1438,15 @@ private fun ZenPaletteSheet(
                         ZenPaletteSwatch(Color(hex), "Màu #${(hex and 0xFFFFFFL).toString(16).padStart(6, '0')}",
                             preset == ZenLyricColorPreset.Custom && customHex == hex,
                             selectedFill = selectedFill, selectedRim = selectedRim, labelColor = muted,
+                            reducedMotion = reducedMotion,
                             onClick = { onSelectCustomHex(hex) }, modifier = Modifier.weight(1f), showLabel = false)
                     }
                 }
             }
             Row(
-                Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp).clip(previewShape).background(recessed)
+                Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp)
+                    .then(if (reducedMotion) Modifier else Modifier.couiTouchMotion(interactionSource = null))
+                    .clip(previewShape).background(recessed).border(1.dp, rim, previewShape)
                     .toggleable(estimateLyricGaps, role = Role.Switch, onValueChange = { onToggleEstimateLyricGaps() })
                     .padding(horizontal = 8.dp, vertical = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -1428,9 +1461,171 @@ private fun ZenPaletteSheet(
                     color = text,
                     fontFamily = fonts.sans,
                     fontSize = 11.sp,
-                    modifier = Modifier.clip(pillShape).background(if (estimateLyricGaps) selectedFill else controlFill)
+                    modifier = Modifier.clip(pillShape).background(if (estimateLyricGaps) selectedFill else recessed)
                         .padding(horizontal = 10.dp, vertical = 6.dp),
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ZenPalettePresetTrack(
+    backdrop: Backdrop,
+    preset: ZenLyricColorPreset,
+    accent: Color,
+    text: Color,
+    reducedMotion: Boolean,
+    onSelectPreset: (ZenLyricColorPreset) -> Unit,
+) {
+    val shape = remember { Capsule() }
+    val selectedIndex = zenFeaturedPalettes.indexOf(preset)
+    val lastIndex = zenFeaturedPalettes.lastIndex
+    val direction = if (LocalLayoutDirection.current == LayoutDirection.Ltr) 1f else -1f
+    val selectPreset by rememberUpdatedState(onSelectPreset)
+    val currentIndex by rememberUpdatedState(selectedIndex)
+    val scope = rememberCoroutineScope()
+    val lensMotion = remember(scope) {
+        DampedDragAnimation(
+            animationScope = scope,
+            initialValue = selectedIndex.coerceAtLeast(0).toFloat(),
+            initialValueRange = 0f..lastIndex.toFloat(),
+            visibilityThreshold = .001f,
+            initialScale = 1f,
+            pressedScale = 1.15f,
+            onDragStarted = {},
+            onDragStopped = {},
+            onDrag = { _, _ -> },
+            scaleDampingRatio = .82f,
+            scaleStiffness = 205f,
+        )
+    }
+    LaunchedEffect(selectedIndex, reducedMotion) {
+        if (!reducedMotion && selectedIndex >= 0 && lensMotion.targetValue != selectedIndex.toFloat()) {
+            lensMotion.syncExternalValue(selectedIndex.toFloat())
+        }
+    }
+    var dragging by remember { mutableStateOf(false) }
+    var dragIndex by remember { mutableStateOf<Float?>(null) }
+    val visibility = animateFloatAsState(
+        targetValue = if (dragging || selectedIndex >= 0) 1f else 0f,
+        animationSpec = if (reducedMotion) snap() else tween(140),
+    )
+    val fonts = CouiTheme.fonts
+
+    BoxWithConstraints(
+        Modifier.fillMaxWidth()
+            .selectableGroup()
+            .pointerInput(direction, reducedMotion, lensMotion) {
+                var dragTarget = 0f
+                val cellWidth = { (size.width - 6.dp.toPx()).coerceAtLeast(1f) / zenFeaturedPalettes.size }
+                val trackIndex = { x: Float ->
+                    val fromStart = if (direction > 0f) x else size.width - x
+                    ((fromStart - 3.dp.toPx()) / cellWidth() - .5f).coerceIn(0f, lastIndex.toFloat())
+                }
+                detectHorizontalDragGestures(
+                    onDragStart = { point ->
+                        dragging = true
+                        dragTarget = trackIndex(point.x)
+                        if (reducedMotion) {
+                            dragIndex = dragTarget
+                        } else {
+                            lensMotion.press()
+                            lensMotion.updateValue(dragTarget)
+                        }
+                    },
+                    onDragEnd = {
+                        val target = dragTarget.roundToLong().toInt()
+                        if (!reducedMotion) lensMotion.animateToValue(target.toFloat())
+                        selectPreset(zenFeaturedPalettes[target])
+                        dragging = false
+                        dragIndex = null
+                    },
+                    onDragCancel = {
+                        dragging = false
+                        dragIndex = null
+                        if (!reducedMotion) {
+                            if (currentIndex >= 0) lensMotion.animateToValue(currentIndex.toFloat())
+                            else lensMotion.release()
+                        }
+                    },
+                ) { change, _ ->
+                    change.consume()
+                    val next = trackIndex(change.position.x)
+                    if (next != dragTarget) {
+                        dragTarget = next
+                        if (reducedMotion) dragIndex = next else lensMotion.updateValue(next)
+                    }
+                }
+            },
+    ) {
+        val cellWidth = (maxWidth - 6.dp).coerceAtLeast(0.dp) / zenFeaturedPalettes.size
+        Box(
+            Modifier.matchParentSize()
+                .background(Color(0x50101725), shape)
+                .border(1.dp, Color.White.copy(alpha = .18f), shape),
+        )
+        if (selectedIndex >= 0 || dragging || visibility.value > .005f) {
+            Box(
+                Modifier.align(Alignment.CenterStart).padding(start = 3.dp).width(cellWidth).height(44.dp)
+                    .graphicsLayer {
+                        val position = if (reducedMotion) dragIndex ?: selectedIndex.toFloat() else lensMotion.value
+                        translationX = direction * position.coerceIn(0f, lastIndex.toFloat()) * cellWidth.toPx()
+                        alpha = visibility.value
+                    }
+                    .drawBackdrop(
+                        backdrop = backdrop,
+                        shape = { shape },
+                        effects = {
+                            val press = if (reducedMotion) 0f else lensMotion.pressProgress
+                            vibrancy()
+                            blur(2.5.dp.toPx())
+                            lens(
+                                refractionHeight = 10.dp.toPx() + 8.dp.toPx() * press,
+                                refractionAmount = 17.dp.toPx() + 15.dp.toPx() * press,
+                                chromaticAberration = true,
+                            )
+                        },
+                        highlight = { Highlight.Default.copy(alpha = .9f + .1f * lensMotion.pressProgress) },
+                        shadow = { Shadow(radius = 8.dp, alpha = .25f + .55f * lensMotion.pressProgress) },
+                        layerBlock = {
+                            if (!reducedMotion) {
+                                val velocity = lensMotion.velocity / 10f
+                                scaleX = lensMotion.scaleX / (1f - (velocity * .52f).coerceIn(-.13f, .13f))
+                                scaleY = lensMotion.scaleY * (1f - (velocity * .17f).coerceIn(-.13f, .13f))
+                            }
+                        },
+                        onDrawSurface = {
+                            val press = if (reducedMotion) 0f else lensMotion.pressProgress
+                            drawRect(Color(0xFF141A28), alpha = .26f - .14f * press)
+                            drawRect(accent, alpha = .13f - .09f * press)
+                        },
+                    )
+            )
+        }
+        Row(Modifier.fillMaxWidth().padding(3.dp)) {
+            for (option in zenFeaturedPalettes) {
+                val selected = preset == option
+                Box(
+                    Modifier.weight(1f).heightIn(min = 44.dp).clip(shape)
+                        .pointerHoverIcon(PointerIcon.Hand)
+                        .selectable(selected, role = Role.RadioButton, onClick = {
+                            if (!reducedMotion) lensMotion.animateToValue(zenFeaturedPalettes.indexOf(option).toFloat())
+                            selectPreset(option)
+                        })
+                        .padding(horizontal = 4.dp, vertical = 5.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        option.labelVi,
+                        color = text,
+                        fontFamily = fonts.sans,
+                        fontSize = 12.sp,
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                        style = TextStyle(shadow = TextShadow(Color.Black, Offset(0f, 1f), 3f)),
+                        maxLines = 1,
+                    )
+                }
             }
         }
     }
@@ -1444,13 +1639,16 @@ private fun ZenPaletteSwatch(
     selectedFill: Color,
     selectedRim: Color,
     labelColor: Color,
+    reducedMotion: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     showLabel: Boolean = true,
 ) {
     val shape = remember { Capsule() }
     Row(
-        modifier = modifier.defaultMinSize(minHeight = 44.dp).clip(shape)
+        modifier = modifier.defaultMinSize(minHeight = 44.dp)
+            .then(if (reducedMotion) Modifier else Modifier.couiTouchMotion(interactionSource = null))
+            .clip(shape)
             .background(if (selected) selectedFill else Color.Transparent)
             .border(1.dp, if (selected) selectedRim else Color.Transparent, shape)
             .selectable(selected, role = Role.RadioButton, onClick = onClick)

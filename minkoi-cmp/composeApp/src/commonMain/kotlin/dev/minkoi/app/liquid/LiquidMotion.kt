@@ -143,6 +143,8 @@ class DampedDragAnimation(
     val onDragStarted: DampedDragAnimation.(position: Offset) -> Unit,
     val onDragStopped: DampedDragAnimation.() -> Unit,
     val onDrag: DampedDragAnimation.(size: IntSize, dragAmount: Offset) -> Unit,
+    scaleDampingRatio: Float? = null,
+    scaleStiffness: Float = 250f,
 ) {
     var dynamicValueRange: ClosedRange<Float> by mutableStateOf(initialValueRange)
     var isDragging: Boolean by mutableStateOf(false)
@@ -151,8 +153,8 @@ class DampedDragAnimation(
     private val valueAnimationSpec = spring(1f, 1000f, visibilityThreshold)
     private val velocityAnimationSpec = spring(0.5f, 300f, visibilityThreshold * 10f)
     private val pressProgressAnimationSpec = spring(1f, 1000f, 0.001f)
-    private val scaleXAnimationSpec = spring(0.6f, 250f, 0.001f)
-    private val scaleYAnimationSpec = spring(0.7f, 250f, 0.001f)
+    private val scaleXAnimationSpec = spring(scaleDampingRatio ?: 0.6f, scaleStiffness, 0.001f)
+    private val scaleYAnimationSpec = spring(scaleDampingRatio ?: 0.7f, scaleStiffness, 0.001f)
 
     private val valueAnimation = Animatable(initialValue.coerceIn(initialValueRange), visibilityThreshold)
     private val velocityAnimation = Animatable(0f, 5f)
