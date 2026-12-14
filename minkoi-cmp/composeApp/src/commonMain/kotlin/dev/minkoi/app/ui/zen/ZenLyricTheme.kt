@@ -14,6 +14,7 @@ data class WallpaperInkSample(
     val darkP10Contrast: Float,
     val avgLuminance: Float,
     val stdDev: Float,
+    val sceneTint: Color? = null,
 ) {
     companion object {
         val DefaultDarkScene = WallpaperInkSample(
@@ -66,12 +67,22 @@ fun scoreWallpaperInkSample(argbPixels: IntArray): WallpaperInkSample {
     var lumSum = 0.0
     var lightPassCount = 0
     var darkPassCount = 0
+    var tintWeight = 0f
+    var tintRed = 0f
+    var tintGreen = 0f
+    var tintBlue = 0f
 
     for (i in 0 until n) {
         val argb = argbPixels[i]
         val r = (argb ushr 16) and 0xFF
         val g = (argb ushr 8) and 0xFF
         val b = argb and 0xFF
+        val chroma = (maxOf(r, g, b) - minOf(r, g, b)) / 255f
+        val weight = chroma * chroma
+        tintWeight += weight
+        tintRed += r * weight
+        tintGreen += g * weight
+        tintBlue += b * weight
         val lum = srgbRelativeLuminance(r, g, b)
         luminances[i] = lum
         lumSum += lum
@@ -109,6 +120,10 @@ fun scoreWallpaperInkSample(argbPixels: IntArray): WallpaperInkSample {
         darkP10Contrast = darkP10,
         avgLuminance = avgLum.toFloat(),
         stdDev = stdDev,
+        sceneTint = if (tintWeight / n >= .006f) {
+            val scale = 255f * tintWeight
+            Color(tintRed / scale, tintGreen / scale, tintBlue / scale)
+        } else null,
     )
 }
 
@@ -200,7 +215,8 @@ fun resolveZenLyricColors(
     val safeStdDev = if (sample.stdDev.isFinite()) sample.stdDev else WallpaperInkSample.DefaultDarkScene.stdDev
     val busyT = (safeStdDev / 0.32f).coerceIn(0f, 1f)
     val opaqueAccent = personaAccent.copy(alpha = 1f)
-    val autoAccent = blendOpaque(opaqueAccent, personaAccentSecondary, 0.32f)
+    val personaTint = blendOpaque(opaqueAccent, personaAccentSecondary, 0.32f)
+    val autoAccent = sample.sceneTint?.let { blendOpaque(personaTint, it, .48f) } ?: personaTint
     val autoDarkSung = blendOpaque(Color(0xFF151924), autoAccent, lerpFloat(0.29f, 0.16f, busyT))
 
     val jpSung: Color
@@ -384,6 +400,18 @@ fun resolveZenLyricColors(
         groundingShadowBlurDp = groundingShadowBlurDp,
         neonGlowColor = neonGlowColor,
         neonGlowBlurDp = neonGlowBlurDp,
+    )
+}
+
+/** Briefly lifts the fill within the selected contrast polarity, keeping the outline unchanged. */
+internal fun ZenLyricResolvedColors.withCueTint(step: Int): ZenLyricResolvedColors {
+    if (step !in 1..7) return this
+    val amount = (8 - abs(step * 2 - 8)) / 8f
+    val neutral = if (srgbRelativeLuminance(outlineColor) > .45) Color(0xFF111521) else Color(0xFFFCFDFF)
+    return copy(
+        jpSung = blendOpaque(jpSung, neutral, amount * .46f),
+        romajiColor = blendOpaque(romajiColor, neutral, amount * .32f),
+        viColor = blendOpaque(viColor, neutral, amount * .20f),
     )
 }
 

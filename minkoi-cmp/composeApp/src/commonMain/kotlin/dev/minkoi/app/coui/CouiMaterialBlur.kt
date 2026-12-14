@@ -339,6 +339,11 @@ private class CouiPreBakedBackdropNode(
     private var rootRight: Float = 0f
     private var rootBottom: Float = 0f
     private var hasRootBounds: Boolean = false
+    private var clipShape: Shape? = null
+    private var clipSize = androidx.compose.ui.geometry.Size.Zero
+    private var clipDensity = 0f
+    private var clipDirection: androidx.compose.ui.unit.LayoutDirection? = null
+    private val cachedClip = Path()
 
     override fun onGloballyPositioned(coordinates: LayoutCoordinates) {
         val origin = coordinates.positionInRoot()
@@ -366,10 +371,22 @@ private class CouiPreBakedBackdropNode(
             return
         }
 
-        val outline = shape.createOutline(size, layoutDirection, this)
-        val clip = Path().apply { addOutline(outline) }
+        if (hasRootBounds && (rootBottom <= 0f || rootTop >= preBaked.viewportHeightPx ||
+                rootRight <= 0f || rootLeft >= preBaked.viewportWidthPx)
+        ) {
+            drawContent()
+            return
+        }
+        if (clipShape != shape || clipSize != size || clipDensity != density || clipDirection != layoutDirection) {
+            cachedClip.reset()
+            cachedClip.addOutline(shape.createOutline(size, layoutDirection, this))
+            clipShape = shape
+            clipSize = size
+            clipDensity = density
+            clipDirection = layoutDirection
+        }
 
-        clipPath(clip) {
+        clipPath(cachedClip) {
             if (hasRootBounds && preBaked.isUsable) {
                 val crop = computeCouiBackdropCrop(
                     rootLeft = rootLeft,
@@ -442,7 +459,7 @@ private class CouiPreBakedBackdropNode(
                     strokeWidth = 1.dp.toPx(),
                 )
             }
-            drawPath(path = clip, color = style.rimColor, style = Stroke(width = 1.dp.toPx()))
+            drawPath(path = cachedClip, color = style.rimColor, style = Stroke(width = 1.dp.toPx()))
         }
 
         drawContent()

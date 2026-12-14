@@ -32,7 +32,7 @@ class BannerDriftTest {
                 for ((width, height) in viewports) {
                     val frame = protectedBannerFrame(sourceWidth, sourceHeight, width, height, face)
                     for (step in 0..11) {
-                        val motion = bannerDriftTransform(frame, face, width, height, step / 12f)
+                        val motion = bannerDriftTransform(frame, face, width, height, step / 12f, zenProgress = 1f)
                         val left = (frame.left - width / 2f) * motion.scale + width / 2f + motion.x
                         val top = (frame.top - height / 2f) * motion.scale + height / 2f + motion.y
                         val imageWidth = frame.width * motion.scale

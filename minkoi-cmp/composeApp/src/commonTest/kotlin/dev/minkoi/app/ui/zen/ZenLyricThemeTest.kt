@@ -11,6 +11,24 @@ import kotlin.test.assertTrue
 class ZenLyricThemeTest {
 
     @Test
+    fun auto_ink_follows_scene_tint_and_pulses_without_changing_the_outline() {
+        val warm = scoreWallpaperInkSample(IntArray(80) { 0xFF801329.toInt() })
+        val cool = scoreWallpaperInkSample(IntArray(80) { 0xFF162680.toInt() })
+        val warmInk = resolveZenLyricColors(
+            ZenLyricColorPreset.Auto, 0L, ZenLyricLayerHarmony.Unified, Color.Cyan, warm,
+        )
+        val coolInk = resolveZenLyricColors(
+            ZenLyricColorPreset.Auto, 0L, ZenLyricLayerHarmony.Unified, Color.Cyan, cool,
+        )
+        assertNotEquals(warmInk.jpSung, coolInk.jpSung)
+        val pulse = warmInk.withCueTint(4)
+        assertNotEquals(warmInk.jpSung, pulse.jpSung)
+        assertEquals(warmInk.outlineColor, pulse.outlineColor)
+        assertEquals(warmInk, warmInk.withCueTint(0))
+        assertEquals(warmInk, warmInk.withCueTint(8))
+    }
+
+    @Test
     fun wcag_p10_scorer_evaluates_empty_bright_dark_and_mixed_cloud_scenes() {
         val empty = scoreWallpaperInkSample(IntArray(0))
         assertEquals(WallpaperInkSample.DefaultDarkScene, empty)

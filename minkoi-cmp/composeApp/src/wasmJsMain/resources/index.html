@@ -221,13 +221,15 @@
                 status.textContent = 'Chưa tải được trang';
                 retry.hidden = false;
             });
-            window.__MINKOI_ON_APP_MOUNTED__ = () => {
+            let connectionReady;
+            window.__MINKOI_ON_APP_MOUNTED__ = async () => {
                 delete window.__MINKOI_ON_APP_MOUNTED__;
+                await connectionReady;
+                if (boot.dataset.phase === 'error') return;
                 // Let Compose present its first frame beneath the boot surface.
                 requestAnimationFrame(() => requestAnimationFrame(() => {
                     const reveal = () => {
                         if (!boot.isConnected) return;
-                        connection.abort();
                         boot.remove();
                         root.inert = false;
                         startChibiUrl();
@@ -244,17 +246,14 @@
                     setTimeout(reveal, 540);
                 }));
             };
-            bundle.src = 'composeApp.js';
-            document.body.append(bundle);
-
             // A same-origin server may expose a masked IP. This check is informational:
             // admission is decided before serving the page and never by this meter.
             const finishChecking = () => {
                 if (!boot.dataset.phase) status.textContent = 'Đang tải trang';
             };
             const checkingTimer = setTimeout(finishChecking, 850);
-            const lookupTimeout = setTimeout(() => connection.abort(), 5000);
-            fetch('/api/visit', {
+            const lookupTimeout = setTimeout(() => connection.abort(), 1800);
+            connectionReady = fetch('/api/visit', {
                 cache: 'no-store',
                 mode: 'same-origin',
                 redirect: 'error',
@@ -276,7 +275,12 @@
                     progress.dataset.connection = 'unavailable';
                 }
                 finishChecking();
+            }).then(() => {
+                // Let the result paint before fading away, even on a fast boot.
+                return new Promise(resolve => setTimeout(resolve, 180));
             });
+            bundle.src = 'composeApp.js';
+            document.body.append(bundle);
         })();
     </script>
 </body>

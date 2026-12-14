@@ -129,9 +129,9 @@ data class PerfTierConfig(
             fluidTargetFps = 24,
             preferLightRestingLiquidGlass = true,
             alwaysLiveHeroButtons = false,
-            maxDesktopParticles = 28,
-            maxMobileParticles = 16,
-            haloRayCount = 48,
+            maxDesktopParticles = High.maxDesktopParticles,
+            maxMobileParticles = High.maxMobileParticles,
+            haloRayCount = High.haloRayCount,
         )
 
         fun forTier(tier: PerfTier): PerfTierConfig = when (tier) {
@@ -145,17 +145,18 @@ data class PerfTierConfig(
 class PerfTierEngine(
     val hardware: HardwareCapabilityProfile,
     initialMode: PerfMode = PerfMode.Auto,
-    preferSmoothOnStart: Boolean = false,
 ) {
     var userMode: PerfMode = initialMode
         private set
 
-    var detectedHighHz: Boolean = false
-        private set
+    // Browser-delivered cadence, not a hardware refresh-rate claim. A slower
+    // window can be caused by the workload, so keep the best observed baseline.
+    private var bestFrameIntervalMs = Float.POSITIVE_INFINITY
+    val detectedHighHz: Boolean get() = bestFrameIntervalMs < 10f
 
-    private val initialRecoveryWindows = if (preferSmoothOnStart) 5 else 2
+    private val initialRecoveryWindows = if (hardware.isLegacyOrWeakGpu) 5 else 2
 
-    var autoTier: PerfTier = if (hardware.isLegacyOrWeakGpu || preferSmoothOnStart) PerfTier.Smooth else PerfTier.High
+    var autoTier: PerfTier = if (hardware.isLegacyOrWeakGpu) PerfTier.Smooth else PerfTier.High
         private set
 
     var sessionDemotionCount: Int = 0
@@ -191,6 +192,11 @@ class PerfTierEngine(
         healthyStreak = 0
     }
 
+    fun resetCadence() {
+        bestFrameIntervalMs = Float.POSITIVE_INFINITY
+        resetFrameStreaks()
+    }
+
     fun consumeIdleProbe(): Boolean {
         if (idleProbesRemaining <= 0) return false
         idleProbesRemaining -= 1
@@ -204,24 +210,21 @@ class PerfTierEngine(
             return effectiveTier
         }
 
-        // Monotonic High-Hz latch: once observed, never flips back to false under load.
-        if (p10Ms < 10.0f) {
-            detectedHighHz = true
+        if (p10Ms >= 2.5f && p10Ms <= 34f) {
+            bestFrameIntervalMs = minOf(bestFrameIntervalMs, p10Ms)
         }
 
         if (userMode != PerfMode.Auto) {
             return effectiveTier
         }
 
-        val isHeavy: Boolean
-        val isHealthy: Boolean
-        if (detectedHighHz) {
-            isHeavy = avgMs > 14f || p95Ms > 24f
-            isHealthy = avgMs < 10.5f && p95Ms < 16f
-        } else {
-            isHeavy = avgMs > 26f || p95Ms > 42f
-            isHealthy = avgMs < 19.2f && p95Ms < 30f
-        }
+        val base = bestFrameIntervalMs
+        val cadenceKnown = base.isFinite()
+        // A page can be slow from its very first frame. Without a cadence
+        // baseline, sustained multi-frame stalls are still direct evidence of load.
+        val isHeavy = if (cadenceKnown) avgMs > base * 1.55f || p95Ms > base * 2.5f
+            else avgMs >= 80f && p95Ms >= 100f
+        val isHealthy = cadenceKnown && avgMs < base * 1.16f && p95Ms < base * 1.9f
 
         when {
             isHeavy -> {
@@ -244,10 +247,7 @@ class PerfTierEngine(
                 } else {
                     2 shl (sessionDemotionCount - 1).coerceIn(0, 3)
                 }
-                if (healthyStreak >= recoveryWindows &&
-                    autoTier == PerfTier.Smooth &&
-                    !hardware.isLegacyOrWeakGpu
-                ) {
+                if (healthyStreak >= recoveryWindows && autoTier == PerfTier.Smooth) {
                     autoTier = PerfTier.High
                     heavyStreak = 0
                     healthyStreak = 0

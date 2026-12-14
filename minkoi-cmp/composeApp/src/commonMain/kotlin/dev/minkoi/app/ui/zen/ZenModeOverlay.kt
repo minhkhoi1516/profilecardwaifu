@@ -91,7 +91,6 @@ import dev.minkoi.app.data.LyricsSyncLevel
 import dev.minkoi.app.data.MinkoiPersona
 import dev.minkoi.app.data.MinkoiTrack
 import dev.minkoi.app.data.ZenBreathingPhase
-import dev.minkoi.app.data.ZenBreathingState
 import dev.minkoi.app.effects.rememberDocumentVisibilityEpoch
 import dev.minkoi.app.liquid.InteractiveHighlight
 import dev.minkoi.app.liquid.LiquidButton
@@ -325,6 +324,7 @@ fun ZenModeOverlay(
                     userOffsetSec = userOffsetSec,
                     layerMode = layerMode,
                     reducedMotion = isReducedMotion,
+                    dynamicInk = zenColorPreset == ZenLyricColorPreset.Auto,
                     resolvedColors = resolvedZenColors,
                 )
             }
@@ -423,6 +423,7 @@ private fun ZenAmbientLyricsBand(
     userOffsetSec: Float,
     layerMode: LyricsLayerMode,
     reducedMotion: Boolean,
+    dynamicInk: Boolean = false,
     resolvedColors: ZenLyricResolvedColors = resolveZenLyricColors(
         preset = ZenLyricColorPreset.Auto,
         customHex = 0xFFC084FCL,
@@ -467,16 +468,18 @@ private fun ZenAmbientLyricsBand(
 
     val breathing by remember(lyricsDoc, userOffset) {
         derivedStateOf {
-            val doc = lyricsDoc ?: return@derivedStateOf ZenBreathingState(-1, ZenBreathingPhase.Hidden, 0L)
+            val doc = lyricsDoc ?: return@derivedStateOf -1 to ZenBreathingPhase.Hidden
             val effectiveMs = maxOf(0L, latestCurrentTimeMs() + docOffset + userOffset)
-            LyricsEngine.computeZenBreathing(doc, effectiveMs)
+            val state = LyricsEngine.computeZenBreathing(doc, effectiveMs)
+            state.lineIndex to state.phase
         }
     }
 
     val heldLineHolder = remember(lyricsDoc) { HeldLineHolder() }
-    val activeLine = lyricsDoc?.lines?.getOrNull(breathing.lineIndex)
-    val isVisiblePhase = breathing.phase == ZenBreathingPhase.Visible ||
-        breathing.phase == ZenBreathingPhase.TailHold
+    val (lineIndex, breathingPhase) = breathing
+    val activeLine = lyricsDoc?.lines?.getOrNull(lineIndex)
+    val isVisiblePhase = breathingPhase == ZenBreathingPhase.Visible ||
+        breathingPhase == ZenBreathingPhase.TailHold
     val shouldShow = isVisiblePhase && activeLine != null
 
     val breathingAlphaState = animateFloatAsState(
@@ -495,7 +498,7 @@ private fun ZenAmbientLyricsBand(
             shouldShow -> 0f
             reducedMotion -> 0f
             !isLyricsVisible -> 6f
-            breathing.phase == ZenBreathingPhase.BreathingOut -> -4f
+            breathingPhase == ZenBreathingPhase.BreathingOut -> -4f
             else -> 6f
         },
         animationSpec = tween(
@@ -539,6 +542,15 @@ private fun ZenAmbientLyricsBand(
             },
             label = "zenLyricLine",
         ) { line ->
+            val tintStep by remember(line, docOffset, userOffset, dynamicInk, reducedMotion) {
+                derivedStateOf {
+                    if (!dynamicInk || reducedMotion) return@derivedStateOf 0
+                    val elapsed = (latestCurrentTimeMs() + docOffset + userOffset - line.startMs).coerceAtLeast(0L)
+                    val duration = ((line.endMs ?: line.startMs + 2000L) - line.startMs).coerceIn(700L, 2500L)
+                    ((elapsed.coerceAtMost(duration) * 8L) / duration).toInt()
+                }
+            }
+            val lineInk = remember(resolvedColors, tintStep) { resolvedColors.withCueTint(tintStep) }
             val showJp = layerMode.showJp && line.jp.isNotBlank()
             val showRomaji = layerMode.showRomaji && line.romaji.isNotBlank()
             val showVi = layerMode.showVi && line.vi.isNotBlank()
@@ -551,11 +563,11 @@ private fun ZenAmbientLyricsBand(
                 if (showJp) {
                     ZenInkText(
                         text = line.jp,
-                        color = resolvedColors.jpSung,
+                        color = lineInk.jpSung,
                         fontFamily = pickTextFont(line.jp, fonts.display, fonts.jp),
                         fontSize = if (isMobile) 18.sp else 23.sp,
                         fontWeight = FontWeight.Bold,
-                        ink = resolvedColors,
+                        ink = lineInk,
                         sweepLine = line.takeIf { wordSynced && LyricsEngine.containsJapanese(line.jp) },
                         nowMs = { latestCurrentTimeMs() + docOffset + userOffset },
                     )
@@ -563,11 +575,11 @@ private fun ZenAmbientLyricsBand(
                 if (showRomaji) {
                     ZenInkText(
                         text = line.romaji,
-                        color = resolvedColors.romajiColor,
+                        color = lineInk.romajiColor,
                         fontFamily = pickTextFont(line.romaji, fonts.sans, fonts.jp),
                         fontSize = if (isMobile) 12.5.sp else 14.5.sp,
                         fontWeight = FontWeight.SemiBold,
-                        ink = resolvedColors,
+                        ink = lineInk,
                         sweepLine = line.takeIf { wordSynced && !LyricsEngine.containsJapanese(line.jp) },
                         nowMs = { latestCurrentTimeMs() + docOffset + userOffset },
                     )
@@ -575,11 +587,11 @@ private fun ZenAmbientLyricsBand(
                 if (showVi) {
                     ZenInkText(
                         text = line.vi,
-                        color = resolvedColors.viColor,
+                        color = lineInk.viColor,
                         fontFamily = pickTextFont(line.vi, fonts.sans, fonts.jp),
                         fontSize = if (isMobile) 12.5.sp else 14.sp,
                         fontWeight = FontWeight.Medium,
-                        ink = resolvedColors,
+                        ink = lineInk,
                     )
                 }
                 if (!hasAnyEnabledText) {
@@ -587,11 +599,11 @@ private fun ZenAmbientLyricsBand(
                     if (fallbackText.isNotBlank()) {
                         ZenInkText(
                             text = fallbackText,
-                            color = resolvedColors.jpSung,
+                            color = lineInk.jpSung,
                             fontFamily = pickTextFont(fallbackText, fonts.display, fonts.jp),
                             fontSize = if (isMobile) 17.sp else 21.sp,
                             fontWeight = FontWeight.Bold,
-                            ink = resolvedColors,
+                            ink = lineInk,
                         )
                     }
                 }

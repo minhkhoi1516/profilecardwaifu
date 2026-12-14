@@ -9,18 +9,14 @@ import androidx.compose.runtime.withFrameNanos
 
 /** A periodic phase for draw/layer reads, parked while the effect is inactive. */
 @Composable
-internal fun rememberMotionPhase(active: Boolean, periodSeconds: Float, maxFps: Int? = null): State<Float> {
+internal fun rememberMotionPhase(active: Boolean, periodSeconds: Float): State<Float> {
     val phase = remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(active, periodSeconds, maxFps) {
+    LaunchedEffect(active, periodSeconds) {
         if (!active) return@LaunchedEffect
-        val minFrameNanos = maxFps?.let { 1_000_000_000L / it } ?: 0L
-        val maxStepSeconds = if (maxFps == null) 0.05f else 0.10f
         var lastFrame = withFrameNanos { it }
         while (true) {
             withFrameNanos { frame ->
-                // Allow for displays whose refresh period is slightly shorter than nominal.
-                if (frame - lastFrame + 500_000L < minFrameNanos) return@withFrameNanos
-                val elapsed = ((frame - lastFrame) / 1_000_000_000f).coerceIn(0f, maxStepSeconds)
+                val elapsed = ((frame - lastFrame) / 1_000_000_000f).coerceIn(0f, 0.05f)
                 lastFrame = frame
                 phase.floatValue = (phase.floatValue + elapsed / periodSeconds) % 1f
             }

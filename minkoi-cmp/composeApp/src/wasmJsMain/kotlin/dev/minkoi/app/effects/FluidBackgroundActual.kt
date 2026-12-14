@@ -37,7 +37,6 @@ private const val FLUID_BG_SKSL = """
 uniform float2 u_resolution;
 uniform float u_time;
 uniform float u_bass;
-uniform float u_detail;
 uniform float3 u_accent;
 uniform float3 u_accentSecondary;
 
@@ -78,26 +77,15 @@ half4 main(float2 fragCoord) {
     float t = u_time * 0.12;
     float bassImpact = u_bass * 0.65;
 
-    float2 q;
-    float2 r;
-    float f;
-    if (u_detail > 0.5) {
-        q = float2(
-            fbm2(p + float2(0.0, t * 0.8)),
-            fbm2(p + float2(t * 0.6, 0.0))
-        );
-        r = float2(
-            fbm2(p + 2.2 * q + float2(1.7, 9.2) + 0.15 * t + bassImpact * 0.3),
-            fbm2(p + 2.2 * q + float2(8.3, 2.8) + 0.12 * t - bassImpact * 0.2)
-        );
-        f = fbm3(p + 3.0 * r + bassImpact * 0.5);
-    } else {
-        // Keep the flowing, audio-reactive color field without hashing multiple
-        // noise octaves for every pixel on a slower renderer.
-        q = 0.5 + 0.5 * sin(float2(p.y + t * 0.8, p.x - t * 0.6));
-        r = 0.5 + 0.5 * sin(p + q * 2.1 + float2(t, -t) * 0.4 + bassImpact);
-        f = 0.46 + 0.26 * sin(p.x + p.y + 2.4 * r.x - 1.7 * r.y + bassImpact);
-    }
+    float2 q = float2(
+        fbm2(p + float2(0.0, t * 0.8)),
+        fbm2(p + float2(t * 0.6, 0.0))
+    );
+    float2 r = float2(
+        fbm2(p + 2.2 * q + float2(1.7, 9.2) + 0.15 * t + bassImpact * 0.3),
+        fbm2(p + 2.2 * q + float2(8.3, 2.8) + 0.12 * t - bassImpact * 0.2)
+    );
+    float f = fbm3(p + 3.0 * r + bassImpact * 0.5);
 
     float3 colDeep = float3(0.02, 0.03, 0.07);
     float3 colAccent = mix(u_accent, u_accentSecondary, clamp(length(r) * 0.48, 0.0, 0.55));
@@ -160,7 +148,7 @@ private class FluidOffscreenSurfaceCache {
     }
 }
 
-private data class FluidFrame(val time: Float, val bass: Float, val primary: Color, val secondary: Color, val detailed: Boolean)
+private data class FluidFrame(val time: Float, val bass: Float, val primary: Color, val secondary: Color)
 
 @Composable
 actual fun FluidBackgroundShaderLayer(
@@ -174,7 +162,6 @@ actual fun FluidBackgroundShaderLayer(
     maxPixelBudget: Int,
     targetFps: Int,
     isReducedMotion: Boolean,
-    detailed: Boolean,
 ) {
     // NOTE: no early `return` here — the RuntimeEffect / offscreen cache MUST stay alive in this
     // one stable composition slot across Zen toggles and tier switches (zero recompile, zero
@@ -217,22 +204,26 @@ actual fun FluidBackgroundShaderLayer(
     LaunchedEffect(isZenMode, visibilityResumeEpoch, reactivityStore, targetFps) {
         if (latestIsZenMode || latestIsDocumentHidden()) return@LaunchedEffect
         val minFrameNs = 1_000_000_000L / targetFps.coerceIn(12, 240).toLong()
-        var lastNanos = 0L
         var lastAdvanceNanos = 0L
+        var nextAdvance = 0L
         var keepRunning = true
         while (keepRunning) {
             withFrameNanos { now ->
                 if (latestIsZenMode || latestIsDocumentHidden()) {
                     keepRunning = false
-                    lastNanos = 0L
                     return@withFrameNanos
                 }
-                // Throttle the shader clock to the tier budget (`Smooth` = 24fps) instead of
-                // re-uploading uniforms on every vsync of a 60-240Hz display.
-                val due = lastAdvanceNanos == 0L || now - lastAdvanceNanos >= minFrameNs
-                if (lastNanos != 0L && due) {
+                if (lastAdvanceNanos == 0L) {
                     lastAdvanceNanos = now
-                    val dtSec = ((now - lastNanos) / 1_000_000_000f).coerceIn(0.002f, 0.05f)
+                    nextAdvance = now + minFrameNs
+                    return@withFrameNanos
+                }
+                // Preserve the target cadence on non-divisible refresh rates;
+                // a 16.6 ms vsync should not turn a 60 Hz shader into 30 Hz.
+                if (now + 500_000L >= nextAdvance) {
+                    val dtSec = ((now - lastAdvanceNanos) / 1_000_000_000f).coerceIn(0.002f, 0.10f)
+                    nextAdvance = maxOf(nextAdvance + minFrameNs, now - minFrameNs / 2)
+                    lastAdvanceNanos = now
                     // `prefers-reduced-motion` keeps a calm static ambient gradient instead of a
                     // continuously drifting shader.
                     if (!latestIsReducedMotion) {
@@ -248,7 +239,6 @@ actual fun FluidBackgroundShaderLayer(
                     animState.smoothBass += (targetBass - animState.smoothBass) * alpha
                     drawTick.longValue = now
                 }
-                lastNanos = now
             }
         }
     }
@@ -268,12 +258,11 @@ actual fun FluidBackgroundShaderLayer(
         val scaledH = (size.height * renderScale).roundToInt().coerceAtLeast(2)
 
         if (effect != null && shaderBuilder != null) {
-            val frame = FluidFrame(animState.elapsedSec, animState.smoothBass, latestAccentPrimary, latestAccentSecondary, detailed)
+            val frame = FluidFrame(animState.elapsedSec, animState.smoothBass, latestAccentPrimary, latestAccentSecondary)
             fun makeShader() = shaderBuilder.apply {
                 uniform("u_resolution", scaledW.toFloat(), scaledH.toFloat())
                 uniform("u_time", frame.time)
                 uniform("u_bass", frame.bass)
-                uniform("u_detail", if (frame.detailed) 1f else 0f)
                 uniform("u_accent", frame.primary.red, frame.primary.green, frame.primary.blue)
                 uniform("u_accentSecondary", frame.secondary.red, frame.secondary.green, frame.secondary.blue)
             }.makeShader()

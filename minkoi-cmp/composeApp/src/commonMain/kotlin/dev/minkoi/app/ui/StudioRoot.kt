@@ -387,7 +387,6 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
             PerfTierEngine(
                 hardware = hardwareProfile,
                 initialMode = PerfMode.fromStorageKey(mediaBridge.readStorage(KEY_PERF_MODE)),
-                preferSmoothOnStart = isMobile,
             )
         }
         val playbackClock = remember { PlaybackClockState() }
@@ -625,11 +624,9 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
             mutableStateOf(DisplayedBanner(url = activeBannerUrl, bitmap = null))
         }
         val wallpaperTransition = updateTransition(displayedBanner, label = "minkoiWallpaper")
-        val smoothWallpaper = effectivePerfTier == PerfTier.Smooth
         val driftPhase = rememberMotionPhase(
             active = displayedBanner.bitmap != null && isPageVisible && !isReducedMotion,
-            periodSeconds = if (smoothWallpaper) 18f else 14f,
-            maxFps = if (smoothWallpaper) 20 else 30,
+            periodSeconds = if (isZenMode) 12f else 16f,
         )
         var lastBannerMobileMode by remember { mutableStateOf(isMobile) }
 
@@ -862,22 +859,22 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
                 launch {
                     fonts = mediaBridge.loadFonts()
                 }
-                // Load active persona avatar first for instant visual polish, then remaining 7 in parallel
+                // Load the active avatar first, then stagger the gallery decodes
+                // so they do not all land in the same input frame.
                 launch {
                     val primaryPath = currentPersona.avatarPath
                     val primaryBmp = mediaBridge.loadImageBitmap(primaryPath)
                     if (primaryBmp != null) {
                         avatarBitmaps = avatarBitmaps + (primaryPath to primaryBmp)
                     }
-                    val rest = MinkoiCatalog.personas
-                        .filter { it.avatarPath != primaryPath }
-                        .map { p -> async { p.avatarPath to mediaBridge.loadImageBitmap(p.avatarPath) } }
-                    val loaded = LinkedHashMap<String, ImageBitmap>(avatarBitmaps)
-                    for (deferred in rest) {
-                        val (path, bmp) = deferred.await()
-                        if (bmp != null) loaded[path] = bmp
+                    for (batch in MinkoiCatalog.personas.filter { it.avatarPath != primaryPath }.chunked(2)) {
+                        withFrameNanos { }
+                        snapshotFlow { scrollState.isScrollInProgress }.first { !it }
+                        val loaded = batch.map { persona ->
+                            async { mediaBridge.loadImageBitmap(persona.avatarPath)?.let { persona.avatarPath to it } }
+                        }.mapNotNull { it.await() }
+                        avatarBitmaps = avatarBitmaps + loaded
                     }
-                    avatarBitmaps = loaded
                 }
             }
         }
@@ -940,6 +937,14 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
             if (loaded != null) {
                 displayedBanner = DisplayedBanner(url, loaded)
             }
+        }
+
+        LaunchedEffect(mediaBridge) {
+            // A slow or failed image must not trap the user on the loading screen.
+            kotlinx.coroutines.withTimeoutOrNull(2200L) {
+                snapshotFlow { displayedBanner.bitmap != null }.first { it }
+            }
+            mediaBridge.notifyAppMounted()
         }
 
         // One wake-up per swap while listening. Pauses and hidden tabs preserve the remainder.
@@ -1029,23 +1034,24 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
 
         // Measure steady foreground rendering only. Hidden tabs, wallpaper swaps,
         // and explicit quality modes must not contribute to an Auto decision.
-        // A confirmed legacy renderer already has a fixed Auto ceiling.
         val isWallpaperTransitioning = wallpaperTransition.isRunning
-        LaunchedEffect(perfEngine, perfMode, isPlaying, isPageVisible, isWallpaperTransitioning, isReducedMotion) {
-            if (perfMode != PerfMode.Auto || perfEngine.hardware.isLegacyOrWeakGpu ||
-                !isPageVisible || isWallpaperTransitioning || isReducedMotion
+        LaunchedEffect(perfEngine, isPageVisible, density.density, viewportWidthBucket) {
+            perfEngine.resetCadence()
+        }
+        LaunchedEffect(perfEngine, perfMode, isPlaying, isZenMode, isPageVisible, isWallpaperTransitioning, isReducedMotion) {
+            if (perfMode != PerfMode.Auto || !isPageVisible || isWallpaperTransitioning || isReducedMotion
             ) {
                 return@LaunchedEffect
             }
-            if (!isPlaying && perfEngine.idleProbesRemaining == 0) return@LaunchedEffect
             perfEngine.resetFrameStreaks()
             delay(350L)
-            val samples = FloatArray(96)
-            while (isPlaying || perfEngine.idleProbesRemaining > 0) {
+            val samples = FloatArray(384)
+            while (true) {
                 var last = withFrameNanos { it }
+                val started = last
                 var count = 0
                 var total = 0f
-                repeat(samples.size) {
+                while (count < samples.size && (count < 4 || last - started < 1_350_000_000L)) {
                     val now = withFrameNanos { it }
                     val deltaMs = (now - last) / 1_000_000f
                     if (deltaMs > 0f) {
@@ -1056,17 +1062,24 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
                     last = now
                 }
                 if (!isPageVisible || mediaBridge.isDocumentHidden() || wallpaperTransition.isRunning) break
-                if (count >= 8) {
+                if (count >= 8 || total >= 1_000f) {
                     samples.sort(0, count)
+                    // Use the 20th percentile: a single short rAF interval after
+                    // a stall doesn't prove that a faster display mode is active.
                     val tier = perfEngine.recordFrameWindow(
                         avgMs = total / count,
                         p95Ms = samples[((count - 1) * 0.95f).toInt()],
-                        p10Ms = samples[((count - 1) * 0.10f).toInt()],
+                        p10Ms = samples[((count - 1) * 0.20f).toInt()],
                     )
-                    if (tier != effectivePerfTier) effectivePerfTier = tier
+                    if (tier != effectivePerfTier) {
+                        // Rebuilding a backdrop in the middle of a fling causes
+                        // precisely the hitch the automatic mode is trying to avoid.
+                        snapshotFlow { scrollState.isScrollInProgress }.first { !it }
+                        effectivePerfTier = tier
+                    }
                 }
                 if (!isPlaying) perfEngine.consumeIdleProbe()
-                delay(1_000L)
+                delay(if (isPlaying || perfEngine.idleProbesRemaining > 0) 600L else 3_000L)
             }
         }
 
@@ -1148,7 +1161,7 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
             }
         }
 
-        val lyricsSurfaceMounted = isZenMode || overlayCoordinator.isOpen(MinkoiOverlayId.Lyrics)
+        val lyricsSurfaceMounted = (isZenMode && showZenLyrics) || overlayCoordinator.isOpen(MinkoiOverlayId.Lyrics)
         val runLiveLyricsClock = isPlaying && lyricsSurfaceMounted && isPageVisible
         // Mirror coarse state without overwriting the live playhead between consecutive frames.
         LaunchedEffect(durationSec) {
@@ -1163,15 +1176,16 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
             }
         }
 
-        // 60fps interpolated playhead, active ONLY while playing AND a lyrics surface is mounted.
+        // Sample the audio clock on display frames while a visible lyrics surface needs it.
         LaunchedEffect(runLiveLyricsClock, currentTrack.id) {
             if (!runLiveLyricsClock) return@LaunchedEffect
             while (true) {
-                val live = mediaBridge.getCurrentTimeSec()
-                if (live.isFinite() && live >= 0.0) {
-                    playbackClock.livePlaybackMs = (live * 1000.0).toLong().coerceAtLeast(0L)
+                withFrameNanos {
+                    val live = mediaBridge.getCurrentTimeSec()
+                    if (live.isFinite() && live >= 0.0) {
+                        playbackClock.livePlaybackMs = (live * 1000.0).toLong().coerceAtLeast(0L)
+                    }
                 }
-                delay(16L)
             }
         }
 
@@ -2224,6 +2238,7 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
                                         bitmap = bmp,
                                         face = face,
                                         phase = if (isReducedMotion) null else ({ driftPhase.value }),
+                                        zenProgress = { zenAnim.value },
                                         modifier = Modifier.fillMaxSize(),
                                     )
                                 } else if (bmp != null) {
@@ -2288,7 +2303,6 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
                             maxPixelBudget = perfConfig.fluidMaxPixels,
                             targetFps = perfConfig.fluidTargetFps,
                             isReducedMotion = isReducedMotion,
-                            detailed = effectivePerfTier == PerfTier.High,
                             modifier = Modifier.fillMaxSize(),
                         )
 

@@ -8,8 +8,34 @@ import kotlin.test.assertTrue
 class PerfTierEngineTest {
 
     @Test
+    fun auto_relative_load_distinguishes_smooth_60_hz_from_dropped_frames_at_144_hz() {
+        val normal = PerfTierEngine(HardwareCapabilityProfile())
+        val fast = PerfTierEngine(HardwareCapabilityProfile())
+        repeat(4) {
+            assertEquals(PerfTier.High, fast.recordFrameWindow(7.1f, 8.2f, 6.9f))
+            assertEquals(PerfTier.High, normal.recordFrameWindow(16.7f, 18f, 16.6f))
+        }
+        repeat(2) {
+            normal.recordFrameWindow(16.7f, 18f, 16.6f)
+            fast.recordFrameWindow(16.7f, 18f, 16.6f)
+        }
+        assertEquals(PerfTier.High, normal.effectiveTier)
+        assertEquals(PerfTier.Smooth, fast.effectiveTier)
+    }
+
+    @Test
+    fun auto_recovers_from_startup_stalls_without_assuming_a_display_refresh_rate() {
+        val engine = PerfTierEngine(HardwareCapabilityProfile())
+        assertEquals(PerfTier.High, engine.recordFrameWindow(100f, 150f, 70f))
+        assertEquals(PerfTier.Smooth, engine.recordFrameWindow(100f, 150f, 70f))
+        assertFalse(engine.detectedHighHz)
+        assertEquals(PerfTier.Smooth, engine.recordFrameWindow(7.1f, 8.2f, 6.9f))
+        assertEquals(PerfTier.High, engine.recordFrameWindow(7.1f, 8.2f, 6.9f))
+    }
+
+    @Test
     fun smooth_start_can_promote_and_never_overrides_explicit_high() {
-        val engine = PerfTierEngine(HardwareCapabilityProfile(), preferSmoothOnStart = true)
+        val engine = PerfTierEngine(HardwareCapabilityProfile(isLegacyOrWeakGpu = true))
         assertEquals(PerfTier.Smooth, engine.effectiveTier)
         engine.setUserMode(PerfMode.High)
         assertEquals(PerfTier.High, engine.effectiveTier)
@@ -187,9 +213,9 @@ class PerfTierEngineTest {
         assertEquals(24, smoothCfg.fluidTargetFps)
         assertTrue(smoothCfg.preferLightRestingLiquidGlass)
         assertFalse(smoothCfg.alwaysLiveHeroButtons)
-        assertEquals(28, smoothCfg.maxDesktopParticles)
-        assertEquals(16, smoothCfg.maxMobileParticles)
-        assertEquals(48, smoothCfg.haloRayCount)
+        assertEquals(PerfTierConfig.High.maxDesktopParticles, smoothCfg.maxDesktopParticles)
+        assertEquals(PerfTierConfig.High.maxMobileParticles, smoothCfg.maxMobileParticles)
+        assertEquals(PerfTierConfig.High.haloRayCount, smoothCfg.haloRayCount)
 
         // Neutral window (avg 19.5 not < 19.2) does NOT promote
         assertEquals(PerfTier.Smooth, engine.recordFrameWindow(avgMs = 19.5f, p95Ms = 25f, p10Ms = 16.5f))
@@ -223,13 +249,13 @@ class PerfTierEngineTest {
     }
 
     @Test
-    fun legacy_gpu_pins_auto_ceiling_at_smooth_while_allowing_manual_high_override() {
+    fun legacy_gpu_hint_keeps_auto_smooth_while_observed_load_remains_high() {
         val engine = PerfTierEngine(HardwareCapabilityProfile(isLegacyOrWeakGpu = true), PerfMode.Auto)
         assertEquals(PerfTier.Smooth, engine.effectiveTier)
 
-        // Even after repeated healthy windows, Auto MUST NEVER promote a legacy GPU to High (zero ping-pong!)
+        // These windows miss the recovery budget for the observed cadence.
         repeat(6) {
-            assertEquals(PerfTier.Smooth, engine.recordFrameWindow(avgMs = 12f, p95Ms = 16f, p10Ms = 11f))
+            assertEquals(PerfTier.Smooth, engine.recordFrameWindow(avgMs = 16f, p95Ms = 24f, p10Ms = 11f))
         }
         assertEquals(PerfTier.Smooth, engine.effectiveTier)
 
