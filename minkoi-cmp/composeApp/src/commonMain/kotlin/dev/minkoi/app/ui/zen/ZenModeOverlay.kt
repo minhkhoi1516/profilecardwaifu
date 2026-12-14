@@ -485,7 +485,7 @@ private fun ZenAmbientLyricsBand(
     val breathingAlphaState = animateFloatAsState(
         targetValue = if (shouldShow) 1f else 0f,
         animationSpec = tween(
-            durationMillis = if (reducedMotion) 0 else if (shouldShow) 300 else 420,
+            durationMillis = if (reducedMotion) 0 else if (shouldShow) 155 else 280,
             easing = FastOutSlowInEasing,
         ),
         label = "zenLyricBreathingAlpha",
@@ -498,11 +498,11 @@ private fun ZenAmbientLyricsBand(
             shouldShow -> 0f
             reducedMotion -> 0f
             !isLyricsVisible -> 6f
-            breathingPhase == ZenBreathingPhase.BreathingOut -> -4f
-            else -> 6f
+            breathingPhase == ZenBreathingPhase.BreathingOut -> -3f
+            else -> 4f
         },
         animationSpec = tween(
-            durationMillis = if (shouldShow) 300 else if (!isLyricsVisible) 1 else 420,
+            durationMillis = if (shouldShow) 155 else if (!isLyricsVisible) 1 else 280,
             easing = FastOutSlowInEasing,
         ),
         label = "zenLyricBreathingY",

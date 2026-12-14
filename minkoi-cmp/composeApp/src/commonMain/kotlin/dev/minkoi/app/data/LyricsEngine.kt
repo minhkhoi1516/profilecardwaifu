@@ -135,8 +135,8 @@ object LyricsEngine {
     const val MAX_OFFSET_SEC: Float = 15f
     const val LONG_INTERLUDE_GAP_MS: Long = 14_000L
     const val ACTIVE_INTERLUDE_MIN_GAP_MS: Long = 6_000L
-    const val ZEN_BREATHE_MIN_GAP_MS: Long = 1800L
-    const val ZEN_TAIL_HOLD_MS: Long = 350L
+    const val ZEN_BREATHE_MIN_GAP_MS: Long = 1000L
+    const val ZEN_TAIL_HOLD_MS: Long = 240L
 
     private val JAPANESE_CHAR_RE = Regex("[\\u3040-\\u309F\\u30A0-\\u30FF\\u4E00-\\u9FFF\\u3005\\u3006\\uFF66-\\uFF9F]")
     private val TRANSCRIPT_LINE_RE = Regex("^(\\d+:\\d+:\\d+(?:\\.\\d+)?)\\s*->\\s*(\\d+:\\d+:\\d+(?:\\.\\d+)?):\\s?(.*)$", RegexOption.MULTILINE)
@@ -581,53 +581,66 @@ object LyricsEngine {
         if (ans < 0) return ZenBreathingState(-1, ZenBreathingPhase.Hidden, 0L)
 
         val active = lines[ans]
-        val activeEnd = active.endMs
-        val reliableEnd = activeEnd != null &&
-            active.startMs >= 0L &&
-            activeEnd > active.startMs &&
-            active.hasExplicitEnd &&
-            active.endTimingSource != "estimated" &&
-            active.endTimingSource != "next-line-boundary"
-
-        if (!reliableEnd || currentTimeMs <= activeEnd) {
+        val activeEnd = if (active.isInterlude) active.startMs else active.verifiedZenVocalEnd()
+        if (activeEnd == null || (!active.isInterlude && currentTimeMs <= activeEnd)) {
             return ZenBreathingState(ans, ZenBreathingPhase.Visible, 0L)
         }
 
-        val winStart = maxOf(0, ans - 4)
-        val winEnd = minOf(lines.lastIndex, ans + 2)
-        for (i in winStart..winEnd) {
-            if (i == ans) continue
+        // Overlapping vocals can outlast the most recently started cue. Use
+        // the last audible line for both display and the final tail hold.
+        var lastVocalIndex = if (active.isInterlude) -1 else ans
+        var vocalsEnd: Long = activeEnd
+        for (i in ans - 1 downTo 0) {
             val other = lines[i]
-            val oEnd = other.endMs
-            if (other.startMs >= 0L &&
-                oEnd != null &&
-                other.hasExplicitEnd &&
-                other.endTimingSource != "estimated" &&
-                currentTimeMs in other.startMs..oEnd
-            ) {
-                return ZenBreathingState(ans, ZenBreathingPhase.Visible, 0L)
+            if (other.isInterlude) continue
+            val otherEnd = other.verifiedZenVocalEnd() ?: continue
+            if (currentTimeMs <= otherEnd) {
+                return ZenBreathingState(i, ZenBreathingPhase.Visible, 0L)
+            }
+            if (otherEnd > vocalsEnd) {
+                vocalsEnd = otherEnd
+                lastVocalIndex = i
             }
         }
 
         val next = lines.getOrNull(ans + 1)
         val gapMs = when {
             next != null -> {
-                if (next.startMs < 0L) return ZenBreathingState(ans, ZenBreathingPhase.Visible, 0L)
-                next.startMs - activeEnd
+                next.startMs - vocalsEnd
             }
-            doc.durationMs != null && doc.durationMs > activeEnd -> doc.durationMs - activeEnd
+            doc.durationMs != null && doc.durationMs > vocalsEnd -> doc.durationMs - vocalsEnd
             else -> Long.MAX_VALUE
         }
 
+        // An explicit instrumental cue is authoritative even for start-only
+        // files. Do not try to display its label as if it were sung text.
+        if (lastVocalIndex < 0) return ZenBreathingState(-1, ZenBreathingPhase.BreathingOut, gapMs)
         if (gapMs < ZEN_BREATHE_MIN_GAP_MS) {
-            return ZenBreathingState(ans, ZenBreathingPhase.Visible, gapMs)
+            return ZenBreathingState(lastVocalIndex, ZenBreathingPhase.Visible, gapMs)
         }
 
-        val pastEndMs = currentTimeMs - activeEnd
+        val pastEndMs = currentTimeMs - vocalsEnd
         if (pastEndMs < ZEN_TAIL_HOLD_MS) {
-            return ZenBreathingState(ans, ZenBreathingPhase.TailHold, gapMs)
+            return ZenBreathingState(lastVocalIndex, ZenBreathingPhase.TailHold, gapMs)
         }
         return ZenBreathingState(-1, ZenBreathingPhase.BreathingOut, gapMs)
+    }
+
+    private fun LyricLine.verifiedZenVocalEnd(): Long? {
+        val lineEnd = endMs ?: return null
+        if (!hasExplicitEnd || startMs < 0L || lineEnd <= startMs ||
+            endTimingSource == "estimated" || endTimingSource == "next-line-boundary"
+        ) return null
+
+        var end = lineEnd
+        for (token in tokens) {
+            if (token.isWhitespace || token.text.isBlank()) continue
+            val tokenStart = token.startMs ?: continue
+            val tokenEnd = token.endMs
+            if (tokenStart >= lineEnd && (tokenEnd == null || tokenEnd <= tokenStart)) return null
+            if (tokenEnd != null && tokenEnd > tokenStart) end = maxOf(end, tokenEnd)
+        }
+        return end
     }
 
     fun computeTapToSyncOffsetSec(

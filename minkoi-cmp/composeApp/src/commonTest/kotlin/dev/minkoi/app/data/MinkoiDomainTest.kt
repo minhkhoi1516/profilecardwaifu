@@ -77,7 +77,7 @@ class MinkoiDomainTest {
         assertNull(LyricsEngine.peekLineAt(guarded, 30.0, 0f, LyricsLayerMode.All))
     }
 
-    @Test fun tap_to_sync_diagnostics_and_zen_breathing_match_55_formulas() {
+    @Test fun tap_to_sync_diagnostics_and_zen_breathing_use_source_timing() {
         assertEquals(-15f, LyricsEngine.MIN_OFFSET_SEC)
         assertEquals(15f, LyricsEngine.MAX_OFFSET_SEC)
         val offset = LyricsEngine.computeTapToSyncOffsetSec(lineStartMs = 15_000L, audioCurrentSec = 14.2, docOffsetMs = 0L)
@@ -110,6 +110,43 @@ class MinkoiDomainTest {
         )
         assertEquals(ZenBreathingPhase.TailHold, LyricsEngine.computeZenBreathing(breatheDoc, 12_200L).phase)
         assertEquals(ZenBreathingPhase.BreathingOut, LyricsEngine.computeZenBreathing(breatheDoc, 12_500L).phase)
+    }
+
+    @Test fun zen_holds_until_the_last_overlapping_vocal_and_returns_at_the_next_cue() {
+        val doc = LyricsDocument(
+            trackId = 1, title = "", artist = "", syncLevel = LyricsSyncLevel.Word,
+            source = "test", confidence = "verified",
+            lines = listOf(
+                LyricLine(1000L, 2400L, "Long voice", "", "", hasExplicitEnd = true,
+                    tokens = listOf(LyricToken("voice", 2100L, 3100L))),
+                LyricLine(1800L, 2500L, "Other voice", "", "", hasExplicitEnd = true),
+                LyricLine(4800L, 6200L, "Next vocal", "", "", hasExplicitEnd = true),
+            ),
+        )
+        assertEquals(0, LyricsEngine.computeZenBreathing(doc, 2900L).lineIndex)
+        assertEquals(ZenBreathingPhase.Visible, LyricsEngine.computeZenBreathing(doc, 3100L).phase)
+        assertEquals(ZenBreathingPhase.TailHold, LyricsEngine.computeZenBreathing(doc, 3300L).phase)
+        assertEquals(ZenBreathingPhase.BreathingOut, LyricsEngine.computeZenBreathing(doc, 3340L).phase)
+        assertEquals(2, LyricsEngine.computeZenBreathing(doc, 4800L).lineIndex)
+    }
+
+    @Test fun zen_never_guesses_a_vocal_end_but_respects_a_marked_interlude() {
+        val doc = LyricsDocument(
+            trackId = 1, title = "", artist = "", syncLevel = LyricsSyncLevel.Line,
+            source = "test", confidence = "draft",
+            lines = listOf(
+                LyricLine(1000L, 2000L, "Start-only cue", "", "", endTimingSource = "estimated"),
+                LyricLine(4500L, null, "Instrumental marker", "", "", isInterlude = true),
+                LyricLine(7500L, 9000L, "Next vocal", "", "", hasExplicitEnd = true),
+                LyricLine(9500L, null, "Short gap must stay smooth", "", ""),
+            ),
+        )
+        val finalTail = LyricsEngine.computeZenBreathing(doc, 4400L)
+        assertEquals(0, finalTail.lineIndex)
+        assertEquals(ZenBreathingPhase.Visible, finalTail.phase)
+        assertEquals(-1, LyricsEngine.computeZenBreathing(doc, 4500L).lineIndex)
+        assertEquals(2, LyricsEngine.computeZenBreathing(doc, 7500L).lineIndex)
+        assertEquals(ZenBreathingPhase.Visible, LyricsEngine.computeZenBreathing(doc, 9300L).phase)
     }
 
     @Test fun elrc_multi_word_span_preserves_word_tokens_and_whitespace() {
