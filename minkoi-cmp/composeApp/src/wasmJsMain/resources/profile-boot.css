@@ -67,6 +67,7 @@
 .profile-boot-ip {
     color: var(--boot-caption);
     font: 550 .67rem/1.25 ui-monospace, Consolas, monospace;
+    overflow-wrap: anywhere;
 }
 .profile-boot-meter {
     width: min(100%, 8rem);
