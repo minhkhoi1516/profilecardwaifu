@@ -1,3 +1,5 @@
+import java.nio.file.Files
+import java.security.MessageDigest
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.targets.js.webpack.KotlinWebpackConfig
 
@@ -56,8 +58,12 @@ kotlin {
 
 tasks.register<Sync>("stageProductionWeb") {
     dependsOn("wasmJsBrowserDistribution")
-    from(layout.buildDirectory.dir("dist/wasmJs/productionExecutable")) {
-        exclude("**/*.map")
+    val distribution = layout.buildDirectory.dir("dist/wasmJs/productionExecutable")
+    val startupManifest = distribution.map { it.file("startup-wasm.txt") }
+    val stagedWeb = layout.buildDirectory.dir("web")
+    inputs.file(startupManifest)
+    from(distribution) {
+        exclude("**/*.map", "startup-wasm.txt")
     }
 
     val repositoryRoot = rootProject.layout.projectDirectory.dir("..")
@@ -67,5 +73,26 @@ tasks.register<Sync>("stageProductionWeb") {
     // The distribution has a bundled Alya avatar for standalone previews.
     // Use its copy when the same asset is also present in the repository root.
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-    into(layout.buildDirectory.dir("web"))
+    into(stagedWeb)
+
+    doLast {
+        val output = stagedWeb.get().asFile
+        val script = output.resolve("composeApp.js")
+        val digest = MessageDigest.getInstance("SHA-256").digest(script.readBytes())
+        val scriptHash = digest.take(10).joinToString("") { (it.toInt() and 0xff).toString(16).padStart(2, '0') }
+        val hashedScript = "composeApp.$scriptHash.js"
+        val wasm = startupManifest.get().asFile.readLines().filter { it.isNotBlank() }
+        check(wasm.isNotEmpty() && wasm.all { asset ->
+            asset.matches(Regex("[a-f0-9]{20}\\.wasm")) && output.resolve(asset).isFile
+        }) { "Startup Wasm assets must exist with content-hashed names" }
+        val preloadUrls = wasm.joinToString(", ") { asset -> "\"$asset\"" }
+        val index = output.resolve("index.html")
+        val html = index.readText()
+        val scriptLink = """id="app-bundle" href="composeApp.js""""
+        val wasmMarker = "/* WASM_STARTUP_PRELOADS */"
+        check(scriptLink in html && wasmMarker in html) { "Missing startup asset placeholders in index.html" }
+        Files.move(script.toPath(), output.resolve(hashedScript).toPath())
+        index.writeText(html.replace(scriptLink, """id="app-bundle" href="$hashedScript"""")
+            .replace(wasmMarker, preloadUrls))
+    }
 }

@@ -19,7 +19,23 @@
     <link rel="icon" type="image/png" href="assets/avatar_alya.png" />
     <link rel="apple-touch-icon" href="assets/avatar_alya.png" />
     <link rel="manifest" href="manifest.webmanifest" />
-    <link rel="preload" as="script" href="composeApp.js" />
+    <link rel="preload" as="script" id="app-bundle" href="composeApp.js" />
+    <script>
+        (() => {
+            // WebKit was observed fetching each Wasm twice with a preload.
+            // Only opt in browsers verified to reuse the preload for streaming fetch.
+            if (!/\b(?:(?:Headless)?Chrome|Chromium)\//.test(navigator.userAgent)) return;
+            for (const href of [/* WASM_STARTUP_PRELOADS */]) {
+                const link = document.createElement('link');
+                link.rel = 'preload';
+                link.as = 'fetch';
+                link.type = 'application/wasm';
+                link.crossOrigin = 'anonymous';
+                link.href = href;
+                document.head.append(link);
+            }
+        })();
+    </script>
     <style>
         @font-face {
             font-family: "Be Vietnam Pro";
@@ -216,6 +232,7 @@
             line.querySelector('figcaption').textContent = source;
             line.hidden = false;
             retry.addEventListener('click', () => location.reload());
+            bundle.addEventListener('load', () => performance.mark('minkoi:bundle-loaded'));
             bundle.addEventListener('error', () => {
                 boot.dataset.phase = 'error';
                 status.textContent = 'Chưa tải được trang';
@@ -224,6 +241,7 @@
             let connectionReady;
             window.__MINKOI_ON_APP_MOUNTED__ = async () => {
                 delete window.__MINKOI_ON_APP_MOUNTED__;
+                performance.mark('minkoi:app-mounted');
                 await connectionReady;
                 if (boot.dataset.phase === 'error') return;
                 // Let Compose present its first frame beneath the boot surface.
@@ -232,6 +250,7 @@
                         if (!boot.isConnected) return;
                         boot.remove();
                         root.inert = false;
+                        performance.mark('minkoi:boot-revealed');
                         startChibiUrl();
                     };
                     if (reducedMotion.matches) {
@@ -267,6 +286,7 @@
             }).catch(() => {
                 // Static hosts may not provide this endpoint.
             }).finally(() => {
+                performance.mark('minkoi:connection-settled');
                 clearTimeout(checkingTimer);
                 clearTimeout(lookupTimeout);
                 if (progress.dataset.connection !== 'connected') {
@@ -278,7 +298,8 @@
                 // Let the result paint before fading away, even on a fast boot.
                 return new Promise(resolve => setTimeout(resolve, 180));
             });
-            bundle.src = 'composeApp.js';
+            bundle.src = document.getElementById('app-bundle').href;
+            performance.mark('minkoi:bundle-requested');
             document.body.append(bundle);
         })();
     </script>

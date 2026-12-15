@@ -14,7 +14,7 @@
       ]
     },
     {
-      "source": "/(.*)\\.wasm",
+      "source": "/([a-f0-9]{20}\\.wasm|composeApp\\.[a-f0-9]{20}\\.js)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
       ]
