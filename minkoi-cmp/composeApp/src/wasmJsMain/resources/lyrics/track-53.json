@@ -9,7 +9,7 @@
   "syncLevel": "line",
   "timingStatus": "source-unverified",
   "reviewNotes": [
-    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations.",
+    "Vietnamese wording checked against the published cover lyrics (https://www.uta-net.com/song/364545/). The published singer credit differs from the imported credit; the audio version has not been verified.",
     "The last supplied lyric is about 46 seconds before the MP3 ends. Check the recorded ending before marking the timing verified."
   ],
   "lines": [
@@ -17,49 +17,49 @@
       "sourceStartMs": 14400,
       "jp": "私のお守り",
       "romaji": "watashi no omamori",
-      "vi": "Bùa hộ mệnh của tôi",
+      "vi": "Bùa may của mình",
       "startMs": 14400
     },
     {
       "sourceStartMs": 19250,
       "jp": "お花 マーガレット",
       "romaji": "o hana maagaretto",
-      "vi": "Hoa Margaret",
+      "vi": "Là một bông cúc marguerite",
       "startMs": 19250
     },
     {
       "sourceStartMs": 21460,
       "jp": "小さな 私を 優しさで",
       "romaji": "chiisana watashi wo yasashi sa de",
-      "vi": "Ôm lấy tôi nhỏ bé bằng sự dịu dàng",
+      "vi": "Mình bé nhỏ, vẫn có một người dịu dàng",
       "startMs": 21460
     },
     {
       "sourceStartMs": 27510,
       "jp": "包む 人が",
       "romaji": "tsutsumu hito ga",
-      "vi": "Người ôm lấy tôi",
+      "vi": "Ôm mình vào lòng",
       "startMs": 27510
     },
     {
       "sourceStartMs": 34590,
       "jp": "好きな花で",
       "romaji": "sukina hana de",
-      "vi": "Bằng những đóa hoa người yêu thích",
+      "vi": "Và đây là loài hoa người ấy thích",
       "startMs": 34590
     },
     {
       "sourceStartMs": 42580,
       "jp": "戸惑いが 訪れる 時に限って",
       "romaji": "tomadoi ga otozureru tokini kagitsute",
-      "vi": "Chỉ khi sự nhầm lẫn xuất hiện",
+      "vi": "Cứ mỗi khi lòng bối rối",
       "startMs": 42580
     },
     {
       "sourceStartMs": 49500,
       "jp": "自分を なぜだか 苦しめてる",
       "romaji": "jibun wo nazeda ka kurushime teru",
-      "vi": "Tôi đang khiến bản thân đau khổ vì lý do nào đó",
+      "vi": "Chẳng hiểu sao mình lại tự làm khổ mình",
       "startMs": 49500
     },
     {
@@ -73,98 +73,98 @@
       "sourceStartMs": 62500,
       "jp": "優しさあげたいの",
       "romaji": "yasashi sa agetai no",
-      "vi": "Tôi muốn cho bạn thấy lòng tốt",
+      "vi": "Mình lại càng muốn trao đi chút dịu dàng",
       "startMs": 62500
     },
     {
       "sourceStartMs": 69720,
       "jp": "忘れないで 見つめることを",
       "romaji": "wasurenaide mitsumeru koto wo",
-      "vi": "Đừng quên nhìn",
+      "vi": "Đừng quên nhìn thật kỹ",
       "startMs": 69720
     },
     {
       "sourceStartMs": 77200,
       "jp": "今できるでしょう?",
       "romaji": "ima dekirudeshou?",
-      "vi": "Bạn có thể làm điều đó bây giờ, phải không?",
+      "vi": "Ngay bây giờ mình làm được mà, phải không?",
       "startMs": 77200
     },
     {
       "sourceStartMs": 83570,
       "jp": "今しかない この時間を",
       "romaji": "ima shika nai kono jikan wo",
-      "vi": "Bây giờ chúng ta chỉ có thời gian này",
+      "vi": "Khoảnh khắc này chỉ có một lần",
       "startMs": 83570
     },
     {
       "sourceStartMs": 90730,
       "jp": "あなた次第で",
       "romaji": "anata shidai de",
-      "vi": "Tùy bạn",
+      "vi": "Sống ra sao là do mình chọn",
       "startMs": 90730
     },
     {
       "sourceStartMs": 93930,
       "jp": "Real life 流れゆく",
       "romaji": "Real life nagare yuku",
-      "vi": "Dòng chảy cuộc sống thực",
+      "vi": "Cuộc sống cứ trôi",
       "startMs": 93930
     },
     {
       "sourceStartMs": 100950,
       "jp": "Real heart 変わりゆく",
       "romaji": "Real heart kawari yuku",
-      "vi": "Trái tim thực sự đang thay đổi",
+      "vi": "Lòng người cũng dần đổi thay",
       "startMs": 100950
     },
     {
       "sourceStartMs": 122610,
       "jp": "私のお守り",
       "romaji": "watashi no omamori",
-      "vi": "Bùa hộ mệnh của tôi",
+      "vi": "Bùa may của mình",
       "startMs": 122610
     },
     {
       "sourceStartMs": 127520,
       "jp": "お花 マーガレット",
       "romaji": "o hana maagaretto",
-      "vi": "Hoa Margaret",
+      "vi": "Là một bông cúc marguerite",
       "startMs": 127520
     },
     {
       "sourceStartMs": 129640,
       "jp": "ひたむきで 可憐な",
       "romaji": "hitamukide karenna",
-      "vi": "Tận tâm và xinh đẹp",
+      "vi": "Mảnh mai mà vẫn một lòng vươn lên",
       "startMs": 129640
     },
     {
       "sourceStartMs": 133600,
       "jp": "かわいい花",
       "romaji": "kawaii hana",
-      "vi": "hoa dễ thương",
+      "vi": "Bông hoa nhỏ đáng yêu",
       "startMs": 133600
     },
     {
       "sourceStartMs": 135750,
       "jp": "私の支え",
       "romaji": "watashi no sasae",
-      "vi": "hỗ trợ của tôi",
+      "vi": "Là chỗ dựa của mình",
       "startMs": 135750
     },
     {
       "sourceStartMs": 142930,
       "jp": "こころが 強くなる",
       "romaji": "kokoro ga tsuyoku naru",
-      "vi": "Trái tim trở nên mạnh mẽ hơn",
+      "vi": "Giúp lòng mình vững vàng hơn",
       "startMs": 142930
     },
     {
       "sourceStartMs": 149970,
       "jp": "忘れないで 見つめることを",
       "romaji": "wasurenaide mitsumeru koto wo",
-      "vi": "Đừng quên nhìn",
+      "vi": "Đừng quên nhìn thật kỹ",
       "startMs": 149970
     },
     {
@@ -178,35 +178,35 @@
       "sourceStartMs": 164330,
       "jp": "今できるでしょう?",
       "romaji": "ima dekirudeshou?",
-      "vi": "Bạn có thể làm điều đó bây giờ, phải không?",
+      "vi": "Ngay bây giờ mình làm được mà, phải không?",
       "startMs": 164330
     },
     {
       "sourceStartMs": 171020,
       "jp": "今しかない この時間を",
       "romaji": "ima shika nai kono jikan wo",
-      "vi": "Bây giờ chúng ta chỉ có thời gian này",
+      "vi": "Khoảnh khắc này chỉ có một lần",
       "startMs": 171020
     },
     {
       "sourceStartMs": 178230,
       "jp": "あなた次第で",
       "romaji": "anata shidai de",
-      "vi": "Tùy bạn",
+      "vi": "Sống ra sao là do mình chọn",
       "startMs": 178230
     },
     {
       "sourceStartMs": 181110,
       "jp": "Real life 流れゆく",
       "romaji": "Real life nagare yuku",
-      "vi": "Dòng chảy cuộc sống thực",
+      "vi": "Cuộc sống cứ trôi",
       "startMs": 181110
     },
     {
       "sourceStartMs": 188340,
       "jp": "Real heart 変わりゆく",
       "romaji": "Real heart kawari yuku",
-      "vi": "Trái tim thực sự đang thay đổi",
+      "vi": "Lòng người cũng dần đổi thay",
       "startMs": 188340
     },
     {

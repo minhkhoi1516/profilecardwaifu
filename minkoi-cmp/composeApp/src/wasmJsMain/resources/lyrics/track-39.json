@@ -9,182 +9,182 @@
   "syncLevel": "line",
   "timingStatus": "source-unverified",
   "reviewNotes": [
-    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations."
+    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations. Vietnamese wording checked against the published CHANMINA lyrics on Uta-Net; timing has not been checked against the audio."
   ],
   "lines": [
     {
       "sourceStartMs": 14650,
       "jp": "怪しいわ 私を放ったりして",
       "romaji": "ayashii wa watashi wo hanatsu tari shite",
-      "vi": "Thật đáng ngờ khi bạn để tôi một mình.",
+      "vi": "Đáng ngờ thật, cứ bỏ mặc tôi thế à?",
       "startMs": 14650
     },
     {
       "sourceStartMs": 20790,
       "jp": "理解してないトラウマ 何を彼に祈んのそもそも",
       "romaji": "rikai shi tenai torauma nani wo kare ni inon no somosomo",
-      "vi": "Tôi không hiểu được chấn thương. Tại sao ngay từ đầu tôi lại cầu nguyện với anh ấy?",
+      "vi": "Chẳng hiểu vết thương trong tôi, rốt cuộc đi cầu xin hắn điều gì?",
       "startMs": 20790
     },
     {
       "sourceStartMs": 29320,
       "jp": "ねえ笑って見せても きっと信じないでしょ",
       "romaji": "nee waratsute misete mo kitto shinjinaidesho",
-      "vi": "Này, cho dù tôi có cười và cho bạn xem, tôi chắc chắn bạn sẽ không tin tôi.",
+      "vi": "Này, có cười cho mà xem thì các người cũng chẳng tin, đúng không?",
       "startMs": 29320
     },
     {
       "sourceStartMs": 36580,
       "jp": "問題ないふりして 地面を蹴り泣く",
       "romaji": "mondainai furi shite jimen wo keri naku",
-      "vi": "Giả vờ như không có chuyện gì, đá xuống đất và khóc",
+      "vi": "Vờ như chẳng sao, đá mạnh xuống đất rồi khóc",
       "startMs": 36580
     },
     {
       "sourceStartMs": 44530,
       "jp": "Test me どうせ死ぬなら chase me",
       "romaji": "Test me douse shinunara chase me",
-      "vi": "Kiểm tra tôi Nếu tôi chết, hãy đuổi theo tôi",
+      "vi": "Thử tôi đi. Đằng nào cũng chết thì đuổi theo tôi đi",
       "startMs": 44530
     },
     {
       "sourceStartMs": 50380,
       "jp": "行くか 死ぬか tell me 教えてnow",
       "romaji": "iku ka shinu ka tell me oshiete now",
-      "vi": "Đi hay chết hãy nói với tôi ngay bây giờ",
+      "vi": "Tiến hay chết? Nói đi, nói ngay",
       "startMs": 50380
     },
     {
       "sourceStartMs": 54550,
       "jp": "絡むな 変に 終わらせるこのカルマ",
       "romaji": "karamu na hen ni owara seru kono karuma",
-      "vi": "Đừng dính vào nghiệp chướng lạ lùng này",
+      "vi": "Đừng kiếm chuyện. Tôi sẽ tự chấm dứt cái nghiệp này",
       "startMs": 54550
     },
     {
       "sourceStartMs": 66940,
       "jp": "You really think you can catch me? Please",
       "romaji": "You really think you can catch me? Please",
-      "vi": "Bạn thực sự nghĩ rằng bạn có thể bắt được tôi? làm ơn",
+      "vi": "Thật sự tưởng bắt được tôi à? Xin đấy",
       "startMs": 66940
     },
     {
       "sourceStartMs": 70780,
       "jp": "I'm gone before you blink",
       "romaji": "I'm gone before you blink",
-      "vi": "Tôi đi trước khi bạn chớp mắt",
+      "vi": "Chưa kịp chớp mắt, tôi đã đi rồi",
       "startMs": 70780
     },
     {
       "sourceStartMs": 74370,
       "jp": "You fell for my smile? Too bad",
       "romaji": "You fell for my smile? Too bad",
-      "vi": "Bạn đã yêu nụ cười của tôi? Quá tệ",
+      "vi": "Mắc bẫy nụ cười của tôi à? Xui nhé",
       "startMs": 74370
     },
     {
       "sourceStartMs": 78050,
       "jp": "It's just a curse wrapped in カワイイ",
       "romaji": "It's just a curse wrapped in kawaii",
-      "vi": "Đó chỉ là một lời nguyền được bao bọc trong sự dễ thương",
+      "vi": "Chỉ là lời nguyền bọc trong vẻ dễ thương thôi",
       "startMs": 78050
     },
     {
       "sourceStartMs": 80970,
       "jp": "ねぇ泣いて見せても きっと信じるんでしょ",
       "romaji": "nee naite misete mo kitto shinjiru ndesho",
-      "vi": "Này, dù bạn có khóc, tôi chắc chắn bạn sẽ tin tôi.",
+      "vi": "Này, hễ tôi khóc cho xem thì lại tin ngay, phải không?",
       "startMs": 80970
     },
     {
       "sourceStartMs": 88160,
       "jp": "洒落くせぇ世の中に 見透かされて泣く",
       "romaji": "share kuse e yononaka ni misukasa rete naku",
-      "vi": "Tôi khóc vì tôi có thể nhìn thấu thế giới thời trang này",
+      "vi": "Cái đời làm bộ ấy nhìn thấu tôi, thế là tôi khóc",
       "startMs": 88160
     },
     {
       "sourceStartMs": 96150,
       "jp": "Test me どうせ死ぬなら chase me",
       "romaji": "Test me douse shinunara chase me",
-      "vi": "Kiểm tra tôi Nếu tôi chết, hãy đuổi theo tôi",
+      "vi": "Thử tôi đi. Đằng nào cũng chết thì đuổi theo tôi đi",
       "startMs": 96150
     },
     {
       "sourceStartMs": 101960,
       "jp": "行くか 死ぬか tell me 教えてnow",
       "romaji": "iku ka shinu ka tell me oshiete now",
-      "vi": "Đi hay chết hãy nói với tôi ngay bây giờ",
+      "vi": "Tiến hay chết? Nói đi, nói ngay",
       "startMs": 101960
     },
     {
       "sourceStartMs": 106420,
       "jp": "絡むな 変に 終わらせるこのカルマ",
       "romaji": "karamu na hen ni owara seru kono karuma",
-      "vi": "Đừng dính vào nghiệp chướng lạ lùng này",
+      "vi": "Đừng kiếm chuyện. Tôi sẽ tự chấm dứt cái nghiệp này",
       "startMs": 106420
     },
     {
       "sourceStartMs": 113090,
       "jp": "好きで産まれてないのに",
       "romaji": "sukide umare tenai noni",
-      "vi": "Anh yêu em nhưng em chưa được sinh ra",
+      "vi": "Tôi nào có xin được sinh ra",
       "startMs": 113090
     },
     {
       "sourceStartMs": 116830,
       "jp": "ごちゃごちゃうるせぇ",
       "romaji": "go chi yagochaurusee",
-      "vi": "Thật lộn xộn và ồn ào",
+      "vi": "Lải nhải lắm chuyện, ồn chết đi được",
       "startMs": 116830
     },
     {
       "sourceStartMs": 120450,
       "jp": "私が死ねば 金か飯でも入るのか？",
       "romaji": "watashi ga shine ba kin ka meshi de mo hairu no ka?",
-      "vi": "Nếu tôi chết, tôi sẽ nhận được tiền hay thức ăn?",
+      "vi": "Tôi chết thì các người được tiền hay được thêm miếng ăn à?",
       "startMs": 120450
     },
     {
       "sourceStartMs": 125640,
       "jp": "Test me どうせ死ぬなら chase me",
       "romaji": "Test me douse shinunara chase me",
-      "vi": "Kiểm tra tôi Nếu tôi chết, hãy đuổi theo tôi",
+      "vi": "Thử tôi đi. Đằng nào cũng chết thì đuổi theo tôi đi",
       "startMs": 125640
     },
     {
       "sourceStartMs": 131680,
       "jp": "行くか 死ぬか tell me 教えてnow",
       "romaji": "iku ka shinu ka tell me oshiete now",
-      "vi": "Đi hay chết hãy nói với tôi ngay bây giờ",
+      "vi": "Tiến hay chết? Nói đi, nói ngay",
       "startMs": 131680
     },
     {
       "sourceStartMs": 135930,
       "jp": "絡むな 変に",
       "romaji": "karamu na hen ni",
-      "vi": "Đừng tham gia vào bất cứ điều gì kỳ lạ",
+      "vi": "Đừng kiếm chuyện",
       "startMs": 135930
     },
     {
       "sourceStartMs": 140520,
       "jp": "Test me どうせ死ぬなら chase me",
       "romaji": "Test me douse shinunara chase me",
-      "vi": "Kiểm tra tôi Nếu tôi chết, hãy đuổi theo tôi",
+      "vi": "Thử tôi đi. Đằng nào cũng chết thì đuổi theo tôi đi",
       "startMs": 140520
     },
     {
       "sourceStartMs": 146340,
       "jp": "行くか 死ぬか tell me 教えてnow",
       "romaji": "iku ka shinu ka tell me oshiete now",
-      "vi": "Đi hay chết hãy nói với tôi ngay bây giờ",
+      "vi": "Tiến hay chết? Nói đi, nói ngay",
       "startMs": 146340
     },
     {
       "sourceStartMs": 150700,
       "jp": "絡むな 変に 終わらせるこのカルマ",
       "romaji": "karamu na hen ni owara seru kono karuma",
-      "vi": "Đừng dính vào nghiệp chướng lạ lùng này",
+      "vi": "Đừng kiếm chuyện. Tôi sẽ tự chấm dứt cái nghiệp này",
       "startMs": 150700
     }
   ]

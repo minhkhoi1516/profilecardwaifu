@@ -9,140 +9,140 @@
   "syncLevel": "line",
   "timingStatus": "source-unverified",
   "reviewNotes": [
-    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations."
+    "Vietnamese wording checked against the published Chika Komari cover (https://www.uta-net.com/song/364543/). The imported Japanese, romaji and cue timing were retained."
   ],
   "lines": [
     {
       "sourceStartMs": 28430,
       "jp": "月火水木金 働いた",
       "romaji": "tsuki hi mizuki kin hataraita",
-      "vi": "Làm việc Thứ Hai, Thứ Ba, Thứ Tư, Thứ Năm và Thứ Sáu",
+      "vi": "Từ thứ Hai đến thứ Sáu, mình đi làm",
       "startMs": 28430
     },
     {
       "sourceStartMs": 33170,
       "jp": "まだ分からないことだらけだから",
       "romaji": "mada wakaranai kotodara ke dakara",
-      "vi": "Vì còn nhiều điều chúng ta chưa biết",
+      "vi": "Còn bao nhiêu chuyện mình chưa hiểu",
       "startMs": 33170
     },
     {
       "sourceStartMs": 38950,
       "jp": "不安が僕を占めてしまう",
       "romaji": "fuan ga boku wo shimete shimau",
-      "vi": "Sự lo lắng chiếm giữ tôi",
+      "vi": "Nỗi lo cứ choán hết lòng mình",
       "startMs": 38950
     },
     {
       "sourceStartMs": 43650,
       "jp": "時々ダメになってしまう",
       "romaji": "tokidoki dame ni natsute shimau",
-      "vi": "Đôi khi nó trở nên tồi tệ",
+      "vi": "Có ngày mình chẳng còn gượng nổi",
       "startMs": 43650
     },
     {
       "sourceStartMs": 51100,
       "jp": "月火水木金 働いた",
       "romaji": "tsuki hi mizuki kin hataraita",
-      "vi": "Làm việc Thứ Hai, Thứ Ba, Thứ Tư, Thứ Năm và Thứ Sáu",
+      "vi": "Từ thứ Hai đến thứ Sáu, mình đi làm",
       "startMs": 51100
     },
     {
       "sourceStartMs": 55960,
       "jp": "ダメでも 毎日頑張るしかなくて",
       "romaji": "dame demo mainichi ganbaru shika nakute",
-      "vi": "Ngay cả khi nó không thành công, tôi không có lựa chọn nào khác ngoài việc cố gắng hết sức mỗi ngày.",
+      "vi": "Dù chẳng suôn sẻ, mỗi ngày vẫn chỉ biết cố thêm",
       "startMs": 55960
     },
     {
       "sourceStartMs": 61700,
       "jp": "だけど金曜日が終われば大丈夫",
       "romaji": "dakedo kinyoubi ga oware ba daijoubu",
-      "vi": "Nhưng không sao miễn là thứ sáu qua đi",
+      "vi": "Nhưng qua hết thứ Sáu là ổn rồi",
       "startMs": 61700
     },
     {
       "sourceStartMs": 67790,
       "jp": "週末は僕のヒーローに会いに行く",
       "romaji": "shuumatsu wa boku no hiiroo ni ai ni iku",
-      "vi": "Tôi sẽ gặp người hùng của mình vào cuối tuần",
+      "vi": "Cuối tuần mình đi gặp người hùng của mình",
       "startMs": 67790
     },
     {
       "sourceStartMs": 73060,
       "jp": "Oh oh oh",
       "romaji": "Oh oh oh",
-      "vi": "ồ ồ ồ",
+      "vi": "Oh oh oh",
       "startMs": 73060
     },
     {
       "sourceStartMs": 73990,
       "jp": "ダメだ もうダメだ 立ち上がれない",
       "romaji": "dameda mou dameda tachiagarenai",
-      "vi": "Không, không, tôi không thể đứng dậy được.",
+      "vi": "Không nổi nữa rồi, đến đứng dậy cũng không nổi",
       "startMs": 73990
     },
     {
       "sourceStartMs": 78770,
       "jp": "そんな自分変えたくて 今日も行く",
       "romaji": "sonna jibun kaetakute kyou mo iku",
-      "vi": "Tôi muốn thay đổi bản thân nên hôm nay tôi cũng đi",
+      "vi": "Muốn mình thôi như thế, hôm nay mình lại lên đường",
       "startMs": 78770
     },
     {
       "sourceStartMs": 85920,
       "jp": "良いことばかりじゃないからさ",
       "romaji": "yoi koto bakari janai kara sa",
-      "vi": "Đó không phải là tất cả những điều tốt đẹp.",
+      "vi": "Đâu phải ngày nào cũng toàn chuyện tốt",
       "startMs": 85920
     },
     {
       "sourceStartMs": 91420,
       "jp": "痛くて泣きたい時もある",
       "romaji": "itakute nakitai toki mo aru",
-      "vi": "Đôi khi đau và muốn khóc",
+      "vi": "Có lúc đau đến muốn khóc",
       "startMs": 91420
     },
     {
       "sourceStartMs": 96570,
       "jp": "そんな時にいつも",
       "romaji": "sonna toki ni itsumo",
-      "vi": "Những lúc như vậy luôn",
+      "vi": "Mỗi lần như thế",
       "startMs": 96570
     },
     {
       "sourceStartMs": 99160,
       "jp": "誰よりも早く立ち上がるヒーローに会いたくて",
       "romaji": "dare yori mo hayaku tachiagaru hiiroo ni aitakute",
-      "vi": "Tôi muốn gặp một anh hùng đứng lên nhanh hơn bất kỳ ai khác",
+      "vi": "Mình lại muốn gặp người hùng luôn đứng dậy trước tất cả",
       "startMs": 99160
     },
     {
       "sourceStartMs": 107340,
       "jp": "痛いけど走った 苦しいけど走った",
       "romaji": "itai kedo hashitsuta kurushii kedo hashitsuta",
-      "vi": "Đau quá nhưng tôi vẫn chạy. Đau quá nhưng tôi vẫn chạy.",
+      "vi": "Đau vẫn chạy, khổ đến mấy vẫn chạy",
       "startMs": 107340
     },
     {
       "sourceStartMs": 112760,
       "jp": "報われるかなんて 分からないけど",
       "romaji": "mukuwa reru ka nante wakaranai kedo",
-      "vi": "Mặc dù tôi không biết liệu nó có trả hết không",
+      "vi": "Chẳng biết cố thế này rồi có được đền đáp không",
       "startMs": 112760
     },
     {
       "sourceStartMs": 117810,
       "jp": "とりあえずまだ 僕は折れない",
       "romaji": "toriaezu mada boku wa orenai",
-      "vi": "Hiện tại, tôi sẽ không từ bỏ.",
+      "vi": "Nhưng ít nhất bây giờ mình chưa chịu gục",
       "startMs": 117810
     },
     {
       "sourceStartMs": 123260,
       "jp": "ヒーローに自分重ねて",
       "romaji": "hiiroo ni jibun kasanete",
-      "vi": "Tôi thấy mình như một anh hùng",
+      "vi": "Nhìn người hùng ấy, mình thấy bóng dáng mình",
       "startMs": 123260
     },
     {
@@ -156,133 +156,133 @@
       "sourceStartMs": 131560,
       "jp": "月火水木金 学校へ",
       "romaji": "tsuki hi mizuki kin gakkou e",
-      "vi": "Thứ Hai, Thứ Ba, Thứ Tư, Thứ Năm và Thứ Sáu đến trường",
+      "vi": "Từ thứ Hai đến thứ Sáu, mình đến trường",
       "startMs": 131560
     },
     {
       "sourceStartMs": 136150,
       "jp": "友達の話題についていくのは本当は",
       "romaji": "tomodachi no wadai ni tsuite iku no wa hontouha",
-      "vi": "Tôi thực sự theo kịp những gì bạn bè của tôi đang nói về.",
+      "vi": "Theo kịp chuyện lũ bạn đang bàn, thật ra",
       "startMs": 136150
     },
     {
       "sourceStartMs": 142330,
       "jp": "私にとっては大変で",
       "romaji": "watashi nitotte wa taihende",
-      "vi": "Thật khó cho tôi",
+      "vi": "Với mình chẳng dễ chút nào",
       "startMs": 142330
     },
     {
       "sourceStartMs": 147040,
       "jp": "私が本当に好きなのは昨日のテレビじゃない",
       "romaji": "watashi ga hontouni sukina no wa kinou no terebi janai",
-      "vi": "Thứ tôi thực sự thích không phải là chiếc TV của ngày hôm qua",
+      "vi": "Điều mình thực sự thích đâu phải chương trình TV tối qua",
       "startMs": 147040
     },
     {
       "sourceStartMs": 154410,
       "jp": "月火水木金 学校へ",
       "romaji": "tsuki hi mizuki kin gakkou e",
-      "vi": "Thứ Hai, Thứ Ba, Thứ Tư, Thứ Năm và Thứ Sáu đến trường",
+      "vi": "Từ thứ Hai đến thứ Sáu, mình đến trường",
       "startMs": 154410
     },
     {
       "sourceStartMs": 158880,
       "jp": "本当は渋谷も原宿も分からない",
       "romaji": "hontouha shibuya mo harajuku mo wakaranai",
-      "vi": "Tôi thực sự không biết Shibuya hay Harajuku.",
+      "vi": "Nói thật, Shibuya hay Harajuku, mình đều chẳng rành",
       "startMs": 158880
     },
     {
       "sourceStartMs": 165040,
       "jp": "だけど金曜日が終われば大丈夫",
       "romaji": "dakedo kinyoubi ga oware ba daijoubu",
-      "vi": "Nhưng không sao miễn là thứ sáu qua đi",
+      "vi": "Nhưng qua hết thứ Sáu là ổn rồi",
       "startMs": 165040
     },
     {
       "sourceStartMs": 170990,
       "jp": "週末は私のヒーローに会いに行く",
       "romaji": "shuumatsu wa watashi no hiiroo ni ai ni iku",
-      "vi": "Tôi sẽ gặp người hùng của mình vào cuối tuần",
+      "vi": "Cuối tuần mình đi gặp người hùng của mình",
       "startMs": 170990
     },
     {
       "sourceStartMs": 176330,
       "jp": "Oh oh oh",
       "romaji": "Oh oh oh",
-      "vi": "ồ ồ ồ",
+      "vi": "Oh oh oh",
       "startMs": 176330
     },
     {
       "sourceStartMs": 177380,
       "jp": "ダメだ もうダメだ 涙も拭けない",
       "romaji": "dameda mou dameda namida mo fukenai",
-      "vi": "Không, không, tôi không thể lau nước mắt",
+      "vi": "Không nổi nữa rồi, đến lau nước mắt cũng không nổi",
       "startMs": 177380
     },
     {
       "sourceStartMs": 182010,
       "jp": "そんな自分変えたくて 今日も行く",
       "romaji": "sonna jibun kaetakute kyou mo iku",
-      "vi": "Tôi muốn thay đổi bản thân nên hôm nay tôi cũng đi",
+      "vi": "Muốn mình thôi như thế, hôm nay mình lại lên đường",
       "startMs": 182010
     },
     {
       "sourceStartMs": 189360,
       "jp": "ちっぽけなことで悩んでる",
       "romaji": "chippokena koto de nayan deru",
-      "vi": "Tôi lo lắng về những điều nhỏ nhặt",
+      "vi": "Mình bận lòng vì một chuyện bé xíu",
       "startMs": 189360
     },
     {
       "sourceStartMs": 194550,
       "jp": "周りの人は笑うけど",
       "romaji": "mawari no hito wa warau kedo",
-      "vi": "Mọi người xung quanh tôi cười, nhưng",
+      "vi": "Mọi người quanh mình cười, nhưng",
       "startMs": 194550
     },
     {
       "sourceStartMs": 199860,
       "jp": "笑いもせず ただ 見せてくれる",
       "romaji": "warai mo sezu tada misete kureru",
-      "vi": "Anh ấy thậm chí không cười, anh ấy chỉ cho tôi thấy",
+      "vi": "Người ấy chẳng cười mình, chỉ lặng lẽ làm mẫu",
       "startMs": 199860
     },
     {
       "sourceStartMs": 205320,
       "jp": "走り方 ヒーローが教えてくれる",
       "romaji": "hashiri kata hiiroo ga oshiete kureru",
-      "vi": "Một anh hùng sẽ dạy bạn cách chạy",
+      "vi": "Người hùng ấy dạy mình cách chạy",
       "startMs": 205320
     },
     {
       "sourceStartMs": 210750,
       "jp": "痛いけど走った 苦しいけど走った",
       "romaji": "itai kedo hashitsuta kurushii kedo hashitsuta",
-      "vi": "Đau quá nhưng tôi vẫn chạy. Đau quá nhưng tôi vẫn chạy.",
+      "vi": "Đau vẫn chạy, khổ đến mấy vẫn chạy",
       "startMs": 210750
     },
     {
       "sourceStartMs": 215930,
       "jp": "明日が変わるかは 分からないけど",
       "romaji": "ashita ga kawaru ka wa wakaranai kedo",
-      "vi": "Tôi không biết ngày mai có khác không, nhưng",
+      "vi": "Chẳng biết ngày mai có khác đi không",
       "startMs": 215930
     },
     {
       "sourceStartMs": 221120,
       "jp": "とりあえずまだ 私は折れない",
       "romaji": "toriaezu mada watashi wa orenai",
-      "vi": "Tôi sẽ không bỏ cuộc đâu",
+      "vi": "Nhưng ít nhất bây giờ mình chưa chịu gục",
       "startMs": 221120
     },
     {
       "sourceStartMs": 226340,
       "jp": "ヒーローに自分重ねて",
       "romaji": "hiiroo ni jibun kasanete",
-      "vi": "Tôi thấy mình như một anh hùng",
+      "vi": "Nhìn người hùng ấy, mình thấy bóng dáng mình",
       "startMs": 226340
     },
     {
@@ -296,112 +296,112 @@
       "sourceStartMs": 253900,
       "jp": "良いことばかりじゃないからさ",
       "romaji": "yoi koto bakari janai kara sa",
-      "vi": "Đó không phải là tất cả những điều tốt đẹp.",
+      "vi": "Đâu phải ngày nào cũng toàn chuyện tốt",
       "startMs": 253900
     },
     {
       "sourceStartMs": 259110,
       "jp": "痛くて泣きたい時もある",
       "romaji": "itakute nakitai toki mo aru",
-      "vi": "Đôi khi đau và muốn khóc",
+      "vi": "Có lúc đau đến muốn khóc",
       "startMs": 259110
     },
     {
       "sourceStartMs": 264220,
       "jp": "そんな時にいつも",
       "romaji": "sonna toki ni itsumo",
-      "vi": "Những lúc như vậy luôn",
+      "vi": "Mỗi lần như thế",
       "startMs": 264220
     },
     {
       "sourceStartMs": 267030,
       "jp": "誰よりも早く立ち上がるヒーローに会いたくて",
       "romaji": "dare yori mo hayaku tachiagaru hiiroo ni aitakute",
-      "vi": "Tôi muốn gặp một anh hùng đứng lên nhanh hơn bất kỳ ai khác",
+      "vi": "Mình lại muốn gặp người hùng luôn đứng dậy trước tất cả",
       "startMs": 267030
     },
     {
       "sourceStartMs": 275190,
       "jp": "痛いけど走った 苦しいけど走った",
       "romaji": "itai kedo hashitsuta kurushii kedo hashitsuta",
-      "vi": "Đau quá nhưng tôi vẫn chạy. Đau quá nhưng tôi vẫn chạy.",
+      "vi": "Đau vẫn chạy, khổ đến mấy vẫn chạy",
       "startMs": 275190
     },
     {
       "sourceStartMs": 280580,
       "jp": "報われるかなんて 分からないけど",
       "romaji": "mukuwa reru ka nante wakaranai kedo",
-      "vi": "Mặc dù tôi không biết liệu nó có trả hết không",
+      "vi": "Chẳng biết cố thế này rồi có được đền đáp không",
       "startMs": 280580
     },
     {
       "sourceStartMs": 285670,
       "jp": "とりあえずまだ 僕は折れない",
       "romaji": "toriaezu mada boku wa orenai",
-      "vi": "Hiện tại, tôi sẽ không từ bỏ.",
+      "vi": "Nhưng ít nhất bây giờ mình chưa chịu gục",
       "startMs": 285670
     },
     {
       "sourceStartMs": 291050,
       "jp": "ヒーローに自分重ねて 明日も",
       "romaji": "hiiroo ni jibun kasanete ashita mo",
-      "vi": "Tôi cũng thấy mình là anh hùng vào ngày mai",
+      "vi": "Nhìn người hùng ấy, mình thấy bóng dáng mình. Ngày mai cũng vậy",
       "startMs": 291050
     },
     {
       "sourceStartMs": 296600,
       "jp": "仕事も 恋も 勉強も",
       "romaji": "shigoto mo koi mo benkyou mo",
-      "vi": "Công việc, tình yêu và học tập",
+      "vi": "Đi làm, yêu đương, học hành",
       "startMs": 296600
     },
     {
       "sourceStartMs": 302130,
       "jp": "一つも手抜きはできないな",
       "romaji": "hitotsu mo tenuki wa dekinai na",
-      "vi": "Tôi không thể cắt bất kỳ góc nào.",
+      "vi": "Chẳng việc nào mình muốn làm qua loa",
       "startMs": 302130
     },
     {
       "sourceStartMs": 307240,
       "jp": "明日の自分のためだと思えば良い",
       "romaji": "ashita no jibun no tameda to omoe ba yoi",
-      "vi": "Chỉ cần nghĩ rằng đó là vì tương lai của bạn.",
+      "vi": "Cứ nghĩ là mình làm vì chính mình của ngày mai",
       "startMs": 307240
     },
     {
       "sourceStartMs": 312570,
       "jp": "泣くのは別に悪いことじゃない",
       "romaji": "naku no wa betsuni warui koto janai",
-      "vi": "Không có gì sai khi khóc",
+      "vi": "Khóc một chút đâu có gì sai",
       "startMs": 312570
     },
     {
       "sourceStartMs": 318090,
       "jp": "昨日の自分を褒めながら",
       "romaji": "kinou no jibun wo home nagara",
-      "vi": "Trong khi khen ngợi bản thân mình ngày hôm qua",
+      "vi": "Hãy khen mình của ngày hôm qua đã cố gắng",
       "startMs": 318090
     },
     {
       "sourceStartMs": 323480,
       "jp": "今日をひたすらに走ればいい",
       "romaji": "kyou wo hitasura ni hashire ba ii",
-      "vi": "Hôm nay chạy thôi",
+      "vi": "Rồi hôm nay cứ hết lòng mà chạy tiếp",
       "startMs": 323480
     },
     {
       "sourceStartMs": 328700,
       "jp": "走り方はまた教えてくれる",
       "romaji": "hashiri kata wa mata oshiete kureru",
-      "vi": "Tôi sẽ dạy bạn cách chạy lại",
+      "vi": "Cách chạy tiếp, người ấy sẽ lại chỉ cho mình",
       "startMs": 328700
     },
     {
       "sourceStartMs": 333990,
       "jp": "ヒーローに自分重ねて",
       "romaji": "hiiroo ni jibun kasanete",
-      "vi": "Tôi thấy mình như một anh hùng",
+      "vi": "Nhìn người hùng ấy, mình thấy bóng dáng mình",
       "startMs": 333990
     },
     {

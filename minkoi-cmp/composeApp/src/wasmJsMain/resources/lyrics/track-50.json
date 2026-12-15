@@ -9,7 +9,7 @@
   "syncLevel": "line",
   "timingStatus": "source-unverified",
   "reviewNotes": [
-    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations.",
+    "Vietnamese wording checked against the published Pieyon lyrics (https://www.uta-net.com/song/339984/). The imported transcript covers only the short recording; cue boundaries have not been checked against the audio.",
     "The supplied transcript contains uncertain phrases. The Japanese source was left unchanged."
   ],
   "lines": [
@@ -17,42 +17,42 @@
       "sourceStartMs": 2000,
       "jp": "ピヨピヨピヨピエヨンチャンネル",
       "romaji": "piyopiyopiyopieyonchanneru",
-      "vi": "Kênh Piyo Piyo Piyo Piyo",
+      "vi": "Chiếp chiếp chiếp — kênh Pieyon đây!",
       "startMs": 2000
     },
     {
       "sourceStartMs": 7000,
       "jp": "目指せ! 持ち! 持ち! 持つ!",
       "romaji": "mezase! mochi! mochi! motsu!",
-      "vi": "Hãy nhắm tới nó! Có nó! Giữ nó! Giữ nó!",
+      "vi": "Nhắm tới cơ bắp cuồn cuộn nào!",
       "startMs": 7000
     },
     {
       "sourceStartMs": 10000,
       "jp": "しても待てずにファイト",
       "romaji": "shite mo matezu ni faito",
-      "vi": "Chiến đấu không chờ đợi",
+      "vi": "Dù còn là gà con cũng cố lên!",
       "startMs": 10000
     },
     {
       "sourceStartMs": 14000,
       "jp": "今で肌出せ! 持つ!",
       "romaji": "ima de hada dase! motsu!",
-      "vi": "Hãy thể hiện làn da của bạn ngay bây giờ! Có nó!",
+      "vi": "Ngay lúc này, vỗ cánh lên nào, cơ bắp!",
       "startMs": 14000
     },
     {
       "sourceStartMs": 18000,
       "jp": "殻を破れよ! 持つ!",
       "romaji": "kara wo yabureyo! motsu!",
-      "vi": "Hãy thoát ra khỏi vỏ của bạn! Giữ nó!",
+      "vi": "Đập vỡ vỏ trứng đi, cơ bắp!",
       "startMs": 18000
     },
     {
       "sourceStartMs": 23000,
       "jp": "さあ、イエイオンドゥドゥドゥス始まるよ!",
       "romaji": "saa, ieiondoudoudousu hajimaru yo!",
-      "vi": "Vâng, hãy bắt đầu!",
+      "vi": "Nào, bắt đầu Pieyon Boot Dance!",
       "startMs": 23000
     },
     {
@@ -66,168 +66,168 @@
       "sourceStartMs": 34000,
       "jp": "最初はどれでも清くなって",
       "romaji": "saisho wa dore demo kiyoku natsute",
-      "vi": "Lúc đầu, mọi thứ đều trở nên thuần khiết.",
+      "vi": "Ai mới tập mà chẳng là gà con!",
       "startMs": 34000
     },
     {
       "sourceStartMs": 41000,
       "jp": "生まれの 生まれの あなたを待って",
       "romaji": "umare no umare no anata wo matsute",
-      "vi": "sinh ra đang chờ đợi bạn",
+      "vi": "Nào, lớn lên, lớn lên, cơ bắp mới!",
       "startMs": 41000
     },
     {
       "sourceStartMs": 43000,
       "jp": "イチク パチク",
       "romaji": "ichiku pachiku",
-      "vi": "Ichiku Pachiku",
+      "vi": "Chiếp chiếp, chíp chíp",
       "startMs": 43000
     },
     {
       "sourceStartMs": 46000,
       "jp": "言うよりも Do it!",
       "romaji": "iu yori mo Do it!",
-      "vi": "Hãy làm thay vì nói!",
+      "vi": "Thay vì đứng nói, tập luôn đi!",
       "startMs": 46000
     },
     {
       "sourceStartMs": 48000,
       "jp": "今日から君も 服面かぶって",
       "romaji": "kyou kara kimi mo fuku men kabutsute",
-      "vi": "Từ hôm nay trở đi, các bạn cũng sẽ đeo mặt nạ.",
+      "vi": "Từ hôm nay cậu cũng đội mặt nạ vào",
       "startMs": 48000
     },
     {
       "sourceStartMs": 50000,
       "jp": "ピヨピヨピー",
       "romaji": "piyopiyopii",
-      "vi": "piyopiyopi",
+      "vi": "Chiếp chiếp chíp!",
       "startMs": 50000
     },
     {
       "sourceStartMs": 51000,
       "jp": "この世は 着肉恐縮さ",
       "romaji": "konoyo wa chaku niku kyoushuku sa",
-      "vi": "Thế giới này đầy sự xấu hổ",
+      "vi": "Thế giới này cá lớn nuốt cá bé đấy",
       "startMs": 51000
     },
     {
       "sourceStartMs": 54000,
       "jp": "Do it!",
       "romaji": "Do it!",
-      "vi": "Làm đi!",
+      "vi": "Tập đi!",
       "startMs": 54000
     },
     {
       "sourceStartMs": 55000,
       "jp": "パワーは力 厳しい業界 プラスサマー",
       "romaji": "pawaa wa chikara kibishii gyoukai purasu samaa",
-      "vi": "Sức mạnh là sức mạnh, một ngành công nghiệp khó khăn, cộng với mùa hè",
+      "vi": "Sức mạnh là sức mạnh! Ngành này khắc nghiệt, cùng trụ lại nào!",
       "startMs": 55000
     },
     {
       "sourceStartMs": 58000,
       "jp": "座って両足を伸ばし",
       "romaji": "suwatsute ryouashi wo nobashi",
-      "vi": "Ngồi và duỗi chân",
+      "vi": "Ngồi xuống, duỗi thẳng hai chân",
       "startMs": 58000
     },
     {
       "sourceStartMs": 61000,
       "jp": "かかと浮かし合う",
       "romaji": "kakato ukashi au",
-      "vi": "Gót chân nổi cùng nhau",
+      "vi": "Nâng gót lên và giữ nguyên",
       "startMs": 61000
     },
     {
       "sourceStartMs": 63000,
       "jp": "くっつけ!この時夜にくっつけよ!",
       "romaji": "kuttsuke! kono toki yoru ni kuttsukeyo!",
-      "vi": "Dính nó lại với nhau! Dán nó lại với nhau vào ban đêm!",
+      "vi": "Khép lại! Lúc này khép hai chân sát nhau!",
       "startMs": 63000
     },
     {
       "sourceStartMs": 66000,
       "jp": "手は先 両肘伸ばして",
       "romaji": "te wa saki ryou hiji nobashite",
-      "vi": "Tay trước, khuỷu tay mở rộng",
+      "vi": "Duỗi cả hai khuỷu, dang tay như cánh gà",
       "startMs": 66000
     },
     {
       "sourceStartMs": 68000,
       "jp": "羽ばたけ!",
       "romaji": "habatake!",
-      "vi": "Hãy dang rộng đôi cánh của bạn!",
+      "vi": "Vỗ cánh nào!",
       "startMs": 68000
     },
     {
       "sourceStartMs": 69000,
       "jp": "ピヨピヨピヨピヨ",
       "romaji": "piyopiyopiyopiyo",
-      "vi": "Piyo Piyo Piyo Piyo",
+      "vi": "Chiếp chiếp chiếp chiếp",
       "startMs": 69000
     },
     {
       "sourceStartMs": 70000,
       "jp": "飛べない鳥の棒",
       "romaji": "tobenai tori no bou",
-      "vi": "Cây gậy chim không biết bay",
+      "vi": "Nào, tư thế chú chim không bay được!",
       "startMs": 70000
     },
     {
       "sourceStartMs": 73000,
       "jp": "ピヨピヨ目指せ",
       "romaji": "piyopiyo mezase",
-      "vi": "Nhắm tới Piyo Piyo",
+      "vi": "Chiếp chiếp, nhắm tới",
       "startMs": 73000
     },
     {
       "sourceStartMs": 75000,
       "jp": "ムキムキラッソー",
       "romaji": "mukimukirassoo",
-      "vi": "Lasso cơ bắp",
+      "vi": "Cơ bắp cuồn cuộn!",
       "startMs": 75000
     },
     {
       "sourceStartMs": 77000,
       "jp": "ピヨピヨしても",
       "romaji": "piyopiyo shite mo",
-      "vi": "Kể cả nếu tôi có nhảy loanh quanh",
+      "vi": "Dù còn chiếp chiếp như gà con",
       "startMs": 77000
     },
     {
       "sourceStartMs": 79000,
       "jp": "負けずにファイト",
       "romaji": "makezu ni faito",
-      "vi": "Chiến đấu mà không thua",
+      "vi": "Cũng đừng chịu thua, cố lên!",
       "startMs": 79000
     },
     {
       "sourceStartMs": 80000,
       "jp": "ピヨピヨ今が",
       "romaji": "piyopiyo ima ga",
-      "vi": "Piyopiyo bây giờ là",
+      "vi": "Chiếp chiếp, ngay lúc này",
       "startMs": 80000
     },
     {
       "sourceStartMs": 82000,
       "jp": "羽ばたくラッソー",
       "romaji": "habataku rassoo",
-      "vi": "Lasso bay",
+      "vi": "Vỗ cánh lên nào, cơ bắp!",
       "startMs": 82000
     },
     {
       "sourceStartMs": 84000,
       "jp": "ピヨピヨ体を破ってよ",
       "romaji": "piyopiyo tai wo yabutsute yo",
-      "vi": "Phá vỡ cơ thể của bạn\n10:30| Pipipipi",
+      "vi": "Chiếp chiếp, phá vỏ trứng đi!",
       "startMs": 84000
     },
     {
       "sourceStartMs": 87000,
       "jp": "ピッピッピー",
       "romaji": "pippippii",
-      "vi": "Bíp, bíp, bííp",
+      "vi": "Chíp chíp chíp",
       "startMs": 87000
     },
     {
@@ -269,7 +269,7 @@
       "sourceStartMs": 101000,
       "jp": "ピヨピヨ パワーわざわざ廊後なパイカー",
       "romaji": "piyopiyo pawaa wazawaza rou gona pai kaa",
-      "vi": "Piyo Piyo Piker, người nỗ lực hết sức để giành lấy quyền lực",
+      "vi": "Chiếp chiếp, sức mạnh gà con đang đầy lên rồi!",
       "startMs": 101000
     }
   ]
