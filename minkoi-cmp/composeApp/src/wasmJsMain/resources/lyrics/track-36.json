@@ -9,7 +9,8 @@
   "syncLevel": "line",
   "timingStatus": "source-unverified",
   "reviewNotes": [
-    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations."
+    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations.",
+    "Tham chiếu lời Nhật: https://www.uta-net.com/song/336133/. Lời Việt là bản biên tập."
   ],
   "lines": [
     {
@@ -30,14 +31,14 @@
       "sourceStartMs": 36740,
       "jp": "並のスタンスじゃ靡かない",
       "romaji": "nami no sutansu ja nabikanai",
-      "vi": "Một tư thế tầm thường đâu lay chuyển nổi",
+      "vi": "Đâu dễ gì lay động được ngôi sao ấy",
       "startMs": 36740
     },
     {
       "sourceStartMs": 39400,
       "jp": "星は宝石の憧れ",
       "romaji": "hoshi wa houseki no akogare",
-      "vi": "Ngôi sao mà cả đá quý cũng ngước nhìn",
+      "vi": "Đến cả đá quý cũng ngước nhìn đầy ngưỡng mộ",
       "startMs": 39400
     },
     {
@@ -51,7 +52,7 @@
       "sourceStartMs": 46450,
       "jp": "目の中でしか泳げなきゃ芝居",
       "romaji": "me no naka de shika oyogenakya shibai",
-      "vi": "Nếu chỉ bơi được trong ánh mắt người ta, thì đó vẫn là diễn",
+      "vi": "Nếu chỉ biết bơi trong ánh mắt người đời thì cũng chỉ là diễn",
       "startMs": 46450
     },
     {
@@ -198,14 +199,14 @@
       "sourceStartMs": 119980,
       "jp": "誰を生きたか忘れちゃった！",
       "romaji": "dare wo ikita ka wasure chatsuta!",
-      "vi": "Em quên mất mình đã sống như ai rồi!",
+      "vi": "Em quên mất mình đã sống cuộc đời của ai rồi!",
       "startMs": 119980
     },
     {
       "sourceStartMs": 149120,
       "jp": "あなたに命が戻るなら 届くなら ああ",
       "romaji": "anata ni inochi ga modorunara todokunara aa",
-      "vi": "Nếu sinh mệnh có thể trở về bên người, nếu có thể chạm tới người",
+      "vi": "Nếu có thể trả lại sự sống cho người, nếu có thể đến bên người",
       "startMs": 149120
     },
     {
@@ -219,7 +220,7 @@
       "sourceStartMs": 161830,
       "jp": "どうやら総ては叶わない",
       "romaji": "douyara subete wa kanawanai",
-      "vi": "Hình như không thể toại nguyện tất cả",
+      "vi": "Hóa ra chẳng thể nào thỏa mọi ước nguyện",
       "startMs": 161830
     },
     {
@@ -296,7 +297,7 @@
       "sourceStartMs": 217170,
       "jp": "またたきを許さない あなたたちならば",
       "romaji": "mata taki wo yurusanai anata tachinara ba",
-      "vi": "Nếu là các con, sẽ chẳng để ai chớp mắt lấy một lần",
+      "vi": "Các con sẽ khiến người ta chẳng dám chớp mắt dù chỉ một lần",
       "startMs": 217170
     }
   ]

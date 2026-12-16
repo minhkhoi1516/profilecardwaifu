@@ -9,7 +9,8 @@
   "syncLevel": "line",
   "timingStatus": "source-unverified",
   "reviewNotes": [
-    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations."
+    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations.",
+    "Tham chiếu lời Nhật (bản khác, chỉ tham khảo phần lời chung): https://www.uta-net.com/song/361444/. Lời Việt là bản biên tập."
   ],
   "lines": [
     {
@@ -23,7 +24,7 @@
       "sourceStartMs": 9540,
       "jp": "BOY!",
       "romaji": "BOY!",
-      "vi": "CON TRAI!",
+      "vi": "BOY!",
       "startMs": 9540
     },
     {
@@ -79,7 +80,7 @@
       "sourceStartMs": 31580,
       "jp": "パカラパカラ！ 馬もびっくり玉手箱",
       "romaji": "pakarapakara! uma mo bikkuri tamatebako",
-      "vi": "Lóc cóc, lóc cóc! Hộp phép thuật làm cả ngựa giật mình",
+      "vi": "Lộc cộc, lộc cộc! Hộp thần kỳ khiến cả ngựa cũng giật mình",
       "startMs": 31580
     },
     {
@@ -93,7 +94,7 @@
       "sourceStartMs": 37120,
       "jp": "だってアクスタだけじゃ足りないでしょ？",
       "romaji": "datte akusuta dake ja tarinaidesho?",
-      "vi": "Chỉ có standee mica thì đâu có đủ, đúng không?",
+      "vi": "Chỉ có mô hình mica của tớ thì chưa đủ, nhỉ?",
       "startMs": 37120
     },
     {
@@ -107,7 +108,7 @@
       "sourceStartMs": 49400,
       "jp": "アイらびゅポップゅー",
       "romaji": "ai ra byu poppu yu -",
-      "vi": "I love you, tớ bật ra trước mắt cậu!",
+      "vi": "Yêu cậu! Tớ xuất hiện đây!",
       "startMs": 49400
     },
     {
@@ -177,7 +178,7 @@
       "sourceStartMs": 64230,
       "jp": "かくれんBOY",
       "romaji": "kakuren BOY",
-      "vi": "Cậu bé chơi trốn tìm",
+      "vi": "Cậu chàng trốn tìm",
       "startMs": 64230
     },
     {
@@ -219,7 +220,7 @@
       "sourceStartMs": 79030,
       "jp": "BOY!",
       "romaji": "BOY!",
-      "vi": "CON TRAI!",
+      "vi": "BOY!",
       "startMs": 79030
     },
     {
@@ -255,7 +256,7 @@
       "sourceStartMs": 95730,
       "jp": "ひ・みつシェイク",
       "romaji": "hi ・ mitsu shieiku",
-      "vi": "Một ly shake bí mật",
+      "vi": "Một ly sữa lắc bí mật",
       "startMs": 95730
     },
     {
@@ -311,14 +312,14 @@
       "sourceStartMs": 117520,
       "jp": "1+2に成る 式は love? がぶっ！",
       "romaji": "1 + 2 ni naru shiki wa love? gabutsu!",
-      "vi": "Một thành hai — công thức là tình yêu à? Cắn yêu!",
+      "vi": "Một hóa thành hai, công thức là tình yêu ư? Ngoạm!",
       "startMs": 117520
     },
     {
       "sourceStartMs": 122930,
       "jp": "アイらびゅポップゅー",
       "romaji": "ai ra byu poppu yu -",
-      "vi": "I love you, tớ bật ra trước mắt cậu!",
+      "vi": "Yêu cậu! Tớ xuất hiện đây!",
       "startMs": 122930
     },
     {
@@ -416,56 +417,56 @@
       "sourceStartMs": 145010,
       "jp": "おい！ おい！ おい！ おい！",
       "romaji": "oi! oi! oi! oi!",
-      "vi": "Chào! Chào! Chào! Chào!",
+      "vi": "Oi! Oi! Oi! Oi!",
       "startMs": 145010
     },
     {
       "sourceStartMs": 147840,
       "jp": "おい！ おい！ おい！ ふふー！",
       "romaji": "oi! oi! oi! fu fu -!",
-      "vi": "Chào! Chào! Chào! Hehe!",
+      "vi": "Oi! Oi! Oi! Fu-fu!",
       "startMs": 147840
     },
     {
       "sourceStartMs": 150600,
       "jp": "おい！ おい！ おい！ おい！",
       "romaji": "oi! oi! oi! oi!",
-      "vi": "Chào! Chào! Chào! Chào!",
+      "vi": "Oi! Oi! Oi! Oi!",
       "startMs": 150600
     },
     {
       "sourceStartMs": 153380,
       "jp": "おい！ おい！ おい！ ふふー！",
       "romaji": "oi! oi! oi! fu fu -!",
-      "vi": "Chào! Chào! Chào! Hehe!",
+      "vi": "Oi! Oi! Oi! Fu-fu!",
       "startMs": 153380
     },
     {
       "sourceStartMs": 155860,
       "jp": "ううんー POP IN!",
       "romaji": "uun - POP IN!",
-      "vi": "Ừm ĐĂNG VÀO!",
+      "vi": "Ư-ư, POP IN!",
       "startMs": 155860
     },
     {
       "sourceStartMs": 158570,
       "jp": "ううんー POP IN! POP IN 2!",
       "romaji": "uun - POP IN! POP IN 2!",
-      "vi": "Ừm ĐĂNG VÀO! BẬT VÀO 2!",
+      "vi": "Ư-ư, POP IN! POP IN 2!",
       "startMs": 158570
     },
     {
       "sourceStartMs": 161280,
       "jp": "ううんー POP IN!",
       "romaji": "uun - POP IN!",
-      "vi": "Ừm ĐĂNG VÀO!",
+      "vi": "Ư-ư, POP IN!",
       "startMs": 161280
     },
     {
       "sourceStartMs": 163930,
       "jp": "ううんー POP IN! POP IN 2!",
       "romaji": "uun - POP IN! POP IN 2!",
-      "vi": "Ừm ĐĂNG VÀO! BẬT VÀO 2!",
+      "vi": "Ư-ư, POP IN! POP IN 2!",
       "startMs": 163930
     },
     {
@@ -479,7 +480,7 @@
       "sourceStartMs": 170730,
       "jp": "客席まぎれてかなり不安っ",
       "romaji": "kyakuseki magirete kanari fuan tsu",
-      "vi": "Lẫn trong hàng ghế khán giả, tớ cũng lo ghê",
+      "vi": "Lẫn giữa hàng ghế khán giả, tớ cũng hồi hộp ghê",
       "startMs": 170730
     },
     {
@@ -549,7 +550,7 @@
       "sourceStartMs": 199400,
       "jp": "アイらびゅポップゅー",
       "romaji": "ai ra byu poppu yu -",
-      "vi": "I love you, tớ bật ra trước mắt cậu!",
+      "vi": "Yêu cậu! Tớ xuất hiện đây!",
       "startMs": 199400
     },
     {
@@ -570,21 +571,21 @@
       "sourceStartMs": 204880,
       "jp": "Da, da, da, da",
       "romaji": "Da, da, da, da",
-      "vi": "Đa, đa, đa, đa",
+      "vi": "Da-da-da-da",
       "startMs": 204880
     },
     {
       "sourceStartMs": 206240,
       "jp": "Da-da-da-da-da-da-da-da-da-da-da-da-dance!",
       "romaji": "Da-da-da-da-da-da-da-da-da-da-da-da-dance!",
-      "vi": "Da-da-da-da-da-da-da-da-da-da-da-da-nhảy đi!",
+      "vi": "Da-da-da-da, da-da-da-da, nhảy nào!",
       "startMs": 206240
     },
     {
       "sourceStartMs": 210230,
       "jp": "アイらびゅポップゅー",
       "romaji": "ai ra byu poppu yu -",
-      "vi": "I love you, tớ bật ra trước mắt cậu!",
+      "vi": "Yêu cậu! Tớ xuất hiện đây!",
       "startMs": 210230
     },
     {
@@ -640,7 +641,7 @@
       "sourceStartMs": 225110,
       "jp": "かくれんBOY",
       "romaji": "kakuren BOY",
-      "vi": "Cậu bé chơi trốn tìm",
+      "vi": "Cậu chàng trốn tìm",
       "startMs": 225110
     },
     {
@@ -703,7 +704,7 @@
       "sourceStartMs": 245420,
       "jp": "BOY!",
       "romaji": "BOY!",
-      "vi": "CON TRAI!",
+      "vi": "BOY!",
       "startMs": 245420
     },
     {
@@ -724,7 +725,7 @@
       "sourceStartMs": 256160,
       "jp": "BOY!",
       "romaji": "BOY!",
-      "vi": "CON TRAI!",
+      "vi": "BOY!",
       "startMs": 256160
     },
     {

@@ -1485,7 +1485,7 @@ fun LyricsMenuContent(
         ) {
             -1
         } else {
-            LyricsEngine.findActiveLineIndex(doc.lines, effectiveMs)
+            LyricsEngine.computeZenBreathing(doc, effectiveMs).lineIndex
         }
     }
 

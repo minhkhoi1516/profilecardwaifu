@@ -9,21 +9,23 @@
   "syncLevel": "line",
   "timingStatus": "source-unverified",
   "reviewNotes": [
-    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations. Vietnamese wording checked against the published B-Komachi lyrics; timing has not been checked against the audio."
+    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations. Vietnamese wording checked against the published B-Komachi lyrics; timing has not been checked against the audio.",
+    "Tham chiếu lời Nhật: https://www.uta-net.com/song/386465/. Lời Việt là bản biên tập.",
+    "Trong ngữ cảnh cổ vũ cùng đèn UO, ロマンス được hiểu là tên điệu cổ vũ Romance."
   ],
   "lines": [
     {
       "sourceStartMs": 670,
       "jp": "いつか あのドームいっぱいの",
       "romaji": "itsuka ano doomu ippai no",
-      "vi": "Một ngày nào đó, khắp khán đài mái vòm",
+      "vi": "Một ngày kia, cả sân vận động mái vòm ấy",
       "startMs": 670
     },
     {
       "sourceStartMs": 3430,
       "jp": "愛で君を染めるわ A・A・A・Ah",
       "romaji": "ai de kimi wo someru wa A ・ A ・ A ・ Ah",
-      "vi": "Tụi mình sẽ nhuộm cậu bằng cả biển yêu thương, a-a-a…",
+      "vi": "Sẽ ngập tràn tình yêu, bao lấy cậu, a-a-a…",
       "startMs": 3430
     },
     {
@@ -72,21 +74,21 @@
       "sourceStartMs": 29710,
       "jp": "見せて 君のロマンス",
       "romaji": "misete kimi no romansu",
-      "vi": "Cho tụi mình xem chuyện tình của cậu nhé",
+      "vi": "Cho tụi mình xem điệu Romance của cậu nào!",
       "startMs": 29710
     },
     {
       "sourceStartMs": 31670,
       "jp": "UOもグルグルグル",
       "romaji": "UO mo guruguruguru",
-      "vi": "Xoay cả que cam UO vòng vòng nữa!",
+      "vi": "Xoay cả que phát sáng màu cam UO nữa nhé!",
       "startMs": 31670
     },
     {
       "sourceStartMs": 33610,
       "jp": "地下から始まる逆襲劇",
       "romaji": "chika kara hajimaru gyakushuu geki",
-      "vi": "Màn phản công bắt đầu từ giới idol ngầm",
+      "vi": "Từ những sân khấu nhỏ, tụi mình bắt đầu phản công",
       "startMs": 33610
     },
     {
@@ -107,7 +109,7 @@
       "sourceStartMs": 42390,
       "jp": "尻尾掴んだチャンス 絶対に逃さない",
       "romaji": "shippo tsukanda chansu zettai ni nogasanai",
-      "vi": "Tóm được đuôi cơ hội rồi, nhất định không để vuột",
+      "vi": "Nắm được cơ hội rồi, tụi mình nhất định không buông",
       "startMs": 42390
     },
     {
@@ -121,21 +123,21 @@
       "sourceStartMs": 51700,
       "jp": "いつか、いつかあのドームいっぱいの",
       "romaji": "itsuka, itsuka ano doomu ippai no",
-      "vi": "Một ngày nào đó, một ngày nào đó, khắp khán đài mái vòm",
+      "vi": "Một ngày kia, một ngày kia, cả sân vận động mái vòm ấy",
       "startMs": 51700
     },
     {
       "sourceStartMs": 56130,
       "jp": "サイリウムで君を染めてあげるわ",
       "romaji": "sairiumu de kimi wo somete ageru wa",
-      "vi": "Tụi mình sẽ nhuộm cậu trong biển gậy phát sáng",
+      "vi": "Sẽ rực lên trong biển đèn cổ vũ bao quanh cậu",
       "startMs": 56130
     },
     {
       "sourceStartMs": 59510,
       "jp": "後方腕組み彼氏ヅラしても ちゃんと泣かせちゃうから",
       "romaji": "kouhou udegumi kareshi zura shite mo chanto nakase chau kara",
-      "vi": "Dẫu cậu khoanh tay ở cuối khán đài, làm bộ bạn trai điềm tĩnh, tụi mình vẫn khiến cậu rơi nước mắt",
+      "vi": "Dù cậu khoanh tay đứng cuối khán đài, ra vẻ bạn trai, tụi mình vẫn sẽ khiến cậu rơi lệ",
       "startMs": 59510
     },
     {
@@ -163,14 +165,14 @@
       "sourceStartMs": 74050,
       "jp": "もう夢じゃない 夢じゃないリベンジ",
       "romaji": "mou yume janai yume janai ribenji",
-      "vi": "Không còn là mơ, màn phục thù không còn là mơ",
+      "vi": "Không còn là mơ, màn phản công này không còn là mơ",
       "startMs": 74050
     },
     {
       "sourceStartMs": 79960,
       "jp": "もう夢じゃない あの日のリベンジ",
       "romaji": "mou yume janai ano hi no ribenji",
-      "vi": "Màn phục thù cho ngày ấy, không còn là mơ",
+      "vi": "Giấc mơ gỡ lại thất bại ngày ấy đã thành hiện thực",
       "startMs": 79960
     },
     {
@@ -205,21 +207,21 @@
       "sourceStartMs": 102020,
       "jp": "目が眩むような",
       "romaji": "me ga kuramu youna",
-      "vi": "Đến hoa cả mắt",
+      "vi": "Dù hoa cả mắt vì",
       "startMs": 102020
     },
     {
       "sourceStartMs": 104530,
       "jp": "行き過ぎたセットリスト",
       "romaji": "ikisugita setto risuto",
-      "vi": "Một setlist quá đà",
+      "vi": "Bao nhiêu tiết mục nối nhau dồn dập",
       "startMs": 104530
     },
     {
       "sourceStartMs": 107380,
       "jp": "乗りこなしてワンマン",
       "romaji": "norikonashite wanman",
-      "vi": "Vẫn làm chủ được cả đêm diễn riêng",
+      "vi": "Vậy mà tụi mình vẫn làm chủ được đêm diễn riêng",
       "startMs": 107380
     },
     {
@@ -268,21 +270,21 @@
       "sourceStartMs": 139550,
       "jp": "いつか、いつかあのドームいっぱいの",
       "romaji": "itsuka, itsuka ano doomu ippai no",
-      "vi": "Một ngày nào đó, một ngày nào đó, khắp khán đài mái vòm",
+      "vi": "Một ngày kia, một ngày kia, cả sân vận động mái vòm ấy",
       "startMs": 139550
     },
     {
       "sourceStartMs": 143890,
       "jp": "サイリウムで君を染めてあげるわ",
       "romaji": "sairiumu de kimi wo somete ageru wa",
-      "vi": "Tụi mình sẽ nhuộm cậu trong biển gậy phát sáng",
+      "vi": "Sẽ rực lên trong biển đèn cổ vũ bao quanh cậu",
       "startMs": 143890
     },
     {
       "sourceStartMs": 147330,
       "jp": "後方腕組み彼氏ヅラしても ちゃんと泣かせちゃうから",
       "romaji": "kouhou udegumi kareshi zura shite mo chanto nakase chau kara",
-      "vi": "Dẫu cậu khoanh tay ở cuối khán đài, làm bộ bạn trai điềm tĩnh, tụi mình vẫn khiến cậu rơi nước mắt",
+      "vi": "Dù cậu khoanh tay đứng cuối khán đài, ra vẻ bạn trai, tụi mình vẫn sẽ khiến cậu rơi lệ",
       "startMs": 147330
     },
     {
@@ -310,14 +312,14 @@
       "sourceStartMs": 161730,
       "jp": "もう夢じゃない 夢じゃないリベンジ",
       "romaji": "mou yume janai yume janai ribenji",
-      "vi": "Không còn là mơ, màn phục thù không còn là mơ",
+      "vi": "Không còn là mơ, màn phản công này không còn là mơ",
       "startMs": 161730
     },
     {
       "sourceStartMs": 167650,
       "jp": "もう夢じゃない あの日のリベンジ",
       "romaji": "mou yume janai ano hi no ribenji",
-      "vi": "Màn phục thù cho ngày ấy, không còn là mơ",
+      "vi": "Giấc mơ gỡ lại thất bại ngày ấy đã thành hiện thực",
       "startMs": 167650
     }
   ]

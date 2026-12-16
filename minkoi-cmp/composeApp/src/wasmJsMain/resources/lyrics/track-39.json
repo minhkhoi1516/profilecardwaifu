@@ -9,7 +9,8 @@
   "syncLevel": "line",
   "timingStatus": "source-unverified",
   "reviewNotes": [
-    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations. Vietnamese wording checked against the published CHANMINA lyrics on Uta-Net; timing has not been checked against the audio."
+    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations. Vietnamese wording checked against the published CHANMINA lyrics on Uta-Net; timing has not been checked against the audio.",
+    "Tham chiếu lời Nhật: https://www.uta-net.com/song/386193/. Lời Việt là bản biên tập."
   ],
   "lines": [
     {
@@ -30,7 +31,7 @@
       "sourceStartMs": 29320,
       "jp": "ねえ笑って見せても きっと信じないでしょ",
       "romaji": "nee waratsute misete mo kitto shinjinaidesho",
-      "vi": "Này, có cười cho mà xem thì các người cũng chẳng tin, đúng không?",
+      "vi": "Này, dù tôi có cười thì các người cũng chẳng tin, đúng không?",
       "startMs": 29320
     },
     {
@@ -65,7 +66,7 @@
       "sourceStartMs": 66940,
       "jp": "You really think you can catch me? Please",
       "romaji": "You really think you can catch me? Please",
-      "vi": "Thật sự tưởng bắt được tôi à? Xin đấy",
+      "vi": "Các người tưởng bắt được tôi thật à? Thôi đi!",
       "startMs": 66940
     },
     {
@@ -93,14 +94,14 @@
       "sourceStartMs": 80970,
       "jp": "ねぇ泣いて見せても きっと信じるんでしょ",
       "romaji": "nee naite misete mo kitto shinjiru ndesho",
-      "vi": "Này, hễ tôi khóc cho xem thì lại tin ngay, phải không?",
+      "vi": "Này, chỉ cần tôi khóc là các người lại tin ngay, phải không?",
       "startMs": 80970
     },
     {
       "sourceStartMs": 88160,
       "jp": "洒落くせぇ世の中に 見透かされて泣く",
       "romaji": "share kuse e yononaka ni misukasa rete naku",
-      "vi": "Cái đời làm bộ ấy nhìn thấu tôi, thế là tôi khóc",
+      "vi": "Bị cái đời giả tạo này nhìn thấu, tôi bật khóc",
       "startMs": 88160
     },
     {
@@ -142,7 +143,7 @@
       "sourceStartMs": 120450,
       "jp": "私が死ねば 金か飯でも入るのか？",
       "romaji": "watashi ga shine ba kin ka meshi de mo hairu no ka?",
-      "vi": "Tôi chết thì các người được tiền hay được thêm miếng ăn à?",
+      "vi": "Tôi chết thì các người có thêm tiền hay được bữa cơm nào à?",
       "startMs": 120450
     },
     {

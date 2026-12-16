@@ -9,7 +9,8 @@
   "syncLevel": "line",
   "timingStatus": "source-unverified",
   "reviewNotes": [
-    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations."
+    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations.",
+    "Tham chiếu lời Nhật: https://www.uta-net.com/song/357376/. Lời Việt là bản biên tập."
   ],
   "lines": [
     {
@@ -30,14 +31,14 @@
       "sourceStartMs": 7860,
       "jp": "つよがるガール！",
       "romaji": "tsuyo garu gaaru!",
-      "vi": "Cô nàng hay làm bộ mạnh mẽ!",
+      "vi": "Cô nàng hay tỏ ra mạnh mẽ!",
       "startMs": 7860
     },
     {
       "sourceStartMs": 16500,
       "jp": "モブキャラ視点の日々は",
       "romaji": "mobukyara shiten no hibi wa",
-      "vi": "Những ngày nhìn đời từ vai quần chúng",
+      "vi": "Ngày ngày nhìn đời từ góc nhìn của vai phụ",
       "startMs": 16500
     },
     {
@@ -65,14 +66,14 @@
       "sourceStartMs": 24390,
       "jp": "天然由来のプリンセス",
       "romaji": "tennen yurai no purinsesu",
-      "vi": "Nàng công chúa hàng tự nhiên",
+      "vi": "Nàng công chúa bẩm sinh",
       "startMs": 24390
     },
     {
       "sourceStartMs": 25850,
       "jp": "今日もあっちこっち 敗北群像劇",
       "romaji": "kyou mo atchi kotchi haiboku gun zou geki",
-      "vi": "Hôm nay chỗ nào cũng là chuyện của những đứa thua cuộc",
+      "vi": "Hôm nay, đi đâu cũng gặp những cô nàng thất tình",
       "startMs": 25850
     },
     {
@@ -170,14 +171,14 @@
       "sourceStartMs": 59190,
       "jp": "走れ！ 唯一無二の運命",
       "romaji": "hashire! yuiitsu muni no unmei",
-      "vi": "Chạy đi, theo số phận chẳng ai thay được của mình!",
+      "vi": "Chạy đi! Theo vận mệnh của riêng mình!",
       "startMs": 59190
     },
     {
       "sourceStartMs": 63680,
       "jp": "つよがるガールは最強！",
       "romaji": "tsuyo garu gaaru wa saikyou!",
-      "vi": "Cô nàng hay làm bộ mạnh mẽ là vô địch!",
+      "vi": "Cô nàng hay tỏ ra mạnh mẽ là vô địch!",
       "startMs": 63680
     },
     {
@@ -205,14 +206,14 @@
       "sourceStartMs": 71480,
       "jp": "つよがるガールは最強！",
       "romaji": "tsuyo garu gaaru wa saikyou!",
-      "vi": "Cô nàng hay làm bộ mạnh mẽ là vô địch!",
+      "vi": "Cô nàng hay tỏ ra mạnh mẽ là vô địch!",
       "startMs": 71480
     },
     {
       "sourceStartMs": 73200,
       "jp": "明日も今日も 負け戦で",
       "romaji": "ashita mo kyou mo makeikusa de",
-      "vi": "Ngày mai hay hôm nay cũng toàn trận khó thắng",
+      "vi": "Hôm nay hay ngày mai, toàn là những trận cầm chắc phần thua",
       "startMs": 73200
     },
     {
@@ -233,14 +234,14 @@
       "sourceStartMs": 79330,
       "jp": "何年跨ぎのセンチメン",
       "romaji": "nan nen matagi no senchi men",
-      "vi": "Một nỗi bâng khuâng kéo qua bao năm",
+      "vi": "Nỗi tương tư kéo dài bao năm",
       "startMs": 79330
     },
     {
       "sourceStartMs": 81060,
       "jp": "報われぬまま 季節は過ぎる",
       "romaji": "mukuwa renu mama kisetsu wa sugiru",
-      "vi": "Mùa cứ trôi mà chẳng được đáp lại",
+      "vi": "Mùa cứ trôi, tình vẫn chẳng được đáp lại",
       "startMs": 81060
     },
     {
@@ -422,14 +423,14 @@
       "sourceStartMs": 162060,
       "jp": "つよがるガールは最強！",
       "romaji": "tsuyo garu gaaru wa saikyou!",
-      "vi": "Cô nàng hay làm bộ mạnh mẽ là vô địch!",
+      "vi": "Cô nàng hay tỏ ra mạnh mẽ là vô địch!",
       "startMs": 162060
     },
     {
       "sourceStartMs": 163650,
       "jp": "強い気持ち 貫いてく",
       "romaji": "tsuyoi kimochi tsuranuite ku",
-      "vi": "Giữ lấy lòng mình, đi đến cùng",
+      "vi": "Đã quyết rồi thì theo đến cùng",
       "startMs": 163650
     },
     {
@@ -450,14 +451,14 @@
       "sourceStartMs": 169890,
       "jp": "つよがるガールは最強！",
       "romaji": "tsuyo garu gaaru wa saikyou!",
-      "vi": "Cô nàng hay làm bộ mạnh mẽ là vô địch!",
+      "vi": "Cô nàng hay tỏ ra mạnh mẽ là vô địch!",
       "startMs": 169890
     },
     {
       "sourceStartMs": 171430,
       "jp": "晴れた空を味わってく",
       "romaji": "hareta sora wo ajiwatsute ku",
-      "vi": "Hít hà cả khoảng trời quang ấy",
+      "vi": "Tận hưởng cả bầu trời trong xanh",
       "startMs": 171430
     },
     {
@@ -492,7 +493,7 @@
       "sourceStartMs": 184720,
       "jp": "つよがるガール！",
       "romaji": "tsuyo garu gaaru!",
-      "vi": "Cô nàng hay làm bộ mạnh mẽ!",
+      "vi": "Cô nàng hay tỏ ra mạnh mẽ!",
       "startMs": 184720
     }
   ]

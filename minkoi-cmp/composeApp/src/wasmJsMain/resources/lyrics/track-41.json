@@ -9,7 +9,8 @@
   "syncLevel": "line",
   "timingStatus": "source-unverified",
   "reviewNotes": [
-    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations."
+    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations.",
+    "Tham chiếu lời Nhật: https://www.uta-net.com/song/339981/. Lời Việt là bản biên tập."
   ],
   "lines": [
     {
@@ -121,7 +122,7 @@
       "sourceStartMs": 52800,
       "jp": "まだまだ行くよ！",
       "romaji": "madamada iku yo!",
-      "vi": "Mình vẫn còn đi tiếp!",
+      "vi": "Tụi mình còn đi tiếp nữa đấy!",
       "startMs": 52800
     },
     {
@@ -156,7 +157,7 @@
       "sourceStartMs": 65880,
       "jp": "もっと騒いで楽しみたい君と",
       "romaji": "motto sawaide tanoshi mitai kun to",
-      "vi": "Tụi mình muốn cùng cậu vui ầm lên nữa cơ",
+      "vi": "Tụi mình muốn cùng cậu quậy tưng bừng hơn nữa!",
       "startMs": 65880
     },
     {
@@ -275,7 +276,7 @@
       "sourceStartMs": 120010,
       "jp": "絶対後悔したくないからさ",
       "romaji": "zettai koukai shitakunai kara sa",
-      "vi": "Tụi mình nhất định chẳng muốn phải hối tiếc",
+      "vi": "Tụi mình nhất định không để bản thân phải hối tiếc",
       "startMs": 120010
     },
     {
@@ -289,7 +290,7 @@
       "sourceStartMs": 126700,
       "jp": "永遠に進み続けるよ君と",
       "romaji": "eien ni susumi tsuzukeru yo kimi to",
-      "vi": "Sẽ cứ tiến về phía trước cùng cậu",
+      "vi": "Tụi mình vẫn sẽ cùng cậu tiến về phía trước, mãi mãi",
       "startMs": 126700
     },
     {
@@ -317,7 +318,7 @@
       "sourceStartMs": 146020,
       "jp": "いいの？！ どれも嘘に見えるよ！",
       "romaji": "ii no?! dore mo uso ni mieru yo!",
-      "vi": "Mới được đây? Cái nào cũng như lời dối!",
+      "vi": "Mới được đây? Nhìn đâu cũng thấy giả dối!",
       "startMs": 146020
     },
     {
@@ -387,7 +388,7 @@
       "sourceStartMs": 192250,
       "jp": "まだまだ行くよ！",
       "romaji": "madamada iku yo!",
-      "vi": "Mình vẫn còn đi tiếp!",
+      "vi": "Tụi mình còn đi tiếp nữa đấy!",
       "startMs": 192250
     },
     {
@@ -429,7 +430,7 @@
       "sourceStartMs": 207540,
       "jp": "永遠に君を楽しませて魅せるから",
       "romaji": "eien ni kimi wo tanoshima sete miseru kara",
-      "vi": "Tụi mình sẽ khiến cậu vui và chẳng thể rời mắt, mãi về sau",
+      "vi": "Tụi mình sẽ mãi khiến cậu vui đến mức chẳng thể rời mắt!",
       "startMs": 207540
     },
     {

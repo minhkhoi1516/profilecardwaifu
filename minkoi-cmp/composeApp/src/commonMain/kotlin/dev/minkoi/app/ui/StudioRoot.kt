@@ -501,7 +501,7 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
             mutableStateOf(ZenLyricLayerHarmony.fromKey(mediaBridge.readStorage(KEY_ZEN_LYRIC_HARMONY)))
         }
         var estimateZenLyricGaps by remember {
-            mutableStateOf(mediaBridge.readStorage(KEY_ZEN_ESTIMATE_LYRIC_GAPS) == "1")
+            mutableStateOf(mediaBridge.readStorage(KEY_ZEN_ESTIMATE_LYRIC_GAPS) != "0")
         }
         var isZenPaletteOpen by remember { mutableStateOf(false) }
         var isSliderFocused by remember { mutableStateOf(false) }

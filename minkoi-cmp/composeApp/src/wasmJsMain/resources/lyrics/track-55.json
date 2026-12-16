@@ -10,7 +10,8 @@
   "timingStatus": "source-unverified",
   "reviewNotes": [
     "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations.",
-    "The last supplied lyric is about 35 seconds before the MP3 ends. Check the recorded ending before marking the timing verified."
+    "The last supplied lyric is about 35 seconds before the MP3 ends. Check the recorded ending before marking the timing verified.",
+    "Tham chiếu lời Nhật: https://www.uta-net.com/song/364546/. Lời Việt là bản biên tập."
   ],
   "lines": [
     {
@@ -45,7 +46,7 @@
       "sourceStartMs": 45750,
       "jp": "I feel my soul, take me your way",
       "romaji": "I feel my soul, take me your way",
-      "vi": "Tớ nghe lòng mình lên tiếng — dẫn tớ đi theo lối cậu đi",
+      "vi": "Tớ cảm thấy hồn mình rung lên. Dẫn tớ đi cùng cậu nhé",
       "startMs": 45750
     },
     {
@@ -80,14 +81,14 @@
       "sourceStartMs": 77260,
       "jp": "Scare little boy, all right",
       "romaji": "Scare little boy, all right",
-      "vi": "Đừng sợ nữa, cậu bé nhút nhát",
+      "vi": "Cậu bé nhút nhát ơi",
       "startMs": 77260
     },
     {
       "sourceStartMs": 83550,
       "jp": "何度も繰り返す どうか行かないで",
       "romaji": "nan do mo kurikaesu douka ikanaide",
-      "vi": "Cứ nhắc đi nhắc lại: xin đừng đi",
+      "vi": "Cậu cứ nhắc đi nhắc lại: “Xin đừng đi”",
       "startMs": 83550
     },
     {
@@ -101,7 +102,7 @@
       "sourceStartMs": 103160,
       "jp": "I feel my soul, take me your way",
       "romaji": "I feel my soul, take me your way",
-      "vi": "Tớ nghe lòng mình lên tiếng — dẫn tớ đi theo lối cậu đi",
+      "vi": "Tớ cảm thấy hồn mình rung lên. Dẫn tớ đi cùng cậu nhé",
       "startMs": 103160
     },
     {
@@ -115,7 +116,7 @@
       "sourceStartMs": 114290,
       "jp": "きっとこの手で いま確かめたいよ",
       "romaji": "kitto kono te de ima tashikametai yo",
-      "vi": "Ngay lúc này, muốn tự tay chạm vào điều ấy để biết là thật",
+      "vi": "Ngay lúc này, tớ muốn tự tay chạm vào để biết điều đó là thật",
       "startMs": 114290
     },
     {
@@ -143,21 +144,21 @@
       "sourceStartMs": 137720,
       "jp": "そっとつぶやいた君の言葉 you say it",
       "romaji": "sotto tsubuyaita kimi no kotoba you say it",
-      "vi": "Cậu đã khẽ nói những lời ấy",
+      "vi": "Tớ nghe lời cậu khẽ thì thầm",
       "startMs": 137720
     },
     {
       "sourceStartMs": 143120,
       "jp": "動き出せ 見えないけど 道は開かれてる",
       "romaji": "ugokidase mienai kedo michi wa hiraka re teru",
-      "vi": "Bước đi thôi. Chưa nhìn thấy, nhưng đường đã mở rồi",
+      "vi": "“Đi đi nào. Dù chưa trông thấy, đường đã mở ra rồi”",
       "startMs": 143120
     },
     {
       "sourceStartMs": 155170,
       "jp": "I feel my soul, take me your way",
       "romaji": "I feel my soul, take me your way",
-      "vi": "Tớ nghe lòng mình lên tiếng — dẫn tớ đi theo lối cậu đi",
+      "vi": "Tớ cảm thấy hồn mình rung lên. Dẫn tớ đi cùng cậu nhé",
       "startMs": 155170
     },
     {

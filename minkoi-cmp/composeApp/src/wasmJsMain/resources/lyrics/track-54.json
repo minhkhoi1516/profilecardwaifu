@@ -9,7 +9,8 @@
   "syncLevel": "line",
   "timingStatus": "source-unverified",
   "reviewNotes": [
-    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations."
+    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations.",
+    "Tham chiếu lời Nhật: https://www.uta-net.com/song/364547/. Lời Việt là bản biên tập."
   ],
   "lines": [
     {
@@ -37,14 +38,14 @@
       "sourceStartMs": 12440,
       "jp": "お願い これ以上 じらさないで",
       "romaji": "onegai kore ijou jirasanai de",
-      "vi": "Đừng để tớ mong thêm nữa mà",
+      "vi": "Đừng để tớ phải sốt ruột thêm nữa mà",
       "startMs": 12440
     },
     {
       "sourceStartMs": 15300,
       "jp": "かけ引きなんてできなくって",
       "romaji": "kake biki nante dekinakutsute",
-      "vi": "Tớ chẳng biết vờ gần vờ xa",
+      "vi": "Tớ chẳng biết chơi trò vờ như không thích",
       "startMs": 15300
     },
     {
@@ -72,14 +73,14 @@
       "sourceStartMs": 48230,
       "jp": "ケータイ握りしめてた手に",
       "romaji": "keetai nigirishime teta te ni",
-      "vi": "Tay vẫn nắm chặt chiếc điện thoại",
+      "vi": "Chiếc điện thoại vẫn nằm gọn trong tay",
       "startMs": 48230
     },
     {
       "sourceStartMs": 53280,
       "jp": "残る着信 キミの名前",
       "romaji": "nokoru chakushin kimi no namae",
-      "vi": "Trong danh sách cuộc gọi đến vẫn còn tên cậu",
+      "vi": "Tên cậu vẫn còn đó, trong nhật ký cuộc gọi đến",
       "startMs": 53280
     },
     {
@@ -128,14 +129,14 @@
       "sourceStartMs": 83450,
       "jp": "お願い これ以上 じらさないで",
       "romaji": "onegai kore ijou jirasanai de",
-      "vi": "Đừng để tớ mong thêm nữa mà",
+      "vi": "Đừng để tớ phải sốt ruột thêm nữa mà",
       "startMs": 83450
     },
     {
       "sourceStartMs": 86410,
       "jp": "かけ引きなんてできなくって",
       "romaji": "kake biki nante dekinakutsute",
-      "vi": "Tớ chẳng biết vờ gần vờ xa",
+      "vi": "Tớ chẳng biết chơi trò vờ như không thích",
       "startMs": 86410
     },
     {
@@ -156,14 +157,14 @@
       "sourceStartMs": 113290,
       "jp": "きっとそのためならわたし",
       "romaji": "kitto sono tamenara watashi",
-      "vi": "Chỉ để nói được câu ấy, có khi tớ",
+      "vi": "Để nói được câu ấy, có khi tớ",
       "startMs": 113290
     },
     {
       "sourceStartMs": 119330,
       "jp": "ちょっとズルいコにだってなりそう",
       "romaji": "chotto zuru i ko ni datte nari sou",
-      "vi": "Cũng dám giở chút mánh khóe mất thôi",
+      "vi": "Cũng dám giở chút trò ranh mãnh đấy",
       "startMs": 119330
     },
     {
@@ -261,14 +262,14 @@
       "sourceStartMs": 190270,
       "jp": "お願い これ以上 じらさないで",
       "romaji": "onegai kore ijou jirasanai de",
-      "vi": "Đừng để tớ mong thêm nữa mà",
+      "vi": "Đừng để tớ phải sốt ruột thêm nữa mà",
       "startMs": 190270
     },
     {
       "sourceStartMs": 193110,
       "jp": "かけ引きなんてできなくって",
       "romaji": "kake biki nante dekinakutsute",
-      "vi": "Tớ chẳng biết vờ gần vờ xa",
+      "vi": "Tớ chẳng biết chơi trò vờ như không thích",
       "startMs": 193110
     },
     {

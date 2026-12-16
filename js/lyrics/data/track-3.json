@@ -167,7 +167,7 @@
       "jp": "わかったら右手がお留守なのを なんとかして！",
       "id": "track-3-line-008",
       "romaji": "Wakattara migite ga orusu nano wo nantoka shite!",
-      "vi": "Hiểu rồi thì làm gì với bàn tay phải đang bỏ không của em đi chứ!",
+      "vi": "Hiểu rồi thì mau nắm lấy tay phải đang để trống của em đi chứ!",
       "status": "draft",
       "timingSource": "imported",
       "source": "user-supplied:lyric.txt",
@@ -321,7 +321,7 @@
       "jp": "待たせるなんて論外よ",
       "id": "track-3-line-015",
       "romaji": "Mataseru nante rongai yo",
-      "vi": "Để em phải chờ là khỏi bàn luôn nhé",
+      "vi": "Để em phải chờ là không được đâu đấy!",
       "status": "draft",
       "timingSource": "imported",
       "source": "user-supplied:lyric.txt",
@@ -475,7 +475,7 @@
       "jp": "欠点？ かわいいの間違いでしょ",
       "id": "track-3-line-022",
       "romaji": "ketten ？   kawaiino machigai desho",
-      "vi": "Khuyết điểm á? Anh gọi nhầm nét đáng yêu rồi",
+      "vi": "Khuyết điểm á? Ý anh là nét đáng yêu chứ gì?",
       "status": "draft",
       "timingSource": "imported",
       "source": "user-supplied:lyric.txt",
@@ -761,7 +761,7 @@
       "jp": "世界でわたしだけのおうじさま",
       "id": "track-3-line-035",
       "romaji": "sekai dewatashidakenooujisama",
-      "vi": "Hoàng tử của riêng em, trên cả thế gian này",
+      "vi": "Chàng hoàng tử của riêng em trên thế gian này",
       "status": "draft",
       "timingSource": "imported",
       "source": "user-supplied:lyric.txt",
@@ -805,7 +805,7 @@
       "jp": "おててが空いてます",
       "id": "track-3-line-037",
       "romaji": "otetega ai temasu",
-      "vi": "Tay em còn trống đây này",
+      "vi": "Tay em vẫn chưa có ai nắm đây này",
       "status": "draft",
       "timingSource": "imported",
       "source": "user-supplied:lyric.txt",
@@ -1047,7 +1047,7 @@
       "jp": "当然です！ だってわたしは",
       "id": "track-3-line-048",
       "romaji": "touzen desu !   dattewatashiha",
-      "vi": "Tất nhiên rồi! Bởi vì em là",
+      "vi": "Tất nhiên rồi! Bởi vì…",
       "status": "draft",
       "timingSource": "imported",
       "source": "user-supplied:lyric.txt",
@@ -1312,7 +1312,8 @@
   "file": "music/alya_03_World_is_Mine.mp3",
   "durationMs": 252600,
   "reviewNotes": [
-    "Nguồn: lyric.txt do người dùng cung cấp; chưa nghe đối chiếu thời gian. Phiên âm máy theo Hepburn cần kiểm tra cách đọc trong ngữ cảnh."
+    "Nguồn: lyric.txt do người dùng cung cấp; chưa nghe đối chiếu thời gian. Phiên âm máy theo Hepburn cần kiểm tra cách đọc trong ngữ cảnh.",
+    "Tham chiếu lời Nhật (bản khác, chỉ tham khảo phần lời chung): https://www.uta-net.com/song/78215/. Lời Việt là bản biên tập."
   ],
   "timingStatus": "source-unverified"
 }

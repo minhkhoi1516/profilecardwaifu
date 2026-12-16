@@ -9,7 +9,8 @@
   "syncLevel": "line",
   "timingStatus": "source-unverified",
   "reviewNotes": [
-    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations."
+    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations.",
+    "Tham chiếu lời Nhật: https://www.uta-net.com/song/364548/. Lời Việt là bản biên tập."
   ],
   "lines": [
     {
@@ -65,7 +66,7 @@
       "sourceStartMs": 73900,
       "jp": "楽しさに着替えてネ",
       "romaji": "tanoshi sa ni kigaete ne",
-      "vi": "Thay bộ đồ buồn bằng chút niềm vui nào",
+      "vi": "Khoác lên mình niềm vui, thay áo mới nào",
       "startMs": 73900
     },
     {
@@ -86,7 +87,7 @@
       "sourceStartMs": 89770,
       "jp": "夢はいつでも膨らむばかりで",
       "romaji": "yume wa itsu demo fukuramu bakaride",
-      "vi": "Ước mơ cứ phồng lên mãi",
+      "vi": "Ước mơ cứ căng phồng như bóng bay",
       "startMs": 89770
     },
     {
@@ -107,7 +108,7 @@
       "sourceStartMs": 106770,
       "jp": "手放した風船飛んでった",
       "romaji": "tebanashita fuusen tonde tsuta",
-      "vi": "Quả bóng em buông tay đã bay mất rồi",
+      "vi": "Em vừa buông tay, quả bóng đã bay đi mất",
       "startMs": 106770
     },
     {
@@ -149,7 +150,7 @@
       "sourceStartMs": 140530,
       "jp": "だけど力まかせじゃ どうにもならない事もアル",
       "romaji": "dakedo chikaramakase ja dou ni mo naranai koto mo aru",
-      "vi": "Nhưng có những chuyện càng gắng sức càng chẳng đổi được gì",
+      "vi": "Nhưng đâu phải chuyện gì cũng giải quyết được bằng sức lực",
       "startMs": 140530
     },
     {
@@ -205,7 +206,7 @@
       "sourceStartMs": 198170,
       "jp": "強く見えないモノかナ",
       "romaji": "tsuyoku mienai mono ka na",
-      "vi": "Hay là thứ mạnh mẽ đến thế mà chẳng thể nhìn thấy?",
+      "vi": "Hay tình yêu vốn mạnh mẽ mà mắt chẳng thể nhìn thấy?",
       "startMs": 198170
     },
     {
@@ -233,7 +234,7 @@
       "sourceStartMs": 219320,
       "jp": "出会いの引力はどれほどか",
       "romaji": "deai no inryoku wa dore hodo ka",
-      "vi": "Một cuộc gặp có thể kéo hai người về phía nhau đến mức nào?",
+      "vi": "Một cuộc gặp gỡ có sức hút lớn đến đâu nhỉ?",
       "startMs": 219320
     },
     {

@@ -9,7 +9,8 @@
   "syncLevel": "line",
   "timingStatus": "source-unverified",
   "reviewNotes": [
-    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations."
+    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations.",
+    "Tham chiếu lời Nhật: https://www.uta-net.com/song/357142/. Lời Việt là bản biên tập."
   ],
   "lines": [
     {
@@ -30,7 +31,7 @@
       "sourceStartMs": 34130,
       "jp": "愛したいものから壊して",
       "romaji": "aishitai mono kara kowashite",
-      "vi": "Lại phá trước những gì mình muốn yêu",
+      "vi": "Lại tự tay phá hỏng những gì mình muốn yêu thương",
       "startMs": 34130
     },
     {
@@ -51,14 +52,14 @@
       "sourceStartMs": 53730,
       "jp": "「ここに気づいて」と声を枯らしながら",
       "romaji": "「 koko ni kizuite」 to koe wo karashi nagara",
-      "vi": "“Hãy nhận ra mình ở đây” — khản cả giọng",
+      "vi": "“Xin hãy nhìn thấy mình!” Dù giọng đã khản",
       "startMs": 53730
     },
     {
       "sourceStartMs": 65220,
       "jp": "叫び続けていた",
       "romaji": "sakebi tsuzukete ita",
-      "vi": "Mình vẫn gọi mãi",
+      "vi": "Mình vẫn gào lên mãi",
       "startMs": 65220
     },
     {
@@ -121,7 +122,7 @@
       "sourceStartMs": 133140,
       "jp": "Lying 完璧な舞台の裏で",
       "romaji": "Lying kanpekina butai no ura de",
-      "vi": "Nói dối, phía sau sân khấu hoàn hảo",
+      "vi": "Mình nói dối sau cánh gà của một sân khấu hoàn hảo",
       "startMs": 133140
     },
     {
@@ -135,14 +136,14 @@
       "sourceStartMs": 150240,
       "jp": "何にもなれないって",
       "romaji": "nani ni mo narenai tte",
-      "vi": "“Mày chẳng thành được gì đâu”",
+      "vi": "“Mình sẽ chẳng làm nên trò trống gì đâu”",
       "startMs": 150240
     },
     {
       "sourceStartMs": 152620,
       "jp": "誰よりわかっているみたいに吐き捨てた",
       "romaji": "dare yori wakatsute iru mitai ni haki suteta",
-      "vi": "Mình buông câu ấy như thể hiểu rõ hơn ai hết",
+      "vi": "Mình buông lời cay nghiệt như thể hiểu rõ hơn ai hết",
       "startMs": 152620
     },
     {
@@ -177,7 +178,7 @@
       "sourceStartMs": 190640,
       "jp": "Lying 今眩しい光の中で",
       "romaji": "Lying ima mabushii hikari no naka de",
-      "vi": "Nói dối, ngay giữa ánh đèn chói lòa này",
+      "vi": "Mình nói dối ngay giữa ánh đèn chói lòa này",
       "startMs": 190640
     },
     {

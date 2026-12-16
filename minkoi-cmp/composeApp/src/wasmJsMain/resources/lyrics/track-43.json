@@ -9,7 +9,8 @@
   "syncLevel": "line",
   "timingStatus": "source-unverified",
   "reviewNotes": [
-    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations. Vietnamese wording checked against the published B-Komachi lyrics; timing has not been checked against the audio."
+    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations. Vietnamese wording checked against the published B-Komachi lyrics; timing has not been checked against the audio.",
+    "Tham chiếu lời Nhật (bản khác, chỉ tham khảo phần lời chung): https://www.uta-net.com/song/339979/. Lời Việt là bản biên tập."
   ],
   "lines": [
     {
@@ -30,7 +31,7 @@
       "sourceStartMs": 13970,
       "jp": "L-O-V-E, L and Y, let's go!",
       "romaji": "L-O-V-E, L and Y, let's go!",
-      "vi": "L-O-V-E, L và Y, đi thôi!",
+      "vi": "L-O-V-E-L-Y, đi nào!",
       "startMs": 13970
     },
     {
@@ -107,7 +108,7 @@
       "sourceStartMs": 53970,
       "jp": "Ready, go around",
       "romaji": "Ready, go around",
-      "vi": "Sẵn sàng, đi vòng quanh",
+      "vi": "Nào, xoay một vòng!",
       "startMs": 53970
     },
     {
@@ -121,14 +122,14 @@
       "sourceStartMs": 59460,
       "jp": "Ready, go around",
       "romaji": "Ready, go around",
-      "vi": "Sẵn sàng, đi vòng quanh",
+      "vi": "Nào, xoay một vòng!",
       "startMs": 59460
     },
     {
       "sourceStartMs": 60200,
       "jp": "無限のパワーが きっと溢れ出す",
       "romaji": "mugen no pawaa ga kitto afure dasu",
-      "vi": "Sức mạnh như chẳng có giới hạn rồi sẽ dâng tràn",
+      "vi": "Nguồn sức mạnh vô tận nhất định sẽ trào dâng",
       "startMs": 60200
     },
     {
@@ -163,7 +164,7 @@
       "sourceStartMs": 86810,
       "jp": "L-O-V-E, L and Y, let's go!",
       "romaji": "L-O-V-E, L and Y, let's go!",
-      "vi": "L-O-V-E, L và Y, đi thôi!",
+      "vi": "L-O-V-E-L-Y, đi nào!",
       "startMs": 86810
     },
     {
@@ -198,14 +199,14 @@
       "sourceStartMs": 102820,
       "jp": "いつでも全力な瞳が",
       "romaji": "itsu demo zenryokuna hitomi ga",
-      "vi": "Ánh mắt lúc nào cũng hết mình của cậu",
+      "vi": "Nhìn ánh mắt đầy quyết tâm ấy của cậu",
       "startMs": 102820
     },
     {
       "sourceStartMs": 105530,
       "jp": "勇気づけてくれるんだ",
       "romaji": "yuukizukete kureru nda",
-      "vi": "Vẫn cho tớ thêm can đảm",
+      "vi": "Tớ lại có thêm can đảm",
       "startMs": 105530
     },
     {
@@ -240,7 +241,7 @@
       "sourceStartMs": 126490,
       "jp": "Ready, go around",
       "romaji": "Ready, go around",
-      "vi": "Sẵn sàng, đi vòng quanh",
+      "vi": "Nào, xoay một vòng!",
       "startMs": 126490
     },
     {
@@ -254,7 +255,7 @@
       "sourceStartMs": 132060,
       "jp": "Ready, go around",
       "romaji": "Ready, go around",
-      "vi": "Sẵn sàng, đi vòng quanh",
+      "vi": "Nào, xoay một vòng!",
       "startMs": 132060
     },
     {
@@ -296,7 +297,7 @@
       "sourceStartMs": 164980,
       "jp": "届けたい もらった愛を込めて",
       "romaji": "todoketai moratsuta ai wo komete",
-      "vi": "Muốn gửi lại cho cậu, cùng tình yêu tớ đã nhận",
+      "vi": "Tớ muốn đáp lại tình yêu mà cậu đã trao",
       "startMs": 164980
     },
     {
@@ -317,7 +318,7 @@
       "sourceStartMs": 173100,
       "jp": "Ready, go around",
       "romaji": "Ready, go around",
-      "vi": "Sẵn sàng, đi vòng quanh",
+      "vi": "Nào, xoay một vòng!",
       "startMs": 173100
     },
     {
@@ -331,14 +332,14 @@
       "sourceStartMs": 178660,
       "jp": "Ready, go around",
       "romaji": "Ready, go around",
-      "vi": "Sẵn sàng, đi vòng quanh",
+      "vi": "Nào, xoay một vòng!",
       "startMs": 178660
     },
     {
       "sourceStartMs": 179670,
       "jp": "無限のパワーが きっと溢れ出す",
       "romaji": "mugen no pawaa ga kitto afure dasu",
-      "vi": "Sức mạnh như chẳng có giới hạn rồi sẽ dâng tràn",
+      "vi": "Nguồn sức mạnh vô tận nhất định sẽ trào dâng",
       "startMs": 179670
     },
     {
@@ -373,7 +374,7 @@
       "sourceStartMs": 206000,
       "jp": "L-O-V-E, L and Y, let's go!",
       "romaji": "L-O-V-E, L and Y, let's go!",
-      "vi": "L-O-V-E, L và Y, đi thôi!",
+      "vi": "L-O-V-E-L-Y, đi nào!",
       "startMs": 206000
     }
   ]

@@ -86,7 +86,7 @@
       "sourceStartMs": 78770,
       "jp": "そんな自分変えたくて 今日も行く",
       "romaji": "sonna jibun kaetakute kyou mo iku",
-      "vi": "Muốn mình thôi như thế, hôm nay mình lại lên đường",
+      "vi": "Muốn thay đổi bản thân nên hôm nay mình lại lên đường",
       "startMs": 78770
     },
     {
@@ -114,14 +114,14 @@
       "sourceStartMs": 99160,
       "jp": "誰よりも早く立ち上がるヒーローに会いたくて",
       "romaji": "dare yori mo hayaku tachiagaru hiiroo ni aitakute",
-      "vi": "Mình lại muốn gặp người hùng luôn đứng dậy trước tất cả",
+      "vi": "Mình lại muốn gặp người hùng luôn đứng dậy trước bất kỳ ai",
       "startMs": 99160
     },
     {
       "sourceStartMs": 107340,
       "jp": "痛いけど走った 苦しいけど走った",
       "romaji": "itai kedo hashitsuta kurushii kedo hashitsuta",
-      "vi": "Đau vẫn chạy, khổ đến mấy vẫn chạy",
+      "vi": "Dù đau mình vẫn chạy, dù khổ mình vẫn chạy",
       "startMs": 107340
     },
     {
@@ -226,7 +226,7 @@
       "sourceStartMs": 182010,
       "jp": "そんな自分変えたくて 今日も行く",
       "romaji": "sonna jibun kaetakute kyou mo iku",
-      "vi": "Muốn mình thôi như thế, hôm nay mình lại lên đường",
+      "vi": "Muốn thay đổi bản thân nên hôm nay mình lại lên đường",
       "startMs": 182010
     },
     {
@@ -247,21 +247,21 @@
       "sourceStartMs": 199860,
       "jp": "笑いもせず ただ 見せてくれる",
       "romaji": "warai mo sezu tada misete kureru",
-      "vi": "Người ấy chẳng cười mình, chỉ lặng lẽ làm mẫu",
+      "vi": "Người ấy chẳng cười, chỉ lặng lẽ cho mình thấy",
       "startMs": 199860
     },
     {
       "sourceStartMs": 205320,
       "jp": "走り方 ヒーローが教えてくれる",
       "romaji": "hashiri kata hiiroo ga oshiete kureru",
-      "vi": "Người hùng ấy dạy mình cách chạy",
+      "vi": "Phải chạy thế nào. Người hùng của mình đã dạy mình như thế",
       "startMs": 205320
     },
     {
       "sourceStartMs": 210750,
       "jp": "痛いけど走った 苦しいけど走った",
       "romaji": "itai kedo hashitsuta kurushii kedo hashitsuta",
-      "vi": "Đau vẫn chạy, khổ đến mấy vẫn chạy",
+      "vi": "Dù đau mình vẫn chạy, dù khổ mình vẫn chạy",
       "startMs": 210750
     },
     {
@@ -317,14 +317,14 @@
       "sourceStartMs": 267030,
       "jp": "誰よりも早く立ち上がるヒーローに会いたくて",
       "romaji": "dare yori mo hayaku tachiagaru hiiroo ni aitakute",
-      "vi": "Mình lại muốn gặp người hùng luôn đứng dậy trước tất cả",
+      "vi": "Mình lại muốn gặp người hùng luôn đứng dậy trước bất kỳ ai",
       "startMs": 267030
     },
     {
       "sourceStartMs": 275190,
       "jp": "痛いけど走った 苦しいけど走った",
       "romaji": "itai kedo hashitsuta kurushii kedo hashitsuta",
-      "vi": "Đau vẫn chạy, khổ đến mấy vẫn chạy",
+      "vi": "Dù đau mình vẫn chạy, dù khổ mình vẫn chạy",
       "startMs": 275190
     },
     {
@@ -380,14 +380,14 @@
       "sourceStartMs": 318090,
       "jp": "昨日の自分を褒めながら",
       "romaji": "kinou no jibun wo home nagara",
-      "vi": "Hãy khen mình của ngày hôm qua đã cố gắng",
+      "vi": "Cứ khen mình của ngày hôm qua một tiếng",
       "startMs": 318090
     },
     {
       "sourceStartMs": 323480,
       "jp": "今日をひたすらに走ればいい",
       "romaji": "kyou wo hitasura ni hashire ba ii",
-      "vi": "Rồi hôm nay cứ hết lòng mà chạy tiếp",
+      "vi": "Rồi hết lòng chạy qua ngày hôm nay",
       "startMs": 323480
     },
     {

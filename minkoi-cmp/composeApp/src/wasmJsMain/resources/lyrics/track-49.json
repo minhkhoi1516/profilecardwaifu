@@ -9,7 +9,8 @@
   "syncLevel": "line",
   "timingStatus": "source-unverified",
   "reviewNotes": [
-    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations."
+    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations.",
+    "Tham chiếu lời Nhật: https://www.uta-net.com/song/339983/. Lời Việt là bản biên tập."
   ],
   "lines": [
     {
@@ -100,7 +101,7 @@
       "sourceStartMs": 41230,
       "jp": "緑黄色の野菜",
       "romaji": "ryokuoushoku no yasai",
-      "vi": "Một loại rau củ giàu sắc xanh vàng",
+      "vi": "Thuộc nhóm rau xanh vàng đấy nhé!",
       "startMs": 41230
     },
     {
@@ -121,14 +122,14 @@
       "sourceStartMs": 48860,
       "jp": "しおれちゃうけどきっと",
       "romaji": "shiore chau kedo kitto",
-      "vi": "Ớt chuông sẽ héo mất. Nhưng chắc chắn",
+      "vi": "Ớt chuông sẽ buồn héo cả người. Nhưng mà",
       "startMs": 48860
     },
     {
       "sourceStartMs": 51320,
       "jp": "ピーマン体操おどれば好きになる！",
       "romaji": "piiman taisou odore ba suki ni naru!",
-      "vi": "Nhảy bài thể dục ớt chuông rồi sẽ thích thôi!",
+      "vi": "Tập thể dục cùng ớt chuông rồi các bạn sẽ thích ngay!",
       "startMs": 51320
     },
     {
@@ -296,7 +297,7 @@
       "sourceStartMs": 125640,
       "jp": "ピーマン体操おどって準備しよっ！",
       "romaji": "piiman taisou odotsute junbi shi yotsu!",
-      "vi": "Cùng nhảy bài thể dục ớt chuông để chuẩn bị nhé!",
+      "vi": "Cùng tập bài thể dục ớt chuông để sẵn sàng nào!",
       "startMs": 125640
     },
     {
@@ -345,7 +346,7 @@
       "sourceStartMs": 148610,
       "jp": "お肌もツヤツヤしちゃう！",
       "romaji": "o hada mo tsuya tsuya shi chau!",
-      "vi": "Da dẻ cũng sáng bóng nữa!",
+      "vi": "Da cũng mịn màng nữa đấy!",
       "startMs": 148610
     },
     {
@@ -415,7 +416,7 @@
       "sourceStartMs": 179930,
       "jp": "栄養がたっぷりで最強ー！",
       "romaji": "eiyou ga tappuri de saikyou -!",
-      "vi": "Đủ chất, mạnh nhất luôn!",
+      "vi": "Dinh dưỡng đầy mình, vô địch luôn!",
       "startMs": 179930
     },
     {

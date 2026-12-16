@@ -73,7 +73,7 @@
       "sourceStartMs": 41000,
       "jp": "生まれの 生まれの あなたを待って",
       "romaji": "umare no umare no anata wo matsute",
-      "vi": "Nào, lớn lên, lớn lên, cơ bắp mới!",
+      "vi": "Lớn nhanh đi nào, những bó cơ mới tinh!",
       "startMs": 41000
     },
     {
@@ -122,7 +122,7 @@
       "sourceStartMs": 55000,
       "jp": "パワーは力 厳しい業界 プラスサマー",
       "romaji": "pawaa wa chikara kibishii gyoukai purasu samaa",
-      "vi": "Sức mạnh là sức mạnh! Ngành này khắc nghiệt, cùng trụ lại nào!",
+      "vi": "Cơ bắp là sức mạnh! Cùng trụ vững trong giới giải trí khắc nghiệt này nào!",
       "startMs": 55000
     },
     {
@@ -150,7 +150,7 @@
       "sourceStartMs": 66000,
       "jp": "手は先 両肘伸ばして",
       "romaji": "te wa saki ryou hiji nobashite",
-      "vi": "Duỗi cả hai khuỷu, dang tay như cánh gà",
+      "vi": "Duỗi thẳng hai tay, dang ra như đôi cánh",
       "startMs": 66000
     },
     {
@@ -171,7 +171,7 @@
       "sourceStartMs": 70000,
       "jp": "飛べない鳥の棒",
       "romaji": "tobenai tori no bou",
-      "vi": "Nào, tư thế chú chim không bay được!",
+      "vi": "Nào, tạo dáng chú chim chưa biết bay!",
       "startMs": 70000
     },
     {
@@ -234,42 +234,42 @@
       "sourceStartMs": 89000,
       "jp": "ピヨピヨ",
       "romaji": "piyopiyo",
-      "vi": "Piyo Piyo",
+      "vi": "Chiếp chiếp!",
       "startMs": 89000
     },
     {
       "sourceStartMs": 91000,
       "jp": "ピヨピヨ",
       "romaji": "piyopiyo",
-      "vi": "Piyo Piyo",
+      "vi": "Chiếp chiếp!",
       "startMs": 91000
     },
     {
       "sourceStartMs": 93000,
       "jp": "ピヨピヨ",
       "romaji": "piyopiyo",
-      "vi": "Piyo Piyo",
+      "vi": "Chiếp chiếp!",
       "startMs": 93000
     },
     {
       "sourceStartMs": 94000,
       "jp": "ピヨピヨ",
       "romaji": "piyopiyo",
-      "vi": "Piyo Piyo",
+      "vi": "Chiếp chiếp!",
       "startMs": 94000
     },
     {
       "sourceStartMs": 97000,
       "jp": "ピヨピヨ",
       "romaji": "piyopiyo",
-      "vi": "Piyo Piyo",
+      "vi": "Chiếp chiếp!",
       "startMs": 97000
     },
     {
       "sourceStartMs": 101000,
       "jp": "ピヨピヨ パワーわざわざ廊後なパイカー",
       "romaji": "piyopiyo pawaa wazawaza rou gona pai kaa",
-      "vi": "Chiếp chiếp, sức mạnh gà con đang đầy lên rồi!",
+      "vi": "Chiếp chiếp, tràn đầy sức mạnh gà con!",
       "startMs": 101000
     }
   ]

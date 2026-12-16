@@ -9,14 +9,15 @@
   "syncLevel": "line",
   "timingStatus": "source-unverified",
   "reviewNotes": [
-    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations."
+    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations.",
+    "Tham chiếu lời Nhật: https://www.uta-net.com/song/356822/. Lời Việt là bản biên tập."
   ],
   "lines": [
     {
       "sourceStartMs": 580,
       "jp": "また夢から覚める 濡れた瞼を開ける",
       "romaji": "mata yume kara sameru nureta mabuta wo akeru",
-      "vi": "Lại tỉnh khỏi giấc mơ, mở đôi mi còn ướt",
+      "vi": "Lại tỉnh cơn mơ, mở đôi mi đẫm lệ",
       "startMs": 580
     },
     {
@@ -30,14 +31,14 @@
       "sourceStartMs": 6990,
       "jp": "身を焼かれるような絶望も糧にはなろうか",
       "romaji": "mi wo yaka reru youna zetsubou mo kate ni wa narou ka",
-      "vi": "Tuyệt vọng thiêu cháy thân mình liệu cũng có thể nuôi mình lớn lên?",
+      "vi": "Liệu cả nỗi tuyệt vọng thiêu đốt thân tôi cũng có thể tiếp sức cho tôi?",
       "startMs": 6990
     },
     {
       "sourceStartMs": 9590,
       "jp": "憧れに焦がれるまま燃やし続けている",
       "romaji": "akogare ni kogareru mama moyashi tsuzukete iru",
-      "vi": "Tôi vẫn đốt mình trong nỗi khao khát hướng về người",
+      "vi": "Cứ thế, tôi cháy mãi trong niềm ngưỡng vọng người",
       "startMs": 9590
     },
     {
@@ -93,14 +94,14 @@
       "sourceStartMs": 34200,
       "jp": "絡まって歪んでしまった傷さえ",
       "romaji": "karamatsute igande shimatsuta kizu sae",
-      "vi": "Đến cả vết thương đã xoắn lại, méo mó đi",
+      "vi": "Ngay cả vết thương chằng chịt, méo mó này",
       "startMs": 34200
     },
     {
       "sourceStartMs": 36650,
       "jp": "くれたのはあなただけ あなただけ",
       "romaji": "kureta no wa anata dake anata dake",
-      "vi": "Cũng chỉ mình người để lại, chỉ mình người",
+      "vi": "Cũng là do người để lại, chỉ mình người",
       "startMs": 36650
     },
     {
@@ -163,21 +164,21 @@
       "sourceStartMs": 67830,
       "jp": "致命的 致命的 致命的な愛",
       "romaji": "chimei teki chimei teki chimei tekina ai",
-      "vi": "Chết người, chết người — một tình yêu chí mạng",
+      "vi": "Chí mạng, chí mạng, một tình yêu chí mạng",
       "startMs": 67830
     },
     {
       "sourceStartMs": 70740,
       "jp": "運命的 運命的 運命的なI",
       "romaji": "unmei teki unmei teki unmei tekina I",
-      "vi": "Định mệnh, định mệnh — cái tôi do số phận định đoạt",
+      "vi": "Định mệnh, định mệnh, cái tôi mang dấu ấn định mệnh",
       "startMs": 70740
     },
     {
       "sourceStartMs": 73980,
       "jp": "必然的 必然的 必然的な哀",
       "romaji": "hitsuzen teki hitsuzen teki hitsuzen tekina ai",
-      "vi": "Tất yếu, tất yếu — nỗi bi ai chẳng thể tránh",
+      "vi": "Tất yếu, tất yếu, nỗi bi ai không thể tránh",
       "startMs": 73980
     },
     {
@@ -212,7 +213,7 @@
       "sourceStartMs": 101660,
       "jp": "灼かれた眼 もがれた羽根 創造的堕天",
       "romaji": "yaka reta me moga reta hane souzou teki daten",
-      "vi": "Thiêu đôi mắt, bứt đôi cánh — một cú sa ngã hóa thành sáng tạo",
+      "vi": "Đốt mắt, bẻ cánh, biến cú rơi thành nguồn sáng tạo",
       "startMs": 101660
     },
     {
@@ -282,21 +283,21 @@
       "sourceStartMs": 129270,
       "jp": "致命的 致命的 致命的な愛",
       "romaji": "chimei teki chimei teki chimei tekina ai",
-      "vi": "Chết người, chết người — một tình yêu chí mạng",
+      "vi": "Chí mạng, chí mạng, một tình yêu chí mạng",
       "startMs": 129270
     },
     {
       "sourceStartMs": 132430,
       "jp": "運命的 運命的 運命的なI",
       "romaji": "unmei teki unmei teki unmei tekina I",
-      "vi": "Định mệnh, định mệnh — cái tôi do số phận định đoạt",
+      "vi": "Định mệnh, định mệnh, cái tôi mang dấu ấn định mệnh",
       "startMs": 132430
     },
     {
       "sourceStartMs": 135430,
       "jp": "必然的 必然的 必然的な哀",
       "romaji": "hitsuzen teki hitsuzen teki hitsuzen tekina ai",
-      "vi": "Tất yếu, tất yếu — nỗi bi ai chẳng thể tránh",
+      "vi": "Tất yếu, tất yếu, nỗi bi ai không thể tránh",
       "startMs": 135430
     },
     {
@@ -366,14 +367,14 @@
       "sourceStartMs": 169340,
       "jp": "ただ一つのアイに近づきたい",
       "romaji": "tada hitotsu no ai ni chikazukitai",
-      "vi": "Chỉ muốn đến gần một Ai duy nhất",
+      "vi": "Tôi chỉ muốn đến gần Ai, tình yêu duy nhất",
       "startMs": 169340
     },
     {
       "sourceStartMs": 172520,
       "jp": "固く定まったこの宿命",
       "romaji": "kataku sadamatsuta kono shukumei",
-      "vi": "Số mệnh này đã được đóng đinh",
+      "vi": "Số mệnh đã an bài",
       "startMs": 172520
     },
     {
@@ -415,21 +416,21 @@
       "sourceStartMs": 190870,
       "jp": "致命的 致命的 致命的な愛",
       "romaji": "chimei teki chimei teki chimei tekina ai",
-      "vi": "Chết người, chết người — một tình yêu chí mạng",
+      "vi": "Chí mạng, chí mạng, một tình yêu chí mạng",
       "startMs": 190870
     },
     {
       "sourceStartMs": 193860,
       "jp": "運命的 運命的 運命的なI",
       "romaji": "unmei teki unmei teki unmei tekina I",
-      "vi": "Định mệnh, định mệnh — cái tôi do số phận định đoạt",
+      "vi": "Định mệnh, định mệnh, cái tôi mang dấu ấn định mệnh",
       "startMs": 193860
     },
     {
       "sourceStartMs": 196970,
       "jp": "必然的 必然的 必然的な哀",
       "romaji": "hitsuzen teki hitsuzen teki hitsuzen tekina ai",
-      "vi": "Tất yếu, tất yếu — nỗi bi ai chẳng thể tránh",
+      "vi": "Tất yếu, tất yếu, nỗi bi ai không thể tránh",
       "startMs": 196970
     },
     {

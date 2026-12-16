@@ -73,6 +73,7 @@ data class LyricsDocument(
     val status: String = if (confidence == "draft") "draft" else "verified",
     val timingStatus: String = "source-unverified",
     val reviewNotes: List<String> = emptyList(),
+    val isRepositoryLyrics: Boolean = false,
 )
 
 @Immutable
@@ -224,7 +225,7 @@ object LyricsEngine {
     }
 
     fun parseRepositoryTrackJson(rawJson: String, track: MinkoiTrack): LyricsDocument {
-        val doc = parseJsonDocument(rawJson, track, sourceOverride = null)
+        val doc = parseJsonDocument(rawJson, track, sourceOverride = null).copy(isRepositoryLyrics = true)
         return applyTrack14PolicyGuard(track, doc)
     }
 
@@ -522,7 +523,7 @@ object LyricsEngine {
 
         val userOffMs = (userOffsetSec.toDouble() * 1000.0).roundToLong()
         val effectiveMs = maxOf(0L, (previewSec * 1000.0).roundToLong() + doc.offsetMs + userOffMs)
-        val idx = findActiveLineIndex(lines, effectiveMs)
+        val idx = computeZenBreathing(doc, effectiveMs).lineIndex
         if (idx !in lines.indices) return null
 
         val line = lines[idx]
@@ -551,7 +552,7 @@ object LyricsEngine {
     fun computeZenBreathing(
         doc: LyricsDocument?,
         currentTimeMs: Long,
-        estimateLongGaps: Boolean = false,
+        estimateLongGaps: Boolean = doc?.isRepositoryLyrics == true && !doc.isCustomImported,
     ): ZenBreathingState {
         if (doc == null || doc.isInstrumental) {
             return ZenBreathingState(-1, ZenBreathingPhase.Hidden, 0L)
@@ -564,7 +565,9 @@ object LyricsEngine {
             return ZenBreathingState(-1, ZenBreathingPhase.Hidden, 0L)
         }
         val lines = doc.lines
-        if (lines.isEmpty() || currentTimeMs < 0L || lines[0].startMs < 0L || currentTimeMs < lines[0].startMs) {
+        if (lines.isEmpty() || currentTimeMs < 0L || lines[0].startMs < 0L || currentTimeMs < lines[0].startMs ||
+            (doc.durationMs != null && doc.durationMs > 0L && currentTimeMs >= doc.durationMs)
+        ) {
             return ZenBreathingState(-1, ZenBreathingPhase.Hidden, 0L)
         }
 
@@ -586,25 +589,34 @@ object LyricsEngine {
 
         val active = lines[ans]
         val nextStart = lines.getOrNull(ans + 1)?.startMs ?: doc.durationMs
-        val activeEnd = if (active.isInterlude) {
-            active.startMs
-        } else {
-            active.verifiedZenVocalEnd()
-                ?: if (estimateLongGaps) active.estimatedZenVocalEnd(nextStart) else null
+        val bundled = doc.isRepositoryLyrics && !doc.isCustomImported
+        val hints = if (bundled) catalogLyricGaps[doc.trackId] else null
+        val displayFor = hints?.get(active.startMs)
+        val silent = active.isInterlude || displayFor == 0L
+        val verifiedEnd = active.verifiedZenVocalEnd()
+        val activeEnd = when {
+            silent -> active.startMs
+            // Some imported "ends" are just the next line's start. Respect
+            // independent ends and word timing, even on a reviewed recording.
+            estimateLongGaps && displayFor != null && active.tokens.isEmpty() &&
+                (verifiedEnd == null || verifiedEnd == nextStart) -> active.startMs + displayFor
+            verifiedEnd != null -> verifiedEnd
+            estimateLongGaps && !bundled -> active.estimatedZenVocalEnd(nextStart)
+            else -> null
         }
-        if (activeEnd == null || (!active.isInterlude && currentTimeMs <= activeEnd)) {
+        if (activeEnd == null || (!silent && currentTimeMs <= activeEnd)) {
             return ZenBreathingState(ans, ZenBreathingPhase.Visible, 0L)
         }
 
         // Overlapping vocals can outlast the most recently started cue. Use
         // the last audible line for both display and the final tail hold.
-        var lastVocalIndex = if (active.isInterlude) -1 else ans
+        var lastVocalIndex = if (silent) -1 else ans
         var vocalsEnd: Long = activeEnd
         for (i in ans - 1 downTo 0) {
             val other = lines[i]
-            if (other.isInterlude) continue
+            if (other.isInterlude || hints?.get(other.startMs) == 0L) continue
             val otherEnd = other.verifiedZenVocalEnd() ?: continue
-            if (currentTimeMs <= otherEnd) {
+            if (currentTimeMs <= otherEnd && otherEnd > active.startMs) {
                 return ZenBreathingState(i, ZenBreathingPhase.Visible, 0L)
             }
             if (otherEnd > vocalsEnd) {
@@ -625,7 +637,7 @@ object LyricsEngine {
         // An explicit instrumental cue is authoritative even for start-only
         // files. Do not try to display its label as if it were sung text.
         if (lastVocalIndex < 0) return ZenBreathingState(-1, ZenBreathingPhase.BreathingOut, gapMs)
-        if (gapMs < ZEN_BREATHE_MIN_GAP_MS) {
+        if (next != null && gapMs < ZEN_BREATHE_MIN_GAP_MS) {
             return ZenBreathingState(lastVocalIndex, ZenBreathingPhase.Visible, gapMs)
         }
 

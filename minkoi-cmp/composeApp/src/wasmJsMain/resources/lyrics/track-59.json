@@ -10,14 +10,15 @@
   "timingStatus": "source-unverified",
   "reviewNotes": [
     "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations.",
-    "The trailing search/result label was omitted from the song lines."
+    "The trailing search/result label was omitted from the song lines.",
+    "Tham chiếu lời Nhật: https://www.uta-net.com/song/364541/. Lời Việt là bản biên tập."
   ],
   "lines": [
     {
       "sourceStartMs": 420,
       "jp": "プレ! プレパラート! 強くなんかないけど プレ! プレパレード! いつか君を捕まえる!",
       "romaji": "pure! pureparaato! tsuyoku nanka nai kedo pure! pure pareedo! itsuka kun wo tsukamaeru!",
-      "vi": "Pre! Preparat! Tớ đâu có mạnh mẽ gì! Pre! Pre-Parade! Rồi sẽ có ngày tớ bắt được cậu!",
+      "vi": "Pre! Lam kính! Tớ đâu có mạnh mẽ gì! Pre! Pre-Parade! Rồi sẽ có ngày tớ bắt được cậu!",
       "startMs": 420
     },
     {
@@ -31,7 +32,7 @@
       "sourceStartMs": 24780,
       "jp": "油断したら その指 チクチクアタック 覚悟し て 小さいけど 挟むの ミジンコみたいなアナタ",
       "romaji": "yudan shitara sono yubi chikuchiku atakku kakugo shi te chiisai kedo hasamu no mijinko mitaina anata",
-      "vi": "Lơ là là tớ chích ngón tay cậu đấy, liệu hồn! Tớ bé mà kẹp đau lắm nhé, đồ bọ nước!",
+      "vi": "Coi chừng, sơ ý là tớ chích vào tay cậu đấy! Tớ bé nhưng vẫn kẹp được cậu, đồ tí hon như con bọ nước!",
       "startMs": 24780
     },
     {
@@ -45,7 +46,7 @@
       "sourceStartMs": 49600,
       "jp": "恋は甘くて 苦いもの 単純明快 複雑怪奇な代物 どうでもいい事ばっかり気にしたりするの どんな感じ? ソンな感じ 温厚篤実 エキセントリックなアナタ 強がる素振りを全身まとって太刀打ち 素直なだけだと刺激が強くて クラクラ 傷ついちゃうの 傷つけちゃうの 純情プレパ ラート",
       "romaji": "koi wa amakute nigai mono tanjun meikai fukuzatsu kaikina shiromono dou demo ii koto bakkari ki ni shi tari suru no donna kanji? sonna kanji onkou tokujitsu ekisentorikkuna anata tsuyogaru soburi wo zenshin matotsute tachiuchi sunaona dakeda to shigeki ga tsuyokute kurakura kizutsui chau no kizutsuke chau no junjou purepa raato",
-      "vi": "Yêu vừa ngọt vừa đắng, tưởng dễ hiểu mà rắc rối lạ đời. Toàn bận lòng vì những chuyện chẳng đâu vào đâu. Cảm giác gì ư? Thì như thế đấy! Cậu hiền lành, thật thà mà cũng lập dị hết chỗ nói. Tớ khoác vẻ cứng cỏi từ đầu đến chân để đấu lại cậu. Cứ thật lòng hết thì tim choáng váng mất. Lúc thì bị đau, lúc lại làm người khác đau — một mảnh kính mỏng manh đựng cả lòng son.",
+      "vi": "Yêu vừa ngọt vừa đắng, tưởng dễ hiểu mà rắc rối lạ đời. Toàn bận lòng vì những chuyện chẳng đâu vào đâu. Cảm giác gì ư? Thì như thế đấy! Cậu hiền lành, thật thà mà cũng lập dị hết chỗ nói. Tớ khoác vẻ cứng cỏi từ đầu đến chân để đấu lại cậu. Cứ thật lòng hết thì tim choáng váng mất. Lúc thì bị đau, lúc lại làm người khác đau — tình đầu mong manh như tấm lam kính.",
       "startMs": 49600
     },
     {
@@ -66,28 +67,28 @@
       "sourceStartMs": 105090,
       "jp": "私から 近づくまで耐えてよ(タエテ タエテ コンキガダイジ) アナタから それ以上近づかれたら割れちゃ う",
       "romaji": "watashi kara chikazuku made taete yo (taete taete konkigadaiji) anata kara sore ijou chikazuka retara ware cha u",
-      "vi": "Ráng đợi đến lúc tớ tự bước lại gần nhé (ráng lên, ráng lên, phải kiên nhẫn!). Cậu mà tiến thêm bước nữa, tớ vỡ mất.",
+      "vi": "Đợi tớ tự bước lại gần nhé (kiên nhẫn, kiên nhẫn, phải kiên nhẫn!). Cậu mà tiến thêm bước nữa là tớ vỡ tan đấy!",
       "startMs": 105090
     },
     {
       "sourceStartMs": 120720,
       "jp": "人は優しく 刺激的 気分爽快 難行苦行の代物 泣きたい時にもニコニコ笑ったりするの",
       "romaji": "hito wa yasashiku shigeki teki kibun soukai nangyoukugyou no shiromono nakitai toki ni mo nikoniko waratsu tari suru no",
-      "vi": "Con người vừa dịu dàng vừa khiến tim giật thót, lúc nhẹ nhõm, lúc lắm gian nan. Có khi muốn khóc mà vẫn cười toe.",
+      "vi": "Con người ta lúc dịu dàng, lúc khiến tim đập dồn, lúc sảng khoái, lúc lại khổ trăm bề. Muốn khóc mà vẫn cười toe.",
       "startMs": 120720
     },
     {
       "sourceStartMs": 130280,
       "jp": "どんな感じ? 損な感じ 才気煥発 アクティブ全開なアナタ 強気な態度で奇襲を仕掛けて仇討ち 直進だけだと不安に駆られて ソワソワ 頭の中は いつも一人の 純情プレパレード",
       "romaji": "donna kanji? sonna kanji saiki kanpatsu akuteibu zenkaina anata tsuyokina taido de kishuu wo shikakete kyuu uchi chokushin dakeda to fuan ni kara rete sowasowa atama no naka wa itsumo ichi nin no junjou pure pareedo",
-      "vi": "Cảm giác gì ư? Thiệt thòi ghê! Cậu lanh lợi, lúc nào cũng tràn năng lượng. Tớ làm bộ gan lì, bất ngờ ra đòn để gỡ lại. Nhưng cứ xông thẳng thì lại lo đến đứng ngồi không yên. Trong đầu lúc nào cũng chỉ có một người — cả đoàn diễu hành của mối tình ngây ngô.",
+      "vi": "Cảm giác gì ư? Thiệt thòi ghê! Cậu lanh lợi, lúc nào cũng tràn năng lượng. Tớ làm bộ gan lì, bất ngờ ra đòn để gỡ lại. Nhưng cứ xông thẳng thì lại lo đến đứng ngồi không yên. Lúc nào cũng chỉ nghĩ về một người — mối tình ngây ngô cứ diễu qua trong đầu.",
       "startMs": 130280
     },
     {
       "sourceStartMs": 148380,
       "jp": "恋は甘くて 苦いもの 単純明快 複雑怪奇な代物 どうでもいい事ばっかり気にしたりするの どんな感じ? ソンな感じ 温厚篤実 エキセントリックなアナタ 強がる素振りを全身まとって太刀打ち 素直なだけだと刺激が強くて クラクラ 傷ついちゃうの 傷つけちゃうの 純情プレパ ラート 頭の中は いつも一人の 純情プレパレード",
       "romaji": "koi wa amakute nigai mono tanjun meikai fukuzatsu kaikina shiromono dou demo ii koto bakkari ki ni shi tari suru no donna kanji? sonna kanji onkou tokujitsu ekisentorikkuna anata tsuyogaru soburi wo zenshin matotsute tachiuchi sunaona dakeda to shigeki ga tsuyokute kurakura kizutsui chau no kizutsuke chau no junjou purepa raato atama no naka wa itsumo ichi nin no junjou pure pareedo",
-      "vi": "Yêu vừa ngọt vừa đắng, tưởng dễ hiểu mà rắc rối lạ đời. Toàn bận lòng vì những chuyện chẳng đâu vào đâu. Cảm giác gì ư? Thì như thế đấy! Cậu hiền lành, thật thà mà cũng lập dị hết chỗ nói. Tớ khoác vẻ cứng cỏi từ đầu đến chân để đấu lại cậu. Cứ thật lòng hết thì tim choáng váng mất. Lúc thì bị đau, lúc lại làm người khác đau — một mảnh kính mỏng manh đựng cả lòng son. Trong đầu lúc nào cũng chỉ có một người — cả đoàn diễu hành của mối tình ngây ngô.",
+      "vi": "Yêu vừa ngọt vừa đắng, tưởng dễ hiểu mà rắc rối lạ đời. Toàn bận lòng vì những chuyện chẳng đâu vào đâu. Cảm giác gì ư? Thì như thế đấy! Cậu hiền lành, thật thà mà cũng lập dị hết chỗ nói. Tớ khoác vẻ cứng cỏi từ đầu đến chân để đấu lại cậu. Cứ thật lòng hết thì tim choáng váng mất. Lúc thì bị đau, lúc lại làm người khác đau — tình đầu mong manh như tấm lam kính. Lúc nào cũng chỉ nghĩ về một người — mối tình ngây ngô cứ diễu qua trong đầu.",
       "startMs": 148380
     },
     {

@@ -9,14 +9,15 @@
   "syncLevel": "line",
   "timingStatus": "source-unverified",
   "reviewNotes": [
-    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations."
+    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations.",
+    "Tham chiếu lời Nhật: https://www.uta-net.com/song/339982/. Lời Việt là bản biên tập."
   ],
   "lines": [
     {
       "sourceStartMs": 570,
       "jp": "白く眩しく あなたの心を奪う",
       "romaji": "shiroku mabushiku anata no kokoro wo ubau",
-      "vi": "Rực trắng, sáng đến mức giữ lấy trái tim cậu",
+      "vi": "Trắng ngần, chói lóa, đủ sức đánh cắp trái tim cậu",
       "startMs": 570
     },
     {
@@ -73,14 +74,14 @@
       "sourceStartMs": 57990,
       "jp": "星の降る夜 あなたに一番届く 満月の光",
       "romaji": "hoshi no furu yoru anata ni ichiban todoku mangetsu no hikari",
-      "vi": "Đêm sao rơi, ánh trăng rằm vươn xa nhất đến chỗ cậu",
+      "vi": "Đêm sao rơi, ánh trăng rằm tìm đến cậu trước tiên",
       "startMs": 57990
     },
     {
       "sourceStartMs": 67860,
       "jp": "白く眩しく あなたの心を奪う",
       "romaji": "shiroku mabushiku anata no kokoro wo ubau",
-      "vi": "Rực trắng, sáng đến mức giữ lấy trái tim cậu",
+      "vi": "Trắng ngần, chói lóa, đủ sức đánh cắp trái tim cậu",
       "startMs": 67860
     },
     {
@@ -108,14 +109,14 @@
       "sourceStartMs": 95540,
       "jp": "水面が写したその姿変わらず",
       "romaji": "suimen ga utsushita sono sugata kawarazu",
-      "vi": "Vậy mà bóng trăng in trên mặt nước vẫn vẹn nguyên",
+      "vi": "Vầng trăng in trên mặt nước vẫn vẹn nguyên như thế",
       "startMs": 95540
     },
     {
       "sourceStartMs": 100720,
       "jp": "「ここにいるよ」と輝き揺れていた",
       "romaji": "「 koko ni iru yo」 to kagayaki yurete ita",
-      "vi": "Lung linh theo gợn sóng, như bảo: “Tớ vẫn ở đây”",
+      "vi": "Khẽ lay, lấp lánh như muốn nói: “Tớ ở đây mà”",
       "startMs": 100720
     },
     {
@@ -192,7 +193,7 @@
       "sourceStartMs": 165500,
       "jp": "何度欠けても再び満ちて輝く",
       "romaji": "nan do kakete mo futatabi michite kagayaku",
-      "vi": "Dẫu khuyết bao lần, vẫn lại tròn đầy và tỏa sáng",
+      "vi": "Dẫu bao lần khuyết, rồi lại tròn đầy, lại tỏa sáng",
       "startMs": 165500
     },
     {
@@ -220,14 +221,14 @@
       "sourceStartMs": 185430,
       "jp": "星の降る夜 あなたに一番届く 満月の光",
       "romaji": "hoshi no furu yoru anata ni ichiban todoku mangetsu no hikari",
-      "vi": "Đêm sao rơi, ánh trăng rằm vươn xa nhất đến chỗ cậu",
+      "vi": "Đêm sao rơi, ánh trăng rằm tìm đến cậu trước tiên",
       "startMs": 185430
     },
     {
       "sourceStartMs": 195340,
       "jp": "白く眩しく あなたの心を奪う",
       "romaji": "shiroku mabushiku anata no kokoro wo ubau",
-      "vi": "Rực trắng, sáng đến mức giữ lấy trái tim cậu",
+      "vi": "Trắng ngần, chói lóa, đủ sức đánh cắp trái tim cậu",
       "startMs": 195340
     },
     {

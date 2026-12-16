@@ -9,7 +9,8 @@
   "syncLevel": "line",
   "timingStatus": "source-unverified",
   "reviewNotes": [
-    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations."
+    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations.",
+    "Tham chiếu lời Nhật: https://www.uta-net.com/song/361442/. Lời Việt là bản biên tập."
   ],
   "lines": [
     {
@@ -72,14 +73,14 @@
       "sourceStartMs": 18710,
       "jp": "どうせ何もかも",
       "romaji": "douse nani mo kamo",
-      "vi": "Dù sao thì tất cả",
+      "vi": "Dù sao đi nữa, có lẽ",
       "startMs": 18710
     },
     {
       "sourceStartMs": 22400,
       "jp": "正解はここでお別れだ",
       "romaji": "seikai wa koko de o wakareda",
-      "vi": "Đáp án đúng có lẽ là chia tay ở đây",
+      "vi": "Chia tay ở đây là tốt nhất cho cả hai",
       "startMs": 22400
     },
     {
@@ -100,21 +101,21 @@
       "sourceStartMs": 36460,
       "jp": "ねぇ 誰か僕の声を聴いて",
       "romaji": "nee dare ka boku no koe wo kiite",
-      "vi": "Này, có ai nghe tiếng mình không?",
+      "vi": "Có ai đó làm ơn nghe tiếng mình đi",
       "startMs": 36460
     },
     {
       "sourceStartMs": 40630,
       "jp": "一人じゃ どうしても",
       "romaji": "ichi nin ja doushitemo",
-      "vi": "Chỉ một mình thì mình",
+      "vi": "Vì chỉ có một mình",
       "startMs": 40630
     },
     {
       "sourceStartMs": 43530,
       "jp": "生きていけないからさ",
       "romaji": "ikite ikenai kara sa",
-      "vi": "Thật sự chẳng sống nổi",
+      "vi": "Thì mình chẳng thể nào sống nổi",
       "startMs": 43530
     },
     {
@@ -170,21 +171,21 @@
       "sourceStartMs": 77270,
       "jp": "世界はここで沈んだまま",
       "romaji": "sekai wa koko de shizunda mama",
-      "vi": "Thế giới vẫn chìm nguyên ở chỗ này",
+      "vi": "Thế giới vẫn chìm sâu ở nơi này",
       "startMs": 77270
     },
     {
       "sourceStartMs": 82710,
       "jp": "SOS 間違った声",
       "romaji": "SOS machigatsuta koe",
-      "vi": "SOS — một tiếng gọi bị xem là sai",
+      "vi": "SOS, tiếng kêu bị cho là lạc điệu",
       "startMs": 82710
     },
     {
       "sourceStartMs": 86430,
       "jp": "生まれながらに諭された",
       "romaji": "umarenagara ni satosa reta",
-      "vi": "Từ thuở mới sinh đã bị bảo phải im đi",
+      "vi": "Từ lúc mới sinh, mình đã được dạy như thế",
       "startMs": 86430
     },
     {
@@ -198,21 +199,21 @@
       "sourceStartMs": 93530,
       "jp": "ねぇ 誰か僕の声を聴いて",
       "romaji": "nee dare ka boku no koe wo kiite",
-      "vi": "Này, có ai nghe tiếng mình không?",
+      "vi": "Có ai đó làm ơn nghe tiếng mình đi",
       "startMs": 93530
     },
     {
       "sourceStartMs": 97810,
       "jp": "一人じゃ どうしても",
       "romaji": "ichi nin ja doushitemo",
-      "vi": "Chỉ một mình thì mình",
+      "vi": "Vì chỉ có một mình",
       "startMs": 97810
     },
     {
       "sourceStartMs": 100740,
       "jp": "生きていけないからさ",
       "romaji": "ikite ikenai kara sa",
-      "vi": "Thật sự chẳng sống nổi",
+      "vi": "Thì mình chẳng thể nào sống nổi",
       "startMs": 100740
     },
     {
@@ -268,14 +269,14 @@
       "sourceStartMs": 133040,
       "jp": "誰か僕の声を聴いて",
       "romaji": "dare ka boku no koe wo kiite",
-      "vi": "Có ai nghe tiếng mình không?",
+      "vi": "Có ai đó làm ơn nghe tiếng mình đi",
       "startMs": 133040
     },
     {
       "sourceStartMs": 142120,
       "jp": "誰か僕の声を聴いて",
       "romaji": "dare ka boku no koe wo kiite",
-      "vi": "Có ai nghe tiếng mình không?",
+      "vi": "Có ai đó làm ơn nghe tiếng mình đi",
       "startMs": 142120
     },
     {
@@ -317,14 +318,14 @@
       "sourceStartMs": 168780,
       "jp": "僕が生きていたこと",
       "romaji": "boku ga ikite ita koto",
-      "vi": "Rằng mình đã từng sống",
+      "vi": "Mình sẽ để lại nơi đây",
       "startMs": 168780
     },
     {
       "sourceStartMs": 171540,
       "jp": "ここに遺すんだ",
       "romaji": "koko ni nokosu nda",
-      "vi": "Mình sẽ để lại dấu vết ở đây",
+      "vi": "Dấu tích rằng mình từng sống",
       "startMs": 171540
     }
   ]

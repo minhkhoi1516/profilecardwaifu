@@ -9,7 +9,8 @@
   "syncLevel": "line",
   "timingStatus": "source-unverified",
   "reviewNotes": [
-    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations."
+    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations.",
+    "Tham chiếu lời Nhật: https://www.uta-net.com/song/335761/. Lời Việt là bản biên tập."
   ],
   "lines": [
     {
@@ -30,7 +31,7 @@
       "sourceStartMs": 6100,
       "jp": "抜けてるとこさえ彼女のエリア",
       "romaji": "nuke teru toko sae kanojo no eria",
-      "vi": "Đến cả vẻ đãng trí cũng là lãnh địa riêng của cô",
+      "vi": "Đến cả vẻ đãng trí cũng là nét cuốn hút riêng của em",
       "startMs": 6100
     },
     {
@@ -51,7 +52,7 @@
       "sourceStartMs": 14700,
       "jp": "(Oh, my savior, oh, my saving grace)",
       "romaji": "(Oh, my savior, oh, my saving grace)",
-      "vi": "Ôi, người cứu rỗi tôi, ân huệ cứu rỗi tôi",
+      "vi": "Ôi, đấng cứu rỗi tôi, nguồn ân phúc của tôi",
       "startMs": 14700
     },
     {
@@ -205,7 +206,7 @@
       "sourceStartMs": 63500,
       "jp": "一番星の生まれ変わり あぁ",
       "romaji": "ichiban boshi no umarekawari aa",
-      "vi": "Em là ánh sao sáng nhất đầu thai, a…",
+      "vi": "Em là hiện thân của ngôi sao sáng nhất",
       "startMs": 63500
     },
     {
@@ -254,7 +255,7 @@
       "sourceStartMs": 83880,
       "jp": "お星さまの引き立て役Bです",
       "romaji": "o hoshi sama no hikitate yaku Bdesu",
-      "vi": "Vai B để tôn ngôi sao lên thôi",
+      "vi": "Chỉ là vai phụ B làm nền cho ngôi sao ấy",
       "startMs": 83880
     },
     {
@@ -296,7 +297,7 @@
       "sourceStartMs": 95220,
       "jp": "完璧じゃない君じゃ許せない",
       "romaji": "kanpeki janai kimi ja yurusenai",
-      "vi": "Không thể tha thứ nếu em không hoàn hảo",
+      "vi": "Nếu cô không hoàn hảo, tôi không thể tha thứ cho cô",
       "startMs": 95220
     },
     {
@@ -310,7 +311,7 @@
       "sourceStartMs": 98340,
       "jp": "誰よりも強い君以外は認めない",
       "romaji": "dare yori mo tsuyoi kimi igai wa mitomenai",
-      "vi": "Chỉ công nhận em khi em mạnh hơn tất cả",
+      "vi": "Tôi chỉ công nhận cô khi cô mạnh mẽ hơn tất cả",
       "startMs": 98340
     },
     {
@@ -387,7 +388,7 @@
       "sourceStartMs": 130770,
       "jp": "愛してるって嘘で積むキャリア",
       "romaji": "aishi teru tte uso de tsumu kyaria",
-      "vi": "Lấy lời dối “yêu” dựng nên cả sự nghiệp",
+      "vi": "Mình gây dựng cả sự nghiệp bằng lời nói dối “mình yêu các bạn”",
       "startMs": 130770
     },
     {
@@ -443,7 +444,7 @@
       "sourceStartMs": 157730,
       "jp": "そんな私の嘘がいつか本当になること",
       "romaji": "sonna watashi no uso ga itsuka hontouni naru koto",
-      "vi": "Vậy mà mình vẫn tin lời dối của mình rồi sẽ thành thật",
+      "vi": "Vậy mà mình vẫn tin rồi sẽ có ngày lời nói dối ấy thành sự thật",
       "startMs": 157730
     },
     {
@@ -527,7 +528,7 @@
       "sourceStartMs": 205720,
       "jp": "(Oh, my savior, my true savior, my saving grace)",
       "romaji": "(Oh, my savior, my true savior, my saving grace)",
-      "vi": "Ôi, người cứu rỗi thật sự của tôi, ân huệ cứu rỗi tôi",
+      "vi": "Ôi, đấng cứu rỗi đích thực của tôi, nguồn ân phúc của tôi",
       "startMs": 205720
     }
   ]

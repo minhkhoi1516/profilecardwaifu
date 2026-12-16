@@ -11,7 +11,8 @@
   "reviewNotes": [
     "Japanese text and start marks supplied by the user for the Ruby Solo recording; romaji and Vietnamese are draft adaptations.",
     "MP3 duration measured from the Xing frame count: 8489 frames at 44100 Hz = 221712 ms. The final supplied start mark is 214600 ms, inside the recording.",
-    "Spotify credits the earlier New Arrange listing to B-Komachi, Ruby, Kana and MEM-cho; this file is tagged RUBY SOLO VER. and credited to B-Komachi and Ruby only."
+    "Spotify credits the earlier New Arrange listing to B-Komachi, Ruby, Kana and MEM-cho; this file is tagged RUBY SOLO VER. and credited to B-Komachi and Ruby only.",
+    "Tham chiếu lời Nhật (bản khác, chỉ tham khảo phần lời chung): https://www.uta-net.com/song/339980/. Lời Việt là bản biên tập."
   ],
   "lines": [
     {
@@ -46,14 +47,14 @@
       "sourceStartMs": 12740,
       "jp": "（B小町！ フッフー！）",
       "romaji": "（B komachi! fufū!）",
-      "vi": "(B-Komachi! Phù phù!)",
+      "vi": "(B-Komachi! Fu-fu!)",
       "startMs": 12740
     },
     {
       "sourceStartMs": 15580,
       "jp": "（B小町！ フッフー！）",
       "romaji": "（B komachi! fufū!）",
-      "vi": "(B-Komachi! Phù phù!)",
+      "vi": "(B-Komachi! Fu-fu!)",
       "startMs": 15580
     },
     {
@@ -67,7 +68,7 @@
       "sourceStartMs": 19060,
       "jp": "待ち遠しくて足をバッタバタしながら",
       "romaji": "machidooshikute ashi wo battabata shinagara",
-      "vi": "Tớ mong đến mức cứ đung đưa chân không yên",
+      "vi": "Mong gặp cậu đến mức hai chân cứ đung đưa không yên",
       "startMs": 19060
     },
     {
@@ -130,7 +131,7 @@
       "sourceStartMs": 44020,
       "jp": "日常はクロークの中",
       "romaji": "nichijou wa kurooku no naka",
-      "vi": "Gửi cuộc sống thường ngày ở quầy giữ đồ nhé",
+      "vi": "Tạm gửi mọi chuyện thường ngày ở quầy giữ đồ nhé",
       "startMs": 44020
     },
     {
@@ -165,21 +166,21 @@
       "sourceStartMs": 57830,
       "jp": "君のサイリウム（ハーイ ハーイ ハイ！ ハイ！ ハイ！ ハイ！）",
       "romaji": "kimi no sairiumu （haai haai hai! hai! hai! hai!）",
-      "vi": "Cây gậy phát sáng của cậu! (Hai, hai, hai!)",
+      "vi": "Que phát sáng của cậu đấy! (Hai, hai, hai!)",
       "startMs": 57830
     },
     {
       "sourceStartMs": 60780,
       "jp": "今はフーっと吹けば飛ぶような（フー！ フッフー！）",
       "romaji": "ima wa fuu tto fuke ba tobu youna （fuu! fuffu!）",
-      "vi": "Bây giờ tài năng ấy bé đến mức thổi một cái là bay (Fu!)",
+      "vi": "Giờ tài năng của tớ còn nhỏ bé lắm (Fu!)",
       "startMs": 60780
     },
     {
       "sourceStartMs": 63450,
       "jp": "小さな小さな才能だけど",
       "romaji": "chiisana chiisana sainou dakedo",
-      "vi": "Chỉ là chút tài năng nhỏ xíu thôi",
+      "vi": "Chỉ thổi nhẹ thôi cũng đủ bay mất",
       "startMs": 63450
     },
     {
@@ -193,7 +194,7 @@
       "sourceStartMs": 70070,
       "jp": "爆レスをあげる（オー ハイ！ ハイ せーの！ ハイ せーの！）",
       "romaji": "baku resu wo ageru （oo hai! hai se-no! hai se-no!）",
-      "vi": "Tớ sẽ đáp lại hết mình — riêng cho cậu! (Nào, cùng hô!)",
+      "vi": "Tớ sẽ đáp lại từng tiếng reo của cậu! (Nào, cùng hô!)",
       "startMs": 70070
     },
     {
@@ -228,14 +229,14 @@
       "sourceStartMs": 86860,
       "jp": "（B小町！ フッフー！）",
       "romaji": "（B komachi! fufū!）",
-      "vi": "(B-Komachi! Phù phù!)",
+      "vi": "(B-Komachi! Fu-fu!)",
       "startMs": 86860
     },
     {
       "sourceStartMs": 88120,
       "jp": "あいつは俺が育てたって",
       "romaji": "aitsu wa ore ga sodateta tte",
-      "vi": "“Cô ấy là do tôi dìu dắt đấy”",
+      "vi": "“Chính tôi đã dìu dắt cô bé ấy đấy!”",
       "startMs": 88120
     },
     {
@@ -312,14 +313,14 @@
       "sourceStartMs": 115540,
       "jp": "主張強すぎ（オー ハイ！ オー ハイ！）",
       "romaji": "shuchou kyou sugi （oo hai! oo hai!）",
-      "vi": "Nhìn là biết cậu muốn tớ để ý rồi (Ô, hai!)",
+      "vi": "Tớ biết cậu muốn tớ nhìn về phía cậu mà (Ô, hai!)",
       "startMs": 115540
     },
     {
       "sourceStartMs": 118190,
       "jp": "君のサイリウム（ハーイ ハーイ ハイ！ ハイ！ ハイ！ ハイ！）",
       "romaji": "kimi no sairiumu （haai haai hai! hai! hai! hai!）",
-      "vi": "Cây gậy phát sáng của cậu! (Hai, hai, hai!)",
+      "vi": "Que phát sáng của cậu đấy! (Hai, hai, hai!)",
       "startMs": 118190
     },
     {
@@ -354,7 +355,7 @@
       "sourceStartMs": 132030,
       "jp": "（ウリャ オイ！ スリャ オイ！ ウリャ オイ！ スリャ オイ！）",
       "romaji": "（urya oi! surya oi! urya oi! surya oi!）",
-      "vi": "(Urya oi! Surya oi! Urya oi! Surya oi!)",
+      "vi": "(Urya oi! Urya oi! Urya oi! Urya oi!)",
       "startMs": 132030
     },
     {
@@ -410,14 +411,14 @@
       "sourceStartMs": 155410,
       "jp": "（B小町！ フッフー！）",
       "romaji": "（B komachi! fufū!）",
-      "vi": "(B-Komachi! Phù phù!)",
+      "vi": "(B-Komachi! Fu-fu!)",
       "startMs": 155410
     },
     {
       "sourceStartMs": 158050,
       "jp": "（B小町！ フッフー！）",
       "romaji": "（B komachi! fufū!）",
-      "vi": "(B-Komachi! Phù phù!)",
+      "vi": "(B-Komachi! Fu-fu!)",
       "startMs": 158050
     },
     {
@@ -466,21 +467,21 @@
       "sourceStartMs": 178580,
       "jp": "君のサイリウム",
       "romaji": "kimi no sairiumu",
-      "vi": "Cây gậy phát sáng của cậu",
+      "vi": "Que phát sáng của cậu đấy!",
       "startMs": 178580
     },
     {
       "sourceStartMs": 181470,
       "jp": "今はフーっと吹けば飛ぶような（フー！ フッフー！）",
       "romaji": "ima wa fuu tto fuke ba tobu youna （fuu! fuffu!）",
-      "vi": "Bây giờ tài năng ấy bé đến mức thổi một cái là bay (Fu!)",
+      "vi": "Giờ tài năng của tớ còn nhỏ bé lắm (Fu!)",
       "startMs": 181470
     },
     {
       "sourceStartMs": 184190,
       "jp": "小さな小さな才能だけど",
       "romaji": "chiisana chiisana sainou dakedo",
-      "vi": "Chỉ là chút tài năng nhỏ xíu thôi",
+      "vi": "Chỉ thổi nhẹ thôi cũng đủ bay mất",
       "startMs": 184190
     },
     {
@@ -501,7 +502,7 @@
       "sourceStartMs": 196320,
       "jp": "爆レスをあげる（オー ハイ！ ハイ せーの！ ハイ せーの！）",
       "romaji": "baku resu wo ageru （oo hai! hai se-no! hai se-no!）",
-      "vi": "Tớ sẽ đáp lại hết mình — riêng cho cậu! (Nào, cùng hô!)",
+      "vi": "Tớ sẽ đáp lại từng tiếng reo của cậu! (Nào, cùng hô!)",
       "startMs": 196320
     },
     {
@@ -543,7 +544,7 @@
       "sourceStartMs": 214600,
       "jp": "（フッフ！ フー！）",
       "romaji": "（fuffu! fuu!）",
-      "vi": "(Phù phù! Phù!)",
+      "vi": "(Fu-fu! Fu!)",
       "startMs": 214600
     }
   ]

@@ -73,7 +73,7 @@
       "sourceStartMs": 49040,
       "jp": "あたしの連絡だけ 通知 off にしてたなんて",
       "romaji": "atashi no renraku dake tsuuchi off ni shi teta nante",
-      "vi": "Anh lại tắt thông báo tin nhắn của mỗi mình em",
+      "vi": "Anh lại tắt thông báo tin nhắn của riêng em",
       "startMs": 49040
     },
     {
@@ -87,7 +87,7 @@
       "sourceStartMs": 60630,
       "jp": "連絡しすぎだって 君が不安にさせるからじゃん",
       "romaji": "renraku shi sugi datte kimi ga fuan ni sa seru karajan",
-      "vi": "Anh bảo em nhắn nhiều quá? Tại anh cứ làm em thấp thỏm chứ bộ",
+      "vi": "Anh chê em nhắn nhiều quá ư? Tại anh cứ làm em bất an chứ bộ",
       "startMs": 60630
     },
     {
@@ -179,7 +179,7 @@
       "sourceStartMs": 123530,
       "jp": "別れてよかったなんて 思わせないでほしかった",
       "romaji": "wakarete yokatsuta nante omowa senaide hoshikatsuta",
-      "vi": "Em đâu muốn anh làm em phải nghĩ: chia tay là đúng",
+      "vi": "Em chẳng muốn anh khiến em nghĩ rằng chia tay thế này lại hay",
       "startMs": 123530
     },
     {
@@ -207,21 +207,21 @@
       "sourceStartMs": 145120,
       "jp": "むしろありがと 最上級にかわいくなったって",
       "romaji": "mushiro arigato saijoukyuu ni kawaiku natsuta tte",
-      "vi": "Còn phải cảm ơn anh nữa cơ. Em dễ thương hết cỡ rồi đấy",
+      "vi": "Có khi em còn phải cảm ơn anh vì em đã dễ thương hết cỡ",
       "startMs": 145120
     },
     {
       "sourceStartMs": 149780,
       "jp": "ねぇ 言って 知って",
       "romaji": "nee itsute shitsute",
-      "vi": "Này, biết chưa? Nói đi chứ",
+      "vi": "Này, nhận ra rồi thì nói đi",
       "startMs": 149780
     },
     {
       "sourceStartMs": 152290,
       "jp": "「あいつがなんかかわいくなった」って",
       "romaji": "「 aitsu ga nanka kawaiku natsuta」 tte",
-      "vi": "“Sao dạo này cô ấy dễ thương thế nhỉ?”",
+      "vi": "“Sao dạo này cô ấy dễ thương thế!”",
       "startMs": 152290
     },
     {

@@ -9,7 +9,8 @@
   "syncLevel": "line",
   "timingStatus": "source-unverified",
   "reviewNotes": [
-    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations."
+    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations.",
+    "Tham chiếu lời Nhật: https://www.uta-net.com/song/361443/. Lời Việt là bản biên tập."
   ],
   "lines": [
     {
@@ -23,7 +24,7 @@
       "sourceStartMs": 6820,
       "jp": "(Take back, Take back)",
       "romaji": "(Take back, Take back)",
-      "vi": "(Lấy lại, lấy lại)",
+      "vi": "(Giành lại, giành lại!)",
       "startMs": 6820
     },
     {
@@ -44,7 +45,7 @@
       "sourceStartMs": 17790,
       "jp": "Ah ah ah",
       "romaji": "Ah ah ah",
-      "vi": "À à à à",
+      "vi": "Ah, ah, ah",
       "startMs": 17790
     },
     {
@@ -58,7 +59,7 @@
       "sourceStartMs": 21550,
       "jp": "Ah ah ah",
       "romaji": "Ah ah ah",
-      "vi": "À à à à",
+      "vi": "Ah, ah, ah",
       "startMs": 21550
     },
     {
@@ -72,7 +73,7 @@
       "sourceStartMs": 25220,
       "jp": "Ah ah ah",
       "romaji": "Ah ah ah",
-      "vi": "À à à à",
+      "vi": "Ah, ah, ah",
       "startMs": 25220
     },
     {
@@ -86,7 +87,7 @@
       "sourceStartMs": 29060,
       "jp": "Ah ah ah",
       "romaji": "Ah ah ah",
-      "vi": "À à à à",
+      "vi": "Ah, ah, ah",
       "startMs": 29060
     },
     {
@@ -142,21 +143,21 @@
       "sourceStartMs": 41570,
       "jp": "ただ背負わずに",
       "romaji": "tada seowazu ni",
-      "vi": "Không gồng gánh thêm",
+      "vi": "Chẳng muốn gánh thêm áp lực",
       "startMs": 41570
     },
     {
       "sourceStartMs": 43700,
       "jp": "この天才的頭脳のデータベース",
       "romaji": "kono tensai teki zunou no deetabeesu",
-      "vi": "Cả một kho dữ liệu trong bộ óc thiên tài này",
+      "vi": "Trong đầu thiên tài này có cả một kho dữ liệu",
       "startMs": 43700
     },
     {
       "sourceStartMs": 45500,
       "jp": "それ参照するだけで私のペース",
       "romaji": "sore sanshou suru dake de watashi no peesu",
-      "vi": "Giở ra là mọi thứ theo nhịp của mình",
+      "vi": "Chỉ cần tra một cái là tớ nắm thế chủ động",
       "startMs": 45500
     },
     {
@@ -184,7 +185,7 @@
       "sourceStartMs": 53610,
       "jp": "(高みの見物しちゃおうか)",
       "romaji": "(takami no kenbutsu shi chaou ka)",
-      "vi": "(Lên cao đứng xem thử nào?)",
+      "vi": "(Thử ung dung ngắm từ trên cao nhé?)",
       "startMs": 53610
     },
     {
@@ -254,7 +255,7 @@
       "sourceStartMs": 77650,
       "jp": "(Take back)",
       "romaji": "(Take back)",
-      "vi": "(Lấy lại)",
+      "vi": "(Giành lại!)",
       "startMs": 77650
     },
     {
@@ -303,21 +304,21 @@
       "sourceStartMs": 93100,
       "jp": "(Take back)",
       "romaji": "(Take back)",
-      "vi": "(Lấy lại)",
+      "vi": "(Giành lại!)",
       "startMs": 93100
     },
     {
       "sourceStartMs": 95820,
       "jp": "いつも胸にある",
       "romaji": "itsumo mune ni aru",
-      "vi": "Những lời vẫn nằm trong ngực",
+      "vi": "Những lời còn giữ trong lòng",
       "startMs": 95820
     },
     {
       "sourceStartMs": 96760,
       "jp": "言葉をSpit it out",
       "romaji": "kotoba wo Spit it out",
-      "vi": "Cứ tuôn chúng ra",
+      "vi": "Cứ nói hết ra đi",
       "startMs": 96760
     },
     {
@@ -415,14 +416,14 @@
       "sourceStartMs": 120070,
       "jp": "得られちゃうFake wordsに",
       "romaji": "e rare chau Fake words ni",
-      "vi": "Những lời giả tạo kiếm được quá dễ",
+      "vi": "Mấy lời giả dối dễ kiếm ấy",
       "startMs": 120070
     },
     {
       "sourceStartMs": 121920,
       "jp": "振り回されないように",
       "romaji": "furimawasa renai you ni",
-      "vi": "Dắt mình chạy vòng vòng",
+      "vi": "Làm mình quay như chong chóng",
       "startMs": 121920
     },
     {
@@ -436,14 +437,14 @@
       "sourceStartMs": 126690,
       "jp": "狙うのは大器晩成",
       "romaji": "nerau no wa taikibansei",
-      "vi": "Đích đến đâu phải chờ đến muộn mới thành tài",
+      "vi": "Tớ đâu nhắm đến chuyện thành tài muộn",
       "startMs": 126690
     },
     {
       "sourceStartMs": 129590,
       "jp": "じゃなくて前人未到の遥か上",
       "romaji": "ja nakute zenjinmitou no haruka jou",
-      "vi": "Mà là nơi cao hơn cả chỗ chưa ai đặt chân tới",
+      "vi": "Tớ muốn vươn xa hơn cả nơi chưa ai từng đặt chân tới",
       "startMs": 129590
     },
     {
@@ -464,7 +465,7 @@
       "sourceStartMs": 142440,
       "jp": "ノイズまみれの",
       "romaji": "noizu mamire no",
-      "vi": "Giữa đống nhiễu ấy",
+      "vi": "Giữa muôn vàn tạp âm",
       "startMs": 142440
     },
     {
@@ -604,14 +605,14 @@
       "sourceStartMs": 194950,
       "jp": "(Take back)",
       "romaji": "(Take back)",
-      "vi": "(Lấy lại)",
+      "vi": "(Giành lại!)",
       "startMs": 194950
     },
     {
       "sourceStartMs": 196300,
       "jp": "Ah ah ah",
       "romaji": "Ah ah ah",
-      "vi": "À à à à",
+      "vi": "Ah, ah, ah",
       "startMs": 196300
     },
     {
@@ -625,7 +626,7 @@
       "sourceStartMs": 199970,
       "jp": "Ah ah ah",
       "romaji": "Ah ah ah",
-      "vi": "À à à à",
+      "vi": "Ah, ah, ah",
       "startMs": 199970
     },
     {
@@ -639,7 +640,7 @@
       "sourceStartMs": 203750,
       "jp": "Ah ah ah",
       "romaji": "Ah ah ah",
-      "vi": "À à à à",
+      "vi": "Ah, ah, ah",
       "startMs": 203750
     },
     {
@@ -653,7 +654,7 @@
       "sourceStartMs": 207560,
       "jp": "Ah ah ah",
       "romaji": "Ah ah ah",
-      "vi": "À à à à",
+      "vi": "Ah, ah, ah",
       "startMs": 207560
     },
     {

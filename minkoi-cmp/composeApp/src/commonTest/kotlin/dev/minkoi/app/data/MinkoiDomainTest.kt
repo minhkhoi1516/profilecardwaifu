@@ -166,6 +166,39 @@ class MinkoiDomainTest {
         assertEquals(ZenBreathingPhase.Visible, LyricsEngine.computeZenBreathing(doc, 17500L, true).phase)
     }
 
+    @Test fun bundled_outro_hides_without_shortening_the_source_or_custom_lyrics() {
+        val track = MinkoiCatalog.tracks.first { it.id == 53 }
+        val doc = LyricsEngine.parseRepositoryTrackJson(
+            """{"durationMs":234500,"lines":[{"startMs":188340,"jp":"歌"},{"startMs":230780,"jp":"♪","isInterlude":true}]}""",
+            track,
+        )
+        assertEquals(230780L, doc.lines.first().endMs)
+        assertNull(LyricsEngine.peekLineAt(doc, 200.0, 0f, LyricsLayerMode.All))
+        assertEquals("歌", LyricsEngine.peekLineAt(doc, 200.0, -5f, LyricsLayerMode.All))
+        assertEquals(0, LyricsEngine.computeZenBreathing(doc, 200000L, false).lineIndex)
+        assertEquals(0, LyricsEngine.computeZenBreathing(doc.copy(isCustomImported = true), 200000L).lineIndex)
+        assertEquals(-1, LyricsEngine.computeZenBreathing(doc, 234500L).lineIndex)
+    }
+
+    @Test fun bundled_break_suppresses_transcript_noise_then_resumes_on_seek() {
+        val doc = LyricsEngine.parseRepositoryTrackJson(
+            """{"lines":[{"startMs":147440,"endMs":150960,"jp":"誤"},
+                {"startMs":150960,"endMs":154560,"jp":"誤"},{"startMs":158860,"jp":"歌"}]}""",
+            MinkoiCatalog.tracks.first { it.id == 33 },
+        )
+        assertEquals(2, LyricsEngine.computeZenBreathing(doc, 158860L).lineIndex)
+        assertNull(LyricsEngine.peekLineAt(doc, 150.96, 0f, LyricsLayerMode.All))
+        assertEquals(-1, LyricsEngine.computeZenBreathing(doc, 148000L, false).lineIndex)
+    }
+
+    @Test fun bundled_sustained_phrase_is_not_cut_using_character_count() {
+        val doc = LyricsEngine.parseRepositoryTrackJson(
+            """{"lines":[{"startMs":163430,"jp":"ほら"},{"startMs":177730,"jp":"次"}]}""",
+            MinkoiCatalog.tracks.first { it.id == 5 },
+        )
+        assertEquals(0, LyricsEngine.computeZenBreathing(doc, 177000L, true).lineIndex)
+    }
+
     @Test fun zen_json_uses_a_valid_corrected_end_instead_of_the_old_inferred_boundary() {
         val track = MinkoiCatalog.tracks.first()
         val doc = LyricsEngine.parseAuto(

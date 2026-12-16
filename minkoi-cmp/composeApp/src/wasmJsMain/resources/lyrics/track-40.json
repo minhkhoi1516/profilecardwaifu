@@ -9,14 +9,15 @@
   "syncLevel": "line",
   "timingStatus": "source-unverified",
   "reviewNotes": [
-    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations."
+    "Japanese text and start marks supplied by the user; romaji and Vietnamese are draft adaptations.",
+    "Tham chiếu lời Nhật: https://www.uta-net.com/song/386496/. Lời Việt là bản biên tập."
   ],
   "lines": [
     {
       "sourceStartMs": 9160,
       "jp": "都合のいい思いを燃やして",
       "romaji": "tsugou no ii omoi wo moyashite",
-      "vi": "Đốt đi những mong mỏi chỉ thuận cho mình",
+      "vi": "Đốt hết những ước mong chỉ có lợi cho riêng mình",
       "startMs": 9160
     },
     {
@@ -51,7 +52,7 @@
       "sourceStartMs": 26770,
       "jp": "ずっと、止まったままでいた未来",
       "romaji": "zutto, tomatsuta mama de ita mirai",
-      "vi": "Tương lai đã cứ đứng yên từ dạo đó",
+      "vi": "Từ dạo ấy, tương lai vẫn đứng yên",
       "startMs": 26770
     },
     {
@@ -72,7 +73,7 @@
       "sourceStartMs": 36680,
       "jp": "ねぇ、ずっとずっとそばにいたんだ",
       "romaji": "nee, zutto zutto soba ni itanda",
-      "vi": "Này, anh đã ở cạnh em suốt, suốt bấy lâu mà",
+      "vi": "Này, anh vẫn luôn ở bên em suốt bấy lâu mà",
       "startMs": 36680
     },
     {
@@ -86,21 +87,21 @@
       "sourceStartMs": 40890,
       "jp": "望んだものじゃなくとも",
       "romaji": "nozonda mono janaku tomo",
-      "vi": "Dẫu chẳng phải điều mình mong",
+      "vi": "Dẫu mọi chuyện chẳng như anh hằng mong",
       "startMs": 40890
     },
     {
       "sourceStartMs": 43350,
       "jp": "あなたに出会えた痛みだけが",
       "romaji": "anata ni deaeta itami dake ga",
-      "vi": "Mong chỉ riêng nỗi đau vì đã gặp em",
+      "vi": "Chỉ mong nỗi đau khi gặp em",
       "startMs": 43350
     },
     {
       "sourceStartMs": 47160,
       "jp": "愛だって信じられるように",
       "romaji": "ai datte shinji rareru you ni",
-      "vi": "Cũng đủ để anh tin đó là tình yêu",
+      "vi": "Cũng đủ cho anh tin rằng đó là tình yêu",
       "startMs": 47160
     },
     {
@@ -191,14 +192,14 @@
       "sourceStartMs": 92700,
       "jp": "エゴイスティックに光った瞳の中に映っている",
       "romaji": "egoisuteikku ni hikatsuta hitomi no naka ni utsutsute iru",
-      "vi": "Trong đôi mắt sáng lên vì ích kỷ ấy đang phản chiếu",
+      "vi": "Trong đôi mắt long lanh đầy ích kỷ ấy",
       "startMs": 92700
     },
     {
       "sourceStartMs": 95310,
       "jp": "「あなた」は「誰？」",
       "romaji": "「 anata」 wa 「 dare?」",
-      "vi": "“Em” — mà “em” là ai?",
+      "vi": "Bóng “em” hiện lên. Nhưng “em” là ai?",
       "startMs": 95310
     },
     {
@@ -275,7 +276,7 @@
       "sourceStartMs": 126340,
       "jp": "ただ、君がずっと生きていた痛みが欲しい",
       "romaji": "tada, kimi ga zutto ikite ita itami ga hoshii",
-      "vi": "Anh chỉ muốn giữ nỗi đau làm dấu rằng em từng sống",
+      "vi": "Anh chỉ muốn giữ lại nỗi đau này làm bằng chứng em đã từng sống",
       "startMs": 126340
     },
     {

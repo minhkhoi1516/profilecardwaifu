@@ -25,7 +25,7 @@
       "sourceStartMs": 6000,
       "jp": "連れてって 巻き込んで 今すぐかけっこ",
       "romaji": "tsurete tsute makikonde ima sugu kakekko",
-      "vi": "Cuốn anh đi cùng em ngay đi, cô gái mang gió mát",
+      "vi": "Đưa anh đi, cuốn anh theo ngay đi, cô gái mang làn gió mát",
       "startMs": 6000
     },
     {
@@ -67,7 +67,7 @@
       "sourceStartMs": 58000,
       "jp": "恋フレンドの季節に",
       "romaji": "koi furendo no kisetsu ni",
-      "vi": "Vào cái mùa lòng chỉ muốn nói câu ấy",
+      "vi": "Mùa mà anh chỉ muốn nói câu ấy",
       "startMs": 58000
     },
     {
@@ -102,7 +102,7 @@
       "sourceStartMs": 68000,
       "jp": "風になりたくて",
       "romaji": "kaze ni naritakute",
-      "vi": "Muốn hóa thành gió, em cứ thế chạy đi",
+      "vi": "Em cứ thế chạy đi, như muốn hóa thành gió",
       "startMs": 68000
     },
     {
@@ -207,21 +207,21 @@
       "sourceStartMs": 115000,
       "jp": "異性物の",
       "romaji": "isei butsu no",
-      "vi": "Một mối tình để nhớ cả đời",
+      "vi": "Mối tình đầu nhớ suốt đời",
       "startMs": 115000
     },
     {
       "sourceStartMs": 119000,
       "jp": "ローファーを擦り減らして",
       "romaji": "roo faa wo kosuri herashite",
-      "vi": "Anh chạy đến mòn đế giày lười",
+      "vi": "Anh đã chạy mòn đế giày",
       "startMs": 119000
     },
     {
       "sourceStartMs": 121000,
       "jp": "追いかけた初恋",
       "romaji": "oikaketa hatsukoi",
-      "vi": "Để đuổi theo mối tình đầu",
+      "vi": "Chỉ để đuổi theo mối tình ấy",
       "startMs": 121000
     },
     {
@@ -235,7 +235,7 @@
       "sourceStartMs": 128000,
       "jp": "代表文化",
       "romaji": "daihyou bunka",
-      "vi": "Câu chuyện điển hình của một cậu con trai mới biết yêu",
+      "vi": "Chuyện tình kinh điển của tuổi con trai",
       "startMs": 128000
     },
     {
@@ -249,7 +249,7 @@
       "sourceStartMs": 132000,
       "jp": "どの季節に",
       "romaji": "dono kisetsu ni",
-      "vi": "Vào cái mùa lòng chỉ muốn nói câu ấy",
+      "vi": "Mùa mà anh chỉ muốn nói câu ấy",
       "startMs": 132000
     },
     {
@@ -298,14 +298,14 @@
       "sourceStartMs": 148000,
       "jp": "明けていく君は",
       "romaji": "akete iku kimi wa",
-      "vi": "Em chạy đi, đẹp đến ngỡ ngàng",
+      "vi": "Em cứ thế chạy đi, đẹp đến ngỡ ngàng",
       "startMs": 148000
     },
     {
       "sourceStartMs": 154000,
       "jp": "ただ切なくてるんだよ",
       "romaji": "tada setsunaku teru nda yo",
-      "vi": "Chỉ một thoáng thôi mà khiến anh bâng khuâng quá",
+      "vi": "Khoảnh khắc ấy ngắn ngủi đến nao lòng",
       "startMs": 154000
     },
     {
