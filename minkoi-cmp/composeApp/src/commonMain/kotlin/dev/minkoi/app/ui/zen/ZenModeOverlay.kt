@@ -70,6 +70,9 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.graphics.Shadow as TextShadow
@@ -121,6 +124,7 @@ import dev.minkoi.app.liquid.DampedDragAnimation
 import dev.minkoi.app.liquid.InteractiveHighlight
 import dev.minkoi.app.liquid.LiquidButton
 import dev.minkoi.app.liquid.LiquidButtonStyle
+import dev.minkoi.app.liquid.LiquidSlider
 import dev.minkoi.app.perf.PerfTier
 import dev.minkoi.app.ui.shared.FaIcon
 import dev.minkoi.app.ui.shared.MinkoiIcons
@@ -131,6 +135,7 @@ import top.yukonga.miuix.kmp.anim.folmeSpring
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
+import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 import kotlin.math.sin
 import kotlin.math.tanh
@@ -220,6 +225,8 @@ fun ZenModeOverlay(
     zenColorPreset: ZenLyricColorPreset = ZenLyricColorPreset.Auto,
     zenCustomHex: Long = 0xFFC084FCL,
     zenLayerHarmony: ZenLyricLayerHarmony = ZenLyricLayerHarmony.Unified,
+    lyricPercent: Int = 100,
+    onCommitLyricPercent: (Int) -> Unit = {},
     estimateLyricGaps: Boolean = false,
     onToggleEstimateLyricGaps: () -> Unit = {},
     isZenPaletteOpen: Boolean = false,
@@ -261,7 +268,7 @@ fun ZenModeOverlay(
     val backdropDismissInteraction = remember { MutableInteractionSource() }
     val hintInteraction = remember { MutableInteractionSource() }
 
-    Box(
+    BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
             .then(
@@ -276,6 +283,15 @@ fun ZenModeOverlay(
                 },
             ),
     ) {
+        // Scale continuously across phones, tablets and large displays. Limit the
+        // influence of width in landscape, where the dock also needs room.
+        val usableWidth = minOf(maxWidth.value, maxHeight.value * 1.8f)
+        // Preview locally during a drag; only commit to storage on release.
+        var previewPercent by remember(lyricPercent, isZenPaletteOpen) { mutableStateOf(lyricPercent) }
+        val baseSp = (17f + usableWidth * .009f).coerceIn(20f, 40f) * (previewPercent / 100f)
+        val bandWidth = minOf(maxWidth, maxOf(640.dp, (baseSp * 33f).dp))
+        val compact = maxHeight < 480.dp
+
         // 1. Top Floating Pure AndroidLiquidGlass Exit Hint Pill (`.zen-hint-toast`)
         Row(
             modifier = Modifier
@@ -329,17 +345,19 @@ fun ZenModeOverlay(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(
-                    horizontal = if (isMobile) 12.dp else 20.dp,
-                    vertical = if (isMobile) 18.dp else 26.dp,
+                    start = if (isMobile) 12.dp else 20.dp,
+                    end = if (isMobile) 12.dp else 20.dp,
+                    top = if (isMobile) 76.dp else 64.dp,
+                    bottom = if (compact) 8.dp else if (isMobile) 18.dp else 26.dp,
                 )
                 .fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(18.dp),
+            verticalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 18.dp, Alignment.Bottom),
         ) {
             // Borderless Zen Ink Lyrics (ZERO background, ZERO blur box, ZERO card!)
             AnimatedVisibility(
                 visible = showZenLyrics,
-                modifier = Modifier.graphicsLayer {
+                modifier = Modifier.weight(1f, fill = false).graphicsLayer {
                     val morph = computeZenMorphState(latestZenProgress())
                     alpha = morph.dockAlpha
                     translationY = (morph.dockTranslateYDp * 0.6f).dp.toPx()
@@ -348,7 +366,8 @@ fun ZenModeOverlay(
                 exit = if (isReducedMotion) ExitTransition.None else fadeOut(),
             ) {
                 ZenAmbientLyricsBand(
-                    isMobile = isMobile,
+                    baseSp = baseSp,
+                    bandWidth = bandWidth,
                     trackTitle = track.name,
                     lyricsDoc = lyricsDoc?.takeIf { it.trackId == track.id },
                     currentTimeMs = currentTimeMs,
@@ -375,6 +394,7 @@ fun ZenModeOverlay(
             ) {
                 AnimatedVisibility(
                     visible = isZenPaletteOpen,
+                    modifier = Modifier.weight(1f, fill = false),
                     enter = if (isReducedMotion) EnterTransition.None else
                         expandVertically(folmeSpring(damping = .84f, response = .34f), expandFrom = Alignment.Bottom, clip = false) +
                             scaleIn(folmeSpring(damping = .8f, response = .36f), initialScale = .94f,
@@ -395,6 +415,12 @@ fun ZenModeOverlay(
                         preset = zenColorPreset,
                         customHex = zenCustomHex,
                         harmony = zenLayerHarmony,
+                        lyricPercent = previewPercent,
+                        onPreviewPercent = { previewPercent = it },
+                        onCommitPercent = {
+                            previewPercent = it
+                            onCommitLyricPercent(it)
+                        },
                         onSelectPreset = onSelectZenColorPreset,
                         onSelectCustomHex = onSelectZenCustomHex,
                         onToggleHarmony = onToggleZenLayerHarmony,
@@ -468,7 +494,8 @@ private class HeldLineHolder {
  */
 @Composable
 private fun ZenAmbientLyricsBand(
-    isMobile: Boolean,
+    baseSp: Float,
+    bandWidth: Dp,
     trackTitle: String,
     lyricsDoc: LyricsDocument?,
     currentTimeMs: () -> Long,
@@ -503,14 +530,14 @@ private fun ZenAmbientLyricsBand(
     }
     if (fallback != null) {
         Column(
-            modifier = Modifier.widthIn(max = if (isMobile) 356.dp else 620.dp).padding(horizontal = 10.dp),
+            modifier = Modifier.widthIn(max = bandWidth).verticalScroll(rememberScrollState()).padding(horizontal = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             ZenInkText(trackTitle, resolvedColors.jpSung, pickTextFont(trackTitle, fonts.display, fonts.jp),
-                if (isMobile) 16.sp else 20.sp, FontWeight.Bold, resolvedColors)
+                (baseSp * .9f).sp, FontWeight.Bold, resolvedColors)
             ZenInkText(fallback, resolvedColors.viColor, fonts.sans,
-                if (isMobile) 12.5.sp else 14.sp, FontWeight.Medium, resolvedColors)
+                (baseSp * .8f).sp, FontWeight.Medium, resolvedColors)
         }
         return
     }
@@ -574,7 +601,7 @@ private fun ZenAmbientLyricsBand(
     // PURE BORDERLESS CONTAINER: ZERO background, ZERO blur box, ZERO border card!
     Box(
         modifier = Modifier
-            .widthIn(max = if (isMobile) 356.dp else 680.dp)
+            .widthIn(max = bandWidth)
             .padding(horizontal = 10.dp)
             .graphicsLayer {
                 alpha = breathingAlphaState.value
@@ -610,6 +637,8 @@ private fun ZenAmbientLyricsBand(
             val hasAnyEnabledText = showJp || showRomaji || showVi
 
             Column(
+                // Keep every layer reachable on long cues without displacing playback controls.
+                modifier = Modifier.verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
@@ -618,7 +647,7 @@ private fun ZenAmbientLyricsBand(
                         text = line.jp,
                         color = lineInk.jpSung,
                         fontFamily = pickTextFont(line.jp, fonts.display, fonts.jp),
-                        fontSize = if (isMobile) 18.sp else 23.sp,
+                        fontSize = baseSp.sp,
                         fontWeight = FontWeight.Bold,
                         ink = lineInk,
                         sweepLine = line.takeIf { wordSynced && LyricsEngine.containsJapanese(line.jp) },
@@ -631,7 +660,7 @@ private fun ZenAmbientLyricsBand(
                         text = line.romaji,
                         color = lineInk.romajiColor,
                         fontFamily = pickTextFont(line.romaji, fonts.sans, fonts.jp),
-                        fontSize = if (isMobile) 12.5.sp else 14.5.sp,
+                        fontSize = (baseSp * if (showJp || showVi) .76f else 1f).sp,
                         fontWeight = FontWeight.SemiBold,
                         ink = lineInk,
                         sweepLine = line.takeIf { wordSynced && !LyricsEngine.containsJapanese(line.jp) },
@@ -644,7 +673,7 @@ private fun ZenAmbientLyricsBand(
                         text = line.vi,
                         color = lineInk.viColor,
                         fontFamily = pickTextFont(line.vi, fonts.sans, fonts.jp),
-                        fontSize = if (isMobile) 12.5.sp else 14.sp,
+                        fontSize = (baseSp * if (showJp) .82f else 1f).sp,
                         fontWeight = FontWeight.Medium,
                         ink = lineInk,
                     )
@@ -656,7 +685,7 @@ private fun ZenAmbientLyricsBand(
                             text = fallbackText,
                             color = lineInk.jpSung,
                             fontFamily = pickTextFont(fallbackText, fonts.display, fonts.jp),
-                            fontSize = if (isMobile) 17.sp else 21.sp,
+                            fontSize = baseSp.sp,
                             fontWeight = FontWeight.Bold,
                             ink = lineInk,
                             useLeadTint = true,
@@ -1174,7 +1203,7 @@ private fun ZenDockControls(
     LiquidButton(
         onClick = onToggleZenPalette,
         modifier = Modifier.semantics {
-            contentDescription = "Màu lời Zen"
+            contentDescription = "Màu và cỡ chữ Zen"
             stateDescription = if (isZenPaletteOpen) "Đang mở" else "Đang đóng"
         },
         backdrop = stageBackdrop,
@@ -1276,6 +1305,9 @@ private fun ZenPaletteSheet(
     preset: ZenLyricColorPreset,
     customHex: Long,
     harmony: ZenLyricLayerHarmony,
+    lyricPercent: Int,
+    onPreviewPercent: (Int) -> Unit,
+    onCommitPercent: (Int) -> Unit,
     onSelectPreset: (ZenLyricColorPreset) -> Unit,
     onSelectCustomHex: (Long) -> Unit,
     onToggleHarmony: () -> Unit,
@@ -1315,7 +1347,8 @@ private fun ZenPaletteSheet(
         modifier = modifier
             .widthIn(max = 368.dp)
             .fillMaxWidth()
-            .heightIn(max = 306.dp)
+            // Keep the slider under the pointer even when sample text reflows.
+            .height(390.dp)
             .couiElasticGlass(
                 stretch = if (reducedMotion) 0.dp else 12.dp,
                 shape = sheetShape,
@@ -1348,7 +1381,7 @@ private fun ZenPaletteSheet(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "Màu lời Zen",
+                text = "Màu và cỡ chữ Zen",
                 color = text,
                 fontFamily = fonts.sans,
                 fontSize = 14.sp,
@@ -1369,6 +1402,9 @@ private fun ZenPaletteSheet(
             }
         }
 
+        ZenLyricSizeSlider(stageBackdrop, accent, lyricPercent, onPreviewPercent, onCommitPercent, reducedMotion)
+
+        val sampleScale = lyricPercent / 100f
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
             for ((index, ink) in preview.withIndex()) {
                 val light = index == 1
@@ -1381,9 +1417,9 @@ private fun ZenPaletteSheet(
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
                     Text(if (light) "Nền sáng" else "Nền tối", color = label, fontFamily = fonts.sans, fontSize = 10.sp)
-                    ZenInkText("Hiiroo janai kara", ink.jpSung, fonts.sans, 14.sp, FontWeight.Bold, ink, useLeadTint = true)
-                    ZenInkText("ヒーローじゃないから", ink.romajiColor, fonts.jp, 10.sp, FontWeight.Medium, ink)
-                    ZenInkText("Vì mình đâu phải anh hùng", ink.viColor, fonts.sans, 10.sp, FontWeight.Medium, ink)
+                    ZenInkText("ヒーローじゃないから", ink.jpSung, fonts.jp, (14 * sampleScale).sp, FontWeight.Bold, ink, useLeadTint = true)
+                    ZenInkText("Hiiroo janai kara", ink.romajiColor, fonts.sans, (11 * sampleScale).sp, FontWeight.Medium, ink)
+                    ZenInkText("Vì mình đâu phải anh hùng", ink.viColor, fonts.sans, (12 * sampleScale).sp, FontWeight.Medium, ink)
                 }
             }
         }
@@ -1465,6 +1501,81 @@ private fun ZenPaletteSheet(
                         .padding(horizontal = 10.dp, vertical = 6.dp),
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun ZenLyricSizeSlider(
+    backdrop: Backdrop,
+    accent: Color,
+    percent: Int,
+    onPreview: (Int) -> Unit,
+    onCommit: (Int) -> Unit,
+    reducedMotion: Boolean,
+) {
+    val fonts = CouiTheme.fonts
+    val range = zenLyricPercentRange.first.toFloat()..zenLyricPercentRange.last.toFloat()
+    fun normalize(value: Float) = if (value.isFinite()) value.roundToInt().coerceIn(zenLyricPercentRange) else 100
+
+    Column(Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text("Cỡ chữ", color = Color.White, fontFamily = fonts.sans, fontSize = 13.sp,
+                fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            Text("$percent%", color = Color.White, fontFamily = fonts.mono, fontSize = 13.sp,
+                fontWeight = FontWeight.Bold, modifier = Modifier.padding(end = 12.dp))
+            LiquidButton(
+                onClick = { onCommit(100) },
+                backdrop = backdrop,
+                isDark = true,
+                style = if (percent == 100) LiquidButtonStyle.Tinted else LiquidButtonStyle.Surface,
+                tint = accent,
+                minHeight = 40.dp,
+                motionEnabled = !reducedMotion,
+                useCouiTouchMotion = true,
+            ) {
+                Text("Tự động", color = Color.White, fontFamily = fonts.sans, fontSize = 12.sp)
+            }
+        }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            @Composable
+            fun Step(delta: Int) {
+                val next = (percent + delta).coerceIn(zenLyricPercentRange)
+                Box(
+                    Modifier.size(44.dp).clip(CircleShape)
+                        .semantics { contentDescription = if (delta < 0) "Giảm cỡ chữ" else "Tăng cỡ chữ" }
+                        .pointerHoverIcon(PointerIcon.Hand)
+                        .clickable(enabled = next != percent, role = Role.Button) { onCommit(next) },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text("A", color = Color.White.copy(alpha = if (next == percent) .45f else 1f),
+                        fontFamily = fonts.sans, fontSize = if (delta < 0) 13.sp else 21.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+            Step(-5)
+            LiquidSlider(
+                modifier = Modifier.weight(1f).semantics {
+                    contentDescription = "Cỡ chữ lời Zen"
+                    stateDescription = "$percent%"
+                    progressBarRangeInfo = ProgressBarRangeInfo(percent.toFloat(), range)
+                    setProgress { raw ->
+                        val next = normalize(raw)
+                        if (next != percent) onCommit(next)
+                        next != percent
+                    }
+                },
+                value = { percent.toFloat() },
+                onValueChange = { onPreview(normalize(it)) },
+                onValueChangeFinished = { onCommit(normalize(it)) },
+                valueRange = range,
+                visibilityThreshold = .1f,
+                backdrop = backdrop,
+                accentColor = accent,
+                isDark = true,
+                thumbWidth = 40.dp,
+                thumbHeight = 24.dp,
+            )
+            Step(5)
         }
     }
 }

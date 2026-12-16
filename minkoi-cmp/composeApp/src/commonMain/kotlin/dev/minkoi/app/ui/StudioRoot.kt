@@ -100,6 +100,7 @@ import dev.minkoi.app.ui.shared.sanitizeFiniteFloat
 import dev.minkoi.app.ui.zen.WallpaperInkSample
 import dev.minkoi.app.ui.zen.ZenLyricColorPreset
 import dev.minkoi.app.ui.zen.ZenLyricLayerHarmony
+import dev.minkoi.app.ui.zen.zenLyricPercentRange
 import dev.minkoi.app.ui.zen.ZenModeOverlay
 import dev.minkoi.app.ui.zen.computeZenMorphState
 import kotlinx.coroutines.async
@@ -148,6 +149,7 @@ private const val KEY_PERF_MODE = "minkoi_perf_mode"
 private const val KEY_ZEN_LYRIC_COLOR = "minkoi_zen_lyric_color"
 private const val KEY_ZEN_LYRIC_CUSTOM_HEX = "minkoi_zen_lyric_custom_hex"
 private const val KEY_ZEN_LYRIC_HARMONY = "minkoi_zen_lyric_harmony"
+private const val KEY_ZEN_LYRIC_SIZE = "minkoi_zen_lyric_size"
 private const val KEY_ZEN_ESTIMATE_LYRIC_GAPS = "minkoi_zen_estimate_lyric_gaps"
 private const val KEY_PERSONA_INDEX = "minkoi_persona_index"
 private const val KEY_PLAYER_TRACK_IDX = "minkoi_player_track_idx"
@@ -499,6 +501,10 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
         }
         var zenLyricHarmony by remember {
             mutableStateOf(ZenLyricLayerHarmony.fromKey(mediaBridge.readStorage(KEY_ZEN_LYRIC_HARMONY)))
+        }
+        var zenLyricPercent by remember {
+            val saved = mediaBridge.readStorage(KEY_ZEN_LYRIC_SIZE)?.toIntOrNull()
+            mutableStateOf(saved?.takeIf { it in zenLyricPercentRange } ?: 100)
         }
         var estimateZenLyricGaps by remember {
             mutableStateOf(mediaBridge.readStorage(KEY_ZEN_ESTIMATE_LYRIC_GAPS) != "0")
@@ -2425,6 +2431,14 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
                         zenColorPreset = zenLyricColorPreset,
                         zenCustomHex = zenLyricCustomHex,
                         zenLayerHarmony = zenLyricHarmony,
+                        lyricPercent = zenLyricPercent,
+                        onCommitLyricPercent = { percent ->
+                            if (percent != zenLyricPercent) {
+                                zenLyricPercent = percent
+                                mediaBridge.writeStorage(KEY_ZEN_LYRIC_SIZE, percent.toString())
+                                playSfxIfEnabled("selection")
+                            }
+                        },
                         estimateLyricGaps = estimateZenLyricGaps,
                         onToggleEstimateLyricGaps = {
                             estimateZenLyricGaps = !estimateZenLyricGaps

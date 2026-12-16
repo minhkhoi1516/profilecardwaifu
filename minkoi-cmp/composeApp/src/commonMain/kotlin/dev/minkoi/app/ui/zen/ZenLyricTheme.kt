@@ -150,6 +150,8 @@ enum class ZenLyricColorPreset(
     }
 }
 
+internal val zenLyricPercentRange = 75..175
+
 enum class ZenLyricLayerHarmony(
     val key: String,
     val labelVi: String,
