@@ -241,6 +241,7 @@
                 retry.hidden = false;
             });
             let connectionReady;
+            const connection = new AbortController();
             window.__MINKOI_ON_APP_MOUNTED__ = async () => {
                 delete window.__MINKOI_ON_APP_MOUNTED__;
                 performance.mark('minkoi:app-mounted');
@@ -252,6 +253,7 @@
                     new Promise(resolve => { revealTimer = setTimeout(resolve, 1980); }),
                 ]);
                 clearTimeout(revealTimer);
+                connection.abort();
                 if (boot.dataset.phase === 'error') return;
                 // Let Compose present its first frame beneath the boot surface.
                 requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -283,12 +285,7 @@
             const lookupIP = async () => {
                 // A transient network error or cold function may recover. Do not
                 // retry access denials, rate limits or a missing static endpoint.
-                const deadline = performance.now() + 3600;
-                for (let attempt = 0; attempt < 2; attempt++) {
-                    const remaining = deadline - performance.now();
-                    if (remaining < 250 || !boot.isConnected || boot.dataset.phase) return;
-                    const connection = new AbortController();
-                    const timeout = setTimeout(() => connection.abort(), Math.min(2200, remaining));
+                const request = async () => {
                     try {
                         const response = await fetch('/api/visit', {
                             cache: 'no-store',
@@ -307,12 +304,28 @@
                             return;
                         }
                     } catch (_) {
-                        // Includes timeouts while reading the body.
-                    } finally {
-                        clearTimeout(timeout);
+                        // A failed fetch or invalid response can be retried once.
                     }
-                    if (!attempt) await new Promise(resolve => setTimeout(resolve, 120));
-                }
+                    return 'retry';
+                };
+                // Wasm startup can block JS for seconds after the network has
+                // finished. Never abort a queued response on a pre-mount timer.
+                let firstOutcome = 'pending';
+                const first = request().then(result => (firstOutcome = result));
+                let timer;
+                const outcome = await Promise.race([
+                    first,
+                    new Promise(resolve => { timer = setTimeout(resolve, 2200, 'slow'); }),
+                ]);
+                clearTimeout(timer);
+                if (!outcome) return;
+                // Give queued response and body callbacks a chance to run.
+                await new Promise(resolve => setTimeout(resolve, 120));
+                if (connection.signal.aborted || boot.dataset.phase || !firstOutcome) return;
+                const second = request();
+                if (firstOutcome !== 'pending') return second;
+                // One failed attempt must not hide a valid result from the other.
+                if (await Promise.race([first, second]) === 'retry') await Promise.all([first, second]);
             };
             connectionReady = lookupIP().finally(() => {
                 performance.mark('minkoi:connection-settled');
