@@ -229,7 +229,7 @@ fun ZenModeOverlay(
     onCommitLyricPercent: (Int) -> Unit = {},
     estimateLyricGaps: Boolean = false,
     onToggleEstimateLyricGaps: () -> Unit = {},
-    isZenPaletteOpen: Boolean = false,
+    paletteOpen: () -> Boolean = { false },
     onToggleZenPalette: () -> Unit = {},
     onCloseZenPalette: () -> Unit = {},
     onSelectZenColorPreset: (ZenLyricColorPreset) -> Unit = {},
@@ -276,7 +276,7 @@ fun ZenModeOverlay(
                     Modifier.clickable(
                         interactionSource = backdropDismissInteraction,
                         indication = null,
-                        onClick = if (isZenPaletteOpen) onCloseZenPalette else onExitZen,
+                        onClick = { if (paletteOpen()) onCloseZenPalette() else onExitZen() },
                     )
                 } else {
                     Modifier
@@ -287,6 +287,7 @@ fun ZenModeOverlay(
         // influence of width in landscape, where the dock also needs room.
         val usableWidth = minOf(maxWidth.value, maxHeight.value * 1.8f)
         // Preview locally during a drag; only commit to storage on release.
+        val isZenPaletteOpen = paletteOpen()
         var previewPercent by remember(lyricPercent, isZenPaletteOpen) { mutableStateOf(lyricPercent) }
         val baseSp = (17f + usableWidth * .009f).coerceIn(20f, 40f) * (previewPercent / 100f)
         val bandWidth = minOf(maxWidth, maxOf(640.dp, (baseSp * 33f).dp))
@@ -1270,10 +1271,14 @@ private fun ZenDockProgressRail(
     modifier: Modifier = Modifier,
 ) {
     val latestProgress by rememberUpdatedState(progressFraction)
+    val trackBrush = remember(accentPrimary, accentSecondary) {
+        Brush.horizontalGradient(listOf(accentPrimary, accentSecondary))
+    }
     Canvas(
         modifier = modifier
             .fillMaxWidth()
-            .height(3.dp),
+            .height(3.dp)
+            .graphicsLayer(),
     ) {
         val raw = latestProgress()
         val frac = if (raw.isFinite()) raw.coerceIn(0f, 1f) else 0f
@@ -1285,7 +1290,7 @@ private fun ZenDockProgressRail(
         )
         if (frac > 0.001f) {
             drawRoundRect(
-                brush = Brush.horizontalGradient(listOf(accentPrimary, accentSecondary)),
+                brush = trackBrush,
                 size = Size(size.width * frac, size.height),
                 cornerRadius = corner,
             )
@@ -1343,6 +1348,7 @@ private fun ZenPaletteSheet(
         }
     }
 
+    val paletteScroll = rememberScrollState()
     Column(
         modifier = modifier
             .widthIn(max = 368.dp)
@@ -1353,6 +1359,7 @@ private fun ZenPaletteSheet(
                 stretch = if (reducedMotion) 0.dp else 12.dp,
                 shape = sheetShape,
                 pullFromControls = false,
+                scroll = paletteScroll,
                 material = Modifier.shadow(16.dp, sheetShape, clip = false).clip(sheetShape)
                     .drawBackdrop(
                         backdrop = stageBackdrop,
@@ -1372,7 +1379,7 @@ private fun ZenPaletteSheet(
                     ),
             )
             .border(1.dp, rim, sheetShape)
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(paletteScroll)
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {

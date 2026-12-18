@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -33,6 +34,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.IntState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -64,6 +68,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kyant.backdrop.Backdrop
+import kotlinx.coroutines.delay
 import dev.minkoi.app.bridge.AudioReactivityStore
 import dev.minkoi.app.coui.CouiButton
 import dev.minkoi.app.coui.CouiButtonVariant
@@ -89,6 +94,24 @@ internal fun pickTextFont(
     primary: FontFamily,
     jp: FontFamily,
 ): FontFamily = if (LyricsEngine.containsJapanese(text)) jp else primary
+
+/** Keep live drag updates scoped to the volume controls in both layouts. */
+@Composable
+internal fun VolumeRow(
+    volume: IntState,
+    muted: Boolean,
+    modifier: Modifier,
+    spacing: Dp,
+    content: @Composable RowScope.(Int) -> Unit,
+) {
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(spacing),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        content(if (muted) 0 else volume.intValue.coerceIn(0, 100))
+    }
+}
 
 /**
  * LTPO-safe status pulse indicator: ONLY mounts `rememberInfiniteTransition` when [animate] is `true`
@@ -591,6 +614,9 @@ fun MinkoiFooter(
     }
 }
 
+// Identity matters: repeating the same message restarts the dismissal timer.
+internal class ToastRequest(val message: String, val iconGlyph: String)
+
 private class ToastRenderHolder {
     var message: String = ""
     var iconGlyph: String = MinkoiIcons.Sparkles
@@ -601,12 +627,21 @@ private class ToastRenderHolder {
  * Preserves the last visible message during exit animation so fade-out never flashes empty content.
  */
 @Composable
-fun MinkoiToastHost(
-    message: String?,
-    iconGlyph: String?,
+internal fun MinkoiToastHost(
+    toast: MutableState<ToastRequest?>,
     stageBackdrop: Backdrop,
     modifier: Modifier = Modifier,
 ) {
+    // Only this host needs to recompose when the timer expires.
+    val request = toast.value
+    if (request != null) {
+        LaunchedEffect(request) {
+            delay(2600L)
+            if (toast.value === request) toast.value = null
+        }
+    }
+    val message = request?.message
+    val iconGlyph = request?.iconGlyph
     val colors = CouiTheme.colors
     val fonts = CouiTheme.fonts
     val toastShape = remember { CouiSquircleShape(16.dp, CouiSquircleDefaults.Weight) }

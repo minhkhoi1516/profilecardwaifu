@@ -1,6 +1,7 @@
 package dev.minkoi.app.ui.shared
 
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.IntState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
@@ -70,7 +71,7 @@ data class MinkoiUiState(
     val currentTime: State<Double>,
     val durationSec: Double,
     val isRemainingTimeMode: Boolean,
-    val volumePercent: Int,
+    val volumePercent: IntState,
     val isMuted: Boolean,
     val speedIndex: Int,
     val isShuffle: Boolean,

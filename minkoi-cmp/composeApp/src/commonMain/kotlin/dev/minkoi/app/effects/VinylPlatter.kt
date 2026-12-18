@@ -55,6 +55,14 @@ fun VinylPlatter(
 ) {
     val anim = remember { VinylPlatterAnimState() }
     val drawTick = remember { mutableLongStateOf(0L) }
+    // The canvas rotates around its center; the sweep itself never changes.
+    val grooves = remember {
+        Brush.sweepGradient(
+            colorStops = Array(9) { i ->
+                i / 8f to if (i % 2 == 0) Color(0xFF10121A) else Color(0xFF212636)
+            },
+        )
+    }
 
     val latestIsPlaying by rememberUpdatedState(isPlaying)
     val latestAccentColor by rememberUpdatedState(accentColor)
@@ -134,31 +142,19 @@ fun VinylPlatter(
 
             rotate(anim.spinDeg, pivot = Offset(cx, cy)) {
                 drawCircle(
-                    brush = Brush.sweepGradient(
-                        colorStops = arrayOf(
-                            0.00f to Color(0xFF10121A),
-                            0.125f to Color(0xFF212636),
-                            0.25f to Color(0xFF10121A),
-                            0.375f to Color(0xFF212636),
-                            0.50f to Color(0xFF10121A),
-                            0.625f to Color(0xFF212636),
-                            0.75f to Color(0xFF10121A),
-                            0.875f to Color(0xFF212636),
-                            1.00f to Color(0xFF10121A),
-                        ),
-                        center = Offset(cx, cy),
-                    ),
+                    brush = grooves,
                     radius = r,
                     center = Offset(cx, cy),
                 )
                 val grooveStep = 3.2.dp.toPx()
+                val grooveStroke = Stroke(width = 0.7.dp.toPx())
                 var gr = r * 0.48f
                 while (gr < r - 3.dp.toPx()) {
                     drawCircle(
                         color = Color.White.copy(alpha = 0.045f),
                         radius = gr,
                         center = Offset(cx, cy),
-                        style = Stroke(width = 0.7.dp.toPx()),
+                        style = grooveStroke,
                     )
                     gr += grooveStep
                 }

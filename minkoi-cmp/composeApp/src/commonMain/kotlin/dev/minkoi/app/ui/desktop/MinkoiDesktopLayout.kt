@@ -75,6 +75,7 @@ import dev.minkoi.app.ui.shared.MinkoiFooter
 import dev.minkoi.app.ui.shared.MinkoiIcons
 import dev.minkoi.app.ui.shared.MinkoiUiActions
 import dev.minkoi.app.ui.shared.MinkoiUiState
+import dev.minkoi.app.ui.shared.VolumeRow
 import dev.minkoi.app.ui.shared.NewPersonaPlaceholderCard
 import dev.minkoi.app.ui.shared.RepeatOneBadge
 import dev.minkoi.app.ui.shared.TrackMetaStage
@@ -884,17 +885,17 @@ private fun DesktopRightColumn(
         }
 
         // 7. Integrated Volume Capsule Dock
-        val effectiveVol = if (state.isMuted) 0 else state.volumePercent.coerceIn(0, 100)
-        Row(
+        VolumeRow(
+            volume = state.volumePercent,
+            muted = state.isMuted,
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(capsuleShape)
                 .background(colors.secondaryButton, capsuleShape)
                 .border(0.75.dp, colors.divider, capsuleShape)
                 .padding(start = 6.dp, end = 14.dp, top = 4.dp, bottom = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+            spacing = 10.dp,
+        ) { effectiveVol ->
             val muteGlyph = when {
                 state.isMuted || effectiveVol == 0 -> MinkoiIcons.VolumeXmark
                 effectiveVol < 40 -> MinkoiIcons.VolumeLow
@@ -1010,7 +1011,7 @@ private fun DesktopRightColumn(
                                             if (event.changes.any { it.type == PointerType.Mouse }) {
                                                 when (event.type) {
                                                     PointerEventType.Enter -> warmupBanner(slot.key, true)
-                                                    PointerEventType.Exit -> warmupBanner(slot.key, false)
+                                                    PointerEventType.Exit, PointerEventType.Scroll -> warmupBanner(slot.key, false)
                                                 }
                                             }
                                         }

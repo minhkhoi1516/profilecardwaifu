@@ -14,6 +14,49 @@ import kotlin.test.assertTrue
 
 class WebMediaBridgeSmokeTest {
     @Test
+    fun media_actions_follow_the_active_bridge_and_latest_callbacks() {
+        val restore = mockMediaSession() ?: return
+        try {
+            val first = WebMediaBridge()
+            val second = WebMediaBridge()
+            val track = MinkoiCatalog.tracks.first()
+            val alya = MinkoiCatalog.personaByKey("alya")
+            val mahiru = MinkoiCatalog.personaByKey("mahiru")
+            var next = 0
+            fun register(bridge: WebMediaBridge, amount: Int) =
+                bridge.setExternalPlaybackCallbacks({}, {}, {}, { next += amount })
+
+            val unregister = register(first, 1)
+            first.updateMediaSession(track, alya, false)
+            first.updateMediaSession(track, alya, true)
+            first.updateMediaSession(track, alya, false)
+            assertEquals(5, mediaRegistrations())
+            assertEquals(1, metadataWrites())
+            triggerNextTrack()
+            assertEquals(1, next)
+            unregister()
+            triggerNextTrack()
+            assertEquals(1, next)
+            register(first, 2)
+            first.updateMediaSession(track, alya.copy(avatarPath = mahiru.avatarPath), true)
+            assertEquals(2, metadataWrites())
+            assertEquals(5, mediaRegistrations())
+            triggerNextTrack()
+            assertEquals(3, next)
+            register(second, 10)
+            second.updateMediaSession(track, mahiru, false)
+            triggerNextTrack()
+            assertEquals(13, next)
+            first.updateMediaSession(track, alya, false)
+            triggerNextTrack()
+            assertEquals(15, next)
+            assertEquals(15, mediaRegistrations())
+        } finally {
+            restoreMediaSession(restore)
+        }
+    }
+
+    @Test
     fun bridge_dormant_discord_and_lifecycle_smoke_test() {
         val bridge = WebMediaBridge()
 
@@ -150,8 +193,9 @@ class WebMediaBridgeSmokeTest {
         assertEquals(profile.isLegacyOrWeakGpu, second.isLegacyOrWeakGpu)
         repeat(6) { bridge.probeHardwareProfile() }
 
-        // Every temporary probe context must be force-released via WEBGL_lose_context.
-        assertEquals(0, jsActiveProbeContexts(), "Probe WebGL contexts must all be released")
+        val freshBridge = WebMediaBridge()
+        val requests = jsCountWebGLRequests { freshBridge.probeHardwareProfile() }
+        assertEquals(0, requests, "Capability detection must not request a WebGL context")
     }
 
     @Test
@@ -273,8 +317,22 @@ class WebMediaBridgeSmokeTest {
     }
 }
 
-private fun jsActiveProbeContexts(): Int = js(
-    """(() => { try { return Number(window.__minkoiProbeContextsActive || 0); } catch (_) { return -1; } })()""",
+private fun jsCountWebGLRequests(block: () -> Unit): Int = js(
+    """(() => {
+        const proto = HTMLCanvasElement.prototype;
+        const original = proto.getContext;
+        let requests = 0;
+        try {
+            proto.getContext = function(type, ...options) {
+                if (String(type).includes('webgl')) requests++;
+                return original.call(this, type, ...options);
+            };
+            block();
+            return requests;
+        } finally {
+            proto.getContext = original;
+        }
+    })()""",
 )
 
 private fun riffWebpHeader(): ByteArray {
@@ -333,6 +391,32 @@ private fun jsDispatchCanceledEscape(): Unit = js(
         window.dispatchEvent(event);
     })()""",
 )
+
+private fun mockMediaSession(): JsAny? = js(
+    """(() => {
+        if (typeof MediaMetadata !== 'function') return null;
+        const previous = Object.getOwnPropertyDescriptor(navigator, 'mediaSession');
+        Object.defineProperty(navigator, 'mediaSession', {configurable:true, value:{
+            registrations: 0, writes: 0, handlers: {},
+            set metadata(value) { this.writes++; this.meta = value; },
+            get metadata() { return this.meta; },
+            setActionHandler(name, fn) {
+                this.registrations++;
+                if (name === 'seekto') throw Error('unsupported');
+                this.handlers[name] = fn;
+            }
+        }});
+        return () => {
+            if (previous) Object.defineProperty(navigator, 'mediaSession', previous);
+            else delete navigator.mediaSession;
+        };
+    })()""",
+)
+
+private fun restoreMediaSession(restore: JsAny): Unit = js("restore()")
+private fun mediaRegistrations(): Int = js("navigator.mediaSession.registrations")
+private fun metadataWrites(): Int = js("navigator.mediaSession.writes")
+private fun triggerNextTrack(): Unit = js("navigator.mediaSession.handlers.nexttrack()")
 
 private fun jsReadMediaSessionArtist(): String? = js(
     """(() => {

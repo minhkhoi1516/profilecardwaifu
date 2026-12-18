@@ -56,6 +56,15 @@ kotlin {
     }
 }
 
+// Binaryen also copies the JS imports into optimized/. A change inside js("…")
+// can leave the Wasm binary identical, but Webpack must still see the new bridge.
+val productionGlue = layout.buildDirectory.dir("compileSync/wasmJs/main/productionExecutable/kotlin")
+tasks.matching { it.name == "compileProductionExecutableKotlinWasmJsOptimize" }.configureEach {
+    inputs.files(productionGlue.map { it.asFileTree.matching { include("*.mjs") } })
+        .withPropertyName("productionJsImports")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
 tasks.register<Sync>("stageProductionWeb") {
     dependsOn("wasmJsBrowserDistribution")
     val distribution = layout.buildDirectory.dir("dist/wasmJs/productionExecutable")

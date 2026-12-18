@@ -12,12 +12,14 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
@@ -29,6 +31,7 @@ import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlin.math.PI
 import kotlin.math.abs
@@ -222,11 +225,13 @@ class CouiTouchMotionState {
     private var deformStart = Offset.Zero
     private var lastPosition = Offset.Zero
     private val caughtVelocity = floatArrayOf(Float.NaN, Float.NaN, Float.NaN, Float.NaN)
+    private var needsRebound = false
 
     private fun Density.maxStretch() = CouiTouchMotionMath.MaxStretchDistance.toPx()
     private fun Density.maxDeform() = CouiTouchMotionMath.MaxDeformRubberDistance.toPx()
 
     private fun CoroutineScope.dragTo(axis: Animatable<Float, *>, index: Int, target: Float, spec: SpringSpec<Float>) {
+        needsRebound = true
         val caught = caughtVelocity[index]
         caughtVelocity[index] = Float.NaN
         launch {
@@ -244,6 +249,8 @@ class CouiTouchMotionState {
             )
         } else position
         val deformMoving = scaleX.isRunning || scaleY.isRunning
+        needsRebound = rubberMoving || deformMoving || translationX.value != 0f ||
+            translationY.value != 0f || scaleX.value != 1f || scaleY.value != 1f
         deformStart = if (deformMoving) {
             val maxScale = CouiTouchMotionMath.deformMaxScale(width, height)
             val sx = scaleX.value; val sy = scaleY.value
@@ -292,6 +299,9 @@ class CouiTouchMotionState {
 
     fun Density.release(velocityX: Float, velocityY: Float, scope: CoroutineScope) {
         caughtVelocity.fill(Float.NaN)
+        // A stationary tap only changed the press spring. No translation or
+        // deformation was started, so there are no other axes to settle.
+        if (!needsRebound) return
         val vx = velocityX / 1000f * CouiTouchMotionMath.VelocityScale
         val vy = velocityY / 1000f * CouiTouchMotionMath.VelocityScale
         val total = max(maxStretch(), 1f)
@@ -330,27 +340,30 @@ fun Modifier.couiTouchMotion(
     state: CouiTouchMotionState = remember { CouiTouchMotionState() },
     pressedScaleOverride: Float? = null,
     onHaptic: (() -> Unit)? = null,
+    sharedPressed: State<Boolean>? = null,
 ): Modifier {
     val scope = rememberCoroutineScope()
     val currentOnHaptic by rememberUpdatedState(onHaptic)
-    val sourcePressed = interactionSource?.collectIsPressedAsState()?.value ?: false
-    val pressed = enabled && pressScaleEnabled && (state.touching || sourcePressed)
-
-    LaunchedEffect(pressed, pressedScaleOverride) {
-        val target = if (pressed) {
-            pressedScaleOverride?.coerceIn(0.4f, 1f)
-                ?: CouiTouchMotionMath.pressTargetScale(state.widthDp, state.heightDp)
-        } else {
-            1f
-        }
-        val start = if (pressed) 0f else state.pressVelocity
-        state.pressVelocity = start
-        if (state.press.value != target || start != 0f) {
-            state.press.animateTo(target, CouiTouchMotionMath.pressScaleSpring(state.widthDp, state.heightDp, pressed), start) {
-                state.pressVelocity = velocity
+    val sourcePressed = sharedPressed ?: interactionSource?.collectIsPressedAsState()
+    // Observe input directly instead of recomposing the button to start each spring.
+    LaunchedEffect(state, sourcePressed, enabled, pressScaleEnabled, pressedScaleOverride) {
+        snapshotFlow { enabled && pressScaleEnabled && (state.touching || sourcePressed?.value == true) }
+            .collectLatest { pressed ->
+                val target = if (pressed) {
+                    pressedScaleOverride?.coerceIn(0.4f, 1f)
+                        ?: CouiTouchMotionMath.pressTargetScale(state.widthDp, state.heightDp)
+                } else {
+                    1f
+                }
+                val start = if (pressed) 0f else state.pressVelocity
+                state.pressVelocity = start
+                if (state.press.value != target || start != 0f) {
+                    state.press.animateTo(target, CouiTouchMotionMath.pressScaleSpring(state.widthDp, state.heightDp, pressed), start) {
+                        state.pressVelocity = velocity
+                    }
+                }
+                state.pressVelocity = 0f
             }
-        }
-        state.pressVelocity = 0f
     }
 
     return this

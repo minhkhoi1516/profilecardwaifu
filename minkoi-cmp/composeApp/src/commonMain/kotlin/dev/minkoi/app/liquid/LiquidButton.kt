@@ -48,10 +48,7 @@ import com.kyant.backdrop.shadow.Shadow
 import com.kyant.shapes.Capsule
 import dev.minkoi.app.effects.rememberMotionPhase
 import kotlin.math.PI
-import kotlin.math.abs
-import kotlin.math.atan2
 import kotlin.math.cos
-import kotlin.math.sin
 import kotlin.math.tanh
 
 enum class LiquidButtonStyle {
@@ -143,16 +140,15 @@ fun LiquidButton(
         val scale = lerp(1f, 1f + dragScale, progress) + 0.012f * hoverLift
         val maxOffset = size.minDimension.coerceAtLeast(1f)
         val offset = interactiveHighlight.offset
-        translationX = maxOffset * tanh(0.05f * offset.x / maxOffset)
-        translationY = maxOffset * tanh(0.05f * offset.y / maxOffset)
+        val response = if (interactiveHighlight.touchPull) .12f else .05f
+        translationX = maxOffset * tanh(response * offset.x / maxOffset)
+        translationY = maxOffset * tanh(response * offset.y / maxOffset)
 
-        val offsetAngle = atan2(offset.y, offset.x)
-        scaleX = scale +
-            dragScale * abs(cos(offsetAngle) * offset.x / size.maxDimension.coerceAtLeast(1f)) *
-            (width / height).fastCoerceAtMost(1f)
-        scaleY = scale +
-            dragScale * abs(sin(offsetAngle) * offset.y / size.maxDimension.coerceAtLeast(1f)) *
-            (height / width).fastCoerceAtMost(1f)
+        // Project the pull on each axis directly: cos(angle) = x / distance.
+        val distance = offset.getDistance()
+        val stretch = if (distance > 0f) dragScale / (distance * maxOf(width, height)) else 0f
+        scaleX = scale + stretch * offset.x * offset.x * (width / height).fastCoerceAtMost(1f)
+        scaleY = scale + stretch * offset.y * offset.y * (height / width).fastCoerceAtMost(1f)
     }
 
     val backdropOrRestingModifier = if (isLiveBackdrop) {

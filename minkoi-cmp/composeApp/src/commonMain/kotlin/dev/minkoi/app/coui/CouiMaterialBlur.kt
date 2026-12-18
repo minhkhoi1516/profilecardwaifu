@@ -3,6 +3,7 @@
 package dev.minkoi.app.coui
 
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -344,6 +345,7 @@ private class CouiPreBakedBackdropNode(
     private var clipDensity = 0f
     private var clipDirection: androidx.compose.ui.unit.LayoutDirection? = null
     private val cachedClip = Path()
+    private var rimStroke = Stroke()
 
     override fun onGloballyPositioned(coordinates: LayoutCoordinates) {
         val origin = coordinates.positionInRoot()
@@ -380,6 +382,7 @@ private class CouiPreBakedBackdropNode(
         if (clipShape != shape || clipSize != size || clipDensity != density || clipDirection != layoutDirection) {
             cachedClip.reset()
             cachedClip.addOutline(shape.createOutline(size, layoutDirection, this))
+            rimStroke = Stroke(width = 1.dp.toPx())
             clipShape = shape
             clipSize = size
             clipDensity = density
@@ -459,7 +462,7 @@ private class CouiPreBakedBackdropNode(
                     strokeWidth = 1.dp.toPx(),
                 )
             }
-            drawPath(path = cachedClip, color = style.rimColor, style = Stroke(width = 1.dp.toPx()))
+            drawPath(path = cachedClip, color = style.rimColor, style = rimStroke)
         }
 
         drawContent()
@@ -526,7 +529,11 @@ fun Modifier.couiMaterialBlur(
             fallbackTint = style.surfaceTint,
         )
     } else {
-        liveCouiMaterial(backdrop, style, shape, cornerRadius, smoothing, fraction, edgeRefraction)
+        // Keep shader callbacks and geometry caches across unrelated playback
+        // updates. The backdrop itself remains live as the page scrolls.
+        remember(backdrop, style, shape, cornerRadius, smoothing, fraction, edgeRefraction) {
+            liveCouiMaterial(backdrop, style, shape, cornerRadius, smoothing, fraction, edgeRefraction)
+        }
     }
     return couiElasticGlass(elasticStretch, shape, material)
 }
@@ -541,6 +548,9 @@ private fun liveCouiMaterial(
     edgeRefraction: Dp,
 ): Modifier {
     var lastRimEntry: CouiGeometryCache.Entry<Path>? = null
+    var rimStroke = Stroke()
+    var lastBrushes: CouiCachedBrushes? = null
+    var brushSize = androidx.compose.ui.geometry.Size.Unspecified
     // Kyant lens can sample a rounded-rectangle SDF, not an arbitrary Outline.Generic.
     // Use the optical shape inside an exact COUI clip, keeping the surface contour intact.
     val useOpticalShape = edgeRefraction > 0.dp && shape is CouiSquircleShape
@@ -585,36 +595,24 @@ private fun liveCouiMaterial(
             if (style.surfaceTint.alpha > 0f) {
                 drawRect(style.surfaceTint)
             }
-            // Subtle 155deg diagonal Aether glass sheen
+            // The live pass shares the baked material's exact stops. Only size
+            // can vary within this modifier; style is captured at construction.
+            val brushes = lastBrushes?.takeIf { brushSize == size } ?: CouiBrushCache.getOrCreate(
+                size.width, size.height, style.diagonalSheenColor, style.topCrestColor,
+            ).also {
+                lastBrushes = it
+                brushSize = size
+            }
             if (style.diagonalSheenColor.alpha > 0f) {
-                drawRect(
-                    brush = Brush.linearGradient(
-                        colorStops = arrayOf(
-                            0.0f to style.diagonalSheenColor,
-                            0.38f to style.diagonalSheenColor.copy(alpha = style.diagonalSheenColor.alpha * 0.25f),
-                            0.66f to Color.Transparent,
-                        ),
-                        start = Offset.Zero,
-                        end = Offset(size.width * 0.65f, size.height),
-                    ),
-                )
+                drawRect(brush = brushes.sheen)
             }
             // Subtle centered top specular crest line
-            if (style.topCrestColor.alpha > 0f && size.width > 120f) {
+            val crest = brushes.crest
+            if (crest != null) {
                 val left = size.width * 0.14f
                 val right = size.width * 0.86f
                 drawLine(
-                    brush = Brush.horizontalGradient(
-                        colorStops = arrayOf(
-                            0.0f to Color.Transparent,
-                            0.30f to style.topCrestColor.copy(alpha = style.topCrestColor.alpha * 0.45f),
-                            0.50f to style.topCrestColor,
-                            0.70f to style.topCrestColor.copy(alpha = style.topCrestColor.alpha * 0.45f),
-                            1.0f to Color.Transparent,
-                        ),
-                        startX = left,
-                        endX = right,
-                    ),
+                    brush = crest,
                     start = Offset(left, 0.75.dp.toPx()),
                     end = Offset(right, 0.75.dp.toPx()),
                     strokeWidth = 1.dp.toPx(),
@@ -631,10 +629,11 @@ private fun liveCouiMaterial(
                 } ?: CouiRimPathCache.getOrCreate(size.width, size.height, resolvedRadiusPx, smoothing).also {
                     lastRimEntry = it
                 }
+                if (rimStroke.width != density) rimStroke = Stroke(width = density)
                 drawPath(
                     path = entry.value,
                     color = style.rimColor,
-                    style = Stroke(width = 1.dp.toPx()),
+                    style = rimStroke,
                 )
             }
         },

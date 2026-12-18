@@ -109,6 +109,9 @@
         }
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
         html, body { overscroll-behavior: none; }
+        /* Compose owns both scroll axes. Native pan-y cancels vertical button
+           pulls and EQ drags before Compose can arbitrate them. Keep zoom. */
+        #compose-root { touch-action: pinch-zoom; }
         html, body, #compose-root {
             width: 100%; height: 100%; overflow: hidden;
             background: #0a0c12;
@@ -146,7 +149,6 @@
             const progress = boot.querySelector('.profile-boot-progress');
             const status = document.getElementById('boot-status');
             const ip = document.getElementById('boot-ip');
-            const connection = new AbortController();
             const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
             function startChibiUrl() {
@@ -242,7 +244,14 @@
             window.__MINKOI_ON_APP_MOUNTED__ = async () => {
                 delete window.__MINKOI_ON_APP_MOUNTED__;
                 performance.mark('minkoi:app-mounted');
-                await connectionReady;
+                // Retry in parallel with Wasm startup. A stalled lookup must
+                // never hold an already mounted app for the full retry budget.
+                let revealTimer;
+                await Promise.race([
+                    connectionReady,
+                    new Promise(resolve => { revealTimer = setTimeout(resolve, 1980); }),
+                ]);
+                clearTimeout(revealTimer);
                 if (boot.dataset.phase === 'error') return;
                 // Let Compose present its first frame beneath the boot surface.
                 requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -271,24 +280,43 @@
                 if (!boot.dataset.phase) status.textContent = 'Đang tải trang';
             };
             const checkingTimer = setTimeout(finishChecking, 850);
-            const lookupTimeout = setTimeout(() => connection.abort(), 1800);
-            connectionReady = fetch('/api/visit', {
-                cache: 'no-store',
-                mode: 'same-origin',
-                redirect: 'error',
-                signal: connection.signal,
-            }).then(async response => {
-                if (!response.ok) return;
-                const { ip: address } = await response.json();
-                if (typeof address !== 'string' || !/^[\da-f:.]{2,45}$/i.test(address)) return;
-                ip.textContent = `IP · ${address}`;
-                progress.dataset.connection = 'connected';
-            }).catch(() => {
-                // Static hosts may not provide this endpoint.
-            }).finally(() => {
+            const lookupIP = async () => {
+                // A transient network error or cold function may recover. Do not
+                // retry access denials, rate limits or a missing static endpoint.
+                const deadline = performance.now() + 3600;
+                for (let attempt = 0; attempt < 2; attempt++) {
+                    const remaining = deadline - performance.now();
+                    if (remaining < 250 || !boot.isConnected || boot.dataset.phase) return;
+                    const connection = new AbortController();
+                    const timeout = setTimeout(() => connection.abort(), Math.min(2200, remaining));
+                    try {
+                        const response = await fetch('/api/visit', {
+                            cache: 'no-store',
+                            mode: 'same-origin',
+                            redirect: 'error',
+                            signal: connection.signal,
+                        });
+                        if (response.ok) {
+                            const address = (await response.json())?.ip;
+                            if (typeof address === 'string' && /^[\da-f:.]{2,45}$/i.test(address)) {
+                                ip.textContent = `IP · ${address}`;
+                                progress.dataset.connection = 'connected';
+                                return;
+                            }
+                        } else if (![408, 500, 502, 503, 504].includes(response.status)) {
+                            return;
+                        }
+                    } catch (_) {
+                        // Includes timeouts while reading the body.
+                    } finally {
+                        clearTimeout(timeout);
+                    }
+                    if (!attempt) await new Promise(resolve => setTimeout(resolve, 120));
+                }
+            };
+            connectionReady = lookupIP().finally(() => {
                 performance.mark('minkoi:connection-settled');
                 clearTimeout(checkingTimer);
-                clearTimeout(lookupTimeout);
                 if (progress.dataset.connection !== 'connected') {
                     ip.textContent = 'IP · Không hiển thị';
                     progress.dataset.connection = 'unavailable';

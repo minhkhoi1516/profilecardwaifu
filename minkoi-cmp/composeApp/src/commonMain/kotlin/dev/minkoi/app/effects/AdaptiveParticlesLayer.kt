@@ -12,12 +12,15 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import kotlin.math.PI
 import kotlin.math.abs
@@ -51,14 +54,70 @@ private class ParticleSimulationState(
     var boundsInitialized: Boolean = false,
 )
 
-private fun spawnParticle(mode: String, w: Float, h: Float, randomY: Boolean): AmbientParticle {
+// Normalized silhouettes: one set of control points for all depths and screen densities.
+private class BannerShapes {
+    val blossom = Path().apply {
+        moveTo(0f, 1f)
+        cubicTo(-.88f, .26f, -.81f, -.94f, -.21f, -1f)
+        lineTo(-.02f, -.71f)
+        cubicTo(.38f, -1.43f, 1.03f, -.26f, 0f, 1f)
+        close()
+    }
+    val fold = Path().apply {
+        moveTo(0f, 1f)
+        cubicTo(.32f, .16f, .18f, -.22f, -.02f, -.71f)
+        cubicTo(.38f, -1.43f, 1.03f, -.26f, 0f, 1f)
+        close()
+    }
+    val flare = Path().apply {
+        moveTo(0f, -1f)
+        cubicTo(.09f, -.24f, .16f, -.11f, .78f, 0f)
+        cubicTo(.16f, .09f, .09f, .21f, 0f, 1f)
+        cubicTo(-.09f, .21f, -.16f, .09f, -.78f, 0f)
+        cubicTo(-.16f, -.11f, -.09f, -.24f, 0f, -1f)
+        close()
+    }
+    val breeze = Path().apply {
+        moveTo(-2.6f, .15f)
+        cubicTo(-.8f, .65f, .31f, -.82f, 1.8f, -.22f)
+        cubicTo(.44f, -.42f, -.54f, .96f, -2.6f, .15f)
+        close()
+    }
+    val rim = Stroke(.15f, cap = StrokeCap.Round)
+    val edge = Stroke(.1f)
+}
+
+private inline fun DrawScope.atParticle(
+    x: Float,
+    y: Float,
+    radius: Float,
+    angle: Float = 0f,
+    scaleX: Float = radius,
+    draw: DrawScope.() -> Unit,
+) {
+    // Paths are centered on the local origin. Canvas avoids the extra pivot
+    // translations that DrawTransform emits even for Offset.Zero on Wasm.
+    val canvas = drawContext.canvas
+    canvas.save()
+    try {
+        canvas.translate(x, y)
+        if (angle != 0f) canvas.rotate(angle)
+        canvas.scale(scaleX, radius)
+        draw()
+    } finally {
+        canvas.restore()
+    }
+}
+
+private fun spawnParticle(mode: String, w: Float, h: Float, entryY: Float? = null): AmbientParticle {
     val depth = Random.nextFloat()
     val sx = Random.nextFloat() * w
+    val sy = entryY ?: Random.nextFloat() * h
     return when (mode) {
         "sakura" -> AmbientParticle(
             x = sx,
-            y = if (randomY) Random.nextFloat() * h else -20f,
-            size = depth * 6f + 5f,
+            y = sy,
+            size = depth * 7f + 6f,
             speedX = (Random.nextFloat() - 0.3f) * 0.8f,
             speedY = depth * 0.9f + 0.6f,
             swaySpeed = 0.015f + Random.nextFloat() * 0.02f,
@@ -74,7 +133,7 @@ private fun spawnParticle(mode: String, w: Float, h: Float, randomY: Boolean): A
 
         "snow" -> AmbientParticle(
             x = sx,
-            y = if (randomY) Random.nextFloat() * h else -14f,
+            y = sy,
             size = depth * 2.2f + 0.8f,
             speedX = (Random.nextFloat() - 0.5f) * 0.4f,
             speedY = depth * 0.85f + 0.45f,
@@ -91,7 +150,7 @@ private fun spawnParticle(mode: String, w: Float, h: Float, randomY: Boolean): A
 
         "stardust" -> AmbientParticle(
             x = sx,
-            y = if (randomY) Random.nextFloat() * h else h + 10f,
+            y = sy,
             size = depth * 2.5f + 1.1f,
             speedX = (Random.nextFloat() - 0.5f) * 0.08f,
             speedY = -(depth * 0.25f + 0.10f),
@@ -108,7 +167,7 @@ private fun spawnParticle(mode: String, w: Float, h: Float, randomY: Boolean): A
 
         "ocean" -> AmbientParticle(
             x = sx,
-            y = if (randomY) Random.nextFloat() * h else h + 16f,
+            y = sy,
             size = depth * 2.6f + 1.2f,
             speedX = (Random.nextFloat() - 0.5f) * 0.3f,
             speedY = -(depth * 0.55f + 0.25f),
@@ -128,7 +187,7 @@ private fun spawnParticle(mode: String, w: Float, h: Float, randomY: Boolean): A
             val alpha = 0.42f + depth * 0.34f
             AmbientParticle(
                 x = sx,
-                y = if (randomY) Random.nextFloat() * h else h + 12f,
+                y = sy,
                 size = 2.2f + depth * 4.0f,
                 speedX = if (ruby) (Random.nextFloat() - 0.5f) * 0.34f else 0.55f + depth * 1.1f,
                 speedY = if (ruby) -0.24f - depth * 0.44f else -0.10f - depth * 0.26f,
@@ -146,7 +205,7 @@ private fun spawnParticle(mode: String, w: Float, h: Float, randomY: Boolean): A
 
         else -> AmbientParticle(
             x = sx,
-            y = if (randomY) Random.nextFloat() * h else h + 10f,
+            y = sy,
             size = depth * 2.4f + 1.1f,
             speedX = (Random.nextFloat() - 0.5f) * 0.10f,
             speedY = -(depth * 0.35f + 0.15f),
@@ -192,7 +251,7 @@ fun AdaptiveParticlesLayer(
     val sim = remember(particleTheme, maxPoolSize) {
         ParticleSimulationState(
             particles = MutableList(maxPoolSize) {
-                spawnParticle(particleTheme, 1440f, 900f, randomY = true)
+                spawnParticle(particleTheme, 1440f, 900f)
             },
             zenEmphasis = if (isZenMode) 1f else 0f,
         )
@@ -201,13 +260,13 @@ fun AdaptiveParticlesLayer(
 
     val latestIsZenMode by rememberUpdatedState(isZenMode)
     val latestActiveCount by rememberUpdatedState(activeCount)
-    val latestAccentColor by rememberUpdatedState(accentColor)
     val latestIsDark by rememberUpdatedState(isDark)
     val latestIsDocumentHidden by rememberUpdatedState(isDocumentHidden)
 
     val visibilityEpoch = rememberDocumentVisibilityEpoch()
 
-    LaunchedEffect(particleTheme, maxPoolSize, visibilityEpoch, isReducedMotion) {
+    val pixelScale = LocalDensity.current.density
+    LaunchedEffect(particleTheme, maxPoolSize, visibilityEpoch, isReducedMotion, pixelScale) {
         if (isReducedMotion || latestIsDocumentHidden()) return@LaunchedEffect
         var lastNanos = 0L
         var keepRunning = true
@@ -221,6 +280,8 @@ fun AdaptiveParticlesLayer(
                 if (lastNanos != 0L) {
                     val dtSec = ((now - lastNanos) / 1_000_000_000f).coerceIn(0.002f, 0.05f)
                     val step = dtSec * 60f
+                    val travel = step * pixelScale
+                    val margin = 24f * pixelScale
                     val targetZen = if (latestIsZenMode) 1f else 0f
                     sim.zenEmphasis += (targetZen - sim.zenEmphasis) * (1f - exp(-dtSec / 0.26f))
                     val w = sim.stageW.coerceAtLeast(320f)
@@ -233,40 +294,35 @@ fun AdaptiveParticlesLayer(
                                 p.swayAngle += p.swaySpeed * step
                                 p.rotation += p.rotSpeed * step
                                 p.flip += p.flipSpeed * step
-                                p.x += (sin(p.swayAngle) * 0.75f + p.speedX) * step
-                                p.y += p.speedY * step
-                                if (p.y > h + 20f) sim.particles[i] = spawnParticle("sakura", w, h, false)
-                                if (p.x > w + 20f) p.x = -10f
-                                if (p.x < -20f) p.x = w + 10f
+                                p.x += (sin(p.swayAngle) * 0.75f + p.speedX) * travel
+                                p.y += p.speedY * travel
                             }
 
                             "snow" -> {
                                 p.swayAngle += p.swaySpeed * step
                                 p.x += (sin(p.swayAngle) * 0.45f + p.speedX) * step
                                 p.y += p.speedY * step
-                                if (p.y > h + 12f) sim.particles[i] = spawnParticle("snow", w, h, false)
-                                if (p.x > w + 10f) p.x = 0f
-                                if (p.x < -10f) p.x = w
                             }
 
                             "ocean" -> {
                                 p.swayAngle += p.swaySpeed * step
-                                p.x += (sin(p.swayAngle) * 0.50f + p.speedX) * step
-                                p.y += p.speedY * step
-                                if (p.y < -16f) sim.particles[i] = spawnParticle("ocean", w, h, false)
-                                if (p.x > w + 15f) p.x = 0f
-                                if (p.x < -15f) p.x = w
+                                p.x += (sin(p.swayAngle) * 0.50f + p.speedX) * travel
+                                p.y += p.speedY * travel
                             }
 
                             else -> {
                                 p.swayAngle += p.swaySpeed * step
-                                p.alpha = (p.baseAlpha + sin(p.swayAngle) * 0.18f).coerceIn(0.05f, 0.95f)
-                                p.x += p.speedX * step
-                                p.y += p.speedY * step
-                                if (p.y < -10f) sim.particles[i] = spawnParticle(particleTheme, w, h, false)
-                                if (p.x > w + 10f) p.x = 0f
-                                if (p.x < -10f) p.x = w
+                                val sway = sin(p.swayAngle)
+                                p.alpha = (p.baseAlpha + sway * 0.18f).coerceIn(0.05f, 0.95f)
+                                p.x += (p.speedX + sway * .13f) * travel
+                                p.y += (p.speedY + if (particleTheme == "anna-breeze") sway * .28f else 0f) * travel
                             }
+                        }
+                        if (p.x > w + margin) p.x = -margin
+                        if (p.x < -margin) p.x = w + margin
+                        val falling = p.speedY > 0f
+                        if ((falling && p.y > h + margin) || (!falling && p.y < -margin)) {
+                            sim.particles[i] = spawnParticle(particleTheme, w, h, if (falling) -margin else h + margin)
                         }
                     }
                     drawTick.longValue = now
@@ -276,12 +332,17 @@ fun AdaptiveParticlesLayer(
         }
     }
 
-    val petalPath = remember {
-        Path().apply {
-            moveTo(0f, -1f)
-            cubicTo(.8f, -.4f, .7f, .6f, 0f, 1f)
-            cubicTo(-.7f, .6f, -.8f, -.4f, 0f, -1f)
+    val shapes = remember { BannerShapes() }
+    val petalLight = remember(accentColor) { lerp(accentColor, Color(0xFFFFD6DF), .58f) }
+    val petalDeep = remember(accentColor) { lerp(accentColor, Color(0xFFFFD6DF), .23f) }
+    val twilight = remember(accentColor) { lerp(accentColor, Color.White, .55f) }
+    val glow = remember(particleTheme, accentColor) {
+        val light = when (particleTheme) {
+            "stardust" -> Color(0xFFFFCE72)
+            "ruby-stage" -> Color(0xFFFF9DAF)
+            else -> accentColor
         }
+        Brush.radialGradient(listOf(light.copy(alpha = .68f), light.copy(alpha = 0f)), Offset.Zero, 1f)
     }
     val snowGlow = remember {
         listOf(Color.White, Color(0xFFE0F2FE)).map { color ->
@@ -293,7 +354,7 @@ fun AdaptiveParticlesLayer(
         if (latestIsDocumentHidden()) return@Canvas
         if (size.width < 2f || size.height < 2f) return@Canvas
 
-        if (!sim.boundsInitialized) {
+        if (!sim.boundsInitialized || sim.stageW != size.width || sim.stageH != size.height) {
             val scaleX = size.width / sim.stageW.coerceAtLeast(1f)
             val scaleY = size.height / sim.stageH.coerceAtLeast(1f)
             for (p in sim.particles) {
@@ -306,14 +367,13 @@ fun AdaptiveParticlesLayer(
         sim.stageH = size.height
 
         val alphaBoost = if (latestIsDark) 1f else 0.78f
-        val accent = latestAccentColor
         val zen = sim.zenEmphasis
         val limit = latestActiveCount.coerceIn(0, sim.particles.size)
 
         for (i in 0 until limit) {
             val p = sim.particles[i]
-            val px = p.x.coerceIn(-24f, size.width + 24f)
-            val py = p.y.coerceIn(-24f, size.height + 24f)
+            val px = p.x
+            val py = p.y
             val x = px / size.width
             val y = py / size.height
             val subjectAlpha = if (subject == null) 1f else {
@@ -328,17 +388,15 @@ fun AdaptiveParticlesLayer(
 
             when (particleTheme) {
                 "sakura" -> {
-                    val s = p.size * (1f + zen * 0.25f)
+                    val s = p.size * density * (1f + zen * 0.25f)
                     val flipScale = sin(p.flip).coerceIn(-1f, 1f)
-                    val safeFlip = if (abs(flipScale) < 0.12f) 0.12f else flipScale
-                    val fillCol = lerp(accent, Color(0xFFFFD6DF), if (p.isVariant) .58f else .23f)
-                    withTransform({
-                        translate(px, py)
-                        rotate(p.rotation * (180f / PI.toFloat()), Offset.Zero)
-                        scale(s, s * safeFlip, Offset.Zero)
-                    }) {
-                        drawPath(petalPath, fillCol.copy(alpha = a))
-                        drawPath(petalPath, Color(0xFF553444).copy(alpha = a * .26f), style = Stroke(width = 0.8.dp.toPx() / s))
+                    val safeFlip = .18f + abs(flipScale) * .82f
+                    val fillCol = if (p.isVariant) petalLight else petalDeep
+                    atParticle(px, py, s, p.rotation * (180f / PI.toFloat()), s * safeFlip) {
+                        drawPath(shapes.blossom, fillCol.copy(alpha = a))
+                        val fold = if (flipScale > 0f) Color.White else accentColor
+                        drawPath(shapes.fold, fold.copy(alpha = a * .53f))
+                        drawPath(shapes.blossom, Color(0xFF553444).copy(alpha = a * .36f), style = shapes.edge)
                     }
                 }
 
@@ -346,10 +404,7 @@ fun AdaptiveParticlesLayer(
                     val r = p.size * (1f + zen * (0.60f + p.size * 0.22f)) * density
                     val coreColor = if (p.isVariant) Color(0xFFE0F2FE) else Color.White
                     val glowR = (r * (if (p.isVariant) 2.4f else 1.8f)).coerceAtLeast(1f)
-                    withTransform({
-                        translate(px, py)
-                        scale(glowR, glowR, Offset.Zero)
-                    }) {
+                    atParticle(px, py, glowR) {
                         drawCircle(snowGlow[if (p.isVariant) 1 else 0], radius = 1f, center = Offset.Zero, alpha = a)
                     }
                     drawCircle(Color(0xFF39506D).copy(alpha = a * .28f), radius = r + .55.dp.toPx(), center = Offset(px, py))
@@ -357,50 +412,50 @@ fun AdaptiveParticlesLayer(
                 }
 
                 "ocean" -> {
-                    val r = p.size * (1f + zen * 0.45f) * density
-                    drawCircle(Color(0xFF164454).copy(alpha = a * .38f), radius = r * .85f, center = Offset(px, py))
-                    drawCircle(Color(0xFFACE7E9).copy(alpha = a * .6f), radius = r * .72f, center = Offset(px, py))
-                    drawCircle(
-                        color = Color.White.copy(alpha = a * 0.7f),
-                        radius = (r * 0.25f).coerceAtLeast(1f),
-                        center = Offset(px - r * 0.32f, py - r * 0.32f),
-                    )
+                    val r = p.size * (2.1f + zen * .55f) * density
+                    atParticle(px, py, r) {
+                        drawCircle(Color(0xFF8DE7FF).copy(alpha = a * .14f), 1f, Offset.Zero)
+                        drawCircle(Color(0xFF225570).copy(alpha = a * .52f), 1f, Offset.Zero, style = shapes.rim)
+                        drawArc(Color(0xFFACF5FF).copy(alpha = a), 14f, 136f, false,
+                            Offset(-.9f, -.9f), Size(1.8f, 1.8f), style = shapes.rim)
+                        drawArc(Color.White.copy(alpha = a), 199f, 58f, false,
+                            Offset(-.79f, -.79f), Size(1.58f, 1.58f), style = shapes.rim)
+                        drawCircle(Color.White.copy(alpha = a), .12f, Offset(.13f, -.74f))
+                    }
                 }
 
                 "ruby-stage", "anna-breeze" -> {
-                    val margin = (abs(px / size.width - 0.5f) * 2f).coerceIn(0f, 1f)
+                    val margin = (abs(x - 0.5f) * 2f).coerceIn(0f, 1f)
                     val strength = a * (0.76f + margin * 0.24f)
                     val r = p.size * (1f + zen * 0.2f) * density
-                    val center = Offset(px, py)
                     if (particleTheme == "ruby-stage") {
-                        val gold = Color(0xFFFFD191)
-                        val rose = Color(0xFFFFA5C7)
-                        if (p.isVariant) {
-                            val tint = gold.copy(alpha = strength)
-                            drawCircle(Color(0xFF764758).copy(alpha = strength * .28f), r * .51f, center)
-                            drawLine(tint, Offset(px - r * 0.7f, py), Offset(px + r * 0.7f, py), 1.05.dp.toPx())
-                            drawLine(tint, Offset(px, py - r), Offset(px, py + r), 1.05.dp.toPx())
-                            drawCircle(Color.White.copy(alpha = strength * 0.85f), 0.74.dp.toPx(), center)
-                        } else {
-                            drawCircle(rose.copy(alpha = strength), r * 0.44f, center)
+                        val tint = if (p.isVariant) Color(0xFFFFDB92) else Color(0xFFFF93BA)
+                        atParticle(px, py, r * 1.85f, 19f * cos(p.swayAngle)) {
+                            drawCircle(glow, 1f, Offset.Zero, alpha = strength)
+                            drawPath(shapes.flare, tint.copy(alpha = strength))
+                            drawCircle(Color.White.copy(alpha = strength), .15f, Offset.Zero)
                         }
                     } else {
-                        val tip = Offset(px + r * 3f, py - r * 0.68f)
                         val tint = if (p.isVariant) Color(0xFFFBE0AB) else Color(0xFFB8ECFF)
-                        drawLine(Color(0xFF2F566E).copy(alpha = strength * .32f), center, tip, 2.dp.toPx())
-                        drawLine(tint.copy(alpha = strength * 0.88f), center, tip, 1.15.dp.toPx())
+                        atParticle(px, py, r * 1.35f, -8f + 15f * sin(p.swayAngle)) {
+                            drawPath(shapes.breeze, Color(0xFF2F566E).copy(alpha = strength * .45f), style = shapes.edge)
+                            drawPath(shapes.breeze, tint.copy(alpha = strength))
+                        }
                     }
                 }
 
                 else -> {
-                    val col = if (particleTheme == "stardust") Color(0xFFF8D994)
-                        else lerp(accent, Color(0xFFE9DEFA), .48f)
-                    val r = p.size * (1f + zen * 0.45f) * density
-                    val center = Offset(px, py)
-                    drawCircle(Color(0xFF342C48).copy(alpha = a * .32f), radius = r + .4.dp.toPx(), center = center)
-                    drawCircle(col.copy(alpha = a), radius = r, center = center)
-                    if (p.isVariant) {
-                        drawCircle(Color.White.copy(alpha = a * .66f), radius = r * .44f, center = center)
+                    val stardust = particleTheme == "stardust"
+                    val col = if (stardust) Color(0xFFFFE49B) else twilight
+                    val r = p.size * (3.2f + zen * .85f) * density
+                    atParticle(px, py, r) {
+                        drawCircle(glow, 1f, Offset.Zero, alpha = a)
+                        if (stardust && p.isVariant) {
+                            drawPath(shapes.flare, col.copy(alpha = a))
+                        } else {
+                            drawCircle(col.copy(alpha = a), .34f, Offset.Zero)
+                        }
+                        drawCircle(Color.White.copy(alpha = a * .9f), .16f, Offset.Zero)
                     }
                 }
             }

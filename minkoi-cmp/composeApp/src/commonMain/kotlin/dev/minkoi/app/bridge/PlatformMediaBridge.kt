@@ -821,7 +821,13 @@ interface MinkoiMediaBridge {
     suspend fun loadImageBitmap(url: String): ImageBitmap? =
         loadImageBitmap(url, DEFAULT_MAX_PHYSICAL_PX)
 
-    suspend fun loadImageBitmap(url: String, maxPhysicalPx: Int): ImageBitmap?
+    suspend fun loadImageBitmap(url: String, maxPhysicalPx: Int, speculative: Boolean = false): ImageBitmap?
+
+    /** Fetch ahead; the gallery owns the decoded bitmap and schedules conversion on a free frame. */
+    suspend fun prepareAvatar(url: String): () -> ImageBitmap? {
+        val bitmap = loadImageBitmap(url)
+        return { bitmap }
+    }
 
     suspend fun fetchText(url: String): String?
 

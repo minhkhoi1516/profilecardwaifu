@@ -20,23 +20,18 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
-import androidx.compose.ui.input.pointer.PointerIcon
-import androidx.compose.ui.input.pointer.PointerId
-import androidx.compose.ui.input.pointer.PointerInputChange
-import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.PointerType
-import androidx.compose.ui.input.pointer.changedToDownIgnoreConsumed
 import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastCoerceIn
 import androidx.compose.ui.util.fastFirstOrNull
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filter
@@ -45,90 +40,13 @@ import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.time.TimeSource
 
-internal suspend fun PointerInputScope.inspectDragGestures(
-    consumeAxis: Boolean = false,
-    isVertical: Boolean = false,
-    onDragStart: (down: PointerInputChange) -> Unit = {},
-    onDragEnd: (change: PointerInputChange) -> Unit = {},
-    onDragCancel: () -> Unit = {},
-    onDrag: (change: PointerInputChange, dragAmount: Offset) -> Unit,
-) {
-    awaitEachGesture {
-        val initialDown = awaitFirstDown(false, PointerEventPass.Initial)
-        val down = awaitFirstDown(false)
-        val drag = initialDown
-        var lockedAxis = false
-        var accumX = 0f
-        var accumY = 0f
-        var finishedNormally = false
+internal enum class SliderIntent { Pending, Adjust, Yield }
 
-        onDragStart(down)
-        try {
-            val upEvent = dragPointer(
-                pointerId = drag.id,
-                consumeAxis = consumeAxis,
-                onDrag = { change ->
-                    val delta = change.positionChange()
-                    if (consumeAxis) {
-                        accumX += abs(delta.x)
-                        accumY += abs(delta.y)
-                        if (!lockedAxis) {
-                            lockedAxis = if (isVertical) {
-                                accumY > 3f && accumY >= accumX * 0.7f
-                            } else {
-                                accumX > 3f && accumX >= accumY * 0.7f
-                            }
-                        }
-                        if (lockedAxis) {
-                            change.consume()
-                        }
-                    }
-                    onDrag(change, delta)
-                },
-            )
-            if (upEvent == null) {
-                onDragCancel()
-            } else {
-                onDragEnd(upEvent)
-            }
-            finishedNormally = true
-        } finally {
-            if (!finishedNormally) {
-                onDragCancel()
-            }
-        }
-    }
-}
-
-private suspend inline fun AwaitPointerEventScope.dragPointer(
-    pointerId: PointerId,
-    consumeAxis: Boolean,
-    onDrag: (PointerInputChange) -> Unit,
-): PointerInputChange? {
-    val isPointerUp = currentEvent.changes.fastFirstOrNull { it.id == pointerId }?.pressed != true
-    if (isPointerUp) return null
-    var pointer = pointerId
-    while (true) {
-        val change = awaitDragOrUp(pointer) ?: return null
-        if (!consumeAxis && change.isConsumed) return null
-        if (change.changedToUpIgnoreConsumed()) return change
-        onDrag(change)
-        pointer = change.id
-    }
-}
-
-private suspend inline fun AwaitPointerEventScope.awaitDragOrUp(pointerId: PointerId): PointerInputChange? {
-    var pointer = pointerId
-    while (true) {
-        val event = awaitPointerEvent()
-        val dragEvent = event.changes.fastFirstOrNull { it.id == pointer } ?: return null
-        if (dragEvent.changedToUpIgnoreConsumed()) {
-            val otherDown = event.changes.fastFirstOrNull { it.pressed }
-            if (otherDown == null) return dragEvent else pointer = otherDown.id
-        } else if (dragEvent.previousPosition != dragEvent.position) {
-            return dragEvent
-        }
-    }
+internal fun sliderIntent(delta: Offset, vertical: Boolean, slop: Float): SliderIntent {
+    if (delta.getDistanceSquared() < slop * slop) return SliderIntent.Pending
+    val along = abs(if (vertical) delta.y else delta.x)
+    val across = abs(if (vertical) delta.x else delta.y)
+    return if (along >= across * .7f) SliderIntent.Adjust else SliderIntent.Yield
 }
 
 class DampedDragAnimation(
@@ -174,33 +92,60 @@ class DampedDragAnimation(
             val span = range.endInclusive - range.start
             return if (span <= 0f) 0f else ((value - range.start) / span).coerceIn(0f, 1f)
         }
-    val targetValue: Float get() = valueAnimation.targetValue
+    // Several pointer samples can arrive before the next animation frame.
+    private var dragTarget = initialValue
+    val targetValue: Float get() = if (isDragging) dragTarget else valueAnimation.targetValue
     val pressProgress: Float get() = pressProgressAnimation.value
     val scaleX: Float get() = scaleXAnimation.value
     val scaleY: Float get() = scaleYAnimation.value
     val velocity: Float get() = velocityAnimation.value
 
     val modifier: Modifier = Modifier.pointerInput(this) {
-        inspectDragGestures(
-            consumeAxis = consumeAxis,
-            isVertical = isVertical,
-            onDragStart = { down ->
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false)
+            if (down.isConsumed) return@awaitEachGesture
+            if (consumeAxis) down.consume()
+            val touch = down.type == PointerType.Touch
+            val slop = minOf(viewConfiguration.touchSlop, 4.dp.toPx())
+            press()
+            fun begin() {
+                dragTarget = valueAnimation.targetValue
                 isDragging = true
                 onDragStarted(down.position)
-                press()
-            },
-            onDragEnd = {
+            }
+            try {
+                // Press immediately, but don't seek, change volume or select a
+                // tab until touch settles into a tap or an intentional drag.
+                if (!touch) begin()
+                var total = Offset.Zero
+                while (true) {
+                    val event = awaitPointerEvent()
+                    val change = event.changes.fastFirstOrNull { it.id == down.id } ?: break
+                    if (change.isConsumed) break
+                    if (change.changedToUpIgnoreConsumed()) {
+                        if (!isDragging) begin()
+                        if (consumeAxis) change.consume()
+                        break
+                    }
+                    val delta = change.position - change.previousPosition
+                    if (delta == Offset.Zero) continue
+                    val movement = if (isDragging) delta else {
+                        total += delta
+                        when (sliderIntent(total, isVertical, slop)) {
+                            SliderIntent.Pending -> continue
+                            SliderIntent.Yield -> break
+                            SliderIntent.Adjust -> begin()
+                        }
+                        total
+                    }
+                    if (consumeAxis) change.consume()
+                    onDrag(size, movement)
+                }
+            } finally {
+                if (isDragging) onDragStopped()
                 isDragging = false
-                onDragStopped()
                 release()
-            },
-            onDragCancel = {
-                isDragging = false
-                onDragStopped()
-                release()
-            },
-        ) { _, dragAmount ->
-            onDrag(size, dragAmount)
+            }
         }
     }
 
@@ -238,7 +183,8 @@ class DampedDragAnimation(
 
     fun updateValue(value: Float) {
         val target = value.coerceIn(dynamicValueRange)
-        animationScope.launch {
+        if (isDragging) dragTarget = target
+        animationScope.launch(start = CoroutineStart.UNDISPATCHED) {
             valueAnimation.animateTo(target, valueAnimationSpec) { updateVelocity() }
         }
     }
@@ -312,6 +258,8 @@ class InteractiveHighlight(
     private var dragOffset by mutableStateOf(Offset.Zero)
     private var startPosition = Offset.Zero
     private var trackingPress = false
+    var touchPull by mutableStateOf(false)
+        private set
     private var hovered = false
     private var rebound: Job? = null
 
@@ -343,13 +291,18 @@ class InteractiveHighlight(
     private fun setHovered(value: Boolean) {
         if (hovered == value) return
         hovered = value
-        animationScope.launch { hoverProgressAnimation.animateTo(if (value) 1f else 0f, hoverProgressAnimationSpec) }
+        animationScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            hoverProgressAnimation.animateTo(if (value) 1f else 0f, hoverProgressAnimationSpec)
+        }
     }
 
     private fun releasePress() {
         trackingPress = false
-        animationScope.launch { pressProgressAnimation.animateTo(0f, pressProgressAnimationSpec) }
+        animationScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            pressProgressAnimation.animateTo(0f, pressProgressAnimationSpec)
+        }
         val released = dragOffset
+        if (released == Offset.Zero) return
         rebound = animationScope.launch {
             Animatable(released, Offset.VectorConverter).animateTo(Offset.Zero, positionAnimationSpec) {
                 dragOffset = value
@@ -381,36 +334,31 @@ class InteractiveHighlight(
     }
 
     /**
-     * Passive press tracker. It observes at the initial pass and never consumes, so a
-     * clickable child keeps its press semantics. It also sees a release even when that
-     * child consumed it, which stops the glow from staying pressed and holding on to the
-     * gesture stream after the pointer has gone.
+     * Observe even consumed releases, including buttons inside a draggable surface.
+     * A cancelled input coroutine must also release the glow and the rubber band.
      */
     private val pressDragModifier: Modifier = Modifier.pointerInput(animationScope) {
-        awaitPointerEventScope {
-            var activePointer: PointerId? = null
-            while (true) {
-                val event = awaitPointerEvent(PointerEventPass.Initial)
-                val active = activePointer?.let { id ->
-                    event.changes.fastFirstOrNull { it.id == id }
-                }
-                if (active == null) {
-                    val down = event.changes.fastFirstOrNull { it.changedToDownIgnoreConsumed() }
-                        ?: continue
-                    activePointer = down.id
-                    rebound?.cancel()
-                    trackingPress = true
-                    startPosition = down.position
-                    pointer = down.position
-                    dragOffset = Offset.Zero
-                    animationScope.launch { pressProgressAnimation.animateTo(1f, pressProgressAnimationSpec) }
-                } else if (!active.pressed) {
-                    activePointer = null
-                    releasePress()
-                } else {
+        awaitEachGesture {
+            val down = awaitFirstDown(false, PointerEventPass.Initial)
+            rebound?.cancel()
+            trackingPress = true
+            touchPull = down.type == PointerType.Touch
+            startPosition = down.position
+            pointer = down.position
+            dragOffset = Offset.Zero
+            animationScope.launch(start = CoroutineStart.UNDISPATCHED) {
+                pressProgressAnimation.animateTo(1f, pressProgressAnimationSpec)
+            }
+            try {
+                while (true) {
+                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                    val active = event.changes.fastFirstOrNull { it.id == down.id } ?: break
+                    if (!active.pressed) break
                     pointer = active.position
                     dragOffset = pointer - startPosition
                 }
+            } finally {
+                if (trackingPress) releasePress()
             }
         }
     }

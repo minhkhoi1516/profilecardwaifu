@@ -46,7 +46,6 @@ import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -329,35 +328,24 @@ fun LiquidSlider(
                 .then(dampedDragAnimation.modifier),
             contentAlignment = Alignment.CenterStart,
         ) {
-            Box(
+            // Keep the backdrop bounds fixed while the fill animates. Reading
+            // progress in draw avoids measuring the track on every spring tick.
+            Canvas(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .layerBackdrop(trackBackdrop),
-                contentAlignment = Alignment.CenterStart,
+                    .layerBackdrop(trackBackdrop)
+                    .height(trackHeight),
             ) {
-                Box(
-                    Modifier
-                        .clip(Capsule())
-                        .background(trackColor)
-                        .height(trackHeight)
-                        .fillMaxWidth(),
-                )
-
-                Box(
-                    Modifier
-                        .clip(Capsule())
-                        .background(accentColor)
-                        .height(trackHeight)
-                        .layout { measurable, constraints ->
-                            val placeable = measurable.measure(constraints)
-                            val width = (constraints.maxWidth * dampedDragAnimation.progress)
-                                .fastRoundToInt()
-                                .coerceAtLeast(0)
-                            layout(width, placeable.height) {
-                                placeable.place(0, 0)
-                            }
-                        },
-                )
+                drawRoundRect(trackColor, cornerRadius = CornerRadius(size.minDimension * .5f))
+                val width = (size.width * dampedDragAnimation.progress).fastRoundToInt().toFloat()
+                if (width > 0f) {
+                    drawRoundRect(
+                        accentColor,
+                        topLeft = Offset(if (isLtr) 0f else size.width - width, 0f),
+                        size = Size(width, size.height),
+                        cornerRadius = CornerRadius(minOf(width, size.height) * .5f),
+                    )
+                }
             }
 
             // Gliding Liquid Glass Capsule Thumb

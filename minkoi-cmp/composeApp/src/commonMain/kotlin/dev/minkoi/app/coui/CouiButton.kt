@@ -18,7 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.minkoi.app.liquid.InteractiveHighlight
+import kotlinx.coroutines.flow.collectLatest
 
 enum class CouiButtonVariant {
     Primary,
@@ -66,8 +67,8 @@ fun CouiButton(
     val colors = CouiTheme.colors
     val interactionSource = remember { MutableInteractionSource() }
     val touchMotion = remember { CouiTouchMotionState() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-    val isHovered by interactionSource.collectIsHoveredAsState()
+    val isPressed = interactionSource.collectIsPressedAsState()
+    val isHovered = interactionSource.collectIsHoveredAsState()
 
     val pressAlpha = remember { Animatable(0f) }
     val hoverAlpha = remember { Animatable(0f) }
@@ -79,11 +80,17 @@ fun CouiButton(
         null
     }
 
-    LaunchedEffect(enabled, touchMotion.touching, isPressed) {
-        pressAlpha.animateTo(if (enabled && (touchMotion.touching || isPressed)) 1f else 0f, maskSpring)
+    LaunchedEffect(enabled, touchMotion, isPressed) {
+        snapshotFlow { enabled && (touchMotion.touching || isPressed.value) }.collectLatest { pressed ->
+            val target = if (pressed) 1f else 0f
+            if (pressAlpha.value != target) pressAlpha.animateTo(target, maskSpring)
+        }
     }
     LaunchedEffect(enabled, isHovered) {
-        hoverAlpha.animateTo(if (enabled && isHovered) 1f else 0f, maskSpring)
+        snapshotFlow { enabled && isHovered.value }.collectLatest { hovered ->
+            val target = if (hovered) 1f else 0f
+            if (hoverAlpha.value != target) hoverAlpha.animateTo(target, maskSpring)
+        }
     }
 
     val bgBrush: Brush? = when (variant) {
@@ -114,6 +121,7 @@ fun CouiButton(
                 interactionSource = interactionSource,
                 enabled = enabled,
                 state = touchMotion,
+                sharedPressed = isPressed,
                 onHaptic = onHaptic,
             )
             .clip(shape)

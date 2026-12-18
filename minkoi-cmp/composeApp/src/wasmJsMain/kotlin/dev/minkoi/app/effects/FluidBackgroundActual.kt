@@ -162,6 +162,7 @@ actual fun FluidBackgroundShaderLayer(
     maxPixelBudget: Int,
     targetFps: Int,
     isReducedMotion: Boolean,
+    isPlaying: Boolean,
 ) {
     // NOTE: no early `return` here — the RuntimeEffect / offscreen cache MUST stay alive in this
     // one stable composition slot across Zen toggles and tier switches (zero recompile, zero
@@ -201,8 +202,10 @@ actual fun FluidBackgroundShaderLayer(
         }
     }
 
-    LaunchedEffect(isZenMode, visibilityResumeEpoch, reactivityStore, targetFps) {
+    val staticAmbient = isReducedMotion && !isPlaying
+    LaunchedEffect(isZenMode, visibilityResumeEpoch, reactivityStore, targetFps, staticAmbient) {
         if (latestIsZenMode || latestIsDocumentHidden()) return@LaunchedEffect
+        if (staticAmbient && animState.smoothBass == 0f) return@LaunchedEffect
         val minFrameNs = 1_000_000_000L / targetFps.coerceIn(12, 240).toLong()
         var lastAdvanceNanos = 0L
         var nextAdvance = 0L
@@ -230,13 +233,18 @@ actual fun FluidBackgroundShaderLayer(
                         animState.elapsedSec += dtSec
                     }
                     val rawBass = reactivityStore.bass
-                    val targetBass = if (reactivityStore.isPlaying && rawBass.isFinite()) {
+                    val targetBass = if (!staticAmbient && reactivityStore.isPlaying && rawBass.isFinite()) {
                         rawBass.coerceIn(0f, 1.2f)
                     } else {
                         0f
                     }
                     val alpha = 1f - exp(-dtSec / 0.11f)
                     animState.smoothBass += (targetBass - animState.smoothBass) * alpha
+                    // Finish the existing decay, then leave the last static frame recorded.
+                    if (staticAmbient && animState.smoothBass < 0.000001f) {
+                        animState.smoothBass = 0f
+                        keepRunning = false
+                    }
                     drawTick.longValue = now
                 }
             }

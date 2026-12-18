@@ -492,7 +492,43 @@ internal class VisualizerPhysicsState {
     }
 }
 
+// Angles and band assignments depend only on the design, never on FFT data or density.
+private object CrownGeometry {
+    val starts = floatArrayOf(0.91f, 1.30f, 1.78f)
+    val ends = floatArrayOf(1.22f, 1.70f, 2.09f)
+    val counts = intArrayOf(14, 16, 14)
+    val x = FloatArray(44)
+    val y = FloatArray(44)
+    val tip = FloatArray(44)
+
+    init {
+        var index = 0
+        for (s in counts.indices) {
+            val n = counts[s]
+            for (i in 0 until n) {
+                val angle = (starts[s] + (ends[s] - starts[s]) * (i + 0.5f) / n) * PI.toFloat()
+                x[index] = cos(angle)
+                y[index] = sin(angle)
+                tip[index++] = abs((i + 0.5f) / n - 0.5f) * 2f
+            }
+        }
+    }
+}
+
+private object HaloGeometry {
+    private fun angle(i: Int) = -PI.toFloat() / 2f + (i / 64f) * 2f * PI.toFloat()
+    val x = FloatArray(64) { cos(angle(it)) }
+    val y = FloatArray(64) { sin(angle(it)) }
+    private val starts = intArrayOf(5, 16, 5, 20)
+    private val ends = intArrayOf(27, 37, 24, 43)
+    val bands = IntArray(64) { i ->
+        val q = i / 16
+        (starts[q] + ((ends[q] - starts[q]) * (i % 16) / 15f).roundToInt()).coerceIn(0, 47)
+    }
+}
+
 private class VisualizerDrawScratch {
+    var scrolledPast = false
     val waveXs = FloatArray(16)
     val waveYs = FloatArray(16)
     val echoYs = FloatArray(16)
@@ -594,7 +630,7 @@ fun AvatarVisualizerStage(
             snapControls(vizIntensity, vizReactivity)
         }
     }
-    val scratch = remember { VisualizerDrawScratch() }
+    val scratch = remember(isMobile) { VisualizerDrawScratch() }
     val anchorCache = remember { AnchorReportCache() }
     val drawTick = remember { mutableLongStateOf(0L) }
 
@@ -613,6 +649,7 @@ fun AvatarVisualizerStage(
     val visibilityEpoch = rememberDocumentVisibilityEpoch()
 
     LaunchedEffect(
+        scratch,
         isPlaying,
         isVisible,
         visualizerStyle,
@@ -657,7 +694,8 @@ fun AvatarVisualizerStage(
                     intensity = latestVizIntensity,
                     reactivity = latestVizReactivity,
                 )
-                drawTick.longValue = now
+                // Keep the shared FFT and spring phases current while the stage is offscreen.
+                if (!scratch.scrolledPast) drawTick.longValue = now
 
                 if (!latestIsPlaying && reactivityStore.shouldParkForLtpo() && !physicsActive) {
                     keepRunning = false
@@ -688,6 +726,18 @@ fun AvatarVisualizerStage(
             .width(stageSize)
             .height(stageSize)
             .onGloballyPositioned { coords ->
+                if (isMobile) {
+                    // Mobile uses a sheet, not positioned popovers. Allow an extra quarter
+                    // stage for overflow and elastic motion before suspending redraws.
+                    val bottom = coords.localToRoot(Offset(0f, coords.size.height.toFloat())).y
+                    val past = bottom < -coords.size.height * 0.25f
+                    if (scratch.scrolledPast && !past) {
+                        // Playback may have parked while hidden, with no next frame pending.
+                        drawTick.longValue += 1L
+                    }
+                    scratch.scrolledPast = past
+                    return@onGloballyPositioned
+                }
                 val rect = coords.boundsInRoot()
                 val bounds = AnchorBoundsPx(rect.left, rect.top, rect.right, rect.bottom)
                 if (bounds.width > 0f && bounds.height > 0f && anchorCache.stageBounds != bounds) {
@@ -704,7 +754,7 @@ fun AvatarVisualizerStage(
             ),
         contentAlignment = Alignment.Center,
     ) {
-        Canvas(modifier = Modifier.fillMaxSize()) {
+        Canvas(modifier = Modifier.fillMaxSize().graphicsLayer()) {
             val _t = drawTick.longValue
             val _audio = reactivityStore.frameTick
             val dark = latestIsDark
@@ -848,9 +898,8 @@ fun AvatarVisualizerStage(
             val crownW = physics.weights[0]
             if (crownW > 0.005f) {
                 val gr = baseR - 2.dp.toPx()
-                val segStarts = floatArrayOf(0.91f, 1.30f, 1.78f)
-                val segEnds = floatArrayOf(1.22f, 1.70f, 2.09f)
-                val segCounts = intArrayOf(14, 16, 14)
+                val segStarts = CrownGeometry.starts
+                val segEnds = CrownGeometry.ends
 
                 for (sIdx in 0..2) {
                     val startDeg = segStarts[sIdx] * 180f
@@ -869,41 +918,33 @@ fun AvatarVisualizerStage(
                 if (activeAlpha > 0.01f) {
                     val opening = (physics.macro[0] * 5.dp.toPx() + physics.macro[1] * 3.dp.toPx())
                         .coerceIn(0f, 9.dp.toPx())
-                    var barIdx = 0
-                    for (sIdx in 0..2) {
-                        val n = segCounts[sIdx]
-                        val s0 = segStarts[sIdx]
-                        val s1 = segEnds[sIdx]
-                        for (i in 0 until n) {
-                            val ang = (s0 + (s1 - s0) * (i + 0.5f) / n) * PI.toFloat()
-                            val dx = cos(ang)
-                            val dy = sin(ang)
-                            val tip = abs((i + 0.5f) / n - 0.5f) * 2f
-                            val v = (physics.crownPos[barIdx.coerceIn(0, 43)] * 0.88f +
-                                midEnergy * 0.18f + trebleEnergy * tip * 0.12f).coerceAtLeast(0f)
-                            val r = baseR + opening * (0.55f + abs(dx) * 0.45f)
-                            val maxRoom = (size.minDimension * 0.485f - r).coerceAtLeast(2.dp.toPx())
-                            val len = (2.6.dp.toPx() + v * extPx + physics.macro[1] * 5.dp.toPx())
-                                .coerceIn(2.4.dp.toPx(), maxRoom)
-                            val p0 = Offset(cx + dx * r, cy + dy * r)
-                            val p1 = Offset(cx + dx * (r + len), cy + dy * (r + len))
-                            drawLine(
-                                color = highlightViz.copy(alpha = activeAlpha * (0.12f + envEnergy * 0.16f)),
-                                start = p0,
-                                end = p1,
-                                strokeWidth = 7.dp.toPx(),
-                                cap = StrokeCap.Round,
-                            )
-                            drawLine(
-                                brush = vizBrush,
-                                start = p0,
-                                end = p1,
-                                strokeWidth = 2.6.dp.toPx(),
-                                cap = StrokeCap.Round,
-                                alpha = (activeAlpha * (0.66f + v * 0.34f)).coerceIn(0f, 1f),
-                            )
-                            barIdx++
-                        }
+                    for (barIdx in CrownGeometry.x.indices) {
+                        val dx = CrownGeometry.x[barIdx]
+                        val dy = CrownGeometry.y[barIdx]
+                        val tip = CrownGeometry.tip[barIdx]
+                        val v = (physics.crownPos[barIdx] * 0.88f +
+                            midEnergy * 0.18f + trebleEnergy * tip * 0.12f).coerceAtLeast(0f)
+                        val r = baseR + opening * (0.55f + abs(dx) * 0.45f)
+                        val maxRoom = (size.minDimension * 0.485f - r).coerceAtLeast(2.dp.toPx())
+                        val len = (2.6.dp.toPx() + v * extPx + physics.macro[1] * 5.dp.toPx())
+                            .coerceIn(2.4.dp.toPx(), maxRoom)
+                        val p0 = Offset(cx + dx * r, cy + dy * r)
+                        val p1 = Offset(cx + dx * (r + len), cy + dy * (r + len))
+                        drawLine(
+                            color = highlightViz.copy(alpha = activeAlpha * (0.12f + envEnergy * 0.16f)),
+                            start = p0,
+                            end = p1,
+                            strokeWidth = 7.dp.toPx(),
+                            cap = StrokeCap.Round,
+                        )
+                        drawLine(
+                            brush = vizBrush,
+                            start = p0,
+                            end = p1,
+                            strokeWidth = 2.6.dp.toPx(),
+                            cap = StrokeCap.Round,
+                            alpha = (activeAlpha * (0.66f + v * 0.34f)).coerceIn(0f, 1f),
+                        )
                     }
                 }
             }
@@ -921,16 +962,10 @@ fun AvatarVisualizerStage(
                 )
                 val activeAlpha = sceneAlpha * haloW
                 if (activeAlpha > 0.01f) {
-                    val haloRangeStarts = intArrayOf(5, 16, 5, 20)
-                    val haloRangeEnds = intArrayOf(27, 37, 24, 43)
                     for (i in 0 until 64) {
-                        val ang = -PI.toFloat() / 2f + (i / 64f) * 2f * PI.toFloat()
-                        val dx = cos(ang)
-                        val dy = sin(ang)
-                        val qIdx = i / 16
-                        val r0 = haloRangeStarts[qIdx]
-                        val r1 = haloRangeEnds[qIdx]
-                        val bandIdx = (r0 + ((r1 - r0) * (i % 16) / 15f).roundToInt()).coerceIn(0, 47)
+                        val dx = HaloGeometry.x[i]
+                        val dy = HaloGeometry.y[i]
+                        val bandIdx = HaloGeometry.bands[i]
                         val v = (physics.positions[bandIdx].coerceAtLeast(0f).pow(1.20f) * 0.96f +
                             trebleEnergy * 0.08f).coerceAtLeast(0f)
                         val maxRoom = (size.minDimension * 0.485f - r).coerceAtLeast(2.dp.toPx())
@@ -1148,6 +1183,7 @@ fun AvatarVisualizerStage(
                 .align(Alignment.BottomEnd)
                 .padding(end = 6.dp)
                 .onGloballyPositioned { coords ->
+                    if (isMobile) return@onGloballyPositioned
                     val rect = coords.boundsInRoot()
                     val bounds = AnchorBoundsPx(rect.left, rect.top, rect.right, rect.bottom)
                     if (bounds.width > 0f && bounds.height > 0f && anchorCache.buttonBounds != bounds) {

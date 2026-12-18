@@ -3,6 +3,7 @@
 package dev.minkoi.app.bridge
 
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asComposeImageBitmap
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -19,16 +20,24 @@ import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
+import kotlinx.coroutines.await
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.Codec
+import org.jetbrains.skia.ColorType
 import org.jetbrains.skia.Data
 import org.jetbrains.skia.Image
 import org.jetbrains.skia.ImageInfo
 import org.jetbrains.skia.Rect
 import org.jetbrains.skia.SamplingMode
-import org.jetbrains.skia.Surface
+import org.jetbrains.skia.Canvas
+import org.jetbrains.skiko.InternalSkikoApi
+import org.jetbrains.skiko.wasm.awaitSkiko
 import kotlin.coroutines.resume
 import kotlin.math.ceil
 import kotlin.math.min
@@ -67,8 +76,12 @@ class WebMediaBridge : MinkoiMediaBridge {
 
     private val audioErrorGate = AudioElementErrorGate()
     private val bridgeScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    private val inflightImages = mutableMapOf<String, Deferred<ImageBitmap?>>()
+    private val inflightImages = mutableMapOf<String, Deferred<FetchedBuffer?>>()
+    private var latestImageUrl: String? = null
+    private var latestImageBytes: FetchedBuffer? = null
     private val imageLru = LinkedHashMap<String, ImageBitmap>()
+    private val wallpaperWorker = WallpaperWorker()
+    private val decodeLock = Mutex()
     private var onAudioError: ((Int, String) -> Unit)? = null
     private var onAudioCleared: (() -> Unit)? = null
     private var audioErrorCallbackGen = 0L
@@ -527,10 +540,11 @@ class WebMediaBridge : MinkoiMediaBridge {
         }
     }
 
-    override suspend fun loadImageBitmap(url: String, maxPhysicalPx: Int): ImageBitmap? {
+    override suspend fun loadImageBitmap(url: String, maxPhysicalPx: Int, speculative: Boolean): ImageBitmap? {
         val encoded = safeEncodeUrl(url)
         if (encoded.isEmpty()) return null
-        val maxEdge = if (encoded.startsWith("banners-4k/") || MinkoiCatalog.hasNativeBannerPool(encoded)) 3840 else 2048
+        val isBanner = encoded.startsWith("banners-4k/") || MinkoiCatalog.hasNativeBannerPool(encoded)
+        val maxEdge = if (isBanner) 3840 else 2048
         val bucket = sizeBucketPx(maxPhysicalPx, maxEdge)
         val key = "$encoded|$bucket"
         imageLru.remove(key)?.let { cached ->
@@ -538,18 +552,59 @@ class WebMediaBridge : MinkoiMediaBridge {
             return cached
         }
 
-        // The bridge owns the decode and publishes it once before any caller resumes.
-        // A cancelled hover or obsolete wallpaper request must not cancel a shared load
-        // or swallow cancellation and publish an obsolete result in the caller.
-        val deferred = inflightImages[key] ?: bridgeScope.async(start = CoroutineStart.LAZY) {
-            fetchAndDecodeCapped(encoded, bucket)?.also { bitmap ->
-                imageLru[key] = bitmap
-                trimImageLru()
+        val scaledBanner = isBanner && bucket <= CODEC_SCALE_LIMIT
+        val profile = cachedHardwareProfile
+        // Mitchell needs a full source raster and a transfer buffer. On low-core
+        // machines it also competes with the renderer for several seconds.
+        val useWorker = isBanner && imageLru.isNotEmpty() && profile != null &&
+            profile.hardwareConcurrency >= 4 && profile.deviceMemoryGb >= 4f && profile.allowPrefetch() &&
+            (scaledBanner || (profile.hardwareConcurrency >= 8 && jsHasLargeRasterBudget()))
+        // Overlap worker startup with a requested download. A hover alone must
+        // not start a worker until its image has arrived and is still needed.
+        if (useWorker && !speculative) wallpaperWorker.start()
+
+        // Only the fetch outlives its callers. An abandoned hover or obsolete resize
+        // must not start a synchronous Skia decode when the response arrives.
+        val bytes = fetchImageBuffer(encoded) ?: return null
+        val skiko = if (scaledBanner || useWorker) skikoModule() else null
+        currentCoroutineContext().ensureActive()
+        // Queue only compressed data. Cancelled hovers leave the queue before
+        // allocating a raster, and a click can use a decode already in progress.
+        return decodeLock.withLock {
+            imageLru[key]?.let { return@withLock it }
+            val background = if (useWorker && skiko != null) wallpaperWorker.decode(skiko, bytes.u8, bucket) else null
+            val bitmap = background ?: run {
+                currentCoroutineContext().ensureActive()
+                val scaled = if (scaledBanner && skiko != null) bytes.decode(skiko, bucket, scaleWebp = true) else null
+                scaled?.asComposeImageBitmap() ?: decodeCapped(bytes.toByteArray(), bucket)
+            }
+            if (bitmap == null) {
+                if (latestImageBytes === bytes) latestImageBytes = null
+                return@withLock null
+            }
+            imageLru[key] = bitmap
+            trimImageLru()
+            currentCoroutineContext().ensureActive()
+            bitmap
+        }
+    }
+
+    private suspend fun fetchImageBuffer(encoded: String): FetchedBuffer? {
+        // Keep one bounded compressed response across the hover -> click handoff
+        // and viewport bucket changes. Older responses must not displace it.
+        if (latestImageUrl != encoded) {
+            latestImageUrl = encoded
+            latestImageBytes = null
+        }
+        latestImageBytes?.let { return it }
+        val deferred = inflightImages[encoded] ?: bridgeScope.async(start = CoroutineStart.LAZY) {
+            fetchBuffer(encoded)?.also { bytes ->
+                if (latestImageUrl == encoded && bytes.length <= 2 * 1024 * 1024) latestImageBytes = bytes
             }
         }.also { created ->
-            inflightImages[key] = created
+            inflightImages[encoded] = created
             created.invokeOnCompletion {
-                if (inflightImages[key] === created) inflightImages.remove(key)
+                if (inflightImages[encoded] === created) inflightImages.remove(encoded)
             }
         }
         return deferred.await()
@@ -578,91 +633,68 @@ class WebMediaBridge : MinkoiMediaBridge {
         return if (memoryGb <= 4f) 4 else if (memoryGb <= 8f) 6 else 8
     }
 
-    /**
-     * Fetches compressed bytes only (zero raw-RGBA bridge freeze), then decodes and downsamples
-     * inside Skia to at most [maxPhysicalPx] on the longest edge, closing every temporary
-     * `Image`/`Surface` in `finally`.
-     */
-    private suspend fun fetchAndDecodeCapped(encodedUrl: String, maxPhysicalPx: Int): ImageBitmap? {
-        val bytes = fetchBytes(encodedUrl) ?: return null
-        if (maxPhysicalPx <= 2048 &&
-            (encodedUrl.startsWith("banners-4k/") || MinkoiCatalog.hasNativeBannerPool(encodedUrl))
-        ) {
-            decodeScaledWebp(bytes, maxPhysicalPx)?.let { return it }
-        }
-        var fullRes: Image? = null
-        var surface: Surface? = null
-        var snapshot: Image? = null
-        return try {
-            val decoded = Image.makeFromEncoded(bytes)
-            fullRes = decoded
-            val width = decoded.width
-            val height = decoded.height
-            if (width <= 0 || height <= 0) {
-                null
-            } else {
-                val longest = maxOf(width, height)
-                if (longest <= maxPhysicalPx) {
-                    decoded.toComposeImageBitmap()
-                } else {
-                    val scale = maxPhysicalPx.toFloat() / longest.toFloat()
-                    val targetW = (width * scale).toInt().coerceAtLeast(1)
-                    val targetH = (height * scale).toInt().coerceAtLeast(1)
-                    val raster = Surface.makeRasterN32Premul(targetW, targetH)
-                    surface = raster
-                    raster.canvas.drawImageRect(
-                        decoded,
-                        Rect.makeWH(width.toFloat(), height.toFloat()),
-                        Rect.makeWH(targetW.toFloat(), targetH.toFloat()),
-                        SamplingMode.MITCHELL,
-                        null,
-                        true,
-                    )
-                    val shot = raster.makeImageSnapshot()
-                    snapshot = shot
-                    shot.toComposeImageBitmap()
-                }
+    override suspend fun prepareAvatar(url: String): () -> ImageBitmap? {
+        // The root keeps all avatars for its lifetime. They need no second owner in
+        // the wallpaper LRU (and must not evict the active/prefetched wallpapers).
+        val bytes = fetchBuffer(safeEncodeUrl(url))
+        val skiko = skikoModule()
+        return {
+            bytes?.let {
+                val limit = MinkoiMediaBridge.DEFAULT_MAX_PHYSICAL_PX
+                it.decode(skiko, limit, scaleWebp = false)?.asComposeImageBitmap()
+                    ?: decodeCapped(it.toByteArray(), limit)
             }
-        } catch (_: Throwable) {
-            null
-        } finally {
-            try { snapshot?.close() } catch (_: Throwable) {}
-            try { surface?.close() } catch (_: Throwable) {}
-            try { fullRes?.close() } catch (_: Throwable) {}
         }
     }
 
-    /** Decode reduced WebP dimensions directly, avoiding a full 4K raster and a resize pass. */
-    private fun decodeScaledWebp(bytes: ByteArray, maxPhysicalPx: Int): ImageBitmap? {
-        var data: Data? = null
-        var codec: Codec? = null
-        var bitmap: Bitmap? = null
-        var image: Image? = null
-        return try {
-            val encoded = Data.makeFromBytes(bytes).also { data = it }
-            val decoder = Codec.makeFromData(encoded).also { codec = it }
-            val source = decoder.imageInfo
-            val longest = maxOf(source.width, source.height)
-            if (longest <= maxPhysicalPx || minOf(source.width, source.height) <= 0) return null
+    internal companion object {
+        const val CODEC_SCALE_LIMIT = 2048
 
-            val scale = maxPhysicalPx.toFloat() / longest
-            val width = (source.width * scale).toInt().coerceAtLeast(1)
-            val height = (source.height * scale).toInt().coerceAtLeast(1)
-            val pixels = Bitmap().also { bitmap = it }
-            if (!pixels.allocPixels(ImageInfo.makeN32Premul(width, height, source.colorSpace))) return null
-            decoder.readPixels(pixels)
-            val scaled = Image.makeFromBitmap(pixels.setImmutable()).also { image = it }
-            scaled.toComposeImageBitmap()
-        } catch (_: Throwable) {
-            // Older decoders can reject scaled input; retain the existing resize fallback.
-            null
-        } finally {
-            image?.close()
-            bitmap?.close()
-            codec?.close()
-            data?.close()
+        fun decodeCapped(bytes: ByteArray, maxPhysicalPx: Int): ImageBitmap? {
+            var fullRes: Image? = null
+            var output: Bitmap? = null
+            var canvas: Canvas? = null
+            return try {
+                val decoded = Image.makeFromEncoded(bytes).also { fullRes = it }
+                val width = decoded.width
+                val height = decoded.height
+                if (width <= 0 || height <= 0) return null
+                val longest = maxOf(width, height)
+                if (longest <= maxPhysicalPx) return decoded.toComposeImageBitmap()
+                val scale = maxPhysicalPx.toFloat() / longest.toFloat()
+                val targetW = (width * scale).toInt().coerceAtLeast(1)
+                val targetH = (height * scale).toInt().coerceAtLeast(1)
+                // Draw Mitchell directly into the final pixels. Taking a surface
+                // snapshot and reading it back would duplicate the entire raster.
+                val raster = Bitmap().also { output = it }
+                // Match Compose's RGBA readback even when Skia's N32 is BGRA.
+                val info = ImageInfo.makeN32Premul(targetW, targetH).withColorType(ColorType.RGBA_8888)
+                if (!raster.allocPixels(info)) return null
+                raster.erase(0)
+                val target = Canvas(raster).also { canvas = it }
+                target.drawImageRect(
+                    decoded,
+                    Rect.makeWH(width.toFloat(), height.toFloat()),
+                    Rect.makeWH(targetW.toFloat(), targetH.toFloat()),
+                    SamplingMode.MITCHELL,
+                    null,
+                    true,
+                )
+                target.close()
+                canvas = null
+                raster.setImmutable().asComposeImageBitmap().also { output = null }
+            } catch (_: Throwable) {
+                null
+            } finally {
+                try { canvas?.close() } catch (_: Throwable) {}
+                try { output?.close() } catch (_: Throwable) {}
+                try { fullRes?.close() } catch (_: Throwable) {}
+            }
         }
     }
+
+    @OptIn(InternalSkikoApi::class)
+    private suspend fun skikoModule(): JsAny = awaitSkiko.await<JsAny>()
 
     override suspend fun fetchText(url: String): String? = suspendCancellableCoroutine { cont ->
         jsFetchText(safeEncodeUrl(url)) { ok, text ->
@@ -680,16 +712,58 @@ class WebMediaBridge : MinkoiMediaBridge {
         }
     }
 
-    private suspend fun fetchBytes(url: String): ByteArray? = suspendCancellableCoroutine { cont ->
+    private suspend fun fetchBuffer(url: String): FetchedBuffer? = suspendCancellableCoroutine { cont ->
         jsFetchBytes(url) { ok, u8, len ->
             if (!cont.isActive) return@jsFetchBytes
-            if (!ok || u8 == null || len <= 0) {
-                cont.resume(null)
-                return@jsFetchBytes
+            cont.resume(if (ok && u8 != null && len > 0) FetchedBuffer(u8, len) else null)
+        }
+    }
+
+    private suspend fun fetchBytes(url: String): ByteArray? = fetchBuffer(url)?.toByteArray()
+
+    internal class FetchedBuffer(val u8: JsAny, val length: Int) {
+        /** Both the UI and the worker use the same Skia codec and sampling. Caller owns the bitmap. */
+        fun decode(skiko: JsAny, maxPhysicalPx: Int, scaleWebp: Boolean): Bitmap? {
+            var data: Data? = null
+            var codec: Codec? = null
+            var bitmap: Bitmap? = null
+            return try {
+                val storage = Data.makeUninitialized(length).also { data = it }
+                val encoded = if (storage.size == length &&
+                    jsCopyToSkiko(skiko, u8, storage.writableData(), length)
+                ) {
+                    storage
+                } else {
+                    data = null
+                    storage.close()
+                    Data.makeFromBytes(toByteArray()).also { data = it }
+                }
+                val decoder = Codec.makeFromData(encoded).also { codec = it }
+                val source = decoder.imageInfo
+                val longest = maxOf(source.width, source.height)
+                if (minOf(source.width, source.height) <= 0) return null
+                if (longest > maxPhysicalPx && !scaleWebp) return null
+                val scale = minOf(1f, maxPhysicalPx.toFloat() / longest)
+                val width = (source.width * scale).toInt().coerceAtLeast(1)
+                val height = (source.height * scale).toInt().coerceAtLeast(1)
+                val pixels = Bitmap().also { bitmap = it }
+                val info = ImageInfo.makeN32Premul(width, height, source.colorSpace)
+                if (!pixels.allocPixels(if (scaleWebp) info else info.withColorType(ColorType.RGBA_8888))) return null
+                decoder.readPixels(pixels)
+                pixels.setImmutable().also { bitmap = null }
+            } catch (_: Throwable) {
+                null
+            } finally {
+                bitmap?.close()
+                codec?.close()
+                data?.close()
             }
-            val bytes = ByteArray(len)
+        }
+
+        fun toByteArray(): ByteArray {
+            val bytes = ByteArray(length)
             var i = 0
-            val aligned = len and 3.inv()
+            val aligned = length and 3.inv()
             while (i < aligned) {
                 val packed = jsReadUint8Packed4(u8, i)
                 bytes[i] = (packed and 0xff).toByte()
@@ -698,11 +772,11 @@ class WebMediaBridge : MinkoiMediaBridge {
                 bytes[i + 3] = ((packed ushr 24) and 0xff).toByte()
                 i += 4
             }
-            while (i < len) {
+            while (i < length) {
                 bytes[i] = jsReadUint8At(u8, i).toByte()
                 i++
             }
-            cont.resume(bytes)
+            return bytes
         }
     }
 
@@ -807,6 +881,9 @@ class WebMediaBridge : MinkoiMediaBridge {
     }
 
     override fun updateMediaSession(track: MinkoiTrack, persona: MinkoiPersona, isPlaying: Boolean) {
+        // The document has one MediaSession. Its handlers read live bridge fields,
+        // so a track or callback change does not require another registration.
+        if (mediaActionOwner !== this && installMediaActions()) mediaActionOwner = this
         val album = track.album ?: "${persona.name} · MinKoi Studio"
         jsUpdateMediaSession(
             audioState = audioState,
@@ -816,6 +893,11 @@ class WebMediaBridge : MinkoiMediaBridge {
             artworkPath = safeEncodeUrl(persona.avatarPath),
             isPlaying = isPlaying,
             isCrossfading = crossfadeTimerId != 0,
+        )
+    }
+
+    private fun installMediaActions(): Boolean =
+        jsInstallMediaActions(
             onPlay = { play() },
             onPause = { pause() },
             onSeekTo = { sec ->
@@ -828,7 +910,6 @@ class WebMediaBridge : MinkoiMediaBridge {
             onPrevTrack = { onExternalPrevTrack?.invoke() },
             onNextTrack = { onExternalNextTrack?.invoke() },
         )
-    }
 
     override fun copyToClipboard(text: String): Boolean = jsCopyToClipboard(text)
 
@@ -845,7 +926,7 @@ class WebMediaBridge : MinkoiMediaBridge {
     }
 
     override fun playUiSfx(kind: String) {
-        jsPlayUiSfx(kind)
+        jsPlayUiSfx(audioState, kind)
     }
 
     override fun triggerHaptic(durationMs: Int) {
@@ -1080,8 +1161,24 @@ private fun jsCreateAudioState(
             timeBuf: null,
             packed116: null,
             bandRanges: null,
-            binAmps: null,
-            binHz: 0
+            // Open the output only on demand, in the original user gesture. The
+            // music graph and short UI sounds have separate paths to this output.
+            outputContext() {
+                const existing = window.__minkoiAudioCtx;
+                if (existing && existing.state !== 'closed') return existing;
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (!AC) return null;
+                try {
+                    window.__minkoiAudioCtx = new AC({ latencyHint: 'playback' });
+                } catch (_) {
+                    window.__minkoiAudioCtx = new AC();
+                }
+                return window.__minkoiAudioCtx;
+            },
+            binPower: null,
+            bandFftSize: 0,
+            bandMinDb: null,
+            bandMaxDb: null
         };
     })()""",
 )
@@ -1115,16 +1212,8 @@ private fun jsInitAudioContextImpl(
             return;
         }
         try {
-            const AC = window.AudioContext || window.webkitAudioContext;
-            if (!AC) return;
-            if (!window.__minkoiAudioCtx) {
-                try {
-                    window.__minkoiAudioCtx = new AC({ latencyHint: 'playback' });
-                } catch (_) {
-                    window.__minkoiAudioCtx = new AC();
-                }
-            }
-            const ctx = window.__minkoiAudioCtx;
+            const ctx = state.outputContext();
+            if (!ctx) return;
             const gain = ctx.createGain();
             const sub = ctx.createBiquadFilter();
             sub.type = 'lowshelf';
@@ -1322,6 +1411,18 @@ private fun jsSetInterval(intervalMs: Int, callback: () -> Unit): Int =
     js("window.setInterval(() => { callback(); }, intervalMs)")
 
 private fun jsClearInterval(id: Int): Unit = js("window.clearInterval(id)")
+
+// Same module memory as Skiko's webext.copyBufferToSkiko. Allocation can grow Wasm
+// memory and detach old views, so obtain a fresh, bounded view after writableData().
+internal fun jsCopyToSkiko(skiko: JsAny, u8: JsAny, address: Int, length: Int): Boolean = js(
+    """(() => {
+        const buffer = skiko?.wasmExports?.memory?.buffer;
+        const offset = address >>> 0;
+        if (!buffer || !offset || u8.byteLength !== length || offset + length > buffer.byteLength) return false;
+        new Uint8Array(buffer, offset, length).set(u8);
+        return true;
+    })()""",
+)
 
 private fun jsReadUint8Packed4(u8: JsAny, offset: Int): Int = js(
     """((u8[offset] | 0) & 0xff) |
@@ -1697,6 +1798,41 @@ private fun jsCaptureSnapshotPng(
     })()""",
 )
 
+private fun jsHasLargeRasterBudget(): Boolean = js("Number(navigator.deviceMemory) >= 8")
+
+private var mediaActionOwner: WebMediaBridge? = null
+
+private fun jsInstallMediaActions(
+    onPlay: () -> Unit,
+    onPause: () -> Unit,
+    onSeekTo: (Double) -> Unit,
+    onPrevTrack: () -> Unit,
+    onNextTrack: () -> Unit,
+): Boolean = js(
+    """(() => {
+        const session = navigator.mediaSession;
+        if (!session || typeof session.setActionHandler !== 'function') return false;
+        let installed = false;
+        const bind = (name, action) => {
+            try {
+                session.setActionHandler(name, action);
+                installed = true;
+            } catch (_) {} // Some browsers support only a subset of actions.
+        };
+        bind('play', () => onPlay());
+        bind('pause', () => onPause());
+        bind('seekto', details => {
+            if (details && details.seekTime !== undefined) {
+                const sec = Number(details.seekTime);
+                if (Number.isFinite(sec)) onSeekTo(sec);
+            }
+        });
+        bind('previoustrack', () => onPrevTrack());
+        bind('nexttrack', () => onNextTrack());
+        return installed;
+    })()""",
+)
+
 private fun jsUpdateMediaSession(
     audioState: JsAny,
     title: String,
@@ -1705,44 +1841,27 @@ private fun jsUpdateMediaSession(
     artworkPath: String,
     isPlaying: Boolean,
     isCrossfading: Boolean,
-    onPlay: () -> Unit,
-    onPause: () -> Unit,
-    onSeekTo: (Double) -> Unit,
-    onPrevTrack: () -> Unit,
-    onNextTrack: () -> Unit,
 ): Unit = js(
     """(() => {
         if (!('mediaSession' in navigator)) return;
         try {
-            const absArt = new URL(artworkPath || 'assets/avatar_alya.png', window.location.href).href;
             const meta = navigator.mediaSession.metadata;
-            if (!meta || meta.title !== title || meta.artist !== artist || meta.album !== album) {
+            if (!meta || meta.title !== title || meta.artist !== artist || meta.album !== album ||
+                audioState.artworkPath !== artworkPath || audioState.metadata !== meta) {
+                const absArt = new URL(artworkPath || 'assets/avatar_alya.png', window.location.href).href;
                 navigator.mediaSession.metadata = new MediaMetadata({
                     title: title,
                     artist: artist,
                     album: album,
-                    artwork: [
-                        { src: absArt, sizes: '96x96', type: 'image/png' },
-                        { src: absArt, sizes: '128x128', type: 'image/png' },
-                        { src: absArt, sizes: '256x256', type: 'image/png' },
-                        { src: absArt, sizes: '512x512', type: 'image/png' }
-                    ]
+                    // One original image serves all sizes. Separate entries for the
+                    // same URL can trigger four identical OS artwork requests.
+                    artwork: [{ src: absArt, sizes: '96x96 128x128 256x256 512x512', type: 'image/png' }]
                 });
+                audioState.artworkPath = artworkPath;
+                audioState.metadata = navigator.mediaSession.metadata;
             }
-            navigator.mediaSession.playbackState = isPlaying ? 'playing' : 'paused';
-            const safeAction = (name, fn) => {
-                try { navigator.mediaSession.setActionHandler(name, fn); } catch (_) {}
-            };
-            safeAction('play', () => onPlay());
-            safeAction('pause', () => onPause());
-            safeAction('seekto', (details) => {
-                if (details && details.seekTime !== undefined) {
-                    const sec = Number(details.seekTime);
-                    if (Number.isFinite(sec)) onSeekTo(sec);
-                }
-            });
-            safeAction('previoustrack', () => onPrevTrack());
-            safeAction('nexttrack', () => onNextTrack());
+            const state = isPlaying ? 'playing' : 'paused';
+            if (navigator.mediaSession.playbackState !== state) navigator.mediaSession.playbackState = state;
             const audio = audioState.audio;
             if (!isCrossfading && 'setPositionState' in navigator.mediaSession && audio && Number.isFinite(audio.duration) && audio.duration > 0) {
                 navigator.mediaSession.setPositionState({
@@ -1808,17 +1927,16 @@ private fun jsOpenExternalUrl(url: String): Unit = js(
     })()""",
 )
 
-private fun jsPlayUiSfx(kind: String): Unit = js(
+private fun jsPlayUiSfx(state: JsAny, kind: String): Unit = js(
     """(() => {
         try {
             if (document.hidden) return;
-            const AC = window.AudioContext || window.webkitAudioContext;
-            if (!AC) return;
             const nowMs = (window.performance && window.performance.now) ? window.performance.now() : Date.now();
             const lastMs = window.__minkoiLastSfxMs || -Infinity;
             if (nowMs - lastMs < 85) return;
             window.__minkoiLastSfxMs = nowMs;
-            const ctx = window.__minkoiSfxCtx || (window.__minkoiSfxCtx = new AC());
+            const ctx = state.outputContext();
+            if (!ctx) return;
             if (ctx.state === 'suspended') {
                 ctx.resume().catch(() => {});
             }
@@ -1980,13 +2098,14 @@ private fun jsSamplePackedAnalyser(state: JsAny): Boolean = js(
             an.getFloatTimeDomainData(t);
 
             const sr = an.context && Number(an.context.sampleRate) > 0 ? Number(an.context.sampleRate) : 48000;
-            if (!state.bandRanges || state.bandSampleRate !== sr) {
+            if (!state.bandRanges || state.bandSampleRate !== sr || state.bandFftSize !== an.fftSize ||
+                state.bandMinDb !== an.minDecibels || state.bandMaxDb !== an.maxDecibels) {
                 const binHz = sr / an.fftSize;
                 const upper = Math.min(14000, sr * 0.45);
                 const ratio = upper / 40;
                 const maxStart = Math.max(1, bins - 1);
                 const maxEnd = Math.max(2, bins);
-                const ranges = new Array(48);
+                const ranges = new Array(51);
                 for (let i = 0; i < 48; i++) {
                     const low = 40 * Math.pow(ratio, i / 48);
                     const high = 40 * Math.pow(ratio, (i + 1) / 48);
@@ -1999,45 +2118,36 @@ private fun jsSamplePackedAnalyser(state: JsAny): Boolean = js(
                 }
                 const minDb = Number(an.minDecibels);
                 const maxDb = Number(an.maxDecibels);
-                const amps = new Float32Array(256);
+                // Macro bands use different rounding than the 48 spectrum bins.
+                const macro = (lo, hi) => [Math.max(1, Math.floor(lo / binHz)), Math.min(bins, Math.ceil(hi / binHz))];
+                ranges[48] = macro(40, 220);
+                ranges[49] = macro(220, 4000);
+                ranges[50] = macro(4000, upper);
+                // Preserve the original float32 amplitude followed by JS double multiplication.
+                const power = new Float64Array(256);
                 const span = maxDb - minDb;
                 for (let i = 1; i < 256; i++) {
-                    amps[i] = Math.pow(10, (minDb + (i / 255) * span) / 20);
+                    const amp = Math.fround(Math.pow(10, (minDb + (i / 255) * span) / 20));
+                    power[i] = amp * amp;
                 }
-                amps[0] = 0;
                 state.bandRanges = ranges;
-                state.binAmps = amps;
-                state.binHz = binHz;
-                state.upperHz = upper;
+                state.binPower = power;
+                state.bandFftSize = an.fftSize;
+                state.bandMinDb = minDb;
+                state.bandMaxDb = maxDb;
                 state.bandSampleRate = sr;
             }
 
-            const amps = state.binAmps;
+            const power = state.binPower;
             const ranges = state.bandRanges;
-            for (let i = 0; i < 48; i++) {
+            for (let i = 0; i < ranges.length; i++) {
                 const range = ranges[i];
                 let sum = 0;
                 for (let j = range[0]; j < range[1]; j++) {
-                    const a = amps[f[j] & 255];
-                    sum += a * a;
+                    sum += power[f[j]];
                 }
-                p[i] = sum;
+                p[i] = i < 48 ? sum : Math.sqrt(sum);
             }
-
-            const binHz = state.binHz;
-            const macroEnergy = (lo, hi) => {
-                const s = Math.max(1, Math.floor(lo / binHz));
-                const e = Math.min(bins, Math.ceil(hi / binHz));
-                let sum = 0;
-                for (let j = s; j < e; j++) {
-                    const a = amps[f[j] & 255];
-                    sum += a * a;
-                }
-                return Math.sqrt(sum);
-            };
-            p[48] = macroEnergy(40, 220);
-            p[49] = macroEnergy(220, 4000);
-            p[50] = macroEnergy(4000, Math.min(14000, sr * 0.45));
 
             // Zero-crossing anchored decimation of the raw PCM time domain.
             let anchor = 0;
@@ -2109,25 +2219,21 @@ private fun jsRunHardwareProbe(): Unit = js(
             out.reduced = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
         } catch (_) {}
         try {
-            window.__minkoiProbeContextsActive = Number(window.__minkoiProbeContextsActive || 0);
-            const canvas = document.createElement('canvas');
-            canvas.width = 1;
-            canvas.height = 1;
-            const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
-            if (gl) {
-                window.__minkoiProbeContextsActive += 1;
-                try {
-                    const dbg = gl.getExtension('WEBGL_debug_renderer_info');
-                    if (dbg) {
-                        out.renderer = String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '');
-                    }
-                    out.shading = String(gl.getParameter(gl.SHADING_LANGUAGE_VERSION) || '');
-                } catch (_) {}
-                try {
-                    const lose = gl.getExtension('WEBGL_lose_context');
-                    if (lose) lose.loseContext();
-                } catch (_) {}
-                window.__minkoiProbeContextsActive = Math.max(0, window.__minkoiProbeContextsActive - 1);
+            // Skiko/Emscripten has already registered the renderer by first composition.
+            // Treat a missing binding as unknown hardware; never initialize a second GPU
+            // context or change the canvas's rendering mode just to classify a device.
+            const host = document.querySelector('#compose-root compose-component > div');
+            const canvas = (host && host.shadowRoot && host.shadowRoot.querySelector('canvas')) ||
+                document.querySelector('#compose-root canvas');
+            const gl = canvas && canvas.GLctxObject && canvas.GLctxObject.GLctx;
+            if (gl && !gl.isContextLost()) {
+                // Skiko's compatibility shim reports an empty renderer to Skia.
+                // Ask the browser on the same context; leave Skiko's methods intact.
+                const api = gl.webGlContextPatched && typeof WebGL2RenderingContext !== 'undefined' &&
+                    gl instanceof WebGL2RenderingContext ? WebGL2RenderingContext.prototype : gl;
+                const dbg = api.getExtension.call(gl, 'WEBGL_debug_renderer_info');
+                if (dbg) out.renderer = String(api.getParameter.call(gl, dbg.UNMASKED_RENDERER_WEBGL) || '');
+                out.shading = String(gl.getParameter(gl.SHADING_LANGUAGE_VERSION) || '');
             }
         } catch (_) {}
         window.__minkoiProbe = out;

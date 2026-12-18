@@ -15,6 +15,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import dev.minkoi.app.bridge.AudioReactivityStore
 import kotlin.math.PI
@@ -70,7 +71,8 @@ fun LiveMiniEqBars(
     Canvas(
         modifier = modifier
             .width(62.dp)
-            .height(14.dp),
+            .height(14.dp)
+            .graphicsLayer(),
     ) {
         val _t = drawTick.longValue
         val _audio = reactivityStore.frameTick

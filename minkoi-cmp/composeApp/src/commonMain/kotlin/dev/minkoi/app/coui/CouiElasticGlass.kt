@@ -2,6 +2,7 @@ package dev.minkoi.app.coui
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.VectorConverter
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.runtime.Composable
@@ -10,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
@@ -33,6 +35,11 @@ import kotlin.math.tanh
 private const val HorizontalStretch = 0.044f
 private const val ControlPullRatio = 0.16f
 
+internal val LocalGlassPageScroll = staticCompositionLocalOf<ScrollState?> { null }
+
+internal fun yieldGlassToScroll(delta: Offset, canScroll: Boolean, heldMs: Long, fromControl: Boolean): Boolean =
+    canScroll && abs(delta.y) > abs(delta.x) && !(fromControl && heldMs >= 160L)
+
 /** A glass surface pulls with the pointer and springs back without shifting the page layout. */
 @Composable
 internal fun Modifier.couiElasticGlass(
@@ -40,6 +47,7 @@ internal fun Modifier.couiElasticGlass(
     shape: Shape,
     material: Modifier,
     pullFromControls: Boolean = true,
+    scroll: ScrollState? = LocalGlassPageScroll.current,
 ): Modifier {
     if (stretch <= 0.dp) return this.then(material)
 
@@ -48,14 +56,15 @@ internal fun Modifier.couiElasticGlass(
     var lightPosition by remember { mutableStateOf(Offset.Zero) }
     var pullingSurface by remember { mutableStateOf(false) }
     return this
-        .pointerInput(stretch, pullFromControls) {
+        .pointerInput(stretch, pullFromControls, scroll) {
             var reboundJob: Job? = null
-            val slop = viewConfiguration.touchSlop
             val limit = stretch.toPx()
             awaitEachGesture {
                 // Main pass runs after children: a clickable control has consumed the
                 // down, but sliders and tab strips can still claim their drag on move.
                 val down = awaitFirstDown(requireUnconsumed = false)
+                val touch = down.type == PointerType.Touch
+                val slop = if (touch) minOf(viewConfiguration.touchSlop, 6.dp.toPx()) else viewConfiguration.touchSlop
                 val fromControl = down.isConsumed
                 if (fromControl && !pullFromControls) return@awaitEachGesture
                 val pullLimit = if (fromControl) limit * ControlPullRatio else limit
@@ -83,16 +92,10 @@ internal fun Modifier.couiElasticGlass(
                         tracker.addPosition(change.uptimeMillis, change.position)
                         val delta = change.position - down.position
                         if (!dragging) {
-                            if (down.type == PointerType.Touch) {
-                                val horizontal = abs(delta.x)
-                                val vertical = abs(delta.y)
-                                val clearlyHorizontal = horizontal >= vertical * 1.5f
-                                // Give the page first refusal on diagonals; never consume a
-                                // touch move merely because its total distance passed slop.
-                                if (vertical >= slop && !clearlyHorizontal) break
-                                if (horizontal < slop || !clearlyHorizontal) continue
-                            } else if (delta.getDistance() <= slop) {
-                                continue
+                            if (delta.getDistance() <= slop) continue
+                            if (touch && scroll != null) {
+                                val canScroll = if (delta.y > 0f) scroll.canScrollBackward else scroll.canScrollForward
+                                if (yieldGlassToScroll(delta, canScroll, change.uptimeMillis - down.uptimeMillis, fromControl)) break
                             }
                             reboundJob?.cancel()
                             pullAtGrab = Offset(
