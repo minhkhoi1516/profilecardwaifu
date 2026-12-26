@@ -389,6 +389,38 @@ private class CouiPreBakedBackdropNode(
             clipDirection = layoutDirection
         }
 
+        // Fast path: one GPU pass evaluates the exact COUI squircle superellipse coverage, tint,
+        // sheen, crest and rim without Skia's per-frame software A8 path masks.
+        if (hasRootBounds && preBaked.isUsable) {
+            val geometry = resolveCouiSquircleGlassGeometry(shape, widthPx, heightPx, density)
+            if (geometry != null) {
+                val crestEnabled = style.topCrestColor.alpha > 0f && widthPx > 120f
+                val drawn = drawCouiPreBakedSquircleGlass(
+                    canvas = drawContext.canvas,
+                    widthPx = widthPx,
+                    heightPx = heightPx,
+                    radiusPx = geometry.radiusPx,
+                    exponent = geometry.exponent,
+                    rimHalfWidthPx = 0.5.dp.toPx(),
+                    crestBandTopPx = 0.25.dp.toPx(),
+                    crestBandBottomPx = 1.25.dp.toPx(),
+                    rootLeft = rootLeft,
+                    rootTop = rootTop,
+                    viewportWidthPx = preBaked.viewportWidthPx,
+                    viewportHeightPx = preBaked.viewportHeightPx,
+                    bitmap = bitmap,
+                    tint = style.surfaceTint,
+                    sheenColor = if (style.diagonalSheenColor.alpha > 0f) style.diagonalSheenColor else Color.Transparent,
+                    crestColor = if (crestEnabled) style.topCrestColor else Color.Transparent,
+                    rimColor = style.rimColor,
+                )
+                if (drawn) {
+                    drawContent()
+                    return
+                }
+            }
+        }
+
         clipPath(cachedClip) {
             if (hasRootBounds && preBaked.isUsable) {
                 val crop = computeCouiBackdropCrop(
