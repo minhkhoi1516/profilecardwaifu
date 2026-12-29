@@ -37,12 +37,17 @@ class CouiGlassGeometryTest {
     @Test
     fun radius_is_clamped_to_half_the_shorter_side() {
         // A radius past the half of the shorter side becomes fully rounded, which the path draws
-        // as a `SoftCapsule` at smoothing 0.6 -> keep the path fallback.
-        assertNull(
+        // as a `SoftCapsule` at smoothing 0.6; the shader now reproduces that contour too.
+        val capsule = assertNotNull(
             resolveCouiSquircleGlassGeometry(CouiSquircleShape(cornerRadius = 500.dp), width, height, 1f),
         )
+        assertTrue(capsule.isSoftCapsule, "Full-radius default smoothing must resolve as a soft capsule")
+        assertEquals(180f, capsule.capsuleHalfLongPx, 0.001f)
+        assertEquals(130f, capsule.capsuleHalfShortPx, 0.001f)
+        assertEquals(1f, capsule.capsuleMix, 0.001f)
+        assertTrue(!capsule.capsuleVertical)
         // With an explicit superellipse exponent (> capsule weight) the fully rounded shape is a
-        // plain superellipse, so the shader can take it with the clamped radius.
+        // plain superellipse, so the shader takes it with the clamped radius.
         val geometry = assertNotNull(
             resolveCouiSquircleGlassGeometry(
                 CouiSquircleShape(cornerRadius = 500.dp, smoothing = 3f),
@@ -51,19 +56,25 @@ class CouiGlassGeometryTest {
         )
         assertEquals(130f, geometry.radiusPx, 0.001f)
         assertEquals(3f, geometry.exponent, 0.001f)
+        assertTrue(!geometry.isSoftCapsule)
     }
 
     @Test
-    fun soft_capsule_full_radius_keeps_the_path_fallback() {
-        // smoothing 0.6 with FullRadius uses `SoftCapsule` in the path, which the shader cannot
-        // reproduce exactly, so it must NOT take the fast path.
-        assertNull(
+    fun soft_capsule_full_radius_resolves_to_the_capsule_contour() {
+        // smoothing 0.6 with FullRadius uses `SoftCapsule` in the path; at or above the default
+        // weight the capsule mix is pure (1.0) for any smoothing up to CapsuleWeight.
+        val defaultBlend = assertNotNull(
             resolveCouiSquircleGlassGeometry(
                 CouiSquircleShape(cornerRadius = CouiSquircleDefaults.FullRadius),
                 width, height, densityPx = 1f,
             ),
         )
-        assertNull(
+        assertTrue(defaultBlend.isSoftCapsule)
+        assertEquals(1f, defaultBlend.capsuleMix, 0.001f)
+        assertEquals(180f, defaultBlend.capsuleHalfLongPx, 0.001f)
+        assertEquals(130f, defaultBlend.capsuleHalfShortPx, 0.001f)
+
+        val pureCapsule = assertNotNull(
             resolveCouiSquircleGlassGeometry(
                 CouiSquircleShape(
                     cornerRadius = CouiSquircleDefaults.FullRadius,
@@ -72,6 +83,33 @@ class CouiGlassGeometryTest {
                 width, height, densityPx = 1f,
             ),
         )
+        assertTrue(pureCapsule.isSoftCapsule)
+        assertEquals(1f, pureCapsule.capsuleMix, 0.001f)
+
+        // Below the default weight the contour blends between rounded-rect and pure capsule.
+        val blended = assertNotNull(
+            resolveCouiSquircleGlassGeometry(
+                CouiSquircleShape(
+                    cornerRadius = CouiSquircleDefaults.FullRadius,
+                    smoothing = 0.3f,
+                ),
+                width, height, densityPx = 1f,
+            ),
+        )
+        assertTrue(blended.isSoftCapsule)
+        assertEquals(0.5f, blended.capsuleMix, 0.001f)
+
+        // A pill whose height exceeds its width flips the long axis to vertical.
+        val vertical = assertNotNull(
+            resolveCouiSquircleGlassGeometry(
+                CouiSquircleShape(cornerRadius = CouiSquircleDefaults.FullRadius),
+                90f, 240f, densityPx = 1f,
+            ),
+        )
+        assertTrue(vertical.isSoftCapsule)
+        assertTrue(vertical.capsuleVertical)
+        assertEquals(120f, vertical.capsuleHalfLongPx, 0.001f)
+        assertEquals(45f, vertical.capsuleHalfShortPx, 0.001f)
     }
 
     @Test

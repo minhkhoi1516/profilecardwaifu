@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asComposeCanvas
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -72,16 +73,54 @@ class CouiPreBakedGlassDrawTest {
         }
     }
 
-    private fun assertGlassMatches(backdrop: ImageBitmap, style: CouiMaterialBlurStyle, label: String) {
+    @Test
+    fun sdf_glass_matches_path_glass_for_soft_capsule_pills() {
+        registerSkikoComposeImplementation()
+        try {
+            val backdrop = makeBackdrop()
+            val capsuleWeight = CouiSquircleShape(
+                cornerRadius = CouiSquircleDefaults.FullRadius,
+                smoothing = CouiSquircleDefaults.CapsuleWeight,
+            )
+            val capsuleDefault = CouiSquircleShape(
+                cornerRadius = CouiSquircleDefaults.FullRadius,
+                smoothing = CouiSquircleDefaults.Weight,
+            )
+            val blended = CouiSquircleShape(
+                cornerRadius = CouiSquircleDefaults.FullRadius,
+                smoothing = 0.3f,
+            )
+            val card = CouiMaterialBlurDefaults.card(isDark = true)
+            assertGlassMatches(backdrop, card, "capsule-pill", capsuleWeight, 360f, 96f)
+            assertGlassMatches(backdrop, card, "capsule-pill-default", capsuleDefault, 360f, 96f)
+            assertGlassMatches(backdrop, card, "capsule-pill-blended", blended, 360f, 96f)
+            assertGlassMatches(backdrop, card, "capsule-pill-vertical", capsuleWeight, 120f, 240f)
+        } finally {
+            clearSkikoComposeImplementation()
+        }
+    }
+
+    private fun assertGlassMatches(
+        backdrop: ImageBitmap,
+        style: CouiMaterialBlurStyle,
+        label: String,
+        shape: Shape = CouiSquircleShape(cornerRadius = radiusPx.dp),
+        nodeWidth: Float = nodeW,
+        nodeHeight: Float = nodeH,
+    ) {
         val geometry = assertNotNull(
-            resolveCouiSquircleGlassGeometry(
-                CouiSquircleShape(cornerRadius = radiusPx.dp),
-                nodeW, nodeH, densityPx,
-            ),
+            resolveCouiSquircleGlassGeometry(shape, nodeWidth, nodeHeight, densityPx),
             "$label: squircle must resolve for the shader",
         )
-        val reference = renderPathGlass(backdrop, style)
-        val shader = renderShaderGlass(backdrop, style, geometry)
+        val cornerRadiusPx = (shape as? CouiSquircleShape)?.let {
+            when {
+                it.cornerRadius >= CouiSquircleDefaults.FullRadius -> minOf(nodeWidth, nodeHeight) * 0.5f
+                else -> it.cornerRadius.value * densityPx
+            }
+        } ?: radiusPx
+        val smoothing = (shape as? CouiSquircleShape)?.smoothing ?: CouiSquircleDefaults.Weight
+        val reference = renderPathGlass(backdrop, style, nodeWidth, nodeHeight, cornerRadiusPx, smoothing)
+        val shader = renderShaderGlass(backdrop, style, geometry, nodeWidth, nodeHeight)
 
         var total = 0
         var anyAlpha = 0
@@ -138,13 +177,19 @@ class CouiPreBakedGlassDrawTest {
         assertTrue(meanDiff < 4.0, "$label: mean channel delta $meanDiff is too high")
     }
 
-    private fun renderPathGlass(backdrop: ImageBitmap, style: CouiMaterialBlurStyle): IntArray {
+    private fun renderPathGlass(
+        backdrop: ImageBitmap,
+        style: CouiMaterialBlurStyle,
+        nodeWidth: Float = nodeW,
+        nodeHeight: Float = nodeH,
+        cornerRadiusPx: Float = radiusPx,
+        smoothing: Float = CouiSquircleDefaults.Weight,
+    ): IntArray {
         val surface = Surface.makeRasterN32Premul(viewportW, viewportH)
         try {
             val composeCanvas = surface.canvas.asComposeCanvas()
-            val size = Size(nodeW, nodeH)
             val clip = Path().apply {
-                addCouiSquircleRect(nodeW, nodeH, radiusPx, CouiSquircleDefaults.Weight)
+                addCouiSquircleRect(nodeWidth, nodeHeight, cornerRadiusPx, smoothing)
             }
             CanvasDrawScope().draw(
                 Density(densityPx),
@@ -157,8 +202,8 @@ class CouiPreBakedGlassDrawTest {
                         val crop = computeCouiBackdropCrop(
                             rootLeft = rootLeft,
                             rootTop = rootTop,
-                            rootRight = rootLeft + nodeW,
-                            rootBottom = rootTop + nodeH,
+                            rootRight = rootLeft + nodeWidth,
+                            rootBottom = rootTop + nodeHeight,
                             bitmapWidth = backdrop.width,
                             bitmapHeight = backdrop.height,
                             viewportWidthPx = viewportW.toFloat(),
@@ -169,15 +214,15 @@ class CouiPreBakedGlassDrawTest {
                             srcOffset = IntOffset(crop.offsetX, crop.offsetY),
                             srcSize = IntSize(crop.width, crop.height),
                             dstOffset = IntOffset(0, 0),
-                            dstSize = IntSize(nodeW.roundToInt(), nodeH.roundToInt()),
+                            dstSize = IntSize(nodeWidth.roundToInt(), nodeHeight.roundToInt()),
                             filterQuality = FilterQuality.Low,
                         )
                         if (style.surfaceTint.alpha > 0f) {
                             drawRect(style.surfaceTint)
                         }
                         val brushes = CouiBrushCache.getOrCreate(
-                            width = nodeW,
-                            height = nodeH,
+                            width = nodeWidth,
+                            height = nodeHeight,
                             sheenColor = style.diagonalSheenColor,
                             crestColor = style.topCrestColor,
                         )
@@ -188,8 +233,8 @@ class CouiPreBakedGlassDrawTest {
                         if (crest != null) {
                             drawLine(
                                 brush = crest,
-                                start = Offset(nodeW * 0.14f, 0.75f),
-                                end = Offset(nodeW * 0.86f, 0.75f),
+                                start = Offset(nodeWidth * 0.14f, 0.75f),
+                                end = Offset(nodeWidth * 0.86f, 0.75f),
                                 strokeWidth = 1f,
                             )
                         }
@@ -207,6 +252,8 @@ class CouiPreBakedGlassDrawTest {
         backdrop: ImageBitmap,
         style: CouiMaterialBlurStyle,
         geometry: CouiSquircleGlassGeometry,
+        nodeWidth: Float = nodeW,
+        nodeHeight: Float = nodeH,
     ): IntArray {
         val surface = Surface.makeRasterN32Premul(viewportW, viewportH)
         try {
@@ -215,10 +262,14 @@ class CouiPreBakedGlassDrawTest {
             canvas.translate(rootLeft, rootTop)
             val drawn = drawCouiPreBakedSquircleGlass(
                 canvas = canvas,
-                widthPx = nodeW,
-                heightPx = nodeH,
+                widthPx = nodeWidth,
+                heightPx = nodeHeight,
                 radiusPx = geometry.radiusPx,
                 exponent = geometry.exponent,
+                capsuleHalfLongPx = geometry.capsuleHalfLongPx,
+                capsuleHalfShortPx = geometry.capsuleHalfShortPx,
+                capsuleMix = geometry.capsuleMix,
+                capsuleVertical = geometry.capsuleVertical,
                 rimHalfWidthPx = 0.5f,
                 crestBandTopPx = 0.25f,
                 crestBandBottomPx = 1.25f,

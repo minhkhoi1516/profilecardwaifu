@@ -42,6 +42,10 @@ uniform float4 uTint;
 uniform float2 uCrestBand;
 uniform float4 uRim;
 uniform float uRimHalf;
+uniform float uCapsuleHalfLong;
+uniform float uCapsuleHalfShort;
+uniform float uCapsuleMix;
+uniform float uCapsuleVertical;
 
 // Signed distance to the COUI squircle outline, positive inside, in local pixels.
 // For q = |p| - half + r, the corner region follows (qx/r)^n + (qy/r)^n = 1 which is the exact
@@ -63,9 +67,45 @@ float squircleInsideDistance(float2 c, float2 halfSize, float r, float n) {
     return (-f) * r / (n * sqrt(g2));
 }
 
+// Signed distance to the ColorOS SoftCapsule outline (same implicit zero-set as
+// `SoftCapsule.distance` in CouiSquircle.kt), positive inside, in local pixels.
+float softCapsuleInsideDistance(float2 c) {
+    float u = (uCapsuleVertical > 0.5) ? c.y : c.x;
+    float v = (uCapsuleVertical > 0.5) ? c.x : c.y;
+    float r = uCapsuleHalfShort;
+    float a = max(uCapsuleHalfLong - r, 0.0);
+    float qx = sqrt(u * u + 1.0);
+    float qy = sqrt(v * v + 1.0);
+    float scale = r * 0.0125;
+    float kMax = max(26.6 * scale, 1e-4);
+    float xBand = max(70.0 * scale, 1e-3);
+    float yBand = max(60.0 * scale, 1e-3);
+    float s = qx - a;
+    float xHard = max(s, 0.0);
+    float xSoft = 0.5 * (s + sqrt(s * s + kMax * kMax));
+    float wx = 1.0 - smoothstep(0.0, xBand, abs(s));
+    float wy = smoothstep(r - yBand, r, qy);
+    float w = clamp(wx * wy, 0.0, 1.0);
+    float x = xHard + (xSoft - xHard) * w;
+    float capsule = sqrt(x * x + qy * qy) - r;
+    float mixValue = uCapsuleMix;
+    if (mixValue >= 1.0) {
+        return -capsule;
+    }
+    float cx = abs(u) - a;
+    float cy = abs(v);
+    float excluded = max(cx, 0.0);
+    float excludedY = max(cy, 0.0);
+    float outside = sqrt(excluded * excluded + excludedY * excludedY);
+    float rounded = outside + min(max(cx, cy), 0.0) - r;
+    return -(rounded + (capsule - rounded) * mixValue);
+}
+
 half4 main(float2 coord) {
     float2 c = coord - uHalfSize;
-    float d = squircleInsideDistance(c, uHalfSize, uRadius, uExponent);
+    float d = (uCapsuleMix > 0.0)
+        ? softCapsuleInsideDistance(c)
+        : squircleInsideDistance(c, uHalfSize, uRadius, uExponent);
     float cov = clamp(d + 0.5, 0.0, 1.0);
     float outer = clamp(d + uRimHalf + 0.5, 0.0, 1.0);
     float inner = clamp(d - uRimHalf + 0.5, 0.0, 1.0);
@@ -236,6 +276,10 @@ private object CouiSquircleGlassShader {
         heightPx: Float,
         radiusPx: Float,
         exponent: Float,
+        capsuleHalfLongPx: Float,
+        capsuleHalfShortPx: Float,
+        capsuleMix: Float,
+        capsuleVertical: Boolean,
         rimHalfWidthPx: Float,
         crestBandTopPx: Float,
         crestBandBottomPx: Float,
@@ -263,6 +307,10 @@ private object CouiSquircleGlassShader {
             builder.uniform("uHalfSize", widthPx * 0.5f, heightPx * 0.5f)
             builder.uniform("uRadius", radiusPx)
             builder.uniform("uExponent", exponent)
+            builder.uniform("uCapsuleHalfLong", capsuleHalfLongPx)
+            builder.uniform("uCapsuleHalfShort", capsuleHalfShortPx)
+            builder.uniform("uCapsuleMix", capsuleMix)
+            builder.uniform("uCapsuleVertical", if (capsuleVertical) 1f else 0f)
             builder.uniform("uRoot", rootLeft, rootTop)
             builder.uniform(
                 "uBackdropScale",
@@ -296,6 +344,10 @@ internal actual fun drawCouiPreBakedSquircleGlass(
     heightPx: Float,
     radiusPx: Float,
     exponent: Float,
+    capsuleHalfLongPx: Float,
+    capsuleHalfShortPx: Float,
+    capsuleMix: Float,
+    capsuleVertical: Boolean,
     rimHalfWidthPx: Float,
     crestBandTopPx: Float,
     crestBandBottomPx: Float,
@@ -314,6 +366,10 @@ internal actual fun drawCouiPreBakedSquircleGlass(
     heightPx = heightPx,
     radiusPx = radiusPx,
     exponent = exponent,
+    capsuleHalfLongPx = capsuleHalfLongPx,
+    capsuleHalfShortPx = capsuleHalfShortPx,
+    capsuleMix = capsuleMix,
+    capsuleVertical = capsuleVertical,
     rimHalfWidthPx = rimHalfWidthPx,
     crestBandTopPx = crestBandTopPx,
     crestBandBottomPx = crestBandBottomPx,
