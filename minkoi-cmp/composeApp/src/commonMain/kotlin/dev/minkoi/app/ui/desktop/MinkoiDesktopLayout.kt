@@ -50,6 +50,7 @@ import dev.minkoi.app.coui.CouiSquircleDefaults
 import dev.minkoi.app.coui.CouiSquircleShape
 import dev.minkoi.app.coui.CouiTheme
 import dev.minkoi.app.coui.couiMaterialBlur
+import dev.minkoi.app.coui.couiOverScrollVertical
 import dev.minkoi.app.coui.couiRubberSheetStretch
 import dev.minkoi.app.data.LyricsEngine
 import dev.minkoi.app.data.MinkoiCatalog
@@ -112,7 +113,7 @@ private fun Modifier.registerOverlayAnchor(
 /**
  * Dedicated MINKOI 5.5 Desktop Studio Shell (`>= 861dp`):
  * - Pure COUI 17 `DesktopHeader` & `#main-card` (`CouiMaterialBlur`, `CouiSquircleShape`,
- *   `couiRubberSheetStretch(enabled = { scrollState.maxValue == 0 })`,
+ *   `couiOverScrollVertical`, `couiRubberSheetStretch(enabled = { scrollState.maxValue == 0 })`,
  *   and 3×3 `WaifuPersonaCard` collection grid).
  * - Pure AndroidLiquidGlass `#audio-category-nav`, `LiquidButton`s (resting `alwaysLiveBackdrop = false`,
  *   Hero Play `alwaysLiveBackdrop = true`), Seek `LiquidSlider` with hover-without-click lyric preview,
@@ -162,6 +163,7 @@ fun MinkoiDesktopLayout(
         Box(
             modifier = Modifier
                 .fillMaxSize()
+                .couiOverScrollVertical()
                 .couiRubberSheetStretch(
                     enabled = { scrollState.maxValue == 0 && latestZenProgress() < 0.02f },
                 )

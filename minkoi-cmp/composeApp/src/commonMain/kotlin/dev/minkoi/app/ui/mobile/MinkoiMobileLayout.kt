@@ -46,6 +46,8 @@ import dev.minkoi.app.coui.CouiSquircleDefaults
 import dev.minkoi.app.coui.CouiSquircleShape
 import dev.minkoi.app.coui.CouiTheme
 import dev.minkoi.app.coui.couiMaterialBlur
+import dev.minkoi.app.coui.couiOverScrollVertical
+import dev.minkoi.app.coui.couiRubberSheetStretch
 import dev.minkoi.app.data.LyricsEngine
 import dev.minkoi.app.data.MinkoiCatalog
 import dev.minkoi.app.data.MinkoiPersona
@@ -156,6 +158,10 @@ fun MinkoiMobileLayout(
         Box(
             modifier = Modifier
                 .fillMaxSize()
+                .couiOverScrollVertical()
+                .couiRubberSheetStretch(
+                    enabled = { scrollState.maxValue == 0 && latestZenProgress() < 0.02f },
+                )
                 .verticalScroll(scrollState, overscrollEffect = null, enabled = !isZenScrollLocked)
                 .padding(horizontal = 12.dp, vertical = 10.dp),
             contentAlignment = Alignment.TopCenter,
