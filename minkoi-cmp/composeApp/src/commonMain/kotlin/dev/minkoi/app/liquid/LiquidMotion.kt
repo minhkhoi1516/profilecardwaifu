@@ -102,9 +102,11 @@ class DampedDragAnimation(
 
     val modifier: Modifier = Modifier.pointerInput(this) {
         awaitEachGesture {
+            // Do not consume the down yet: a touch that yields to the parent scroll
+            // must stay unconsumed so the scrollable can still take over, and a
+            // control tap is claimed once the gesture settles (up) or slops into Adjust.
             val down = awaitFirstDown(requireUnconsumed = false)
             if (down.isConsumed) return@awaitEachGesture
-            if (consumeAxis) down.consume()
             val touch = down.type == PointerType.Touch
             val slop = minOf(viewConfiguration.touchSlop, 4.dp.toPx())
             press()
