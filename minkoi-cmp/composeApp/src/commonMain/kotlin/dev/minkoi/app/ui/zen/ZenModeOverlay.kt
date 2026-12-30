@@ -125,6 +125,7 @@ import dev.minkoi.app.liquid.InteractiveHighlight
 import dev.minkoi.app.liquid.LiquidButton
 import dev.minkoi.app.liquid.LiquidButtonStyle
 import dev.minkoi.app.liquid.LiquidSlider
+import dev.minkoi.app.liquid.shouldUseLiveLiquidLens
 import dev.minkoi.app.perf.PerfTier
 import dev.minkoi.app.ui.shared.FaIcon
 import dev.minkoi.app.ui.shared.MinkoiIcons
@@ -870,13 +871,25 @@ private fun DesktopZenLiquidDock(
                 shape = { dockShape },
                 effects = {
                     val p = dockHighlight.pressProgress
+                    val hover = dockHighlight.hoverProgress
                     vibrancy()
                     blur(10.dp.toPx())
-                    lens(
-                        refractionHeight = 20.dp.toPx() + 5.dp.toPx() * p,
-                        refractionAmount = 24.dp.toPx() + 8.dp.toPx() * p,
-                        chromaticAberration = true,
-                    )
+                    // Smooth tier resting dock keeps frosted blur with zero chromatic lens
+                    // passes; the live optical lens promotes on hover/press (High keeps it live).
+                    if (shouldUseLiveLiquidLens(
+                            preferLightRestingGlass = !alwaysLiveDockBackdrop,
+                            isHovered = hover.isFinite() && hover > 0.01f,
+                            isPressed = p.isFinite() && p > 0.01f,
+                            isDragging = false,
+                            pressProgress = p,
+                        )
+                    ) {
+                        lens(
+                            refractionHeight = 20.dp.toPx() + 5.dp.toPx() * p,
+                            refractionAmount = 24.dp.toPx() + 8.dp.toPx() * p,
+                            chromaticAberration = true,
+                        )
+                    }
                 },
                 highlight = { Highlight.Default.copy(alpha = 0.85f + 0.15f * dockHighlight.pressProgress) },
                 shadow = { Shadow(radius = 22.dp, color = Color.Black.copy(alpha = 0.42f)) },
@@ -1024,13 +1037,23 @@ private fun MobileZenLiquidDock(
                 shape = { dockShape },
                 effects = {
                     val p = dockHighlight.pressProgress
+                    val hover = dockHighlight.hoverProgress
                     vibrancy()
                     blur(10.dp.toPx())
-                    lens(
-                        refractionHeight = 16.dp.toPx() + 5.dp.toPx() * p,
-                        refractionAmount = 20.dp.toPx() + 8.dp.toPx() * p,
-                        chromaticAberration = true,
-                    )
+                    if (shouldUseLiveLiquidLens(
+                            preferLightRestingGlass = !alwaysLiveDockBackdrop,
+                            isHovered = hover.isFinite() && hover > 0.01f,
+                            isPressed = p.isFinite() && p > 0.01f,
+                            isDragging = false,
+                            pressProgress = p,
+                        )
+                    ) {
+                        lens(
+                            refractionHeight = 16.dp.toPx() + 5.dp.toPx() * p,
+                            refractionAmount = 20.dp.toPx() + 8.dp.toPx() * p,
+                            chromaticAberration = true,
+                        )
+                    }
                 },
                 highlight = { Highlight.Default.copy(alpha = 0.82f + 0.16f * dockHighlight.pressProgress) },
                 shadow = { Shadow(radius = 20.dp, color = Color.Black.copy(alpha = 0.44f)) },
