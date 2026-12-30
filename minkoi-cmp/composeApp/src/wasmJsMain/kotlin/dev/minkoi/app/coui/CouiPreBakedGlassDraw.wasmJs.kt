@@ -241,11 +241,13 @@ private object CouiSquircleGlassShader {
         }
         val pair = GradientPair(sheen = sheen, crest = crest)
         if (gradientCache.size >= 8) {
-            val oldest = gradientCache.entries.firstOrNull()
+            // Kotlin/Wasm map entries reject access after their backing map changes, so copy
+            // key/value out before evicting the oldest gradient pair.
+            val oldest = gradientCache.entries.firstOrNull()?.let { it.key to it.value }
             if (oldest != null) {
-                gradientCache.remove(oldest.key)
-                oldest.value.sheen.close()
-                oldest.value.crest.close()
+                gradientCache.remove(oldest.first)
+                oldest.second.sheen.close()
+                oldest.second.crest.close()
             }
         }
         gradientCache[key] = pair

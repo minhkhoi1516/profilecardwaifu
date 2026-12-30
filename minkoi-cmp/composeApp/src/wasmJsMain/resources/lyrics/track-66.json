@@ -1,0 +1,216 @@
+{
+  "trackId": 66,
+  "title": "とりあえず今は (Toriaezu Ima wa)",
+  "artist": "Galileo Galilei",
+  "source": "LRCLIB synced 19114666 (romaji tự chuyển âm)",
+  "durationMs": 271491,
+  "status": "draft",
+  "confidence": "draft",
+  "syncLevel": "line",
+  "timingStatus": "source-unverified",
+  "reviewNotes": [
+    "JP text + line timestamps: LRCLIB https://lrclib.net/api/get/19114666 (duration 269s).",
+    "Chưa tìm thấy nguồn Romaji độc lập cho bài này; trường romaji là bản chuyển âm kana/romaji từ JP (draft, cần kiểm chứng).",
+    "Chưa tìm được bản dịch tiếng Việt có nguồn tin cậy cho bài này; trường vi để trống, không tự dịch.",
+    "Timing lấy từ nguồn cộng đồng, chưa nghe đối chiếu thủ công với file MP3."
+  ],
+  "lines": [
+    {
+      "sourceStartMs": 23340,
+      "jp": "ねぇ 降ってないのに感じる雨",
+      "romaji": "Nee, futtenai no ni kanjiru ame",
+      "vi": "",
+      "startMs": 23340
+    },
+    {
+      "sourceStartMs": 30810,
+      "jp": "どしゃ降りの中で突然",
+      "romaji": "Doshaburi no naka de totsuzen",
+      "vi": "",
+      "startMs": 30810
+    },
+    {
+      "sourceStartMs": 39860,
+      "jp": "自分が自分じゃないみたいだ",
+      "romaji": "Jibun ga jibun ja nai mitai da",
+      "vi": "",
+      "startMs": 39860
+    },
+    {
+      "sourceStartMs": 43690,
+      "jp": "からっとした春の日差しの",
+      "romaji": "Karatto shita haru no hizashi no",
+      "vi": "",
+      "startMs": 43690
+    },
+    {
+      "sourceStartMs": 47770,
+      "jp": "下にいる僕らが見えている それなのに",
+      "romaji": "Shita ni iru bokura ga miete iru sore na no ni",
+      "vi": "",
+      "startMs": 47770
+    },
+    {
+      "sourceStartMs": 54990,
+      "jp": "触れない 君の手に",
+      "romaji": "Furenai kimi no te ni",
+      "vi": "",
+      "startMs": 54990
+    },
+    {
+      "sourceStartMs": 63050,
+      "jp": "ミサンガの脆さだけ知ってしまう",
+      "romaji": "Misanga no morosa dake shitte shimau",
+      "vi": "",
+      "startMs": 63050
+    },
+    {
+      "sourceStartMs": 69500,
+      "jp": "でも痛みとともに 優しく",
+      "romaji": "Demo itami to tomo ni yasashiku",
+      "vi": "",
+      "startMs": 69500
+    },
+    {
+      "sourceStartMs": 75120,
+      "jp": "頬を撫でる君の声が確かに 全てを生かしている",
+      "romaji": "Hoo wo naderu kimi no koe ga tashika ni subete wo ikashite iru",
+      "vi": "",
+      "startMs": 75120
+    },
+    {
+      "sourceStartMs": 85690,
+      "jp": "とりあえず今は",
+      "romaji": "Toriaezu ima wa",
+      "vi": "",
+      "startMs": 85690
+    },
+    {
+      "sourceStartMs": 103520,
+      "jp": "あぁ 去ってないのにそこにはいない",
+      "romaji": "Aa, satte nai no ni soko ni wa inai",
+      "vi": "",
+      "startMs": 103520
+    },
+    {
+      "sourceStartMs": 111030,
+      "jp": "青の怪物 おぼろげ",
+      "romaji": "Ao no kaibutsu oboroge",
+      "vi": "",
+      "startMs": 111030
+    },
+    {
+      "sourceStartMs": 119610,
+      "jp": "眠ってるときこそ思うんだ",
+      "romaji": "Nemutteru toki koso omoun da",
+      "vi": "",
+      "startMs": 119610
+    },
+    {
+      "sourceStartMs": 123830,
+      "jp": "濡れて光る君の前髪で",
+      "romaji": "Nurete hikaru kimi no maegami de",
+      "vi": "",
+      "startMs": 123830
+    },
+    {
+      "sourceStartMs": 127850,
+      "jp": "隠れた瞳には見えていた その先に",
+      "romaji": "Kakureta hitomi ni wa miete ita sono saki ni",
+      "vi": "",
+      "startMs": 127850
+    },
+    {
+      "sourceStartMs": 134900,
+      "jp": "触ればいい 君の手で",
+      "romaji": "Fureba ii kimi no te de",
+      "vi": "",
+      "startMs": 134900
+    },
+    {
+      "sourceStartMs": 143020,
+      "jp": "わからないことが美しくても",
+      "romaji": "Wakaranai koto ga utsukushikute mo",
+      "vi": "",
+      "startMs": 143020
+    },
+    {
+      "sourceStartMs": 149430,
+      "jp": "ほら痛みとともに ざわめく",
+      "romaji": "Hora itami to tomo ni zawameku",
+      "vi": "",
+      "startMs": 149430
+    },
+    {
+      "sourceStartMs": 155360,
+      "jp": "夏の風にくしゃみして笑ってよ 君も僕も生きてる",
+      "romaji": "Natsu no kaze ni kushami shite waratte yo kimi mo boku mo ikiteru",
+      "vi": "",
+      "startMs": 155360
+    },
+    {
+      "sourceStartMs": 165720,
+      "jp": "とりあえず今は",
+      "romaji": "Toriaezu ima wa",
+      "vi": "",
+      "startMs": 165720
+    },
+    {
+      "sourceStartMs": 170650,
+      "jp": "",
+      "romaji": "",
+      "vi": "",
+      "startMs": 170650,
+      "isInterlude": true
+    },
+    {
+      "sourceStartMs": 197360,
+      "jp": "で結局",
+      "romaji": "De kekkyoku",
+      "vi": "",
+      "startMs": 197360
+    },
+    {
+      "sourceStartMs": 198800,
+      "jp": "触れない 君の手に",
+      "romaji": "Furenai kimi no te ni",
+      "vi": "",
+      "startMs": 198800
+    },
+    {
+      "sourceStartMs": 207190,
+      "jp": "ミサンガは部屋の隅に結ぶよ",
+      "romaji": "Misanga wa heya no sumi ni musubu yo",
+      "vi": "",
+      "startMs": 207190
+    },
+    {
+      "sourceStartMs": 213450,
+      "jp": "もう痛くなくなる おまじない",
+      "romaji": "Mou itaku naku naru omajinai",
+      "vi": "",
+      "startMs": 213450
+    },
+    {
+      "sourceStartMs": 219280,
+      "jp": "唱えるように君の声は 誰かに こんなふうに言ってた",
+      "romaji": "tonaeru you ni kimi no koe wa dareka ni konna fuu ni itteta",
+      "vi": "",
+      "startMs": 219280
+    },
+    {
+      "sourceStartMs": 229900,
+      "jp": "\"とりあえず今は\"",
+      "romaji": "\"Toriaezu ima wa\"",
+      "vi": "",
+      "startMs": 229900
+    },
+    {
+      "sourceStartMs": 245760,
+      "jp": "\"とりあえず今は\"",
+      "romaji": "\"Toriaezu ima wa\"",
+      "vi": "",
+      "startMs": 245760
+    }
+  ]
+}

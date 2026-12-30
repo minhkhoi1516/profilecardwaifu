@@ -1,0 +1,243 @@
+{
+  "trackId": 65,
+  "title": "blue in",
+  "artist": "エルスウェア紀行",
+  "source": "LRCLIB synced 38950240 + Anime Liryca romaji",
+  "durationMs": 231758,
+  "status": "draft",
+  "confidence": "draft",
+  "syncLevel": "line",
+  "timingStatus": "source-unverified",
+  "reviewNotes": [
+    "JP text + line timestamps: LRCLIB https://lrclib.net/api/get/38950240. Note: LRCLIB lists duration 210s while its 32 cues run 00:00.70–03:32.14 and match the 3:52 recording structure; duration field mismatch is unresolved and timing is not frame-verified.",
+    "Romaji: Anime Liryca https://animeliryca.com/elsewhere-kikou-blue-in/ (32 lines, aligned 1:1 with LRCLIB cues; source typo \"Yawoi\" normalized to \"Yawai\" per JP 柔い).",
+    "Chưa tìm được bản dịch tiếng Việt có nguồn tin cậy cho bài này; trường vi để trống, không tự dịch.",
+    "Timing lấy từ nguồn cộng đồng, chưa nghe đối chiếu thủ công với file MP3."
+  ],
+  "lines": [
+    {
+      "sourceStartMs": 700,
+      "jp": "愛された僕の小さな熱",
+      "romaji": "Aisareta boku no chiisana netsu",
+      "vi": "",
+      "startMs": 700
+    },
+    {
+      "sourceStartMs": 6100,
+      "jp": "溶かせない夢と大きくなって",
+      "romaji": "Tokasenai yume to ookiku natte",
+      "vi": "",
+      "startMs": 6100
+    },
+    {
+      "sourceStartMs": 12280,
+      "jp": "君に渡す日がくるかな",
+      "romaji": "Kimi ni watasu hi ga kuru kana",
+      "vi": "",
+      "startMs": 12280
+    },
+    {
+      "sourceStartMs": 17240,
+      "jp": "まだその日の天使",
+      "romaji": "Mada sono hi no tenshi",
+      "vi": "",
+      "startMs": 17240
+    },
+    {
+      "sourceStartMs": 20820,
+      "jp": "青い朝　いつも追いかけたら",
+      "romaji": "Aoi asa itsumo oikaketara",
+      "vi": "",
+      "startMs": 20820
+    },
+    {
+      "sourceStartMs": 26320,
+      "jp": "どこへでも行ける気がしてたんだ",
+      "romaji": "Doko e demo ikeru ki ga shitetan da",
+      "vi": "",
+      "startMs": 26320
+    },
+    {
+      "sourceStartMs": 32280,
+      "jp": "願うだけはやめて",
+      "romaji": "Negau dake wa yamete",
+      "vi": "",
+      "startMs": 32280
+    },
+    {
+      "sourceStartMs": 37940,
+      "jp": "柔い雪が積もる前に",
+      "romaji": "Yawai yuki ga tsumoru mae ni",
+      "vi": "",
+      "startMs": 37940
+    },
+    {
+      "sourceStartMs": 43140,
+      "jp": "君の名前を呼ぶから",
+      "romaji": "Kimi no namae wo yobu kara",
+      "vi": "",
+      "startMs": 43140
+    },
+    {
+      "sourceStartMs": 47800,
+      "jp": "眺めていた　窓の先で",
+      "romaji": "Nagameteita mado no saki de",
+      "vi": "",
+      "startMs": 47800
+    },
+    {
+      "sourceStartMs": 53480,
+      "jp": "予感に、ぼくら目を合わせ",
+      "romaji": "Yokan ni bokura me wo awase",
+      "vi": "",
+      "startMs": 53480
+    },
+    {
+      "sourceStartMs": 58200,
+      "jp": "夢中で跳ねたこころを見せて",
+      "romaji": "Muchuu de haneta kokoro wo misete",
+      "vi": "",
+      "startMs": 58200
+    },
+    {
+      "sourceStartMs": 65500,
+      "jp": "弱気な景色は少し預けてもいいよ",
+      "romaji": "Yowaki na keshiki wa sukoshi azukete mo ii yo",
+      "vi": "",
+      "startMs": 65500
+    },
+    {
+      "sourceStartMs": 73440,
+      "jp": "ここにいるから、日が暮れるまで",
+      "romaji": "Koko ni iru kara hi ga kureru made",
+      "vi": "",
+      "startMs": 73440
+    },
+    {
+      "sourceStartMs": 87980,
+      "jp": "たしかめた後の街は更けて",
+      "romaji": "Tashikameta ato no machi wa fukete",
+      "vi": "",
+      "startMs": 87980
+    },
+    {
+      "sourceStartMs": 92980,
+      "jp": "振り向けば　少し寂しくなって",
+      "romaji": "Furimukeba sukoshi samishiku natte",
+      "vi": "",
+      "startMs": 92980
+    },
+    {
+      "sourceStartMs": 99800,
+      "jp": "終わらない夢はあるかな",
+      "romaji": "Owaranai yume wa aru kana",
+      "vi": "",
+      "startMs": 99800
+    },
+    {
+      "sourceStartMs": 104280,
+      "jp": "もう止まれないから",
+      "romaji": "Mou tomarenai kara",
+      "vi": "",
+      "startMs": 104280
+    },
+    {
+      "sourceStartMs": 108300,
+      "jp": "擦りむいた痕に染みる言葉",
+      "romaji": "Surimuita ato ni shimiru kotoba",
+      "vi": "",
+      "startMs": 108300
+    },
+    {
+      "sourceStartMs": 113780,
+      "jp": "溶かせないままで大きくなって",
+      "romaji": "Tokasenai mama de ookiku natte",
+      "vi": "",
+      "startMs": 113780
+    },
+    {
+      "sourceStartMs": 119820,
+      "jp": "向かい風を呼んで",
+      "romaji": "Mukaikaze wo yonde",
+      "vi": "",
+      "startMs": 119820
+    },
+    {
+      "sourceStartMs": 123800,
+      "jp": "臆病だよと笑う頃は",
+      "romaji": "Okubyou da yo to warau koro wa",
+      "vi": "",
+      "startMs": 123800
+    },
+    {
+      "sourceStartMs": 130640,
+      "jp": "僕が名前を呼ぶから",
+      "romaji": "Boku ga namae wo yobu kara",
+      "vi": "",
+      "startMs": 130640
+    },
+    {
+      "sourceStartMs": 147160,
+      "jp": "あどけて揺れるステップ　踊るように",
+      "romaji": "Adokete yureru suteppu odoru you ni",
+      "vi": "",
+      "startMs": 147160
+    },
+    {
+      "sourceStartMs": 153500,
+      "jp": "君と行ける　あの朝まで",
+      "romaji": "Kimi to ikeru ano asa made",
+      "vi": "",
+      "startMs": 153500
+    },
+    {
+      "sourceStartMs": 158900,
+      "jp": "眺めていた　窓の先で",
+      "romaji": "Nagameteita mado no saki de",
+      "vi": "",
+      "startMs": 158900
+    },
+    {
+      "sourceStartMs": 178820,
+      "jp": "予感に、ぼくら目を合わせ",
+      "romaji": "Yokan ni bokura me wo awase",
+      "vi": "",
+      "startMs": 178820
+    },
+    {
+      "sourceStartMs": 182820,
+      "jp": "夢中で跳ねたこころを見せて",
+      "romaji": "Muchuu de haneta kokoro wo misete",
+      "vi": "",
+      "startMs": 182820
+    },
+    {
+      "sourceStartMs": 190060,
+      "jp": "弱気な景色は少し預けてもいいよ",
+      "romaji": "Yowaki na keshiki wa sukoshi azukete mo ii yo",
+      "vi": "",
+      "startMs": 190060
+    },
+    {
+      "sourceStartMs": 198080,
+      "jp": "ここにいるから",
+      "romaji": "Koko ni iru kara",
+      "vi": "",
+      "startMs": 198080
+    },
+    {
+      "sourceStartMs": 206920,
+      "jp": "呆れるくらい話したいこと",
+      "romaji": "Akireru kurai hanashitai koto",
+      "vi": "",
+      "startMs": 206920
+    },
+    {
+      "sourceStartMs": 212140,
+      "jp": "並べて、日が暮れるまで",
+      "romaji": "Narabete hi ga kureru made",
+      "vi": "",
+      "startMs": 212140
+    }
+  ]
+}

@@ -1,0 +1,188 @@
+{
+  "trackId": 64,
+  "title": "あなたの花の色 (Anata no Hana no Iro)",
+  "artist": "aiko",
+  "source": "LRCLIB synced 40024088 + Genius Romanizations",
+  "durationMs": 240901,
+  "status": "draft",
+  "confidence": "draft",
+  "syncLevel": "line",
+  "timingStatus": "source-unverified",
+  "reviewNotes": [
+    "JP text + line timestamps: LRCLIB https://lrclib.net/api/get/40024088 (duration 241s, the only LRCLIB entry matching the 241s official track; alternative entries 38950234 and 38950066 use different cue timings/durations).",
+    "Romaji: Genius Romanizations https://genius.com/Genius-romanizations-aiko-the-color-of-your-flower-romanized-lyrics (merged/split lines aligned to LRCLIB cues).",
+    "Chưa tìm được bản dịch tiếng Việt có nguồn tin cậy cho bài này; trường vi để trống, không tự dịch.",
+    "Timing lấy từ nguồn cộng đồng, chưa nghe đối chiếu thủ công với file MP3."
+  ],
+  "lines": [
+    {
+      "sourceStartMs": 15370,
+      "jp": "ぎゅっとなるブラウス見つけて あなたを飲み込みたい",
+      "romaji": "Gyutto naru burausu mitsukete Anata wo nomikomitai",
+      "vi": "",
+      "startMs": 15370
+    },
+    {
+      "sourceStartMs": 22860,
+      "jp": "何かに打たれたように 気持ちが痺れる",
+      "romaji": "Nanika ni utareta you ni kimochi ga shibireru",
+      "vi": "",
+      "startMs": 22860
+    },
+    {
+      "sourceStartMs": 30420,
+      "jp": "唇にキス乗せて歩く 夢は貼って剥がす",
+      "romaji": "Kuchibiru ni kisu nosete aruku Yume wa hatte hagasu",
+      "vi": "",
+      "startMs": 30420
+    },
+    {
+      "sourceStartMs": 37810,
+      "jp": "あなたは今もずっとおとぎ話の中",
+      "romaji": "Anata wa ima mo zutto otogibanashi no naka",
+      "vi": "",
+      "startMs": 37810
+    },
+    {
+      "sourceStartMs": 45650,
+      "jp": "もしあたしが緑なら まだ花も咲いていないわ",
+      "romaji": "Moshi atashi ga midori nara Mada hana mo saite inai wa",
+      "vi": "",
+      "startMs": 45650
+    },
+    {
+      "sourceStartMs": 52940,
+      "jp": "枯れて次は実をつけるから そう人生は長いわ",
+      "romaji": "Karete tsugi wa mi wo tsukeru kara Sou jinsei wa nagai wa",
+      "vi": "",
+      "startMs": 52940
+    },
+    {
+      "sourceStartMs": 61580,
+      "jp": "涙がこぼれてから 始まりだって良いと思う",
+      "romaji": "Namida ga koborete kara hajimari datte ii to omou",
+      "vi": "",
+      "startMs": 61580
+    },
+    {
+      "sourceStartMs": 69750,
+      "jp": "あなたに出逢えた事がこれからの全てなの",
+      "romaji": "Anata ni deaeta koto ga kore kara no subete na no",
+      "vi": "",
+      "startMs": 69750
+    },
+    {
+      "sourceStartMs": 77090,
+      "jp": "今すぐ窓を開けて飛び出していくと心に誓う",
+      "romaji": "Ima sugu mado wo akete tobidashite iku to kokoro ni chikau",
+      "vi": "",
+      "startMs": 77090
+    },
+    {
+      "sourceStartMs": 84620,
+      "jp": "さようならまたねと笑うのは凄く先で良い",
+      "romaji": "Sayounara mata ne to warau no wa sugoku saki de ii",
+      "vi": "",
+      "startMs": 84620
+    },
+    {
+      "sourceStartMs": 105380,
+      "jp": "気が抜けた座り方のまま 今日はメモを残す",
+      "romaji": "Ki ga nuketa suwarikata no mama kyou wa memo wo nokosu",
+      "vi": "",
+      "startMs": 105380
+    },
+    {
+      "sourceStartMs": 112930,
+      "jp": "焼き増した時を引き止めたくて書き残す",
+      "romaji": "Yakimashita toki wo hikitometakute kaki nokosu",
+      "vi": "",
+      "startMs": 112930
+    },
+    {
+      "sourceStartMs": 120480,
+      "jp": "すぐの約束守れなさそう 季節が距離を操る",
+      "romaji": "Sugu no yakusoku mamorenasasou Kisetsu ga kyori wo ayatsuru",
+      "vi": "",
+      "startMs": 120480
+    },
+    {
+      "sourceStartMs": 127850,
+      "jp": "制服の中で息をする知らない心に傷を知る",
+      "romaji": "Seifuku no naka de iki wo suru shiranai kokoro ni kizu wo shiru",
+      "vi": "",
+      "startMs": 127850
+    },
+    {
+      "sourceStartMs": 136530,
+      "jp": "明日はdays何色 あなたのために流れる雲",
+      "romaji": "Ashita wa days naniiro anata no tame ni nagareru kumo",
+      "vi": "",
+      "startMs": 136530
+    },
+    {
+      "sourceStartMs": 144770,
+      "jp": "光が二人に注いだ花の色した通り雨",
+      "romaji": "Hikari ga futari ni sosoida hana no iro shita tooriame",
+      "vi": "",
+      "startMs": 144770
+    },
+    {
+      "sourceStartMs": 152070,
+      "jp": "勝手に泣きたくなる まばたきの隙雨が混ざる",
+      "romaji": "Katte ni nakitaku naru mabataki no sukima ame ga mazaru",
+      "vi": "",
+      "startMs": 152070
+    },
+    {
+      "sourceStartMs": 159750,
+      "jp": "好きだから わからない世界にだって愛してる",
+      "romaji": "Suki dakara wakaranai sekai ni datte aishiteru",
+      "vi": "",
+      "startMs": 159750
+    },
+    {
+      "sourceStartMs": 168340,
+      "jp": "",
+      "romaji": "",
+      "vi": "",
+      "startMs": 168340,
+      "isInterlude": true
+    },
+    {
+      "sourceStartMs": 183360,
+      "jp": "涙がこぼれてから 始まりだって良いと思う",
+      "romaji": "Namida ga koborete kara hajimari datte ii to omou",
+      "vi": "",
+      "startMs": 183360
+    },
+    {
+      "sourceStartMs": 191660,
+      "jp": "あなたに出逢えた事がこれからの全てなの",
+      "romaji": "Anata ni deaeta koto ga kore kara no subete na no",
+      "vi": "",
+      "startMs": 191660
+    },
+    {
+      "sourceStartMs": 198850,
+      "jp": "今すぐ窓を開けて飛び出していくと心に誓う",
+      "romaji": "Ima sugu mado wo akete tobidashite iku to kokoro ni chikau",
+      "vi": "",
+      "startMs": 198850
+    },
+    {
+      "sourceStartMs": 206560,
+      "jp": "さようならまたねと笑うのは凄く先で良い",
+      "romaji": "Sayounara mata ne to warau no wa sugoku saki de ii",
+      "vi": "",
+      "startMs": 206560
+    },
+    {
+      "sourceStartMs": 214020,
+      "jp": "さようならまたねと笑うのは凄く先で良い",
+      "romaji": "Sayounara mata ne to warau no wa sugoku saki de ii",
+      "vi": "",
+      "startMs": 214020
+    }
+  ]
+}

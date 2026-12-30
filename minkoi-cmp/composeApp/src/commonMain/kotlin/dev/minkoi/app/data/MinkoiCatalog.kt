@@ -79,7 +79,7 @@ object MinkoiCatalog {
         24, 25, 26, 27, 28, 29, 30, 31,
         32, 33, 34,
     )
-    private val v56LyricsTrackIds = 35..59
+    private val v56LyricsTrackIds = 35..66
     val lyricsSourceTrackIds: Set<Int> = legacyLyricsTrackIds + v56LyricsTrackIds
 
     fun lyricsSourcePath(trackId: Int): String? = when (trackId) {
@@ -90,7 +90,9 @@ object MinkoiCatalog {
 
     /** New portraits ship with their cropped 4K variants directly in the active pool. */
     fun hasNativeBannerPool(url: String): Boolean =
-        url.startsWith("assets/banners/hoshinoruby/") || url.startsWith("assets/banners/yanamianna/")
+        url.startsWith("assets/banners/hoshinoruby/") ||
+            url.startsWith("assets/banners/yanamianna/") ||
+            url.startsWith("assets/banners/chinatsu/")
 
     private fun numberedBanners(key: String, role: String, count: Int): List<String> =
         List(count) { idx ->
@@ -291,6 +293,26 @@ object MinkoiCatalog {
             particleTheme = "anna-breeze",
             quotes = listOf("Cá ngừ mayo là tinh hoa trí tuệ loài người đấy."),
         ),
+        MinkoiPersona(
+            id = 10,
+            key = "chinatsu",
+            name = "Kano Chinatsu",
+            role = "Blue Spring Ace",
+            title = "Blue Box",
+            avatarPath = "assets/avatar_chinatsu.png",
+            pcBanners = numberedBanners("chinatsu", "pc", 61),
+            phoneBanners = numberedBanners("chinatsu", "phone", 59),
+            accentHex = 0xFF4C9BE8L,
+            accentSecondaryHex = 0xFFF7A072L,
+            zenLyricAccentHex = 0xFF58A6E8L,
+            zenLyricSecondaryHex = 0xFFF2A36BL,
+            particleTheme = "snow",
+            quotes = listOf(
+                "Không sao đâu, có tớ ở bên cạnh rồi.",
+                "Bóng rổ và cậu... cả hai đều khiến tớ muốn cố gắng hơn mỗi ngày.",
+                "Mùa xuân xanh ấy, điều may mắn nhất của tớ là được gặp cậu.",
+            ),
+        ),
     )
 
     val tracks: List<MinkoiTrack> = listOf(
@@ -378,6 +400,34 @@ object MinkoiCatalog {
         MinkoiTrack(57, "yanamianna", "BREEEEZE GIRL", "焼塩檸檬 (CV: 若山詩音)", "cover", "music/BREEEEZE GIRL.mp3", "3:54", 234371L),
         MinkoiTrack(58, "yanamianna", "明日も (Ashita mo)", "小鞠知花 (CV: 寺澤百花)", "cover", "music/明日も.mp3", "6:08", 368744L),
         MinkoiTrack(59, "yanamianna", "プレパレード (Pre-Parade)", "温水和彦・温水佳樹 (CV: 梅田修一朗・田中美海)", "cover", "music/プレパレード.mp3", "3:26", 206602L),
+
+        // --- KANO CHINATSU / BLUE BOX (26: 8 vocal + 18 OST) ---
+        MinkoiTrack(60, "chinatsu", "Same Blue", "Official髭男dism", "original", "music/chinatsu_01_Same_Blue.mp3", "3:58", 238002L, spotifyTrackId = "3tRgmNTaFYgtbt7XCy6Les", album = "Same Blue"),
+        MinkoiTrack(61, "chinatsu", "ティーンエイジブルー (Teenage Blue)", "Eve", "original", "music/chinatsu_02_Teenage_Blue.mp3", "3:45", 225724L, spotifyTrackId = "1VX0XkhIHTO2CuZo1FbYp6", album = "Under Blue"),
+        MinkoiTrack(62, "chinatsu", "然らば (Saraba)", "マカロニえんぴつ", "original", "music/chinatsu_03_Saraba.mp3", "3:57", 237976L, spotifyTrackId = "7MLRXVVgkCGHJFa81dRnW7", album = "然らば"),
+        MinkoiTrack(63, "chinatsu", "コントラスト (Contrast)", "TOMOO", "original", "music/chinatsu_04_Contrast.mp3", "4:23", 263288L, spotifyTrackId = "6YDX87CQy67xv0J6aMOCKu", album = "コントラスト"),
+        MinkoiTrack(64, "chinatsu", "あなたの花の色 (Anata no Hana no Iro)", "aiko", "original", "music/chinatsu_05_Anata_no_Hana_no_Iro.mp3", "4:00", 240901L, spotifyTrackId = "4or5caHru8j2EHRLmjSZay", album = "あなたの花の色"),
+        MinkoiTrack(65, "chinatsu", "blue in", "エルスウェア紀行", "original", "music/chinatsu_06_blue_in.mp3", "3:51", 231758L, spotifyTrackId = "28IOFXg9DXdO634HLMdJ8T", album = "blue in"),
+        MinkoiTrack(66, "chinatsu", "とりあえず今は (Toriaezu Ima wa)", "Galileo Galilei", "original", "music/chinatsu_07_Toriaezu_Ima_wa.mp3", "4:31", 271491L, spotifyTrackId = "3Xt6fCTkqUVAqg8EpC0aUv", album = "とりあえず今は"),
+        MinkoiTrack(67, "chinatsu", "恋色 (Koi-iro)", "大間々昂", "original", "music/chinatsu_08_Koi_iro.mp3", "4:09", 249469L, spotifyTrackId = "3DjdhR46bpX6Y7ty2pzaG0", album = "恋色"),
+        MinkoiTrack(68, "chinatsu", "アオのハコ (Ao no Hako)", "大間々昂", "instrumental", "music/chinatsu_09_Ao_no_Hako.mp3", "2:52", 172983L, spotifyTrackId = "72kiqjfioZZOROQYCOLjkX", album = "TVアニメ『アオのハコ』オリジナルサウンドトラック"),
+        MinkoiTrack(69, "chinatsu", "千夏 (Chinatsu)", "大間々昂", "instrumental", "music/chinatsu_10_Chinatsu.mp3", "2:02", 122044L, spotifyTrackId = "22K7jIKlLslWHaCeaEiTwD", album = "TVアニメ『アオのハコ』オリジナルサウンドトラック"),
+        MinkoiTrack(70, "chinatsu", "毎朝一番に会いたい人 (Maiasa Ichiban ni Aitai Hito)", "大間々昂", "instrumental", "music/chinatsu_11_Maiasa_Ichiban_ni_Aitai_Hito.mp3", "2:13", 133068L, spotifyTrackId = "3m0pGUTpYIJNTe4d4vDCoL", album = "TVアニメ『アオのハコ』オリジナルサウンドトラック"),
+        MinkoiTrack(71, "chinatsu", "はじまりのアオ (Hajimari no Ao)", "大間々昂", "instrumental", "music/chinatsu_12_Hajimari_no_Ao.mp3", "4:00", 240797L, spotifyTrackId = "5qy9whP9U0B3bJkZmYvFz5", album = "TVアニメ『アオのハコ』オリジナルサウンドトラック"),
+        MinkoiTrack(72, "chinatsu", "恋色 - inst ver", "大間々昂", "instrumental", "music/chinatsu_13_Koi_iro_inst_ver.mp3", "1:53", 113554L, spotifyTrackId = "7LcuntOuUHjeXwglZ5WdGh", album = "TVアニメ『アオのハコ』オリジナルサウンドトラック"),
+        MinkoiTrack(73, "chinatsu", "水族館 (Suizokukan)", "大間々昂", "instrumental", "music/chinatsu_14_Suizokukan.mp3", "2:07", 127713L, spotifyTrackId = "5fEQW8rF1eIiT9kvdSeZNs", album = "TVアニメ『アオのハコ』オリジナルサウンドトラック"),
+        MinkoiTrack(74, "chinatsu", "同居生活 (Doukyo Seikatsu)", "大間々昂", "instrumental", "music/chinatsu_15_Doukyo_Seikatsu.mp3", "1:59", 119876L, spotifyTrackId = "7LMWh8Uiuq54tQFPg3ewzf", album = "TVアニメ『アオのハコ』オリジナルサウンドトラック"),
+        MinkoiTrack(75, "chinatsu", "ふたりの関係 (Futari no Kankei)", "大間々昂", "instrumental", "music/chinatsu_16_Futari_no_Kankei.mp3", "1:53", 113972L, spotifyTrackId = "2kpxIs0C2XUtTwt0P2I49s", album = "TVアニメ『アオのハコ』オリジナルサウンドトラック"),
+        MinkoiTrack(76, "chinatsu", "ふたりの時間 (Futari no Jikan)", "大間々昂", "instrumental", "music/chinatsu_17_Futari_no_Jikan.mp3", "2:36", 156865L, spotifyTrackId = "09rrVBWaPPBwwKv6t3Mbch", album = "TVアニメ『アオのハコ』オリジナルサウンドトラック"),
+        MinkoiTrack(77, "chinatsu", "恋のはじまり (Koi no Hajimari)", "大間々昂", "instrumental", "music/chinatsu_18_Koi_no_Hajimari.mp3", "2:11", 131709L, spotifyTrackId = "4TsH3gCkwDjOexWS5iKKMZ", album = "TVアニメ『アオのハコ』オリジナルサウンドトラック"),
+        MinkoiTrack(78, "chinatsu", "愛おしい時間 (Itoshii Jikan)", "大間々昂", "instrumental", "music/chinatsu_19_Itoshii_Jikan.mp3", "1:54", 114913L, spotifyTrackId = "7JUFuREasdDWMw19aKoCok", album = "TVアニメ『アオのハコ』オリジナルサウンドトラック"),
+        MinkoiTrack(79, "chinatsu", "近づく距離 (Chikazuku Kyori)", "大間々昂", "instrumental", "music/chinatsu_20_Chikazuku_Kyori.mp3", "2:01", 121783L, spotifyTrackId = "5A68MKk8p5Ru5FniTMJLQd", album = "TVアニメ『アオのハコ』オリジナルサウンドトラック"),
+        MinkoiTrack(80, "chinatsu", "放課後 (Houkago)", "大間々昂", "instrumental", "music/chinatsu_21_Houkago.mp3", "2:20", 140173L, spotifyTrackId = "40zLoiTOOGEXMzdln9kLhR", album = "TVアニメ『アオのハコ』オリジナルサウンドトラック"),
+        MinkoiTrack(81, "chinatsu", "アオハル (Aoharu)", "大間々昂", "instrumental", "music/chinatsu_22_Aoharu.mp3", "1:59", 119902L, spotifyTrackId = "56RFATKhftqgehXruXuhc0", album = "TVアニメ『アオのハコ』オリジナルサウンドトラック"),
+        MinkoiTrack(82, "chinatsu", "朝の風景 (Asa no Fuukei)", "大間々昂", "instrumental", "music/chinatsu_23_Asa_no_Fuukei.mp3", "2:18", 138580L, spotifyTrackId = "1QIEytyUDsKRS9drCmHJJM", album = "TVアニメ『アオのハコ』オリジナルサウンドトラック"),
+        MinkoiTrack(83, "chinatsu", "儚い想い (Hakanai Omoi)", "大間々昂", "instrumental", "music/chinatsu_24_Hakanai_Omoi.mp3", "1:49", 109845L, spotifyTrackId = "4WDbJs7OPfE3hBcv61Zy6z", album = "TVアニメ『アオのハコ』オリジナルサウンドトラック"),
+        MinkoiTrack(84, "chinatsu", "もうひとつの恋 (Mou Hitotsu no Koi)", "大間々昂", "instrumental", "music/chinatsu_25_Mou_Hitotsu_no_Koi.mp3", "1:55", 115069L, spotifyTrackId = "1mYBMFh7tGjqt1AssTOPw4", album = "TVアニメ『アオのハコ』オリジナルサウンドトラック"),
+        MinkoiTrack(85, "chinatsu", "恋仲 (Koinaka)", "大間々昂", "instrumental", "music/chinatsu_26_Koinaka.mp3", "2:07", 127869L, spotifyTrackId = "0yjk27LG0hK6Ngr0RQ1Eth", album = "TVアニメ『アオのハコ』オリジナルサウンドトラック"),
     )
 
     val displayPlaylist: List<MinkoiTrack> = orderPlaylistForDisplay(tracks.filter(MinkoiTrack::playable))
