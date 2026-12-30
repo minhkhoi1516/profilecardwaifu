@@ -399,7 +399,20 @@ fun LiquidCategoryNavBar(
                     effects = {
                         vibrancy()
                         blur(10.dp.toPx())
-                        lens(14.dp.toPx(), 14.dp.toPx())
+                        // Smooth tier keeps the trough crisp at rest (0 refraction shader
+                        // passes) and promotes the optical lens only while the pill is active.
+                        val progress = dampedDragAnimation.pressProgress
+                        val liveLens = shouldUseLiveLiquidLens(
+                            preferLightRestingGlass = preferLightRestingGlass,
+                            isHovered = false,
+                            isPressed = dampedDragAnimation.isDragging ||
+                                (progress.isFinite() && progress > 0.01f),
+                            isDragging = dampedDragAnimation.isDragging,
+                            pressProgress = progress,
+                        )
+                        if (liveLens) {
+                            lens(14.dp.toPx(), 14.dp.toPx())
+                        }
                     },
                     highlight = { Highlight.Default.copy(alpha = if (isDark) 0.50f else 0.80f) },
                     shadow = { Shadow(radius = 8.dp, color = Color.Black.copy(alpha = if (isDark) 0.24f else 0.08f)) },
@@ -574,8 +587,22 @@ fun LiquidCategoryNavBar(
                             backdrop = backdrop,
                             shape = { outerCapsuleShape },
                             effects = {
-                                vibrancy()
-                                blur(10.dp.toPx())
+                                // This hidden row only feeds the refractive pill lens. In Smooth
+                                // tier the lens is resting-off, so skip its full-width blur FBO
+                                // until the pill is pressed/dragged.
+                                val progress = dampedDragAnimation.pressProgress
+                                val liveLensSource = shouldUseLiveLiquidLens(
+                                    preferLightRestingGlass = preferLightRestingGlass,
+                                    isHovered = false,
+                                    isPressed = dampedDragAnimation.isDragging ||
+                                        (progress.isFinite() && progress > 0.01f),
+                                    isDragging = dampedDragAnimation.isDragging,
+                                    pressProgress = progress,
+                                )
+                                if (liveLensSource) {
+                                    vibrancy()
+                                    blur(10.dp.toPx())
+                                }
                             },
                             onDrawSurface = { drawRect(containerColor) },
                         )

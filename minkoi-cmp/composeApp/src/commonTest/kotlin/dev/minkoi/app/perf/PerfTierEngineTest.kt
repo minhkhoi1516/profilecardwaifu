@@ -134,6 +134,18 @@ class PerfTierEngineTest {
                 shadingLangVersion = "vs_4_0 ps_4_0",
             )
         )
+        assertTrue(
+            classifyLegacyOrWeakGpu(
+                renderer = "ANGLE (Microsoft, Microsoft Basic Render Driver Direct3D11 vs_5_0 ps_5_0, D3D11)",
+                shadingLangVersion = "WebGL GLSL ES 3.00",
+            )
+        )
+        assertTrue(
+            classifyLegacyOrWeakGpu(
+                renderer = "PowerVR Rogue GE8320",
+                shadingLangVersion = "WebGL GLSL ES 3.00",
+            )
+        )
         assertFalse(classifyLegacyOrWeakGpu(null, null))
         assertFalse(classifyLegacyOrWeakGpu(null, "WebGL GLSL ES 1.0"))
         assertEquals(
@@ -223,6 +235,22 @@ class PerfTierEngineTest {
         assertEquals(PerfTier.Smooth, engine.recordFrameWindow(avgMs = 17.0f, p95Ms = 24f, p10Ms = 16.4f))
         // Second consecutive healthy window promotes Smooth -> High
         assertEquals(PerfTier.High, engine.recordFrameWindow(avgMs = 16.8f, p95Ms = 22f, p10Ms = 16.5f))
+    }
+
+    @Test
+    fun slow_first_windows_do_not_latch_thirty_fps_as_the_display_cadence() {
+        val engine = PerfTierEngine(HardwareCapabilityProfile(isLegacyOrWeakGpu = false), PerfMode.Auto)
+        // Device is stuck near 30 fps from the first measured window (p10 = 33 ms).
+        // It must not become the baseline that makes 33 ms look "healthy".
+        assertEquals(PerfTier.High, engine.recordFrameWindow(avgMs = 33f, p95Ms = 38f, p10Ms = 33f))
+        assertEquals(PerfTier.Smooth, engine.recordFrameWindow(avgMs = 33f, p95Ms = 38f, p10Ms = 33f))
+        assertEquals(1, engine.sessionDemotionCount)
+
+        // Once Smooth actually reaches 60 fps, the real cadence is learned and the normal
+        // recovery hysteresis can promote back to High.
+        engine.recordFrameWindow(avgMs = 16.7f, p95Ms = 22f, p10Ms = 16.6f)
+        engine.recordFrameWindow(avgMs = 16.6f, p95Ms = 20f, p10Ms = 16.6f)
+        assertEquals(PerfTier.High, engine.effectiveTier)
     }
 
     @Test

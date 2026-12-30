@@ -520,6 +520,11 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
         var audioErrorMessage by remember { mutableStateOf<String?>(null) }
         var wallpaperInkSample by remember { mutableStateOf(WallpaperInkSample.DefaultDarkScene) }
         var preBakedBackdrop by remember { mutableStateOf<CouiPreBakedBackdrop?>(null) }
+        // Keep the last baked Smooth backdrop so Auto tier hysteresis promoting back
+        // to High and demoting again does not re-blur the whole wallpaper every cycle.
+        var preBakedCacheKey by remember { mutableStateOf("") }
+        var preBakedCacheBitmap by remember { mutableStateOf<ImageBitmap?>(null) }
+        var preBakedCache by remember { mutableStateOf<CouiPreBakedBackdrop?>(null) }
 
         // ------------------------------------------------------------------
         // 3. Playback, Lyrics, Sleep Timer, Zen, Banners, Clock & Toast State
@@ -1018,6 +1023,9 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
             if (bitmap == null) {
                 wallpaperInkSample = WallpaperInkSample.DefaultDarkScene
                 preBakedBackdrop = null
+                preBakedCacheKey = ""
+                preBakedCacheBitmap = null
+                preBakedCache = null
                 return@LaunchedEffect
             }
             val face = bannerFace(banner.url)
@@ -1036,32 +1044,46 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
             }
             wallpaperInkSample = sampledInk
 
-            preBakedBackdrop = if (effectivePerfTier == PerfTier.Smooth && !isReducedMotion) {
-                val blurred = runCatching {
-                    createPreBlurredWallpaper(
-                        source = bitmap,
-                        viewportW = viewportWidthPx,
-                        viewportH = viewportHeightPx,
-                        isDark = isDark,
-                        blurRadiusPx = CouiMaterialBlurDefaults.card(isDark).blurRadiusPx,
-                        face = face,
-                    )
-                }.getOrNull()
-                if (blurred == null) {
-                    null
+            if (effectivePerfTier == PerfTier.Smooth && !isReducedMotion) {
+                val cacheKey = "${banner.url}|$viewportWidthBucket|$viewportHeightBucket|${if (isDark) 1 else 0}"
+                val cached = if (preBakedCacheKey == cacheKey && preBakedCacheBitmap === bitmap) {
+                    preBakedCache
                 } else {
-                    if (preBakedBackdrop != null) {
-                        snapshotFlow { wallpaperTransition.currentState == banner }.first { it }
+                    null
+                }
+                if (cached != null) {
+                    preBakedBackdrop = cached
+                } else {
+                    val blurred = runCatching {
+                        createPreBlurredWallpaper(
+                            source = bitmap,
+                            viewportW = viewportWidthPx,
+                            viewportH = viewportHeightPx,
+                            isDark = isDark,
+                            blurRadiusPx = CouiMaterialBlurDefaults.card(isDark).blurRadiusPx,
+                            face = face,
+                        )
+                    }.getOrNull()
+                    if (blurred == null) {
+                        preBakedBackdrop = null
+                    } else {
+                        if (preBakedBackdrop != null) {
+                            snapshotFlow { wallpaperTransition.currentState == banner }.first { it }
+                        }
+                        val built = CouiPreBakedBackdrop(
+                            blurredBitmap = blurred,
+                            viewportWidthPx = viewportWidthPx,
+                            viewportHeightPx = viewportHeightPx,
+                            usePreBakedSmooth = true,
+                        )
+                        preBakedCacheKey = cacheKey
+                        preBakedCacheBitmap = bitmap
+                        preBakedCache = built
+                        preBakedBackdrop = built
                     }
-                    CouiPreBakedBackdrop(
-                        blurredBitmap = blurred,
-                        viewportWidthPx = viewportWidthPx,
-                        viewportHeightPx = viewportHeightPx,
-                        usePreBakedSmooth = true,
-                    )
                 }
             } else {
-                null
+                preBakedBackdrop = null
             }
         }
 

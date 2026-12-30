@@ -63,6 +63,14 @@ data class HardwareCapabilityProfile(
 private val LEGACY_INTEL_HD_RE = Regex("""intel(?:\(r\))?\s+hd\s+graphics\s+(?:[23]\d{3}|4000)\b""")
 private val LEGACY_SM4_RE = Regex("""\bsm\s*4(?:\.\d)?\b|shader\s+model\s*4""")
 private val LEGACY_ADRENO_3XX_RE = Regex("""adreno\s*(?:\(tm\)\s*)?3(?:\d{0,2}\b|\b)""")
+private val LEGACY_POWERVR_RE = Regex("""powervr\s+(?:rogue\s+)?ge8[123]\d{2}\b""")
+private val SOFTWARE_RASTERIZER_HINTS = arrayOf(
+    "swiftshader",
+    "llvmpipe",
+    "softpipe",
+    "basic render driver",
+    "microsoft basic display",
+)
 
 /**
  * Strictly internal hardware classifier for silent Auto tier selection.
@@ -84,9 +92,10 @@ fun classifyLegacyOrWeakGpu(
     if ("vs_4_" in combined || "ps_4_" in combined || "vs_3_" in combined || "ps_3_" in combined) return true
     if (LEGACY_SM4_RE.containsMatchIn(combined)) return true
     if (LEGACY_INTEL_HD_RE.containsMatchIn(combined)) return true
-    if ("swiftshader" in combined || "llvmpipe" in combined || "softpipe" in combined) return true
+    if (SOFTWARE_RASTERIZER_HINTS.any { it in combined }) return true
     if ("mali-4" in combined) return true
     if (LEGACY_ADRENO_3XX_RE.containsMatchIn(combined)) return true
+    if (LEGACY_POWERVR_RE.containsMatchIn(combined)) return true
 
     return false
 }
@@ -210,7 +219,11 @@ class PerfTierEngine(
             return effectiveTier
         }
 
-        if (p10Ms >= 2.5f && p10Ms <= 34f) {
+        // Only a genuinely snappy frame interval is treated as the display cadence.
+        // A device stuck at 30 fps from the very first measured window must not
+        // latch ~33 ms as "the refresh rate", otherwise the relative heavy/healthy
+        // thresholds can never demote it to Smooth.
+        if (p10Ms >= 2.5f && p10Ms <= 20f) {
             bestFrameIntervalMs = minOf(bestFrameIntervalMs, p10Ms)
         }
 
@@ -221,9 +234,9 @@ class PerfTierEngine(
         val base = bestFrameIntervalMs
         val cadenceKnown = base.isFinite()
         // A page can be slow from its very first frame. Without a cadence
-        // baseline, sustained multi-frame stalls are still direct evidence of load.
+        // baseline, sustained sub-36 fps windows are still direct evidence of load.
         val isHeavy = if (cadenceKnown) avgMs > base * 1.55f || p95Ms > base * 2.5f
-            else avgMs >= 80f && p95Ms >= 100f
+            else avgMs >= 28f || p95Ms >= 40f
         val isHealthy = cadenceKnown && avgMs < base * 1.16f && p95Ms < base * 1.9f
 
         when {

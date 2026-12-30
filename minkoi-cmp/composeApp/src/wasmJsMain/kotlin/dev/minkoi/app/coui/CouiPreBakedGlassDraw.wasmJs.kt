@@ -56,6 +56,11 @@ float squircleInsideDistance(float2 c, float2 halfSize, float r, float n) {
         return box;
     }
     float2 q = abs(c) - halfSize + r;
+    // Only the rounded corner quadrant needs the superellipse pows. Along straight edges
+    // and in the interior the box distance is exact, so skip 4 expensive pows for >95% pixels.
+    if (q.x <= 0.0 || q.y <= 0.0) {
+        return box;
+    }
     float2 a = max(q, float2(0.0)) / r;
     float f = pow(a.x, n) + pow(a.y, n) - 1.0;
     float gx = (q.x > 0.0) ? pow(a.x, n - 1.0) : 0.0;
@@ -123,11 +128,15 @@ half4 main(float2 coord) {
     half4 sheen = uSheen.eval(coord);
     col = float3(sheen.rgb) + col * (1.0 - float(sheen.a));
 
-    half4 crest = uCrest.eval(coord);
+    // The specular crest is a ~1dp line at the top edge: avoid sampling its gradient
+    // shader on every other pixel of a large glass surface.
     float band = clamp(coord.y - uCrestBand.x + 0.5, 0.0, 1.0)
         * clamp(uCrestBand.y - coord.y + 0.5, 0.0, 1.0);
-    float crestA = float(crest.a) * band;
-    col = float3(crest.rgb) * band + col * (1.0 - crestA);
+    if (band > 0.0) {
+        half4 crest = uCrest.eval(coord);
+        float crestA = float(crest.a) * band;
+        col = float3(crest.rgb) * band + col * (1.0 - crestA);
+    }
 
     float fillA = cov;
     float3 fillCol = col * cov;
