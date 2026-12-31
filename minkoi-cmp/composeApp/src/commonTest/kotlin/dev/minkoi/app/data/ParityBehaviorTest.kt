@@ -11,8 +11,8 @@ class ParityBehaviorTest {
 
     @Test
     fun lyrics_source_routes_old_and_new_tracks_without_resolving_missing_lyrics() {
-        assertEquals(59, MinkoiCatalog.lyricsSourceTrackIds.size)
-        val excluded = setOf(7, 8, 9, 10, 11, 14, 15, 67)
+        assertEquals(60, MinkoiCatalog.lyricsSourceTrackIds.size)
+        val excluded = setOf(7, 8, 9, 10, 11, 14, 15)
         for (id in excluded) {
             assertFalse(id in MinkoiCatalog.lyricsSourceTrackIds, "Track $id must not be in lyricsSourceTrackIds")
         }
@@ -23,12 +23,13 @@ class ParityBehaviorTest {
             24, 25, 26, 27, 28, 29, 30, 31,
             32, 33, 34,
         )
-        assertEquals(expected + (35..66), MinkoiCatalog.lyricsSourceTrackIds)
+        assertEquals(expected + (35..67), MinkoiCatalog.lyricsSourceTrackIds)
         assertEquals("js/lyrics/data/track-34.json", MinkoiCatalog.lyricsSourcePath(34))
         assertEquals("lyrics/track-35.json", MinkoiCatalog.lyricsSourcePath(35))
         assertEquals("lyrics/track-66.json", MinkoiCatalog.lyricsSourcePath(66))
+        assertEquals("lyrics/track-67.json", MinkoiCatalog.lyricsSourcePath(67))
         assertNull(MinkoiCatalog.lyricsSourcePath(14))
-        assertNull(MinkoiCatalog.lyricsSourcePath(67))
+        assertNull(MinkoiCatalog.lyricsSourcePath(68))
     }
 
     @Test

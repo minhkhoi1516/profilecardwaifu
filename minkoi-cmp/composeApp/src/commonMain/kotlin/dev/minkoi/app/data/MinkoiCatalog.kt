@@ -79,7 +79,7 @@ object MinkoiCatalog {
         24, 25, 26, 27, 28, 29, 30, 31,
         32, 33, 34,
     )
-    private val v56LyricsTrackIds = 35..66
+    private val v56LyricsTrackIds = 35..67
     val lyricsSourceTrackIds: Set<Int> = legacyLyricsTrackIds + v56LyricsTrackIds
 
     fun lyricsSourcePath(trackId: Int): String? = when (trackId) {
