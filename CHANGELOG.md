@@ -12,7 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - **Wasm Studio 5.6**: Kotlin/Wasm + Compose Multiplatform client with matte boot archive intro, Liquid Glass/COUI/Miuix surfaces, Zen mode, live visualizers, elastic controls and the resting chibi kaomoji strip.
 - **Persona & archive expansion**: 12 personas (including Hoshino Ruby, Yanami Anna, Kano Chinatsu and Kubo Nagisa) and 117 tracks with 4K PC/phone banners and 36 synced trilingual lyric files (track 35–67 and 86, 87, 91).
-- **Kubo Nagisa (Kubo-san wa Mob wo Yurusanai)**: 27 PC + 11 phone banners, chibi avatar/boot-art cut from a 1080p TV anime episode-5 chibi frame (colour-based cutout, no AI repaint), 32 tracks (10 singles + 22 OST, IDs 86–117) from official anime site art with per-asset credit manifest, plus 3 synced lyric files (tracks 86, 87, 91), Zen ink pair, quote and boot line.
+- **Kubo Nagisa (Kubo-san wa Mob wo Yurusanai)**: 27 PC + 11 phone banners, avatar, boot-art, 32 tracks (10 singles + 22 OST, IDs 86–117) from official anime site art with per-asset credit manifest, plus 3 synced lyric files (tracks 86, 87, 91), Zen ink pair, quote and boot line.
 - **Kubo catalog parity**: `MinkoiCatalog` routes tracks 86/87/91 to `lyrics/track-<id>.json`; `BannerFraming` ships face bounds for all 38 banners and `BannerShuffleBag` pairs same-master PC/phone variants.
 
 ### Changed
