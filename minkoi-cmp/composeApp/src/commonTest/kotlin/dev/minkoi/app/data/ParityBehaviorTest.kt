@@ -11,7 +11,7 @@ class ParityBehaviorTest {
 
     @Test
     fun lyrics_source_routes_old_and_new_tracks_without_resolving_missing_lyrics() {
-        assertEquals(60, MinkoiCatalog.lyricsSourceTrackIds.size)
+        assertEquals(63, MinkoiCatalog.lyricsSourceTrackIds.size)
         val excluded = setOf(7, 8, 9, 10, 11, 14, 15)
         for (id in excluded) {
             assertFalse(id in MinkoiCatalog.lyricsSourceTrackIds, "Track $id must not be in lyricsSourceTrackIds")
@@ -23,13 +23,18 @@ class ParityBehaviorTest {
             24, 25, 26, 27, 28, 29, 30, 31,
             32, 33, 34,
         )
-        assertEquals(expected + (35..67), MinkoiCatalog.lyricsSourceTrackIds)
+        assertEquals(expected + (35..67) + setOf(86, 87, 91), MinkoiCatalog.lyricsSourceTrackIds)
         assertEquals("js/lyrics/data/track-34.json", MinkoiCatalog.lyricsSourcePath(34))
         assertEquals("lyrics/track-35.json", MinkoiCatalog.lyricsSourcePath(35))
         assertEquals("lyrics/track-66.json", MinkoiCatalog.lyricsSourcePath(66))
         assertEquals("lyrics/track-67.json", MinkoiCatalog.lyricsSourcePath(67))
+        assertEquals("lyrics/track-86.json", MinkoiCatalog.lyricsSourcePath(86))
+        assertEquals("lyrics/track-87.json", MinkoiCatalog.lyricsSourcePath(87))
+        assertEquals("lyrics/track-91.json", MinkoiCatalog.lyricsSourcePath(91))
         assertNull(MinkoiCatalog.lyricsSourcePath(14))
         assertNull(MinkoiCatalog.lyricsSourcePath(68))
+        assertNull(MinkoiCatalog.lyricsSourcePath(88))
+        assertNull(MinkoiCatalog.lyricsSourcePath(92))
     }
 
     @Test
@@ -37,7 +42,7 @@ class ParityBehaviorTest {
         val withSpotify = MinkoiCatalog.tracks.filter { MinkoiCatalog.spotifyUrlFor(it) != null }
         val withoutSpotify = MinkoiCatalog.tracks.filter { MinkoiCatalog.spotifyUrlFor(it) == null }
 
-        assertEquals(54, withSpotify.size)
+        assertEquals(86, withSpotify.size)
         assertEquals(setOf(9, 10, 11, 32, 33, 34) + (35..59), withoutSpotify.map { it.id }.toSet())
 
         val track1 = MinkoiCatalog.tracks.first { it.id == 1 }

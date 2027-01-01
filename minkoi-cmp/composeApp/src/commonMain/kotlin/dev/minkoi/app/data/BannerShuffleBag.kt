@@ -134,6 +134,17 @@ object MinkoiBannerMasters {
         "chinatsu/pc/57" to "chinatsu/phone/57",
         "chinatsu/pc/58" to "chinatsu/phone/58",
         "chinatsu/pc/59" to "chinatsu/phone/59",
+        "kubo/pc/01" to "kubo/phone/01",
+        "kubo/pc/02" to "kubo/phone/02",
+        "kubo/pc/03" to "kubo/phone/03",
+        "kubo/pc/04" to "kubo/phone/04",
+        "kubo/pc/05" to "kubo/phone/05",
+        "kubo/pc/12" to "kubo/phone/06",
+        "kubo/pc/14" to "kubo/phone/11",
+        "kubo/pc/19" to "kubo/phone/07",
+        "kubo/pc/21" to "kubo/phone/08",
+        "kubo/pc/24" to "kubo/phone/09",
+        "kubo/pc/27" to "kubo/phone/10",
     )
 
     private val masterByUrl: Map<String, String> = buildMap(pairs.size * 2) {

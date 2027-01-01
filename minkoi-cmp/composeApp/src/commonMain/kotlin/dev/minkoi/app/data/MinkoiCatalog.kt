@@ -80,10 +80,11 @@ object MinkoiCatalog {
         32, 33, 34,
     )
     private val v56LyricsTrackIds = 35..67
-    val lyricsSourceTrackIds: Set<Int> = legacyLyricsTrackIds + v56LyricsTrackIds
+    private val kuboLyricsTrackIds: Set<Int> = setOf(86, 87, 91)
+    val lyricsSourceTrackIds: Set<Int> = legacyLyricsTrackIds + v56LyricsTrackIds + kuboLyricsTrackIds
 
     fun lyricsSourcePath(trackId: Int): String? = when (trackId) {
-        in v56LyricsTrackIds -> "lyrics/track-$trackId.json"
+        in v56LyricsTrackIds, in kuboLyricsTrackIds -> "lyrics/track-$trackId.json"
         in legacyLyricsTrackIds -> "js/lyrics/data/track-$trackId.json"
         else -> null
     }
@@ -92,7 +93,8 @@ object MinkoiCatalog {
     fun hasNativeBannerPool(url: String): Boolean =
         url.startsWith("assets/banners/hoshinoruby/") ||
             url.startsWith("assets/banners/yanamianna/") ||
-            url.startsWith("assets/banners/chinatsu/")
+            url.startsWith("assets/banners/chinatsu/") ||
+            url.startsWith("assets/banners/kubo/")
 
     private fun numberedBanners(key: String, role: String, count: Int): List<String> =
         List(count) { idx ->
@@ -313,6 +315,26 @@ object MinkoiCatalog {
                 "Mùa xuân xanh ấy, điều may mắn nhất của tớ là được gặp cậu.",
             ),
         ),
+        MinkoiPersona(
+            id = 11,
+            key = "kubo",
+            name = "Kubo Nagisa",
+            role = "The Girl Who Sees You",
+            title = "Kubo Won't Let Me Be Invisible",
+            avatarPath = "assets/avatar_kubo.png",
+            pcBanners = numberedBanners("kubo", "pc", 27),
+            phoneBanners = numberedBanners("kubo", "phone", 11),
+            accentHex = 0xFF9D7BEAL,
+            accentSecondaryHex = 0xFFF7A6C2L,
+            zenLyricAccentHex = 0xFFE0A0F5L,
+            zenLyricSecondaryHex = 0xFFFF9FBFL,
+            particleTheme = "sakura",
+            quotes = listOf(
+                "Cậu không hề vô hình đâu — tớ lúc nào cũng nhìn thấy cậu cả.",
+                "Ngồi cạnh cậu thôi mà ngày thường cũng thấy vui lạ.",
+                "Shiraishi-kun này, đừng có lúc nào cũng trốn sau tớ nhé!",
+            ),
+        ),
     )
 
     val tracks: List<MinkoiTrack> = listOf(
@@ -428,6 +450,39 @@ object MinkoiCatalog {
         MinkoiTrack(83, "chinatsu", "儚い想い (Hakanai Omoi)", "大間々昂", "instrumental", "music/chinatsu_24_Hakanai_Omoi.mp3", "1:49", 109845L, spotifyTrackId = "4WDbJs7OPfE3hBcv61Zy6z", album = "TVアニメ『アオのハコ』オリジナルサウンドトラック"),
         MinkoiTrack(84, "chinatsu", "もうひとつの恋 (Mou Hitotsu no Koi)", "大間々昂", "instrumental", "music/chinatsu_25_Mou_Hitotsu_no_Koi.mp3", "1:55", 115069L, spotifyTrackId = "1mYBMFh7tGjqt1AssTOPw4", album = "TVアニメ『アオのハコ』オリジナルサウンドトラック"),
         MinkoiTrack(85, "chinatsu", "恋仲 (Koinaka)", "大間々昂", "instrumental", "music/chinatsu_26_Koinaka.mp3", "2:07", 127869L, spotifyTrackId = "0yjk27LG0hK6Ngr0RQ1Eth", album = "TVアニメ『アオのハコ』オリジナルサウンドトラック"),
+        // --- KUBO NAGISA / KUBO-SAN WA MOB WO YURUSANAI (32: 10 singles + 22 OST) ---
+        MinkoiTrack(86, "kubo", "ドラマチックじゃなくても (Dramatic janakute mo)", "花澤香菜", "original", "music/kubo_01_Dramatic_janakute_mo.mp3", "4:25", 265691L, spotifyTrackId = "4L46Azppn82vpaDDrl9nOE", album = "ドラマチックじゃなくても - EP"),
+        MinkoiTrack(87, "kubo", "ドラマチックじゃなくても - TV Size Ver.", "花澤香菜", "original", "music/kubo_02_Dramatic_janakute_mo_TV.mp3", "1:31", 91585L, spotifyTrackId = "5J8rqSiW24LjbkQy1HwgYB", album = "ドラマチックじゃなくても - EP"),
+        MinkoiTrack(88, "kubo", "ドラマチックじゃなくても (Instrumental)", "花澤香菜", "instrumental", "music/kubo_03_Dramatic_janakute_mo_Inst.mp3", "4:21", 261042L, spotifyTrackId = "1t4UAYcE8Vw269ipdSnLeW", album = "ドラマチックじゃなくても - EP"),
+        MinkoiTrack(89, "kubo", "Groovy Mystery Train", "花澤香菜", "original", "music/kubo_04_Groovy_Mystery_Train.mp3", "3:54", 234501L, spotifyTrackId = "4xBDPWbUVmJljgAlYzNqcj", album = "ドラマチックじゃなくても - EP"),
+        MinkoiTrack(90, "kubo", "Groovy Mystery Train (Instrumental)", "花澤香菜", "instrumental", "music/kubo_05_Groovy_Mystery_Train_Inst.mp3", "3:55", 235494L, spotifyTrackId = "50ci4shmNI7FyRd5IL6eq1", album = "ドラマチックじゃなくても - EP"),
+        MinkoiTrack(91, "kubo", "かすかでたしか (Kasuka de Tashika)", "DIALOGUE+", "original", "music/kubo_06_Kasuka_de_Tashika.mp3", "4:26", 266266L, spotifyTrackId = "2MK7k3Yc3YFe7rDQ8WIfNB", album = "かすかでたしか - EP"),
+        MinkoiTrack(92, "kubo", "かすかでたしか - TV Size Ver.", "DIALOGUE+", "original", "music/kubo_07_Kasuka_de_Tashika_TV.mp3", "1:46", 106318L, spotifyTrackId = "5CMRF2rAHkkxQzstuphBiH", album = "かすかでたしか - EP"),
+        MinkoiTrack(93, "kubo", "かすかでたしか (Instrumental)", "DIALOGUE+", "instrumental", "music/kubo_08_Kasuka_de_Tashika_Inst.mp3", "4:26", 266945L, spotifyTrackId = "0mLx9KvL5aFcTIYS03tXUl", album = "かすかでたしか - EP"),
+        MinkoiTrack(94, "kubo", "まるっとジブン時代 (Marutto Jibun Jidai)", "DIALOGUE+", "original", "music/kubo_09_Marutto_Jibun_Jidai.mp3", "3:50", 230113L, spotifyTrackId = "5Fdnh4RiCvE0k01Ut8YjzU", album = "かすかでたしか - EP"),
+        MinkoiTrack(95, "kubo", "まるっとジブン時代 (Instrumental)", "DIALOGUE+", "instrumental", "music/kubo_10_Marutto_Jibun_Jidai_Inst.mp3", "3:48", 228937L, spotifyTrackId = "6idzcs9rHkij3AHUKbSw4z", album = "かすかでたしか - EP"),
+        MinkoiTrack(96, "kubo", "白石くん (Shirashi-kun)", "夢見クジラ", "instrumental", "music/kubo_11_Shirashi_kun.mp3", "1:27", 87954L, spotifyTrackId = "63WDmlv5YNGNHlZKore04N", album = "TVアニメ『久保さんは僕を許さない』オリジナル・サウンドトラック"),
+        MinkoiTrack(97, "kubo", "久保さん (Kubo-san)", "夢見クジラ", "instrumental", "music/kubo_12_Kubo_san.mp3", "1:38", 98769L, spotifyTrackId = "3FpVxhCnzoc7prDpxvLHSJ", album = "TVアニメ『久保さんは僕を許さない』オリジナル・サウンドトラック"),
+        MinkoiTrack(98, "kubo", "登校 (Toukou)", "夢見クジラ", "instrumental", "music/kubo_13_Toukou.mp3", "1:14", 74736L, spotifyTrackId = "00ztpmMsveRtDoYo68HB5R", album = "TVアニメ『久保さんは僕を許さない』オリジナル・サウンドトラック"),
+        MinkoiTrack(99, "kubo", "お昼 (Ohiru)", "夢見クジラ", "instrumental", "music/kubo_14_Ohiru.mp3", "1:17", 77819L, spotifyTrackId = "3v8ewTXT7d8OiVX1vKimmy", album = "TVアニメ『久保さんは僕を許さない』オリジナル・サウンドトラック"),
+        MinkoiTrack(100, "kubo", "いつもの教室 (Itsumo no Kyoushitsu)", "夢見クジラ", "instrumental", "music/kubo_15_Itsumo_no_Kyoushitsu.mp3", "1:19", 79099L, spotifyTrackId = "65jlIZP3EoCeUmlfom8L1H", album = "TVアニメ『久保さんは僕を許さない』オリジナル・サウンドトラック"),
+        MinkoiTrack(101, "kubo", "また明日 (Mata Ashita)", "夢見クジラ", "instrumental", "music/kubo_16_Mata_Ashita.mp3", "1:05", 65202L, spotifyTrackId = "0KiyJFz5udcF1euLAkM3ld", album = "TVアニメ『久保さんは僕を許さない』オリジナル・サウンドトラック"),
+        MinkoiTrack(102, "kubo", "ほのぼのした日常 (Honobono na Nichijou)", "夢見クジラ", "instrumental", "music/kubo_17_Honobono_shita_Nichijou.mp3", "1:07", 67944L, spotifyTrackId = "5LKeNGaHPAkWREF0JestFf", album = "TVアニメ『久保さんは僕を許さない』オリジナル・サウンドトラック"),
+        MinkoiTrack(103, "kubo", "放課後 (Houkago)", "夢見クジラ", "instrumental", "music/kubo_18_Houkago.mp3", "1:04", 64705L, spotifyTrackId = "3EyL2NObfv2ngWhjvSat2J", album = "TVアニメ『久保さんは僕を許さない』オリジナル・サウンドトラック"),
+        MinkoiTrack(104, "kubo", "そっと悪戯 (Sotto Itazura)", "夢見クジラ", "instrumental", "music/kubo_19_Sotto_Itazura.mp3", "1:01", 61701L, spotifyTrackId = "5LlCfb6aWjeRQvfahRkU7E", album = "TVアニメ『久保さんは僕を許さない』オリジナル・サウンドトラック"),
+        MinkoiTrack(105, "kubo", "可愛い悪戯 (Kawaii Itazura)", "夢見クジラ", "instrumental", "music/kubo_20_Kawaii_Itazura.mp3", "0:48", 48980L, spotifyTrackId = "2wK8p53F95e6sN0skt9N31", album = "TVアニメ『久保さんは僕を許さない』オリジナル・サウンドトラック"),
+        MinkoiTrack(106, "kubo", "とぼけたひととき (Toboketa Hitotoki)", "夢見クジラ", "instrumental", "music/kubo_21_Toboketa_Hitotoki.mp3", "1:04", 64836L, spotifyTrackId = "19f3yfjyVQDZTbzzAalKBc", album = "TVアニメ『久保さんは僕を許さない』オリジナル・サウンドトラック"),
+        MinkoiTrack(107, "kubo", "あわあわ… (Awa Awa...)", "夢見クジラ", "instrumental", "music/kubo_22_Awa_Awa.mp3", "0:54", 54883L, spotifyTrackId = "6Q6RfhQxEop03jhZL8xAy8", album = "TVアニメ『久保さんは僕を許さない』オリジナル・サウンドトラック"),
+        MinkoiTrack(108, "kubo", "笑顔 (Egao)", "夢見クジラ", "instrumental", "music/kubo_23_Egao.mp3", "1:09", 69616L, spotifyTrackId = "7yCuwCzEr87krFi7eyvTDU", album = "TVアニメ『久保さんは僕を許さない』オリジナル・サウンドトラック"),
+        MinkoiTrack(109, "kubo", "ちょっと良い話? (Chotto Ii Hanashi?)", "夢見クジラ", "instrumental", "music/kubo_24_Chotto_Ii_Hanashi.mp3", "1:14", 74109L, spotifyTrackId = "4f5hX58IfaD9YfotkrCcQl", album = "TVアニメ『久保さんは僕を許さない』オリジナル・サウンドトラック"),
+        MinkoiTrack(110, "kubo", "すれ違い (Surechigai)", "夢見クジラ", "instrumental", "music/kubo_25_Surechigai.mp3", "1:07", 67788L, spotifyTrackId = "03Wcyw8kRcuDRjn2zPfE9s", album = "TVアニメ『久保さんは僕を許さない』オリジナル・サウンドトラック"),
+        MinkoiTrack(111, "kubo", "赤面 (Sekimen)", "夢見クジラ", "instrumental", "music/kubo_26_Sekimen.mp3", "1:11", 71680L, spotifyTrackId = "7C6HMQs8BB0FVoiIQOihj3", album = "TVアニメ『久保さんは僕を許さない』オリジナル・サウンドトラック"),
+        MinkoiTrack(112, "kubo", "久保さんの気持ち (Kubo-san no Kimochi)", "夢見クジラ", "instrumental", "music/kubo_27_Kubo_san_no_Kimochi.mp3", "2:23", 143177L, spotifyTrackId = "27PBYka6XcdqYqwzwioDHe", album = "TVアニメ『久保さんは僕を許さない』オリジナル・サウンドトラック"),
+        MinkoiTrack(113, "kubo", "ドキドキ (Dokidoki)", "夢見クジラ", "instrumental", "music/kubo_28_Dokidoki.mp3", "1:07", 67291L, spotifyTrackId = "2YsaSUqjJmATXVsKJmjOzW", album = "TVアニメ『久保さんは僕を許さない』オリジナル・サウンドトラック"),
+        MinkoiTrack(114, "kubo", "お出かけ (Odekake)", "夢見クジラ", "instrumental", "music/kubo_29_Odekake.mp3", "1:08", 68702L, spotifyTrackId = "1IUt4aDBvPoXyALtsJEd8t", album = "TVアニメ『久保さんは僕を許さない』オリジナル・サウンドトラック"),
+        MinkoiTrack(115, "kubo", "想い出 (Omoide)", "夢見クジラ", "instrumental", "music/kubo_30_Omoide.mp3", "1:37", 97985L, spotifyTrackId = "2Qqrz7coFkfeg07Fx3kE6S", album = "TVアニメ『久保さんは僕を許さない』オリジナル・サウンドトラック"),
+        MinkoiTrack(116, "kubo", "二人の時間 (Futari no Jikan)", "夢見クジラ", "instrumental", "music/kubo_31_Futari_no_Jikan.mp3", "1:37", 97097L, spotifyTrackId = "6je2nSWZHcKZ1s8SmFyHiS", album = "TVアニメ『久保さんは僕を許さない』オリジナル・サウンドトラック"),
+        MinkoiTrack(117, "kubo", "久保さんと白石くん (Kubo-san to Shirashi-kun)", "夢見クジラ", "instrumental", "music/kubo_32_Kubo_san_to_Shirashi_kun.mp3", "5:46", 346958L, spotifyTrackId = "5qlvr6F7NdS22xD4uigDIO", album = "TVアニメ『久保さんは僕を許さない』オリジナル・サウンドトラック"),
     )
 
     val displayPlaylist: List<MinkoiTrack> = orderPlaylistForDisplay(tracks.filter(MinkoiTrack::playable))

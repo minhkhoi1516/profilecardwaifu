@@ -3,18 +3,20 @@ package dev.minkoi.app.data
 import kotlin.test.*
 
 class MinkoiDomainTest {
-    @Test fun catalog_has_eleven_personas_85_tracks_and_mahiru_vocals_first() {
-        assertEquals(11, MinkoiCatalog.personas.size)
-        assertEquals(85, MinkoiCatalog.tracks.size)
+    @Test fun catalog_has_twelve_personas_117_tracks_and_mahiru_vocals_first() {
+        assertEquals(12, MinkoiCatalog.personas.size)
+        assertEquals(117, MinkoiCatalog.tracks.size)
         assertEquals(listOf(15, 18), MinkoiCatalog.personaByKey("alya").let { listOf(it.pcBanners.size, it.phoneBanners.size) })
         assertEquals(listOf(10, 15), MinkoiCatalog.personaByKey("nakanomiku").let { listOf(it.pcBanners.size, it.phoneBanners.size) })
         assertEquals(listOf(61, 59), MinkoiCatalog.personaByKey("chinatsu").let { listOf(it.pcBanners.size, it.phoneBanners.size) })
+        assertEquals(listOf(27, 11), MinkoiCatalog.personaByKey("kubo").let { listOf(it.pcBanners.size, it.phoneBanners.size) })
         val mahiruIds = MinkoiCatalog.filteredTracks("mahiru", emptySet()).map { it.id }
         assertEquals(listOf(5, 6, 32, 33, 34, 7, 8, 9, 10, 11), mahiruIds)
-        assertEquals(85, MinkoiCatalog.displayPlaylist.size)
+        assertEquals(117, MinkoiCatalog.displayPlaylist.size)
         assertEquals((35..50).toList(), MinkoiCatalog.filteredTracks("hoshinoruby", emptySet()).map { it.id })
         assertEquals((51..59).toList(), MinkoiCatalog.filteredTracks("yanamianna", emptySet()).map { it.id })
         assertEquals((60..85).toList(), MinkoiCatalog.filteredTracks("chinatsu", emptySet()).map { it.id })
+        assertEquals((86..117).toList(), MinkoiCatalog.filteredTracks("kubo", emptySet()).map { it.id })
         assertEquals(
             MinkoiBannerMasters.masterOf("assets/banners/hoshinoruby/pc/03.webp"),
             MinkoiBannerMasters.masterOf("assets/banners/hoshinoruby/phone/11.webp"),
@@ -22,6 +24,10 @@ class MinkoiDomainTest {
         assertEquals(
             MinkoiBannerMasters.masterOf("assets/banners/chinatsu/pc/01.webp"),
             MinkoiBannerMasters.masterOf("assets/banners/chinatsu/phone/01.webp"),
+        )
+        assertEquals(
+            MinkoiBannerMasters.masterOf("assets/banners/kubo/pc/01.webp"),
+            MinkoiBannerMasters.masterOf("assets/banners/kubo/phone/01.webp"),
         )
         assertEquals(listOf(60, 250, 1000, 4000, 12000), MinkoiCatalog.eqBandFreqsHz.toList())
         assertEquals(6, MinkoiCatalog.eqPresets.size)

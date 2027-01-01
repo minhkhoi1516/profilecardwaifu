@@ -1,0 +1,103 @@
+{
+  "trackId": 87,
+  "title": "ドラマチックじゃなくても - TV Size Ver.",
+  "artist": "花澤香菜",
+  "source": "LRCLIB synced 4992530 + Genius Romanizations",
+  "durationMs": 91585,
+  "status": "draft",
+  "confidence": "draft",
+  "syncLevel": "line",
+  "timingStatus": "source-unverified",
+  "reviewNotes": [
+    "JP text + line timestamps: LRCLIB https://lrclib.net/api/get/4992530 (TV Size Ver., duration 92.0s; 13 cues incl. trailing blank cue [01:29.28] omitted).",
+    "Romaji: Genius Romanizations https://genius.com/Genius-romanizations-kana-hanazawa-dramatic-ja-nakute-mo-romanized-lyrics (lines matched to TV Size cues from JP).",
+    "Lời Việt: bản dịch sát nghĩa từ JP do archive biên tập (draft), không phải bản dịch chính thức.",
+    "Timing lấy từ nguồn cộng đồng, chưa nghe đối chiếu thủ công với file MP3."
+  ],
+  "lines": [
+    {
+      "sourceStartMs": 1070,
+      "jp": "時間よ止まれ 少しだけ",
+      "romaji": "Jikan yo tomare sukoshi dake",
+      "vi": "Thời gian ơi hãy dừng lại, chỉ một chút thôi",
+      "startMs": 1070
+    },
+    {
+      "sourceStartMs": 10190,
+      "jp": "始まりは いつだった？ もう 覚えてないけど",
+      "romaji": "Hajimari wa itsu datta? Mou oboetenai kedo",
+      "vi": "Khởi đầu là từ khi nào nhỉ? Dù tớ chẳng còn nhớ nữa",
+      "startMs": 10190
+    },
+    {
+      "sourceStartMs": 17890,
+      "jp": "「それもいいか」 ってさ 他愛もない事",
+      "romaji": "\"Sore mo ii ka\" tte sa taai mo nai koto",
+      "vi": "Nhủ rằng \"vậy cũng được sao\", chuyện vặt vãnh chẳng đâu vào đâu",
+      "startMs": 17890
+    },
+    {
+      "sourceStartMs": 24890,
+      "jp": "いつだって 気がつけば 笑って泣いたりして",
+      "romaji": "Itsudatte ki ga tsukeba waratte naitari shite",
+      "vi": "Lúc nào cũng vậy, khi bất chợt nhận ra, ta đã cười, đã khóc",
+      "startMs": 24890
+    },
+    {
+      "sourceStartMs": 32820,
+      "jp": "たまに 意地はったりもしたりね",
+      "romaji": "Tama ni iji hattari mo shitari ne",
+      "vi": "Đôi khi còn cố chấp, bướng bỉnh nữa",
+      "startMs": 32820
+    },
+    {
+      "sourceStartMs": 39730,
+      "jp": "信号が変われば せーので進む行き先 （このまま）",
+      "romaji": "Shingou ga kawareba see no de susumu ikisaki (kono mama)",
+      "vi": "Khi đèn giao thông đổi màu, cùng đếm \"một, hai\" mà bước tới nơi cần đến (cứ như thế này)",
+      "startMs": 39730
+    },
+    {
+      "sourceStartMs": 49380,
+      "jp": "言わなくても （どこまでも）",
+      "romaji": "Iwanakutemo (doko made mo)",
+      "vi": "Dù chẳng nói ra (đến nơi nào đi nữa)",
+      "startMs": 49380
+    },
+    {
+      "sourceStartMs": 53550,
+      "jp": "行けるよねきっと",
+      "romaji": "Ikeru yo ne kitto",
+      "vi": "Chúng ta nhất định sẽ đi được tới, phải không?",
+      "startMs": 53550
+    },
+    {
+      "sourceStartMs": 56440,
+      "jp": "ドラマチックじゃなくても 退屈だと嘆いても",
+      "romaji": "Doramachikku janakutemo taikutsu da to nageitemo",
+      "vi": "Dù chẳng có gì kịch tính, dù than thở rằng thật nhàm chán",
+      "startMs": 56440
+    },
+    {
+      "sourceStartMs": 64400,
+      "jp": "いつかふと思い出す 今日を",
+      "romaji": "Itsuka futo omoidasu kyou wo",
+      "vi": "Rồi một ngày nào đó, ta sẽ chợt nhớ về ngày hôm nay",
+      "startMs": 64400
+    },
+    {
+      "sourceStartMs": 71400,
+      "jp": "ロマンチックな言葉も 無くていいよ だから",
+      "romaji": "Romanchikku na kotoba mo nakute ii yo dakara",
+      "vi": "Những lời lãng mạn không cần cũng được, vậy nên",
+      "startMs": 71400
+    },
+    {
+      "sourceStartMs": 78730,
+      "jp": "時間よ止まれ 少しだけ 呟いた",
+      "romaji": "Jikan yo tomare sukoshi dake tsubuyaita",
+      "vi": "Thời gian ơi dừng lại nhé, chỉ một chút thôi — tớ thì thầm",
+      "startMs": 78730
+    }
+  ]
+}

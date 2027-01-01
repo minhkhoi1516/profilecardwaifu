@@ -1,0 +1,364 @@
+{
+  "trackId": 86,
+  "title": "ドラマチックじゃなくても (Dramatic janakute mo)",
+  "artist": "花澤香菜",
+  "source": "LRCLIB synced 4992527 + Genius Romanizations",
+  "durationMs": 265691,
+  "status": "draft",
+  "confidence": "draft",
+  "syncLevel": "line",
+  "timingStatus": "source-unverified",
+  "reviewNotes": [
+    "JP text + line timestamps: LRCLIB https://lrclib.net/api/get/4992527 (duration 262.0s; 50 cues incl. 3 blank cues; trailing blank cue omitted, mid-song blank cues kept as interludes).",
+    "Romaji: Genius Romanizations https://genius.com/Genius-romanizations-kana-hanazawa-dramatic-ja-nakute-mo-romanized-lyrics (merged/split lines aligned to LRCLIB cues; repeated phrases resolved from JP).",
+    "Lời Việt: bản dịch sát nghĩa từ JP do archive biên tập (draft), không phải bản dịch chính thức.",
+    "Timing lấy từ nguồn cộng đồng, chưa nghe đối chiếu thủ công với file MP3."
+  ],
+  "lines": [
+    {
+      "sourceStartMs": 540,
+      "jp": "時間よ止まれ 少しだけ",
+      "romaji": "Jikan yo tomare sukoshi dake",
+      "vi": "Thời gian ơi hãy dừng lại, chỉ một chút thôi",
+      "startMs": 540
+    },
+    {
+      "sourceStartMs": 9910,
+      "jp": "始まりは いつだった？",
+      "romaji": "Hajimari wa itsu datta?",
+      "vi": "Khởi đầu là từ khi nào nhỉ?",
+      "startMs": 9910
+    },
+    {
+      "sourceStartMs": 13070,
+      "jp": "もう 覚えてないけど",
+      "romaji": "Mou oboetenai kedo",
+      "vi": "Dù tớ chẳng còn nhớ nữa",
+      "startMs": 13070
+    },
+    {
+      "sourceStartMs": 18120,
+      "jp": "「それもいいか」ってさ",
+      "romaji": "\"Sore mo ii ka\" tte sa",
+      "vi": "Nhủ rằng \"vậy cũng được sao\"",
+      "startMs": 18120
+    },
+    {
+      "sourceStartMs": 21820,
+      "jp": "他愛もない事",
+      "romaji": "Taai mo nai koto",
+      "vi": "Chuyện vặt vãnh chẳng đâu vào đâu",
+      "startMs": 21820
+    },
+    {
+      "sourceStartMs": 24740,
+      "jp": "いつだって 気がつけば",
+      "romaji": "Itsudatte ki ga tsukeba",
+      "vi": "Lúc nào cũng vậy, khi bất chợt nhận ra",
+      "startMs": 24740
+    },
+    {
+      "sourceStartMs": 28260,
+      "jp": "笑って泣いたりして",
+      "romaji": "Waratte naitari shite",
+      "vi": "Ta đã cười, đã khóc",
+      "startMs": 28260
+    },
+    {
+      "sourceStartMs": 32270,
+      "jp": "たまに 意地はったりもしたりね",
+      "romaji": "Tama ni iji hattari mo shitari ne",
+      "vi": "Đôi khi còn cố chấp, bướng bỉnh nữa",
+      "startMs": 32270
+    },
+    {
+      "sourceStartMs": 39590,
+      "jp": "信号が変われば",
+      "romaji": "Shingou ga kawareba",
+      "vi": "Khi đèn giao thông đổi màu",
+      "startMs": 39590
+    },
+    {
+      "sourceStartMs": 43880,
+      "jp": "せーので進む行き先 (このまま)",
+      "romaji": "See no de susumu ikisaki (kono mama)",
+      "vi": "Cùng đếm \"một, hai\" mà bước tới nơi cần đến (cứ như thế này)",
+      "startMs": 43880
+    },
+    {
+      "sourceStartMs": 49220,
+      "jp": "言わなくても (どこまでも)",
+      "romaji": "Iwanakutemo (doko made mo)",
+      "vi": "Dù chẳng nói ra (đến nơi nào đi nữa)",
+      "startMs": 49220
+    },
+    {
+      "sourceStartMs": 53520,
+      "jp": "行けるよねきっと",
+      "romaji": "Ikeru yo ne kitto",
+      "vi": "Chúng ta nhất định sẽ đi được tới, phải không?",
+      "startMs": 53520
+    },
+    {
+      "sourceStartMs": 56680,
+      "jp": "ドラマチックじゃなくても",
+      "romaji": "Doramachikku janakutemo",
+      "vi": "Dù chẳng có gì kịch tính",
+      "startMs": 56680
+    },
+    {
+      "sourceStartMs": 60180,
+      "jp": "退屈だと嘆いても",
+      "romaji": "Taikutsu da to nageitemo",
+      "vi": "Dù than thở rằng thật nhàm chán",
+      "startMs": 60180
+    },
+    {
+      "sourceStartMs": 63900,
+      "jp": "いつかふと思い出す 今日を",
+      "romaji": "Itsuka futo omoidasu kyou wo",
+      "vi": "Rồi một ngày nào đó, ta sẽ chợt nhớ về ngày hôm nay",
+      "startMs": 63900
+    },
+    {
+      "sourceStartMs": 70900,
+      "jp": "ロマンチックな言葉も",
+      "romaji": "Romanchikku na kotoba mo",
+      "vi": "Những lời lãng mạn",
+      "startMs": 70900
+    },
+    {
+      "sourceStartMs": 75260,
+      "jp": "無くていいよ だから",
+      "romaji": "Nakute ii yo dakara",
+      "vi": "Không cần cũng được, vậy nên",
+      "startMs": 75260
+    },
+    {
+      "sourceStartMs": 78630,
+      "jp": "時間よ止まれ 少しだけ 呟いた",
+      "romaji": "Jikan yo tomare sukoshi dake tsubuyaita",
+      "vi": "Thời gian ơi dừng lại nhé, chỉ một chút thôi — tớ thì thầm",
+      "startMs": 78630
+    },
+    {
+      "sourceStartMs": 87920,
+      "jp": "",
+      "romaji": "",
+      "vi": "",
+      "startMs": 87920,
+      "isInterlude": true
+    },
+    {
+      "sourceStartMs": 100960,
+      "jp": "なんとなく 怖くなるんだよ",
+      "romaji": "Nan to naku kowaku narun da yo",
+      "vi": "Bỗng nhiên tớ thấy sợ hãi",
+      "startMs": 100960
+    },
+    {
+      "sourceStartMs": 104420,
+      "jp": "何でもない日々",
+      "romaji": "Nandemo nai hibi",
+      "vi": "Những ngày bình thường chẳng có gì",
+      "startMs": 104420
+    },
+    {
+      "sourceStartMs": 108450,
+      "jp": "急に (いつか)",
+      "romaji": "Kyuu ni (itsuka)",
+      "vi": "Đột nhiên (một ngày nào đó)",
+      "startMs": 108450
+    },
+    {
+      "sourceStartMs": 110450,
+      "jp": "終わりが来そうな気がして",
+      "romaji": "Owari ga kisou na ki ga shite",
+      "vi": "Cứ ngỡ như cái kết sắp sửa ập đến",
+      "startMs": 110450
+    },
+    {
+      "sourceStartMs": 115480,
+      "jp": "分かれ道がきたら",
+      "romaji": "Wakaremichi ga kitara",
+      "vi": "Khi con đường rẽ đôi xuất hiện",
+      "startMs": 115480
+    },
+    {
+      "sourceStartMs": 119870,
+      "jp": "じゃあねと手を振る君に (明日も)",
+      "romaji": "Jaa ne to te wo furu kimi ni (ashita mo)",
+      "vi": "Với cậu, người vẫy tay chào \"tạm biệt nhé\" (ngày mai nữa)",
+      "startMs": 119870
+    },
+    {
+      "sourceStartMs": 125360,
+      "jp": "またねって (会えるよね)",
+      "romaji": "Mata ne tte (aeru yo ne)",
+      "vi": "Tớ đáp \"hẹn gặp lại\" (sẽ gặp lại nhau, phải không?)",
+      "startMs": 125360
+    },
+    {
+      "sourceStartMs": 128670,
+      "jp": "気づいてほしくて",
+      "romaji": "Kizuite hoshikute",
+      "vi": "Vì muốn cậu nhận ra",
+      "startMs": 128670
+    },
+    {
+      "sourceStartMs": 132160,
+      "jp": "時計の針は進んでも",
+      "romaji": "Tokei no hari wa susundemo",
+      "vi": "Dù kim đồng hồ vẫn cứ tiến tới",
+      "startMs": 132160
+    },
+    {
+      "sourceStartMs": 135920,
+      "jp": "戻ることはないけれど",
+      "romaji": "Modoru koto wa nai keredo",
+      "vi": "Không thể quay ngược lại nữa, nhưng",
+      "startMs": 135920
+    },
+    {
+      "sourceStartMs": 140110,
+      "jp": "何度でも 夢を見る今日の",
+      "romaji": "Nando demo yume wo miru kyou no",
+      "vi": "Bao nhiêu lần đi nữa, cái hôm nay mình mơ mộng ấy",
+      "startMs": 140110
+    },
+    {
+      "sourceStartMs": 147350,
+      "jp": "特別な事しなくても",
+      "romaji": "Tokubetsu na koto shinakutemo",
+      "vi": "Dù chẳng làm điều gì đặc biệt",
+      "startMs": 147350
+    },
+    {
+      "sourceStartMs": 151040,
+      "jp": "大切な日になるの",
+      "romaji": "Taisetsu na hi ni naru no",
+      "vi": "Cũng sẽ trở thành một ngày thật quý giá",
+      "startMs": 151040
+    },
+    {
+      "sourceStartMs": 154680,
+      "jp": "明日もきっとその先も",
+      "romaji": "Ashita mo kitto sono saki mo",
+      "vi": "Ngày mai, và cả những ngày sau nữa, chắc chắn",
+      "startMs": 154680
+    },
+    {
+      "sourceStartMs": 160650,
+      "jp": "永遠じゃないと 知ってる事も",
+      "romaji": "Eien janai to shitteru koto mo",
+      "vi": "Ngay cả việc biết rằng nó không phải là vĩnh cửu",
+      "startMs": 160650
+    },
+    {
+      "sourceStartMs": 166790,
+      "jp": "今だけは 分からないフリさせて",
+      "romaji": "Ima dake wa wakaranai furi sasete",
+      "vi": "Chỉ lúc này thôi, hãy để tớ giả vờ rằng mình chẳng hay biết",
+      "startMs": 166790
+    },
+    {
+      "sourceStartMs": 171620,
+      "jp": "少しだけ",
+      "romaji": "Sukoshi dake",
+      "vi": "Chỉ một chút thôi",
+      "startMs": 171620
+    },
+    {
+      "sourceStartMs": 174000,
+      "jp": "",
+      "romaji": "",
+      "vi": "",
+      "startMs": 174000,
+      "isInterlude": true
+    },
+    {
+      "sourceStartMs": 190980,
+      "jp": "ドラマチックじゃなくても",
+      "romaji": "Doramachikku janakutemo",
+      "vi": "Dù chẳng có gì kịch tính",
+      "startMs": 190980
+    },
+    {
+      "sourceStartMs": 195530,
+      "jp": "退屈だと嘆いても",
+      "romaji": "Taikutsu da to nageitemo",
+      "vi": "Dù than thở rằng thật nhàm chán",
+      "startMs": 195530
+    },
+    {
+      "sourceStartMs": 199180,
+      "jp": "いつかふと思い出す 今日を",
+      "romaji": "Itsuka futo omoidasu kyou wo",
+      "vi": "Rồi một ngày nào đó, ta sẽ chợt nhớ về ngày hôm nay",
+      "startMs": 199180
+    },
+    {
+      "sourceStartMs": 206450,
+      "jp": "ロマンチックな言葉も",
+      "romaji": "Romanchikku na kotoba mo",
+      "vi": "Những lời lãng mạn",
+      "startMs": 206450
+    },
+    {
+      "sourceStartMs": 210030,
+      "jp": "無くていいよ だから",
+      "romaji": "Nakute ii yo dakara",
+      "vi": "Không cần cũng được, vậy nên",
+      "startMs": 210030
+    },
+    {
+      "sourceStartMs": 213570,
+      "jp": "時間よ止まれ 少しだけ 届くかな",
+      "romaji": "Jikan yo tomare sukoshi dake todoku ka na",
+      "vi": "Thời gian ơi hãy dừng lại, chỉ một chút thôi — liệu có chạm tới không?",
+      "startMs": 213570
+    },
+    {
+      "sourceStartMs": 225670,
+      "jp": "君がそっと 口ずさんだ",
+      "romaji": "Kimi ga sotto kuchizusanda",
+      "vi": "Giai điệu mà cậu khẽ ngân nga",
+      "startMs": 225670
+    },
+    {
+      "sourceStartMs": 228950,
+      "jp": "あのメロディ",
+      "romaji": "Ano merodi",
+      "vi": "ấy",
+      "startMs": 228950
+    },
+    {
+      "sourceStartMs": 232660,
+      "jp": "気がつけば 一緒になって ラララ",
+      "romaji": "Ki ga tsukeba issho ni natte rarara",
+      "vi": "Khi nhận ra thì tớ đã hòa theo, la la la",
+      "startMs": 232660
+    },
+    {
+      "sourceStartMs": 240660,
+      "jp": "心がほっと 温まる",
+      "romaji": "Kokoro ga hotto atatamaru",
+      "vi": "Lòng bỗng thấy ấm áp lạ thường",
+      "startMs": 240660
+    },
+    {
+      "sourceStartMs": 243550,
+      "jp": "こんな気持ち",
+      "romaji": "Konna kimochi",
+      "vi": "Cảm giác này",
+      "startMs": 243550
+    },
+    {
+      "sourceStartMs": 247960,
+      "jp": "届くかな 届けたいな",
+      "romaji": "Todoku ka na todoketai na",
+      "vi": "Liệu có chạm tới không nhỉ, tớ muốn truyền tới cậu biết bao",
+      "startMs": 247960
+    }
+  ]
+}

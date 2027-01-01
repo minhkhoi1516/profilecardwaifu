@@ -36,7 +36,7 @@ class BannerFramingTest {
                 checked++
             }
         }
-        assertEquals(331, checked)
+        assertEquals(369, checked)
     }
 
     @Test

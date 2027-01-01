@@ -1,0 +1,370 @@
+{
+  "trackId": 91,
+  "title": "かすかでたしか (Kasuka de Tashika)",
+  "artist": "DIALOGUE+",
+  "source": "LRCLIB synced 11457398 + Genius Romanizations",
+  "durationMs": 266266,
+  "status": "draft",
+  "confidence": "draft",
+  "syncLevel": "line",
+  "timingStatus": "source-unverified",
+  "reviewNotes": [
+    "JP text + line timestamps: LRCLIB https://lrclib.net/api/get/11457398 (duration 267.0s; 51 cues incl. 2 blank cues; trailing blank cue omitted, mid-song blank cue kept as interlude).",
+    "Romaji: Genius Romanizations https://genius.com/Genius-romanizations-dialogue-kasuke-de-tashika-romanized-lyrics (merged/split lines aligned to LRCLIB cues; spelling kept as in source).",
+    "Lời Việt: bản dịch sát nghĩa từ JP do archive biên tập (draft), không phải bản dịch chính thức.",
+    "Timing lấy từ nguồn cộng đồng, chưa nghe đối chiếu thủ công với file MP3."
+  ],
+  "lines": [
+    {
+      "sourceStartMs": 13410,
+      "jp": "茜さす校舎の影",
+      "romaji": "Akane sasu kousha no kage",
+      "vi": "Dáng trường học nhuộm sắc đỏ thắm",
+      "startMs": 13410
+    },
+    {
+      "sourceStartMs": 17020,
+      "jp": "見つからないはずの青春の端っこに",
+      "romaji": "Mitsukaranai hazu no seishun no hajikko ni",
+      "vi": "Nơi góc nhỏ của tuổi thanh xuân tưởng chừng chẳng thể tìm thấy",
+      "startMs": 17020
+    },
+    {
+      "sourceStartMs": 23630,
+      "jp": "少し触れたかも けどすぐ消えちゃうかも",
+      "romaji": "Sukoshi sawareta kamo sugu kiechau kamo",
+      "vi": "Có lẽ tớ đã chạm tới một chút, nhưng rồi sẽ sớm tan biến mất",
+      "startMs": 23630
+    },
+    {
+      "sourceStartMs": 28890,
+      "jp": "君が笑いかけてくれることも",
+      "romaji": "Kimi ga waraikakete kureru koto mo",
+      "vi": "Cả việc cậu mỉm cười với tớ",
+      "startMs": 28890
+    },
+    {
+      "sourceStartMs": 33280,
+      "jp": "きれいだね 奇跡って呼んでいいかな",
+      "romaji": "Kirei da ne kiseki tte yonde ii kana",
+      "vi": "Đẹp thật nhỉ, tớ gọi đó là phép màu có được không?",
+      "startMs": 33280
+    },
+    {
+      "sourceStartMs": 37870,
+      "jp": "こんな日々が好きだよ 好きだよ 好きだよ",
+      "romaji": "Konna hibi ga suki da yo suki da yo suki da yo",
+      "vi": "Tớ thích những ngày như thế này, thích lắm, thích lắm",
+      "startMs": 37870
+    },
+    {
+      "sourceStartMs": 43650,
+      "jp": "だってずっと続くわけじゃないから 抱きしめるの",
+      "romaji": "Datte zutto tsuzuku wake janai kara dakishimeru no",
+      "vi": "Bởi vì chúng sẽ chẳng kéo dài mãi, nên tớ mới ôm chặt lấy",
+      "startMs": 43650
+    },
+    {
+      "sourceStartMs": 50100,
+      "jp": "子供からちょっと踏み出した春の日に",
+      "romaji": "Kodomo kara chotto fumidashita haru no hi ni",
+      "vi": "Vào ngày xuân, khi đã bước ra khỏi cái tuổi trẻ con một chút",
+      "startMs": 50100
+    },
+    {
+      "sourceStartMs": 54130,
+      "jp": "進め 進め 進め 一歩ずつ",
+      "romaji": "Susume susume susume ippo zutsu",
+      "vi": "Tiến lên, tiến lên, tiến lên, từng bước một",
+      "startMs": 54130
+    },
+    {
+      "sourceStartMs": 57640,
+      "jp": "今かすかでたしかな風が吹く",
+      "romaji": "Ima kasuka de tashikana kaze ga fuku",
+      "vi": "Giờ đây một cơn gió mơ hồ mà chân thật đang thổi qua",
+      "startMs": 57640
+    },
+    {
+      "sourceStartMs": 60760,
+      "jp": "せめて僕と君の間は世界が少し色づきますように",
+      "romaji": "Semete boku to kimi no aida wa sekai ga sukoshi irozukimasu you ni",
+      "vi": "Ước gì ít nhất khoảng giữa tớ và cậu, thế giới sẽ nhuộm thêm chút sắc màu",
+      "startMs": 60760
+    },
+    {
+      "sourceStartMs": 68590,
+      "jp": "どんなキャンバスを描くかな どんな未来になるかな",
+      "romaji": "Donna kyanbasu o egaku kana donna mirai ni naru kana",
+      "vi": "Không biết sẽ vẽ nên bức tranh thế nào, tương lai sẽ ra sao nhỉ",
+      "startMs": 68590
+    },
+    {
+      "sourceStartMs": 73480,
+      "jp": "わからないけど信じてみたいな",
+      "romaji": "Wakaranai kedo shinjite mitai na",
+      "vi": "Tớ chẳng biết, nhưng muốn thử tin tưởng một lần",
+      "startMs": 73480
+    },
+    {
+      "sourceStartMs": 76300,
+      "jp": "笑顔で手を振ったらきっと じゃあまたねと言えたら",
+      "romaji": "Egao de te o futtara kitto jaa matane to ietara",
+      "vi": "Nếu mỉm cười vẫy tay chào, chắc chắn... nếu nói được \"hẹn gặp lại nhé\"",
+      "startMs": 76300
+    },
+    {
+      "sourceStartMs": 80590,
+      "jp": "明日が少し楽しみになるね",
+      "romaji": "Ashita ga sukoshi tanoshimi ni naru ne",
+      "vi": "Ngày mai sẽ trở nên đáng mong chờ hơn một chút nhỉ",
+      "startMs": 80590
+    },
+    {
+      "sourceStartMs": 84460,
+      "jp": "季節の速さに沿って 言葉重ねる僕ら",
+      "romaji": "Kisetsu no hayasa ni sotte kotoba kasaneru bokura",
+      "vi": "Chúng ta theo nhịp bước của mùa mà chồng thêm lời nói",
+      "startMs": 84460
+    },
+    {
+      "sourceStartMs": 91340,
+      "jp": "どうか、どうか、幸せでありますように だね！",
+      "romaji": "Dou ka dou ka shiawase de arimasu you ni da ne!",
+      "vi": "Mong sao, mong sao, mong rằng ta được hạnh phúc, đúng thế nhỉ!",
+      "startMs": 91340
+    },
+    {
+      "sourceStartMs": 97910,
+      "jp": "",
+      "romaji": "",
+      "vi": "",
+      "startMs": 97910,
+      "isInterlude": true
+    },
+    {
+      "sourceStartMs": 103490,
+      "jp": "歌うような蝉時雨と",
+      "romaji": "Utau youna semishigure to",
+      "vi": "Cùng tiếng ve râm ran như đang hát",
+      "startMs": 103490
+    },
+    {
+      "sourceStartMs": 107090,
+      "jp": "道路に化粧する粉雪を行き来して",
+      "romaji": "Douro ni keshou suru konayuki o ikiki shite",
+      "vi": "Qua lại giữa những bông tuyết mỏng trang điểm cho mặt đường",
+      "startMs": 107090
+    },
+    {
+      "sourceStartMs": 113430,
+      "jp": "少し背が伸びたね 髪型も似合うね",
+      "romaji": "Sukoshi se ga nobita ne kamigata mo niau ne",
+      "vi": "Cậu cao lên một chút rồi nhỉ, kiểu tóc mới cũng hợp nữa",
+      "startMs": 113430
+    },
+    {
+      "sourceStartMs": 118600,
+      "jp": "今の君が一番素敵さ",
+      "romaji": "Ima no kimi ga ichiban suteki sa",
+      "vi": "Cậu của hiện tại là tuyệt vời nhất",
+      "startMs": 118600
+    },
+    {
+      "sourceStartMs": 122960,
+      "jp": "これがもし 形がなくなって消えちゃったら",
+      "romaji": "Kore ga moshi katachi ga naku natte kiechattara",
+      "vi": "Nếu như những điều này tan biến, chẳng còn hình hài",
+      "startMs": 122960
+    },
+    {
+      "sourceStartMs": 130200,
+      "jp": "嫌だよ 嫌だよ 嫌だよ",
+      "romaji": "Iya da yo iya da yo iya da yo",
+      "vi": "Tớ không muốn đâu, không muốn đâu, không muốn đâu",
+      "startMs": 130200
+    },
+    {
+      "sourceStartMs": 133470,
+      "jp": "だってずっと続くわけじゃないのに何言ってんだろ？",
+      "romaji": "Datte zutto tsuzuku wake janai noni nani itten daro?",
+      "vi": "Rõ ràng là chẳng thể kéo dài mãi, vậy mà tớ đang nói được gì thế này?",
+      "startMs": 133470
+    },
+    {
+      "sourceStartMs": 140090,
+      "jp": "わがままもちゃんと認めてあげたいから",
+      "romaji": "Wagamama mo chanto mitomete agetai kara",
+      "vi": "Vì tớ muốn trân trọng cả những điều ích kỷ của cậu",
+      "startMs": 140090
+    },
+    {
+      "sourceStartMs": 144040,
+      "jp": "僕と君と本音を さあ交わそうよ",
+      "romaji": "Boku to kimi to honne o saa kawasou yo",
+      "vi": "Nào, mình hãy trao nhau lời thật lòng của cả tớ và cậu",
+      "startMs": 144040
+    },
+    {
+      "sourceStartMs": 147910,
+      "jp": "どうしたってすれ違うことはあるけどそれも愛せるでしょ",
+      "romaji": "Dou shita tte surechigau koto wa aru kedo sore mo aiseru desho",
+      "vi": "Dù thế nào cũng có lúc lệch nhịp nhau, nhưng ta vẫn có thể yêu cả điều đó, phải không?",
+      "startMs": 147910
+    },
+    {
+      "sourceStartMs": 154510,
+      "jp": "だから強がらなくていいよ 無理しなくていいよ",
+      "romaji": "Dakara tsuyogaranakute ii yo muri shinakute ii yo",
+      "vi": "Vậy nên không cần phải tỏ ra mạnh mẽ, không cần gắng gượng đâu",
+      "startMs": 154510
+    },
+    {
+      "sourceStartMs": 159390,
+      "jp": "つまらない嘘はやめにしよう",
+      "romaji": "Tsumaranai uso wa yame ni shiyou",
+      "vi": "Thôi đừng nói những lời dối trá vô vị nữa",
+      "startMs": 159390
+    },
+    {
+      "sourceStartMs": 162210,
+      "jp": "心のあたたかさを聞いて",
+      "romaji": "Kokoro no atatakasa o kiite",
+      "vi": "Hãy lắng nghe sự ấm áp nơi trái tim",
+      "startMs": 162210
+    },
+    {
+      "sourceStartMs": 163120,
+      "jp": "あたたかな思い出が欲しくなるから声をかけちゃうよ",
+      "romaji": "Atatakana omoide ga hoshiku naru kara koe o kakechau yo",
+      "vi": "Vì tớ muốn có những ký ức ấm áp, nên mới lên tiếng gọi cậu đấy",
+      "startMs": 163120
+    },
+    {
+      "sourceStartMs": 170400,
+      "jp": "「僕はこう思うんだ 君も聞かせてよ」",
+      "romaji": "\"Boku wa kou omounda kimi mo kikasete yo\"",
+      "vi": "\"Tớ nghĩ thế này\", cậu cũng kể cho tớ nghe nhé",
+      "startMs": 170400
+    },
+    {
+      "sourceStartMs": 179130,
+      "jp": "桜が踊って 僕らを見送って",
+      "romaji": "Sakura ga odotte bokura o miokutte",
+      "vi": "Hoa anh đào múa lượn, tiễn đưa chúng ta",
+      "startMs": 179130
+    },
+    {
+      "sourceStartMs": 190550,
+      "jp": "かすかだけど たしかな未来へ",
+      "romaji": "Kasuka dakedo tashikana mirai e",
+      "vi": "Hướng tới một tương lai mơ hồ mà chắc chắn",
+      "startMs": 190550
+    },
+    {
+      "sourceStartMs": 191800,
+      "jp": "ちょっと寂しいよ けど平気だよ 幸せに手を伸ばすから",
+      "romaji": "Chotto sabishii yo kedo heiki da yo shiawase ni te o nobasu kara",
+      "vi": "Hơi cô đơn một chút, nhưng không sao đâu, vì tớ sẽ vươn tay tới hạnh phúc",
+      "startMs": 191800
+    },
+    {
+      "sourceStartMs": 198320,
+      "jp": "そうだ 僕と君の間の幸せに！",
+      "romaji": "Sou da boku to kimi no aida no shiawase ni!",
+      "vi": "Phải rồi, tới hạnh phúc ở giữa tớ và cậu!",
+      "startMs": 198320
+    },
+    {
+      "sourceStartMs": 206520,
+      "jp": "(心は、繋がっていて)",
+      "romaji": "(Kokoro wa, tsunagatteite)",
+      "vi": "(Trái tim vẫn đang kết nối)",
+      "startMs": 206520
+    },
+    {
+      "sourceStartMs": 210450,
+      "jp": "(心は、繋がっていて)",
+      "romaji": "(Kokoro wa, tsunagatteite)",
+      "vi": "(Trái tim vẫn đang kết nối)",
+      "startMs": 210450
+    },
+    {
+      "sourceStartMs": 214120,
+      "jp": "(心は、繋がっていて)",
+      "romaji": "(Kokoro wa, tsunagatteite)",
+      "vi": "(Trái tim vẫn đang kết nối)",
+      "startMs": 214120
+    },
+    {
+      "sourceStartMs": 218160,
+      "jp": "大切だよ",
+      "romaji": "Taisetsu da yo",
+      "vi": "Quan trọng lắm đấy",
+      "startMs": 218160
+    },
+    {
+      "sourceStartMs": 219900,
+      "jp": "ねえ、聞こえたかな？",
+      "romaji": "Nee, kikoeta kana?",
+      "vi": "Này, cậu có nghe thấy không?",
+      "startMs": 219900
+    },
+    {
+      "sourceStartMs": 222290,
+      "jp": "じゃあまたねと言えたら",
+      "romaji": "Jaa matane to ietara",
+      "vi": "Nếu nói được \"hẹn gặp lại nhé\"",
+      "startMs": 222290
+    },
+    {
+      "sourceStartMs": 223550,
+      "jp": "大切だよ だから",
+      "romaji": "Taisetsu da yo dakara",
+      "vi": "Quan trọng lắm đấy, vì thế",
+      "startMs": 223550
+    },
+    {
+      "sourceStartMs": 225680,
+      "jp": "明日がもっと楽しみになるね",
+      "romaji": "Ashita ga motto tanoshimi ni naru ne",
+      "vi": "Ngày mai sẽ càng đáng mong chờ hơn nhỉ",
+      "startMs": 225680
+    },
+    {
+      "sourceStartMs": 229390,
+      "jp": "季節の速さに沿って 言葉重ねよう",
+      "romaji": "Kisetsu no hayasa ni sotte kotoba kasaneyou",
+      "vi": "Hãy theo nhịp bước của mùa mà chồng thêm lời nói nhé",
+      "startMs": 229390
+    },
+    {
+      "sourceStartMs": 235450,
+      "jp": "(心は、繋がっていて)",
+      "romaji": "(Kokoro wa, tsunagatteite)",
+      "vi": "(Trái tim vẫn đang kết nối)",
+      "startMs": 235450
+    },
+    {
+      "sourceStartMs": 239140,
+      "jp": "(心は、繋がっていて)",
+      "romaji": "(Kokoro wa, tsunagatteite)",
+      "vi": "(Trái tim vẫn đang kết nối)",
+      "startMs": 239140
+    },
+    {
+      "sourceStartMs": 243040,
+      "jp": "どうか、どうか、どうか、どうか！ (心は、繋がっていて)",
+      "romaji": "Dou ka dou ka dou ka dou ka! (Kokoro wa, tsunagatteite)",
+      "vi": "Mong sao, mong sao, mong sao, mong sao! (Trái tim vẫn đang kết nối)",
+      "startMs": 243040
+    },
+    {
+      "sourceStartMs": 246740,
+      "jp": "どうか、どうか、どうか、幸せでありますように だね！",
+      "romaji": "Dou ka dou ka dou ka shiawase de arimasu you ni da ne!",
+      "vi": "Mong sao, mong sao, mong sao, mong rằng ta được hạnh phúc, đúng thế nhỉ!",
+      "startMs": 246740
+    }
+  ]
+}

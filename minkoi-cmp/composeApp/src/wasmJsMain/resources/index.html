@@ -28,15 +28,15 @@
         })();
     </script>
     <title>MINKOI — Personal Waifu Music Archive</title>
-    <meta name="description" content="MinKoi — Personal Waifu Music Archive &amp; Profile Card. Bộ sưu tập persona, banner 4K và 85 bản nhạc với lời Nhật · Romaji · Việt." />
+    <meta name="description" content="MinKoi — Personal Waifu Music Archive &amp; Profile Card. Bộ sưu tập persona, banner 4K và 117 bản nhạc với lời Nhật · Romaji · Việt." />
     <meta name="minkoi-release" content="V5.6 — Wasm Studio" />
     <meta property="og:type" content="profile" />
     <meta property="og:title" content="MINKOI — Personal Waifu Music Archive" />
-    <meta property="og:description" content="Bộ sưu tập persona, banner 4K và 85 bản nhạc với lời Nhật · Romaji · Việt." />
+    <meta property="og:description" content="Bộ sưu tập persona, banner 4K và 117 bản nhạc với lời Nhật · Romaji · Việt." />
     <meta property="og:image" content="https://pro5-waifu-minkoi.vercel.app/assets/og_banner.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="MINKOI — Personal Waifu Music Archive" />
-    <meta name="twitter:description" content="Bộ sưu tập persona, banner 4K và 85 bản nhạc với lời Nhật · Romaji · Việt." />
+    <meta name="twitter:description" content="Bộ sưu tập persona, banner 4K và 117 bản nhạc với lời Nhật · Romaji · Việt." />
     <meta name="twitter:image" content="https://pro5-waifu-minkoi.vercel.app/assets/og_banner.jpg" />
     <link rel="icon" type="image/png" href="assets/avatar_alya.png" />
     <link rel="apple-touch-icon" href="assets/avatar_alya.png" />
@@ -264,6 +264,7 @@
             // Sources: nonnontv.com/tvanime/, kyotoanimation.co.jp/kotenbu/story/,
             // aishiteru-game.com/story.html, and x.com/5Hanayome_anime/status/1785945207558844699.
             // Ruby: nijimen.kusuguru.co.jp/topics/438760. Anna: value-press.com/pressrelease/361561.
+            // Kubo: kubosan-anime.jp/story/01.html (official episode 1 story quote).
             const lines = [
                 { source: 'Renge Miyauchi · Non Non Biyori', jp: 'にゃんぱすー！', romaji: 'Nyanpasū!', vi: 'Chào meo!' },
                 { source: 'Eru Chitanda · Hyouka', jp: 'わたし、気になります！', romaji: 'Watashi, ki ni narimasu!', vi: 'Tớ tò mò quá!' },
@@ -272,6 +273,7 @@
                 { source: 'Hoshino Ruby · Oshi no Ko', persona: 'hoshinoruby', avatar: 'hoshinoruby', jp: 'あぁ、私も踊っていいんだ！', romaji: 'Aa, watashi mo odotte ii nda!', vi: 'À, mình cũng được nhảy rồi!' },
                 { source: 'Yanami Anna · Makeine', persona: 'yanamianna', avatar: 'yanamianna', jp: 'ツナマヨは人類の英知だよ。', romaji: 'Tsunamayo wa jinrui no eichi da yo.', vi: 'Cá ngừ mayo là tinh hoa trí tuệ loài người đấy.' },
                 { source: 'Kano Chinatsu · Blue Box', persona: 'chinatsu', avatar: 'chinatsu', jp: '大丈夫、私がついてるよ。', romaji: 'Daijoubu, watashi ga tsuiteru yo.', vi: 'Không sao đâu, có tớ ở bên cạnh rồi.' },
+                { source: 'Kubo Nagisa · Kubo-san wa Mob wo Yurusanai', persona: 'kubo', avatar: 'kubo', jp: '授業中、立っても気づかれなかったりして。', romaji: 'Jugyouchuu, tattemo kizukarenakattari shite.', vi: 'Trong giờ học, cậu có từng đứng dậy mà chẳng ai để ý không?' },
             ];
             // Accent pairs mirror MinkoiCatalog.personas order so the boot card
             // carries the currently equipped persona's colour into the first frame.
@@ -287,6 +289,7 @@
                 { key: 'hoshinoruby', accent: '#f970ab', accent2: '#ffc373' },
                 { key: 'yanamianna', accent: '#56b6f9', accent2: '#f5c86a' },
                 { key: 'chinatsu', accent: '#4c9be8', accent2: '#f7a072' },
+                { key: 'kubo', accent: '#9d7bea', accent2: '#f7a6c2' },
             ];
             let savedPersona = 0;
             try {
