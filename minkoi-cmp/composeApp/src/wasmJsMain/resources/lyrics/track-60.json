@@ -18,14 +18,14 @@
       "sourceStartMs": 15900,
       "jp": "気持ちの整理がつかないままの朝に",
       "romaji": "Kimochi no seiri ga tsukanai mama no asa ni",
-      "vi": "Trong buổi sáng lòng vẫn chưa thể sắp xếp nổi cảm xúc",
+      "vi": "Trong buổi sáng mà lòng vẫn chưa gỡ nổi mớ cảm xúc",
       "startMs": 15900
     },
     {
       "sourceStartMs": 19980,
       "jp": "散らかったそれを鞄に詰め込んだ",
       "romaji": "Chirakatta sore wo kaban ni tsumekonda",
-      "vi": "Nhét vội những điều ngổn ngang ấy vào trong cặp",
+      "vi": "Nhét cả mớ hỗn độn ấy vào trong cặp",
       "startMs": 19980
     },
     {
@@ -46,7 +46,7 @@
       "sourceStartMs": 31240,
       "jp": "1人の夜に中身を広げようとして",
       "romaji": "Hitori no yoru ni nakami wo hirogeyou to shite",
-      "vi": "Một mình trong đêm, tôi cố mở tung ruột gan ra",
+      "vi": "Một mình trong đêm, tôi cố bung hết ruột gan mình ra",
       "startMs": 31240
     },
     {
@@ -60,7 +60,7 @@
       "sourceStartMs": 39230,
       "jp": "好きな想いが あなたを好きという想いが",
       "romaji": "Suki na omoi ga anata wo suki to iu omoi ga",
-      "vi": "Tình cảm yêu thương này, cái tình cảm rằng tôi thích em,",
+      "vi": "Tình cảm này, cái tình cảm rằng tôi thích em,",
       "startMs": 39230
     },
     {
@@ -81,14 +81,14 @@
       "sourceStartMs": 50910,
       "jp": "落ち込んで浮かれての寒暖差に",
       "romaji": "Ochikonde ukarete no kandansa ni",
-      "vi": "Trước biến đổi nóng lạnh của lúc trầm lúc bổng",
+      "vi": "Trước cái chênh chao nóng lạnh giữa lúc trầm xuống và lúc bay bổng",
       "startMs": 50910
     },
     {
       "sourceStartMs": 54450,
       "jp": "染められて増えていた この重みを",
       "romaji": "Somerarete fueteita kono omomi wo",
-      "vi": "Gánh nặng này cứ thấm vào rồi lớn dần lên",
+      "vi": "Cái sức nặng này cứ nhuộm dần vào tôi rồi lớn dần lên",
       "startMs": 54450
     },
     {
@@ -102,7 +102,7 @@
       "sourceStartMs": 61930,
       "jp": "胸は痛いくせに そう叫んでしまっていた",
       "romaji": "Mune wa itai kuse ni sou sakende shimatteita",
-      "vi": "Trong khi ngực đau nhói, tôi vẫn hét lên như thế",
+      "vi": "Lồng ngực đau nhói mà tôi vẫn gào lên như thế",
       "startMs": 61930
     },
     {
@@ -116,7 +116,7 @@
       "sourceStartMs": 74850,
       "jp": "見惚れていた 夏模様の中で",
       "romaji": "Mitoreteita natsu moyou no naka de",
-      "vi": "Đắm đuối nhìn em giữa sắc màu mùa hè",
+      "vi": "Say đắm ngắm em giữa sắc màu mùa hè",
       "startMs": 74850
     },
     {
@@ -158,7 +158,7 @@
       "sourceStartMs": 118030,
       "jp": "力んで余計にいくつも増えたりして",
       "romaji": "Rikinde yokei ni ikutsumo fueta ri shite",
-      "vi": "Càng gắng sức lại càng sinh thêm bao điều",
+      "vi": "Càng gồng mình lại càng sinh ra thêm bao thứ",
       "startMs": 118030
     },
     {
@@ -179,14 +179,14 @@
       "sourceStartMs": 130150,
       "jp": "あれだけ用意した伝えたかったこと 色んな自分に邪魔をされた",
       "romaji": "Aredake yoi shita tsutaetakatta koto Ironna jibun ni jama wo sareta",
-      "vi": "Bao lời muốn nói tôi đã chuẩn bị kỹ càng, lại bị đủ phiên bản của chính mình cản trở",
+      "vi": "Bao lời muốn nói tôi đã chuẩn bị kỹ càng, lại bị biết bao con người khác trong chính mình cản trở",
       "startMs": 130150
     },
     {
       "sourceStartMs": 137850,
       "jp": "鞄の中で揺れ 拗れてさらに膨れ",
       "romaji": "Kaban no naka de yure kojirete sara ni fukure",
-      "vi": "Lắc lư trong cặp, vặn vẹo rồi phình to thêm",
+      "vi": "Lắc lư trong cặp, rối rắm rồi phình to thêm",
       "startMs": 137850
     },
     {
@@ -228,7 +228,7 @@
       "sourceStartMs": 175360,
       "jp": "見惚れていた 夏模様の中で",
       "romaji": "Mitoreteita natsu moyou no naka de",
-      "vi": "Đắm đuối nhìn em giữa sắc màu mùa hè",
+      "vi": "Say đắm ngắm em giữa sắc màu mùa hè",
       "startMs": 175360
     },
     {

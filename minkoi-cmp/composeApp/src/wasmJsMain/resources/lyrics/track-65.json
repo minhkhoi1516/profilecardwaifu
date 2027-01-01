@@ -18,7 +18,7 @@
       "sourceStartMs": 700,
       "jp": "愛された僕の小さな熱",
       "romaji": "Aisareta boku no chiisana netsu",
-      "vi": "Ngọn nhiệt nhỏ bé trong tôi từng được yêu thương",
+      "vi": "Ngọn lửa nhỏ trong tôi từng được yêu thương",
       "startMs": 700
     },
     {
@@ -60,7 +60,7 @@
       "sourceStartMs": 32280,
       "jp": "願うだけはやめて",
       "romaji": "Negau dake wa yamete",
-      "vi": "Thôi chỉ ngồi mơ ước suông",
+      "vi": "Thôi đừng chỉ ngồi ước ao suông",
       "startMs": 32280
     },
     {
@@ -81,14 +81,14 @@
       "sourceStartMs": 47800,
       "jp": "眺めていた　窓の先で",
       "romaji": "Nagameteita mado no saki de",
-      "vi": "Tôi từng ngắm nhìn, bên ngoài khung cửa sổ",
+      "vi": "Tôi đã ngắm nhìn, phía ngoài khung cửa sổ",
       "startMs": 47800
     },
     {
       "sourceStartMs": 53480,
       "jp": "予感に、ぼくら目を合わせ",
       "romaji": "Yokan ni bokura me wo awase",
-      "vi": "Với linh cảm, chúng ta nhìn vào mắt nhau",
+      "vi": "Như linh cảm, chúng ta nhìn vào mắt nhau",
       "startMs": 53480
     },
     {
@@ -102,7 +102,7 @@
       "sourceStartMs": 65500,
       "jp": "弱気な景色は少し預けてもいいよ",
       "romaji": "Yowaki na keshiki wa sukoshi azukete mo ii yo",
-      "vi": "Cảnh sắc chùn bước cứ gửi lại đây một chút cũng được",
+      "vi": "Cứ gửi lại đây chút cảnh sắc rụt rè cũng được",
       "startMs": 65500
     },
     {
@@ -144,7 +144,7 @@
       "sourceStartMs": 108300,
       "jp": "擦りむいた痕に染みる言葉",
       "romaji": "Surimuita ato ni shimiru kotoba",
-      "vi": "Những lời thấm vào vết xước da",
+      "vi": "Những lời thấm vào vết trầy xước",
       "startMs": 108300
     },
     {
@@ -165,7 +165,7 @@
       "sourceStartMs": 123800,
       "jp": "臆病だよと笑う頃は",
       "romaji": "Okubyou da yo to warau koro wa",
-      "vi": "Đến lúc cười mà nói rằng mình nhát quá",
+      "vi": "Đến lúc mỉm cười nhận mình nhút nhát",
       "startMs": 123800
     },
     {
@@ -186,21 +186,21 @@
       "sourceStartMs": 153500,
       "jp": "君と行ける　あの朝まで",
       "romaji": "Kimi to ikeru ano asa made",
-      "vi": "Đến buổi sáng ấy, tôi có thể cùng em đi",
+      "vi": "Cho tới buổi sáng ấy, được cùng em bước đi",
       "startMs": 153500
     },
     {
       "sourceStartMs": 158900,
       "jp": "眺めていた　窓の先で",
       "romaji": "Nagameteita mado no saki de",
-      "vi": "Tôi từng ngắm nhìn, bên ngoài khung cửa sổ",
+      "vi": "Tôi đã ngắm nhìn, phía ngoài khung cửa sổ",
       "startMs": 158900
     },
     {
       "sourceStartMs": 178820,
       "jp": "予感に、ぼくら目を合わせ",
       "romaji": "Yokan ni bokura me wo awase",
-      "vi": "Với linh cảm, chúng ta nhìn vào mắt nhau",
+      "vi": "Như linh cảm, chúng ta nhìn vào mắt nhau",
       "startMs": 178820
     },
     {
@@ -214,7 +214,7 @@
       "sourceStartMs": 190060,
       "jp": "弱気な景色は少し預けてもいいよ",
       "romaji": "Yowaki na keshiki wa sukoshi azukete mo ii yo",
-      "vi": "Cảnh sắc chùn bước cứ gửi lại đây một chút cũng được",
+      "vi": "Cứ gửi lại đây chút cảnh sắc rụt rè cũng được",
       "startMs": 190060
     },
     {
@@ -228,14 +228,14 @@
       "sourceStartMs": 206920,
       "jp": "呆れるくらい話したいこと",
       "romaji": "Akireru kurai hanashitai koto",
-      "vi": "Bao điều muốn nói đến mức em phải ngán ngẩm",
+      "vi": "Bao điều muốn nói đến mức phát ngán",
       "startMs": 206920
     },
     {
       "sourceStartMs": 212140,
       "jp": "並べて、日が暮れるまで",
       "romaji": "Narabete hi ga kureru made",
-      "vi": "Cứ kể ra, cho đến khi chiều tàn",
+      "vi": "Xếp hết ra, cho đến khi chiều tàn",
       "startMs": 212140
     }
   ]

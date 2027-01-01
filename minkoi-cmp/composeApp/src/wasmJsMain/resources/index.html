@@ -4,7 +4,28 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="color-scheme" content="dark light" />
-    <meta name="theme-color" content="#0a0c12" />
+    <meta name="theme-color" id="minkoi-theme-color" content="#0a0c12" />
+    <script>
+        (() => {
+            const readTheme = () => {
+                try {
+                    return localStorage.getItem('minkoi_theme') ?? localStorage.getItem('mahikari_theme');
+                } catch (_) {
+                    return null;
+                }
+            };
+            const media = window.matchMedia ? matchMedia('(prefers-color-scheme: light)') : null;
+            const apply = () => {
+                const saved = readTheme();
+                const dark = saved ? saved !== 'light' : !(media && media.matches);
+                document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+                const meta = document.getElementById('minkoi-theme-color');
+                if (meta) meta.content = dark ? '#0a0c12' : '#f5f2ea';
+            };
+            apply();
+            if (media && media.addEventListener) media.addEventListener('change', apply);
+        })();
+    </script>
     <title>MINKOI — Personal Waifu Music Archive</title>
     <meta name="description" content="MinKoi — Personal Waifu Music Archive &amp; Profile Card. Bộ sưu tập persona, banner 4K và 85 bản nhạc với lời Nhật · Romaji · Việt." />
     <meta name="minkoi-release" content="V5.6 — Wasm Studio" />
@@ -117,27 +138,53 @@
             background: #0a0c12;
             font-family: system-ui, -apple-system, sans-serif;
         }
-        @media (prefers-color-scheme: light) {
-            html, body, #compose-root { background: #eae7df; }
-        }
+        html[data-theme="light"],
+        html[data-theme="light"] body,
+        html[data-theme="light"] #compose-root { background: #f5f2ea; }
+        html[data-theme="dark"] { color-scheme: dark; }
+        html[data-theme="light"] { color-scheme: light; }
     </style>
     <link rel="stylesheet" href="profile-boot.css" />
 </head>
 <body>
     <div id="compose-root" inert></div>
     <div id="boot-placeholder" class="profile-boot">
-        <div class="profile-boot-glass">
-            <img class="profile-boot-avatar" alt="" width="88" height="88" decoding="async" />
-            <figure class="profile-boot-line" id="boot-line" hidden>
-                <blockquote></blockquote>
-                <figcaption></figcaption>
-            </figure>
-            <div class="profile-boot-progress" data-connection="checking">
-                <p class="profile-boot-status" id="boot-status" role="status">Đang kiểm tra kết nối</p>
-                <div class="profile-boot-meter" aria-hidden="true"><span></span></div>
-                <p class="profile-boot-ip" id="boot-ip">IP · Đang lấy</p>
+        <div class="profile-boot-ambient" aria-hidden="true"></div>
+        <div class="profile-boot-grain" aria-hidden="true"></div>
+        <div class="profile-boot-shell">
+            <header class="profile-boot-rail profile-boot-rail-top">
+                <span class="profile-boot-brand"><span class="profile-boot-mark" aria-hidden="true">MK</span>MINKOI</span>
+                <span class="profile-boot-edition"><span class="profile-boot-edition-long">Personal Waifu Archive · </span>V5.6</span>
+            </header>
+            <div class="profile-boot-glass">
+                <div class="profile-boot-portrait">
+                    <span class="profile-boot-disc" aria-hidden="true"></span>
+                    <img class="profile-boot-avatar" alt="" width="112" height="112" decoding="async" />
+                </div>
+                <div class="profile-boot-copy">
+                    <figure class="profile-boot-line" id="boot-line" hidden>
+                        <blockquote>
+                            <span class="boot-jp" lang="ja"></span>
+                            <span class="boot-romaji" lang="ja-Latn"></span>
+                            <span class="boot-vi" lang="vi"></span>
+                        </blockquote>
+                        <figcaption></figcaption>
+                    </figure>
+                    <div class="profile-boot-progress" data-connection="checking">
+                        <div class="profile-boot-statusrow">
+                            <span class="profile-boot-pulse" aria-hidden="true"></span>
+                            <p class="profile-boot-status" id="boot-status" role="status">Đang kiểm tra kết nối</p>
+                        </div>
+                        <div class="profile-boot-meter" aria-hidden="true"><span></span></div>
+                        <p class="profile-boot-ip" id="boot-ip">IP · Đang lấy</p>
+                    </div>
+                    <button type="button" id="boot-retry" hidden>Thử lại</button>
+                </div>
             </div>
-            <button type="button" id="boot-retry" hidden>Thử lại</button>
+            <footer class="profile-boot-rail profile-boot-rail-bottom">
+                <span>Lời Nhật · Romaji · Việt</span>
+                <span lang="ja">おかえり</span>
+            </footer>
         </div>
     </div>
     <script>
@@ -217,25 +264,57 @@
             // aishiteru-game.com/story.html, and x.com/5Hanayome_anime/status/1785945207558844699.
             // Ruby: nijimen.kusuguru.co.jp/topics/438760. Anna: value-press.com/pressrelease/361561.
             const lines = [
-                { source: 'Renge Miyauchi · Non Non Biyori', versions: ['にゃんぱすー！', 'Nyanpasū!', 'Chào meo!'] },
-                { source: 'Eru Chitanda · Hyouka', versions: ['わたし、気になります！', 'Watashi, ki ni narimasu!', 'Tớ tò mò quá!'] },
-                { source: 'Sakura Miku · Aishiteru Game', avatar: 'sakuramiku', versions: ['愛してる', 'Aishiteru.', 'Tớ yêu cậu.'] },
-                { source: 'Nakano Miku · 5-toubun no Hanayome', avatar: 'nakanomiku', versions: ['好き', 'Suki.', 'Tớ thích cậu.'] },
-                { source: 'Hoshino Ruby · Oshi no Ko', avatar: 'hoshinoruby', versions: ['あぁ、私も踊っていいんだ！', 'Aa, watashi mo odotte ii nda!', 'À, mình cũng được nhảy rồi!'] },
-                { source: 'Yanami Anna · Makeine', avatar: 'yanamianna', versions: ['ツナマヨは人類の英知だよ。', 'Tsunamayo wa jinrui no eichi da yo.', 'Cá ngừ mayo là tinh hoa trí tuệ loài người đấy.'] },
-                { source: 'Kano Chinatsu · Blue Box', avatar: 'chinatsu', versions: ['大丈夫、私がついてるよ。', 'Daijoubu, watashi ga tsuiteru yo.', 'Không sao đâu, có tớ ở bên cạnh rồi.'] },
+                { source: 'Renge Miyauchi · Non Non Biyori', jp: 'にゃんぱすー！', romaji: 'Nyanpasū!', vi: 'Chào meo!' },
+                { source: 'Eru Chitanda · Hyouka', jp: 'わたし、気になります！', romaji: 'Watashi, ki ni narimasu!', vi: 'Tớ tò mò quá!' },
+                { source: 'Sakura Miku · Aishiteru Game', persona: 'sakuramiku', avatar: 'sakuramiku', jp: '愛してる', romaji: 'Aishiteru.', vi: 'Tớ yêu cậu.' },
+                { source: 'Nakano Miku · 5-toubun no Hanayome', persona: 'nakanomiku', avatar: 'nakanomiku', jp: '好き', romaji: 'Suki.', vi: 'Tớ thích cậu.' },
+                { source: 'Hoshino Ruby · Oshi no Ko', persona: 'hoshinoruby', avatar: 'hoshinoruby', jp: 'あぁ、私も踊っていいんだ！', romaji: 'Aa, watashi mo odotte ii nda!', vi: 'À, mình cũng được nhảy rồi!' },
+                { source: 'Yanami Anna · Makeine', persona: 'yanamianna', avatar: 'yanamianna', jp: 'ツナマヨは人類の英知だよ。', romaji: 'Tsunamayo wa jinrui no eichi da yo.', vi: 'Cá ngừ mayo là tinh hoa trí tuệ loài người đấy.' },
+                { source: 'Kano Chinatsu · Blue Box', persona: 'chinatsu', avatar: 'chinatsu', jp: '大丈夫、私がついてるよ。', romaji: 'Daijoubu, watashi ga tsuiteru yo.', vi: 'Không sao đâu, có tớ ở bên cạnh rồi.' },
             ];
-            const { source, avatar = 'mahiru', versions } = lines[Math.floor(Math.random() * lines.length)];
-            const variant = Math.floor(Math.random() * versions.length);
-            boot.querySelector('.profile-boot-avatar').src = `boot-art/${avatar}.webp`;
-            const line = document.getElementById('boot-line');
-            const quote = line.querySelector('blockquote');
-            quote.lang = ['ja', 'ja-Latn', 'vi'][variant];
-            quote.textContent = versions[variant];
-            line.querySelector('figcaption').textContent = source;
-            line.hidden = false;
+            // Accent pairs mirror MinkoiCatalog.personas order so the boot card
+            // carries the currently equipped persona's colour into the first frame.
+            const personas = [
+                { key: 'alya', accent: '#38bdf8', accent2: '#f43f5e' },
+                { key: 'mahiru', accent: '#fbbf24', accent2: '#f59e0b' },
+                { key: 'kaoruko', accent: '#fb7185', accent2: '#fda4af' },
+                { key: 'sakuramiku', accent: '#f472b6', accent2: '#fb7185' },
+                { key: 'shinobu', accent: '#a855f7', accent2: '#818cf8' },
+                { key: 'hinako', accent: '#f9a8d4', accent2: '#fb7185' },
+                { key: 'umi', accent: '#22d3ee', accent2: '#0ea5e9' },
+                { key: 'nakanomiku', accent: '#3b82f6', accent2: '#60a5fa' },
+                { key: 'hoshinoruby', accent: '#f970ab', accent2: '#ffc373' },
+                { key: 'yanamianna', accent: '#56b6f9', accent2: '#f5c86a' },
+                { key: 'chinatsu', accent: '#4c9be8', accent2: '#f7a072' },
+            ];
+            let savedPersona = 0;
+            try {
+                const parsed = Number(localStorage.getItem('minkoi_persona_index'));
+                if (Number.isInteger(parsed) && parsed >= 0 && parsed < personas.length) savedPersona = parsed;
+            } catch (_) { /* storage unavailable during boot */ }
+            const persona = personas[savedPersona];
+            boot.style.setProperty('--boot-accent', persona.accent);
+            boot.style.setProperty('--boot-accent-2', persona.accent2);
+
+            const personaLines = lines.filter(item => item.persona === persona.key);
+            const pool = personaLines.length ? personaLines : lines;
+            const picked = pool[Math.floor(Math.random() * pool.length)];
+            const avatar = picked.avatar || 'mahiru';
+            const avatarImg = boot.querySelector('.profile-boot-avatar');
+            avatarImg.src = `boot-art/${avatar}.webp`;
+            avatarImg.addEventListener('error', () => {
+                avatarImg.src = `assets/avatar_${avatar}.png`;
+            }, { once: true });
+            document.querySelector('#boot-line .boot-jp').textContent = picked.jp;
+            document.querySelector('#boot-line .boot-romaji').textContent = picked.romaji;
+            document.querySelector('#boot-line .boot-vi').textContent = picked.vi;
+            document.querySelector('#boot-line figcaption').textContent = picked.source;
+            document.getElementById('boot-line').hidden = false;
             retry.addEventListener('click', () => location.reload());
-            bundle.addEventListener('load', () => performance.mark('minkoi:bundle-loaded'));
+            bundle.addEventListener('load', () => {
+                performance.mark('minkoi:bundle-loaded');
+                if (!boot.dataset.phase) status.textContent = 'Đang vào phòng';
+            });
             bundle.addEventListener('error', () => {
                 boot.dataset.phase = 'error';
                 status.textContent = 'Chưa tải được trang';

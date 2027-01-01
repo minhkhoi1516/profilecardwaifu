@@ -32,7 +32,7 @@
       "sourceStartMs": 13350,
       "jp": "くじけるな！踊るように願う あぁ",
       "romaji": "Kujikeru na! Odoru you ni negau aa",
-      "vi": "Đừng nhụt chí! Tôi ước như đang khiêu vũ, aah",
+      "vi": "Đừng nhụt chí! Ước nguyện như thể đang khiêu vũ, aah",
       "startMs": 13350
     },
     {
@@ -46,7 +46,7 @@
       "sourceStartMs": 30810,
       "jp": "伝えられなかった もう少しこのままがよかったとか",
       "romaji": "Tsutaerarenakatta Mou sukoshi kono mama ga yokatta toka",
-      "vi": "Những điều chưa kịp nói, giá mà cứ thế này thêm chút nữa thì hơn",
+      "vi": "Những điều chưa kịp nói, ước gì cứ thế này thêm chút nữa thì hơn",
       "startMs": 30810
     },
     {
@@ -60,7 +60,7 @@
       "sourceStartMs": 47860,
       "jp": "たぶん実らない恋かもね じつに情けない愛だよな",
       "romaji": "Tabun minoranai koi kamo ne Jitsu ni nasakenai ai da yo na",
-      "vi": "Có lẽ là mối tình chẳng đi đến đâu, thật là một tình yêu thảm hại",
+      "vi": "Có lẽ là mối tình không thành, thật là một mối tình đáng thương hại",
       "startMs": 47860
     },
     {
@@ -74,7 +74,7 @@
       "sourceStartMs": 59790,
       "jp": "また好きだと気づいて 傷ついて",
       "romaji": "Mata suki da to kizuite Kizutsuite",
-      "vi": "Nhận ra mình lại thích em rồi, lại tổn thương",
+      "vi": "Nhận ra mình lại thích em rồi, lại thêm một lần tổn thương",
       "startMs": 59790
     },
     {
@@ -109,35 +109,35 @@
       "sourceStartMs": 100080,
       "jp": "砕けるな！まだまだ足らない不幸も",
       "romaji": "Kudakeru na! Mada mada taranai fukou mo",
-      "vi": "Đừng vỡ vụn! Cả những bất hạnh vẫn còn thiếu",
+      "vi": "Đừng vỡ vụn! Cả bất hạnh vẫn còn chưa đủ đâu",
       "startMs": 100080
     },
     {
       "sourceStartMs": 106550,
       "jp": "咲き遅れのシンビジウム 然らば",
       "romaji": "Sakiokure no shinbijiumu Sharaba",
-      "vi": "Đóa lan chuông nở muộn, vậy thì từ biệt",
+      "vi": "Đóa lan kiếm nở muộn, thôi đành từ biệt",
       "startMs": 106550
     },
     {
       "sourceStartMs": 125640,
       "jp": "たとえ実らない恋でもね じつに情けない愛でもさ",
       "romaji": "Tatoe minoranai koi demo ne Jitsu ni nasakenai ai demo sa",
-      "vi": "Dù là mối tình không thành, dù là tình yêu thảm hại đến đâu",
+      "vi": "Dù là mối tình không thành, dù là mối tình đáng thương hại đến đâu",
       "startMs": 125640
     },
     {
       "sourceStartMs": 131540,
       "jp": "もう、嘘にしてしまうには悲しすぎて",
       "romaji": "Mou, uso ni shite shimauni wa Kanashisugite",
-      "vi": "Đã quá bi thương để có thể biến thành lời dối trá",
+      "vi": "Đã quá đỗi buồn đau để có thể biến thành lời dối trá",
       "startMs": 131540
     },
     {
       "sourceStartMs": 137690,
       "jp": "また好きだと気づいて 傷ついて",
       "romaji": "Mada suki da to kizuite Kizutsuite",
-      "vi": "Nhận ra mình lại thích em rồi, lại tổn thương",
+      "vi": "Nhận ra mình lại thích em rồi, lại thêm một lần tổn thương",
       "startMs": 137690
     },
     {
@@ -165,42 +165,42 @@
       "sourceStartMs": 172130,
       "jp": "舞い切った千の夏と蒼、遮って蝶になった嘘",
       "romaji": "Maikitta sen no natsu to ao Saegitte chou ni natta uso",
-      "vi": "Nghìn mùa hè và sắc xanh đã tàn, lời dối trá ngăn che hóa thành bướm",
+      "vi": "Nghìn mùa hè và sắc xanh đã múa trọn, lời dối trá che ngang hóa thành bướm",
       "startMs": 172130
     },
     {
       "sourceStartMs": 183710,
       "jp": "舞い切った千の夏と蒼、遮って蝶になった嘘",
       "romaji": "Maikitta sen no natsu to ao Saegitte chou ni natta uso",
-      "vi": "Nghìn mùa hè và sắc xanh đã tàn, lời dối trá ngăn che hóa thành bướm",
+      "vi": "Nghìn mùa hè và sắc xanh đã múa trọn, lời dối trá che ngang hóa thành bướm",
       "startMs": 183710
     },
     {
       "sourceStartMs": 195610,
       "jp": "舞い切った千の夏と蒼、遮って蝶になった嘘",
       "romaji": "Maikitta sen no natsu to ao Saegitte chou ni natta uso",
-      "vi": "Nghìn mùa hè và sắc xanh đã tàn, lời dối trá ngăn che hóa thành bướm",
+      "vi": "Nghìn mùa hè và sắc xanh đã múa trọn, lời dối trá che ngang hóa thành bướm",
       "startMs": 195610
     },
     {
       "sourceStartMs": 207350,
       "jp": "舞い切った千の夏と蒼、遮って蝶になった嘘",
       "romaji": "Maikitta sen no natsu to ao Saegitte chou ni natta uso",
-      "vi": "Nghìn mùa hè và sắc xanh đã tàn, lời dối trá ngăn che hóa thành bướm",
+      "vi": "Nghìn mùa hè và sắc xanh đã múa trọn, lời dối trá che ngang hóa thành bướm",
       "startMs": 207350
     },
     {
       "sourceStartMs": 213170,
       "jp": "舞い切った千の夏と蒼、遮って蝶になった嘘",
       "romaji": "Maikitta sen no natsu to ao Saegitte chou ni natta uso",
-      "vi": "Nghìn mùa hè và sắc xanh đã tàn, lời dối trá ngăn che hóa thành bướm",
+      "vi": "Nghìn mùa hè và sắc xanh đã múa trọn, lời dối trá che ngang hóa thành bướm",
       "startMs": 213170
     },
     {
       "sourceStartMs": 218920,
       "jp": "舞い切った千の夏と蒼、遮って蝶になった嘘",
       "romaji": "Maikitta sen no natsu to ao Saegitte chou ni natta uso",
-      "vi": "Nghìn mùa hè và sắc xanh đã tàn, lời dối trá ngăn che hóa thành bướm",
+      "vi": "Nghìn mùa hè và sắc xanh đã múa trọn, lời dối trá che ngang hóa thành bướm",
       "startMs": 218920
     }
   ]
