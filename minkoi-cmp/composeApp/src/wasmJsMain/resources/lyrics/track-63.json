@@ -11,7 +11,6 @@
   "reviewNotes": [
     "JP text + line timestamps: LRCLIB https://lrclib.net/api/get/22578337 (duration 265s; same cue pattern as LRCLIB 23081632 on 258.5s Spotify duration).",
     "Romaji: Genius Romanizations https://genius.com/Genius-romanizations-tomoo-contrast-romanized-lyrics (aligned 1:1 with LRCLIB cues).",
-    "Chưa tìm được bản dịch tiếng Việt có nguồn tin cậy cho bài này; trường vi để trống, không tự dịch.",
     "Timing lấy từ nguồn cộng đồng, chưa nghe đối chiếu thủ công với file MP3."
   ],
   "lines": [
@@ -19,294 +18,294 @@
       "sourceStartMs": 7700,
       "jp": "火照った頬をさますような",
       "romaji": "Hotetta hoo wo samasu you na",
-      "vi": "",
+      "vi": "Như làn gió chiều làm dịu đôi má nóng bừng",
       "startMs": 7700
     },
     {
       "sourceStartMs": 13880,
       "jp": "夕方の風はやさしい",
       "romaji": "Yuugata no kaze wa yasashii",
-      "vi": "",
+      "vi": "Gió chiều thật dịu dàng",
       "startMs": 13880
     },
     {
       "sourceStartMs": 20330,
       "jp": "並んで君と歩いた今日が一生物になる",
       "romaji": "Narande kimi to aruita kyou ga isshou mono ni naru",
-      "vi": "",
+      "vi": "Hôm nay cùng em sánh bước, ngày ấy sẽ là hành trang cả đời tôi",
       "startMs": 20330
     },
     {
       "sourceStartMs": 31010,
       "jp": "何の気なしに優しい",
       "romaji": "Nan no ki nashi ni yasashii",
-      "vi": "",
+      "vi": "Vô tình dịu dàng",
       "startMs": 31010
     },
     {
       "sourceStartMs": 34070,
       "jp": "ってちゃんとわかってるのに",
       "romaji": "Tte chanto wakatteru no ni",
-      "vi": "",
+      "vi": "Tôi biết rõ điều đó mà",
       "startMs": 34070
     },
     {
       "sourceStartMs": 38900,
       "jp": "ああ　跳ね上がる集中力",
       "romaji": "Aa haneagaru shuuchuuryoku",
-      "vi": "",
+      "vi": "Aah, sự tập trung bất chợt bật vọt lên",
       "startMs": 38900
     },
     {
       "sourceStartMs": 43700,
       "jp": "たった一言で熱い",
       "romaji": "Tatta hitokoto de atsui",
-      "vi": "",
+      "vi": "Chỉ một lời thôi đã thấy nóng bỏng",
       "startMs": 43700
     },
     {
       "sourceStartMs": 47010,
       "jp": "ほんの小さな兆し",
       "romaji": "Honno chiisana kizashi",
-      "vi": "",
+      "vi": "Một dấu hiệu nhỏ bé đến vậy",
       "startMs": 47010
     },
     {
       "sourceStartMs": 51670,
       "jp": "夢見てしまう",
       "romaji": "Yumemite shimau",
-      "vi": "",
+      "vi": "Tôi lại lỡ mơ mộng",
       "startMs": 51670
     },
     {
       "sourceStartMs": 57780,
       "jp": "なんでこんなに嬉しいの",
       "romaji": "Nande konna ni ureshii no",
-      "vi": "",
+      "vi": "Sao lại vui đến thế này",
       "startMs": 57780
     },
     {
       "sourceStartMs": 61140,
       "jp": "なんでこんなにかなしいの",
       "romaji": "Nande konna ni kanashii no",
-      "vi": "",
+      "vi": "Sao lại buồn đến thế này",
       "startMs": 61140
     },
     {
       "sourceStartMs": 64210,
       "jp": "今も隣で眺めてる",
       "romaji": "Ima mo tonari de nagameteru",
-      "vi": "",
+      "vi": "Giờ đây tôi vẫn ngắm nhìn bên cạnh",
       "startMs": 64210
     },
     {
       "sourceStartMs": 67330,
       "jp": "遠い横顔焼きつけた　ああ",
       "romaji": "Tooi yokogao yakitsuketa aa",
-      "vi": "",
+      "vi": "Khắc sâu gương mặt nghiêng xa xăm ấy, aah",
       "startMs": 67330
     },
     {
       "sourceStartMs": 72560,
       "jp": "今日はまだ届かない",
       "romaji": "Kyou wa mada todokanai",
-      "vi": "",
+      "vi": "Hôm nay vẫn chưa thể chạm tới",
       "startMs": 72560
     },
     {
       "sourceStartMs": 79030,
       "jp": "近くにいるのに",
       "romaji": "Chikaku ni iru no ni",
-      "vi": "",
+      "vi": "Dẫu ở ngay bên cạnh",
       "startMs": 79030
     },
     {
       "sourceStartMs": 87570,
       "jp": "冴えた朝の空気に",
       "romaji": "Saeta asa no kuuki ni",
-      "vi": "",
+      "vi": "Trong không khí buổi sáng lạnh trong",
       "startMs": 87570
     },
     {
       "sourceStartMs": 93840,
       "jp": "気づけば背中を探してる",
       "romaji": "Kizukeba senaka wo sagashiteru",
-      "vi": "",
+      "vi": "Bất giác tôi lại kiếm tìm bóng lưng ấy",
       "startMs": 93840
     },
     {
       "sourceStartMs": 100390,
       "jp": "やけに伸びた背筋は",
       "romaji": "Yake ni nobita sesuji wa",
-      "vi": "",
+      "vi": "Tấm lưng vươn cao lạ thường",
       "startMs": 100390
     },
     {
       "sourceStartMs": 105390,
       "jp": "今日も君のせいだった",
       "romaji": "Kyou mo kimi no sei datta",
-      "vi": "",
+      "vi": "Hôm nay cũng là vì em",
       "startMs": 105390
     },
     {
       "sourceStartMs": 111020,
       "jp": "たった一コマでブルー",
       "romaji": "Tatta hitokoma de buruu",
-      "vi": "",
+      "vi": "Chỉ một khung hình thôi đã hóa xanh buồn",
       "startMs": 111020
     },
     {
       "sourceStartMs": 114000,
       "jp": "でもほんの一秒が甘い",
       "romaji": "Demo honno ichibyou ga amai",
-      "vi": "",
+      "vi": "Nhưng chỉ một giây thôi lại ngọt ngào",
       "startMs": 114000
     },
     {
       "sourceStartMs": 118560,
       "jp": "ああ　頑張れるよ　まだ",
       "romaji": "Aa ganbareru yo mada",
-      "vi": "",
+      "vi": "Aah, tôi vẫn cố gắng được",
       "startMs": 118560
     },
     {
       "sourceStartMs": 123570,
       "jp": "きっと線を引いても",
       "romaji": "Kitto sen wo hiitemo",
-      "vi": "",
+      "vi": "Dù có kẻ ra một đường ranh",
       "startMs": 123570
     },
     {
       "sourceStartMs": 126900,
       "jp": "超えて届いてしまう",
       "romaji": "Koete todoite shimau",
-      "vi": "",
+      "vi": "Tôi vẫn vượt qua mà chạm tới",
       "startMs": 126900
     },
     {
       "sourceStartMs": 131380,
       "jp": "気配、声、視線",
       "romaji": "Kehai, koe, shisen",
-      "vi": "",
+      "vi": "Hơi thở, giọng nói, ánh nhìn",
       "startMs": 131380
     },
     {
       "sourceStartMs": 138110,
       "jp": "なんでこんなに嬉しいの",
       "romaji": "Nande konna ni ureshii no",
-      "vi": "",
+      "vi": "Sao lại vui đến thế này",
       "startMs": 138110
     },
     {
       "sourceStartMs": 141010,
       "jp": "なんでこんなに寂しいの",
       "romaji": "Nande konna ni sabishii no",
-      "vi": "",
+      "vi": "Sao lại cô đơn đến thế này",
       "startMs": 141010
     },
     {
       "sourceStartMs": 144220,
       "jp": "相も変わらず走るのは",
       "romaji": "Ai mo kawarazu hashiru no wa",
-      "vi": "",
+      "vi": "Tôi vẫn cứ chạy về phía trước",
       "startMs": 144220
     },
     {
       "sourceStartMs": 147400,
       "jp": "君の瞳が浮かぶから　ああ",
       "romaji": "Kimi no hitomi ga ukabu kara aa",
-      "vi": "",
+      "vi": "Vì đôi mắt em cứ hiện lên trong tâm trí, aah",
       "startMs": 147400
     },
     {
       "sourceStartMs": 152550,
       "jp": "もうこれ以上隠せない",
       "romaji": "Mou kore ijou kakusenai",
-      "vi": "",
+      "vi": "Không thể giấu thêm được nữa",
       "startMs": 152550
     },
     {
       "sourceStartMs": 187850,
       "jp": "何でもない顔して",
       "romaji": "Nandemonai kao shite",
-      "vi": "",
+      "vi": "Giả vờ như không có gì",
       "startMs": 187850
     },
     {
       "sourceStartMs": 190910,
       "jp": "やっと気づいた強がり",
       "romaji": "Yatto kizuita tsuyogari",
-      "vi": "",
+      "vi": "Cuối cùng tôi cũng nhận ra sự mạnh mẽ giả vờ ấy",
       "startMs": 190910
     },
     {
       "sourceStartMs": 195630,
       "jp": "ああ　上手く歩けない",
       "romaji": "Aa umaku arukenai",
-      "vi": "",
+      "vi": "Aah, chẳng thể bước đi vững vàng",
       "startMs": 195630
     },
     {
       "sourceStartMs": 200300,
       "jp": "でもそんな時ほど君は",
       "romaji": "Demo sonna toki hodo kimi wa",
-      "vi": "",
+      "vi": "Nhưng chính lúc như thế, em lại",
       "startMs": 200300
     },
     {
       "sourceStartMs": 203680,
       "jp": "決まって気づいちゃうから",
       "romaji": "Kimatte kizuichau kara",
-      "vi": "",
+      "vi": "luôn luôn nhận ra",
       "startMs": 203680
     },
     {
       "sourceStartMs": 208370,
       "jp": "溢れてしまう",
       "romaji": "Afurete shimau",
-      "vi": "",
+      "vi": "Khiến tôi tràn đầy cảm xúc",
       "startMs": 208370
     },
     {
       "sourceStartMs": 214700,
       "jp": "なんでこんなに嬉しいの",
       "romaji": "Nande konna ni ureshii no",
-      "vi": "",
+      "vi": "Sao lại vui đến thế này",
       "startMs": 214700
     },
     {
       "sourceStartMs": 217750,
       "jp": "なんでこんなにかなしいの",
       "romaji": "Nande konna ni kanashii no",
-      "vi": "",
+      "vi": "Sao lại buồn đến thế này",
       "startMs": 217750
     },
     {
       "sourceStartMs": 220900,
       "jp": "今も隣で眺めてる",
       "romaji": "Ima mo tonari de nagameteru",
-      "vi": "",
+      "vi": "Giờ đây tôi vẫn ngắm nhìn bên cạnh",
       "startMs": 220900
     },
     {
       "sourceStartMs": 224220,
       "jp": "遠い横顔焼きつけた　ああ",
       "romaji": "Tooi yokogao yakitsuketa aa",
-      "vi": "",
+      "vi": "Khắc sâu gương mặt nghiêng xa xăm ấy, aah",
       "startMs": 224220
     },
     {
       "sourceStartMs": 229290,
       "jp": "今日はまだ届かない",
       "romaji": "Kyou wa mada todokanai",
-      "vi": "",
+      "vi": "Hôm nay vẫn chưa thể chạm tới",
       "startMs": 229290
     },
     {
       "sourceStartMs": 238810,
       "jp": "近くにいるのに",
       "romaji": "Chikaku ni iru no ni",
-      "vi": "",
+      "vi": "Dẫu ở ngay bên cạnh",
       "startMs": 238810
     }
   ]

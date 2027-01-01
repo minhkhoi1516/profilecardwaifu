@@ -11,7 +11,6 @@
   "reviewNotes": [
     "JP text: Genius https://genius.com/Takashi-ohmama-shade-of-love-lyrics; line timestamps: LRCLIB https://lrclib.net/api/get/33695956 (album \"Ao no Hako Original Sound Track Vol.2\", duration 250s; identical synced copy LRCLIB 23080532 duration 249s; Spotify track 3DjdhR46bpX6Y7ty2pzaG0 / iTunes 1795866321 249.429s, local MP3 249.469s). LRCLIB JP transcription missed か in \"どうか\" at 01:46.62, so JP text follows Genius (lines split/merged to LRCLIB cues).",
     "Romaji: Genius Romanizations https://genius.com/Genius-romanizations-takashi-ohmama-koiiro-shade-of-love-romanized-lyrics (unicode spaces normalized, merged/split lines aligned to LRCLIB cues; source spellings kept).",
-    "Chưa tìm được bản dịch tiếng Việt có nguồn tin cậy cho bài này; trường vi để trống, không tự dịch.",
     "Timing lấy từ nguồn cộng đồng, chưa nghe đối chiếu thủ công với file MP3."
   ],
   "lines": [
@@ -19,217 +18,217 @@
       "sourceStartMs": 440,
       "jp": "いつもの窓際 微笑む横顔",
       "romaji": "Itsumo no madogiwa hohoemu yokogao",
-      "vi": "",
+      "vi": "Bên khung cửa sổ quen thuộc, gương mặt nghiêng mỉm cười",
       "startMs": 440
     },
     {
       "sourceStartMs": 7280,
       "jp": "心の真ん中 暖かくて",
       "romaji": "Kokoro no mannaka atatakakute",
-      "vi": "",
+      "vi": "Giữa trái tim tôi, ấm áp biết bao",
       "startMs": 7280
     },
     {
       "sourceStartMs": 13870,
       "jp": "瞬きする度 色あせちゃいそうで",
       "romaji": "Mabataki suru tabi iroasechai soude",
-      "vi": "",
+      "vi": "Mỗi lần chớp mắt, dường như sắc màu ấy sắp phai đi",
       "startMs": 13870
     },
     {
       "sourceStartMs": 20860,
       "jp": "慌てて記憶 閉じ込めていた",
       "romaji": "Awatete kioku tojikometeita",
-      "vi": "",
+      "vi": "Vội vàng tôi khóa chặt ký ức lại",
       "startMs": 20860
     },
     {
       "sourceStartMs": 28770,
       "jp": "どんなに辛くて 諦めたくても",
       "romaji": "Donnani tsurakute akirametakute mo",
-      "vi": "",
+      "vi": "Dù có đau đớn đến đâu, dù muốn buông xuôi",
       "startMs": 28770
     },
     {
       "sourceStartMs": 35370,
       "jp": "君の背中見たら",
       "romaji": "Kimi no senaka mitara",
-      "vi": "",
+      "vi": "Chỉ cần nhìn thấy bóng lưng em",
       "startMs": 35370
     },
     {
       "sourceStartMs": 41960,
       "jp": "どんなに小さな 一歩でも意味があるって",
       "romaji": "Donnani chiisana ippo demo imi ga arutte",
-      "vi": "",
+      "vi": "Dù là bước chân nhỏ bé đến đâu cũng có ý nghĩa",
       "startMs": 41960
     },
     {
       "sourceStartMs": 51970,
       "jp": "思いたくなる",
       "romaji": "Omoitaku naru",
-      "vi": "",
+      "vi": "Tôi lại muốn tin như thế",
       "startMs": 51970
     },
     {
       "sourceStartMs": 58730,
       "jp": "今よりもっと強くなれたなら",
       "romaji": "Ima yori motto tsuyoku naretanara",
-      "vi": "",
+      "vi": "Nếu tôi có thể mạnh mẽ hơn bây giờ",
       "startMs": 58730
     },
     {
       "sourceStartMs": 65400,
       "jp": "笑顔で 笑顔で 君に会えるかな",
       "romaji": "Egao de egao de kimi ni aeru kana",
-      "vi": "",
+      "vi": "Liệu tôi có thể gặp em với nụ cười, nụ cười thật tươi",
       "startMs": 65400
     },
     {
       "sourceStartMs": 72330,
       "jp": "平気なふりは今だけ許して",
       "romaji": "Heikina furi wa ima dake yurushite",
-      "vi": "",
+      "vi": "Hãy tha thứ cho vẻ ngoài bình thản này chỉ lần này thôi",
       "startMs": 72330
     },
     {
       "sourceStartMs": 78850,
       "jp": "心で叫ぶよ そばに居て",
       "romaji": "Kokoro de sakebuyo soba ni ite",
-      "vi": "",
+      "vi": "Tôi hét lên trong lòng: Hãy ở bên tôi",
       "startMs": 78850
     },
     {
       "sourceStartMs": 86140,
       "jp": "いつまでも",
       "romaji": "itsu made mo",
-      "vi": "",
+      "vi": "Mãi mãi nhé",
       "startMs": 86140
     },
     {
       "sourceStartMs": 93080,
       "jp": "触れそうな手と手 でも届かなくて",
       "romaji": "Fure souna te to te de mo todokanakute",
-      "vi": "",
+      "vi": "Bàn tay gần như chạm được vào nhau, nhưng lại chẳng với tới",
       "startMs": 93080
     },
     {
       "sourceStartMs": 99630,
       "jp": "見つめていいのかも分からなくて",
       "romaji": "Mitsumete ii no ka mo wakaranakute",
-      "vi": "",
+      "vi": "Tôi chẳng biết mình có được phép nhìn em đắm đuối không",
       "startMs": 99630
     },
     {
       "sourceStartMs": 106620,
       "jp": "自分の弱さがどうか見つかって 仕舞わぬように",
       "romaji": "Jibun no yowa sa ga douuka mitsukatte shimawanu you ni",
-      "vi": "",
+      "vi": "Mong rằng sự yếu đuối của mình đừng bị phát hiện và cất giấu mất",
       "startMs": 106620
     },
     {
       "sourceStartMs": 115340,
       "jp": "目を逸らしたの",
       "romaji": "me wo sorashitano",
-      "vi": "",
+      "vi": "Tôi đã quay mắt đi",
       "startMs": 115340
     },
     {
       "sourceStartMs": 121400,
       "jp": "どんなに辛くて 諦めたくても",
       "romaji": "Donnani tsurakute akirametakute mo",
-      "vi": "",
+      "vi": "Dù có đau đớn đến đâu, dù muốn buông xuôi",
       "startMs": 121400
     },
     {
       "sourceStartMs": 127880,
       "jp": "君の背中見たら",
       "romaji": "Kimi no senaka mitara",
-      "vi": "",
+      "vi": "Chỉ cần nhìn thấy bóng lưng em",
       "startMs": 127880
     },
     {
       "sourceStartMs": 134570,
       "jp": "どんなに小さな 一歩でも意味があるって",
       "romaji": "Donnani chiisana ippo demo imi ga arutte",
-      "vi": "",
+      "vi": "Dù là bước chân nhỏ bé đến đâu cũng có ý nghĩa",
       "startMs": 134570
     },
     {
       "sourceStartMs": 144430,
       "jp": "思いたくなる",
       "romaji": "Omoitaku naru",
-      "vi": "",
+      "vi": "Tôi lại muốn tin như thế",
       "startMs": 144430
     },
     {
       "sourceStartMs": 151340,
       "jp": "今よりもっと強くなれたなら",
       "romaji": "Ima yori motto tsuyoku naretanara",
-      "vi": "",
+      "vi": "Nếu tôi có thể mạnh mẽ hơn bây giờ",
       "startMs": 151340
     },
     {
       "sourceStartMs": 157930,
       "jp": "笑顔で 笑顔で 君に会えるかな",
       "romaji": "Egao de egao de kimi ni aeru kana",
-      "vi": "",
+      "vi": "Liệu tôi có thể gặp em với nụ cười, nụ cười thật tươi",
       "startMs": 157930
     },
     {
       "sourceStartMs": 164920,
       "jp": "平気なフリは今だけ許して",
       "romaji": "Heikina furi wa ima dake yurushite",
-      "vi": "",
+      "vi": "Hãy tha thứ cho vẻ ngoài bình thản này chỉ lần này thôi",
       "startMs": 164920
     },
     {
       "sourceStartMs": 171600,
       "jp": "心で叫ぶよ そばに居て",
       "romaji": "Kokoro de sakebuyo soba ni ite",
-      "vi": "",
+      "vi": "Tôi hét lên trong lòng: Hãy ở bên tôi",
       "startMs": 171600
     },
     {
       "sourceStartMs": 178920,
       "jp": "あぁ 未来のわたしが きっと褒めてくれるように",
       "romaji": "Ah, mirai no watashi ga kitto hometekureru you ni",
-      "vi": "",
+      "vi": "Aah, mong rằng tôi của tương lai sẽ nhất định khen ngợi tôi",
       "startMs": 178920
     },
     {
       "sourceStartMs": 192340,
       "jp": "悩みながらでいいから 歩いてこう",
       "romaji": "Nayaminagarade iikara aruite kou",
-      "vi": "",
+      "vi": "Cứ vừa bước vừa băn khoăn cũng được, hãy đi tiếp thôi",
       "startMs": 192340
     },
     {
       "sourceStartMs": 213080,
       "jp": "いつもの窓際 微笑む横顔",
       "romaji": "Itsumo no madogiwa hohoemu yokogao",
-      "vi": "",
+      "vi": "Bên khung cửa sổ quen thuộc, gương mặt nghiêng mỉm cười",
       "startMs": 213080
     },
     {
       "sourceStartMs": 219860,
       "jp": "心の真ん中 暖かくて",
       "romaji": "Kokoro no mannaka atatakakute",
-      "vi": "",
+      "vi": "Giữa trái tim tôi, ấm áp biết bao",
       "startMs": 219860
     },
     {
       "sourceStartMs": 226720,
       "jp": "瞬きする度 色あせちゃいそうで",
       "romaji": "Mabataki suru tabi iroasechai soude",
-      "vi": "",
+      "vi": "Mỗi lần chớp mắt, dường như sắc màu ấy sắp phai đi",
       "startMs": 226720
     },
     {
       "sourceStartMs": 233420,
       "jp": "慌てて記憶 閉じ込めていた",
       "romaji": "Awatete kioku tojikometeita",
-      "vi": "",
+      "vi": "Vội vàng tôi khóa chặt ký ức lại",
       "startMs": 233420
     }
   ]

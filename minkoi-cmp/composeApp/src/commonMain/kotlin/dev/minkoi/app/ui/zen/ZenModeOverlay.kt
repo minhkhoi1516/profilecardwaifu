@@ -1,10 +1,12 @@
 package dev.minkoi.app.ui.zen
 
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.snap
@@ -14,7 +16,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -46,9 +47,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
@@ -76,7 +77,9 @@ import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.graphics.Shadow as TextShadow
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerIcon
@@ -104,12 +107,10 @@ import com.kyant.backdrop.effects.vibrancy
 import com.kyant.backdrop.highlight.Highlight
 import com.kyant.backdrop.shadow.Shadow
 import com.kyant.shapes.Capsule
-import dev.minkoi.app.coui.CouiMaterialBlurDefaults
 import dev.minkoi.app.coui.CouiTheme
 import dev.minkoi.app.coui.CouiSquircleDefaults
 import dev.minkoi.app.coui.CouiSquircleShape
 import dev.minkoi.app.coui.couiElasticGlass
-import dev.minkoi.app.coui.couiMaterialBlur
 import dev.minkoi.app.coui.couiTouchMotion
 import dev.minkoi.app.data.LyricLine
 import dev.minkoi.app.data.LyricsDocument
@@ -133,6 +134,7 @@ import dev.minkoi.app.ui.shared.TimedLyricFill
 import dev.minkoi.app.ui.shared.pickTextFont
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.anim.folmeSpring
+import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -191,10 +193,12 @@ fun computeZenMorphState(f: Float): ZenMorphState {
  * - Unmounts completely (zero UI nodes, zero hit-testing, zero GPU cost) when `!isZenMode && zenProgress() <= 0.005f`.
  * - Reads `zenProgress()`, `progressFraction()`, and `currentTimeMs()` inside `graphicsLayer` / `Canvas` / `derivedStateOf`
  *   to achieve zero per-frame root recompositions.
- * - [ZenInkText] renders **borderless glyphs + crisp outline stroke + soft drop shadow** directly over the anime wallpaper:
- *   ZERO blur box, ZERO translucent pill, ZERO dark background rectangle, ZERO border card!
+ * - [ZenInkText] renders **borderless glyphs + crisp outline stroke** directly over the anime wallpaper:
+ *   ZERO blur box, ZERO halo/drop shadow, ZERO translucent pill, ZERO dark background rectangle, ZERO border card!
  * - `#zen-mini-dock` and all dock controls are 100% pure AndroidLiquidGlass (`drawBackdrop(vibrancy + blur + lens)`,
  *   `LiquidButton(..., alwaysLiveBackdrop = true)`, and interactive `tanh` fluid drag swell via [InteractiveHighlight]).
+ * - Per-track whole-line motion choreography adds restrained enter/exit drift + dissolve particles,
+ *   controlled by the "Theo bài" switch and disabled automatically for reduced-motion users.
  */
 @Composable
 fun ZenModeOverlay(
@@ -230,6 +234,8 @@ fun ZenModeOverlay(
     onCommitLyricPercent: (Int) -> Unit = {},
     estimateLyricGaps: Boolean = false,
     onToggleEstimateLyricGaps: () -> Unit = {},
+    zenLyricMotion: Boolean = true,
+    onToggleZenLyricMotion: () -> Unit = {},
     paletteOpen: () -> Boolean = { false },
     onToggleZenPalette: () -> Unit = {},
     onCloseZenPalette: () -> Unit = {},
@@ -267,7 +273,6 @@ fun ZenModeOverlay(
         )
     }
     val backdropDismissInteraction = remember { MutableInteractionSource() }
-    val hintInteraction = remember { MutableInteractionSource() }
 
     BoxWithConstraints(
         modifier = modifier
@@ -293,56 +298,9 @@ fun ZenModeOverlay(
         val baseSp = (17f + usableWidth * .009f).coerceIn(20f, 40f) * (previewPercent / 100f)
         val bandWidth = minOf(maxWidth, maxOf(640.dp, (baseSp * 33f).dp))
         val compact = maxHeight < 480.dp
+        val sheetHeight = minOf(432.dp, maxHeight * .64f)
 
-        // 1. Top Floating Pure AndroidLiquidGlass Exit Hint Pill (`.zen-hint-toast`)
-        Row(
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .padding(top = 20.dp, start = 16.dp, end = 16.dp)
-                .widthIn(max = if (isMobile) 320.dp else 520.dp)
-                .graphicsLayer {
-                    val morph = computeZenMorphState(latestZenProgress())
-                    alpha = morph.dockAlpha
-                    translationY = -morph.dockTranslateYDp.dp.toPx()
-                    scaleX = morph.dockScale
-                    scaleY = morph.dockScale
-                }
-                .pointerHoverIcon(PointerIcon.Hand)
-                .clickable(
-                    interactionSource = hintInteraction,
-                    indication = null,
-                    onClick = onExitZen,
-                )
-                .couiMaterialBlur(
-                    backdrop = stageBackdrop,
-                    style = CouiMaterialBlurDefaults.zenHint(isDark),
-                    shape = Capsule(),
-                    cornerRadius = CouiSquircleDefaults.FullRadius,
-                    edgeRefraction = 7.dp,
-                    elasticStretch = if (isReducedMotion) 0.dp else 10.dp,
-                )
-                .clip(Capsule())
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(7.dp, Alignment.CenterHorizontally),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            FaIcon(
-                glyph = MinkoiIcons.Sparkles,
-                family = fonts.faSolid,
-                size = 12.dp,
-                tint = CouiTheme.colors.accentInk,
-            )
-            Text(
-                text = "Nhấn phím Z, Esc hoặc chạm bất kỳ đâu để quay lại",
-                color = CouiMaterialBlurDefaults.zenHintTextColor(isDark),
-                fontFamily = fonts.sans,
-                fontSize = if (isMobile) 11.sp else 11.5.sp,
-                fontWeight = FontWeight.SemiBold,
-                textAlign = TextAlign.Center,
-            )
-        }
-
-        // 2. Bottom Stack: PURE BORDERLESS ZEN INK LYRICS + Elastic AndroidLiquidGlass `#zen-mini-dock`
+        // 1. Bottom Stack: PURE BORDERLESS ZEN INK LYRICS + Elastic AndroidLiquidGlass `#zen-mini-dock`
         Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
@@ -370,12 +328,13 @@ fun ZenModeOverlay(
                 ZenAmbientLyricsBand(
                     baseSp = baseSp,
                     bandWidth = bandWidth,
-                    trackTitle = track.name,
+                    track = track,
                     lyricsDoc = lyricsDoc?.takeIf { it.trackId == track.id },
                     currentTimeMs = currentTimeMs,
                     userOffsetSec = userOffsetSec,
                     layerMode = layerMode,
                     reducedMotion = isReducedMotion,
+                    lyricMotionEnabled = zenLyricMotion,
                     dynamicInk = zenColorPreset == ZenLyricColorPreset.Auto || zenColorPreset == ZenLyricColorPreset.Duet,
                     estimateLyricGaps = estimateLyricGaps,
                     resolvedColors = resolvedZenColors,
@@ -428,6 +387,12 @@ fun ZenModeOverlay(
                         onToggleHarmony = onToggleZenLayerHarmony,
                         estimateLyricGaps = estimateLyricGaps,
                         onToggleEstimateLyricGaps = onToggleEstimateLyricGaps,
+                        motionEnabled = zenLyricMotion,
+                        onToggleMotion = onToggleZenLyricMotion,
+                        track = track,
+                        lyricsDoc = lyricsDoc?.takeIf { it.trackId == track.id },
+                        layerMode = layerMode,
+                        sheetHeight = sheetHeight,
                         onClose = onCloseZenPalette,
                         modifier = Modifier.padding(bottom = 10.dp),
                     )
@@ -484,26 +449,35 @@ fun ZenModeOverlay(
     }
 }
 
-private class HeldLineHolder {
-    var value: LyricLine? = null
-}
+private data class ZenInkLayer(
+    val text: String,
+    val color: Color,
+    val fontFamily: FontFamily?,
+    val fontSize: TextUnit,
+    val fontWeight: FontWeight,
+    val sweepLine: LyricLine?,
+    val useLeadTint: Boolean,
+)
 
 /**
  * Driven by [LyricsEngine.computeZenBreathing] inside `derivedStateOf` so it only recomposes
  * when `(lineIndex, phase)` actually transitions — never per frame while `currentTimeMs` advances.
  *
  * Strictly borderless: renders ONLY [ZenInkText] glyphs floating directly over the artwork.
+ * Whole-line motion is driven by [ZenLyricMotionSpec] through `Animatable` state read only in
+ * `graphicsLayer` / `Canvas` draw lambdas, so animation frames never recompose the line content.
  */
 @Composable
 private fun ZenAmbientLyricsBand(
     baseSp: Float,
     bandWidth: Dp,
-    trackTitle: String,
+    track: MinkoiTrack,
     lyricsDoc: LyricsDocument?,
     currentTimeMs: () -> Long,
     userOffsetSec: Float,
     layerMode: LyricsLayerMode,
     reducedMotion: Boolean,
+    lyricMotionEnabled: Boolean = true,
     dynamicInk: Boolean = false,
     estimateLyricGaps: Boolean = false,
     resolvedColors: ZenLyricResolvedColors = resolveZenLyricColors(
@@ -515,6 +489,7 @@ private fun ZenAmbientLyricsBand(
     ),
 ) {
     val fonts = CouiTheme.fonts
+    val trackTitle = track.name
     val fallback = remember(lyricsDoc, layerMode) {
         when {
             lyricsDoc == null -> null
@@ -556,155 +531,389 @@ private fun ZenAmbientLyricsBand(
             state.lineIndex to state.phase
         }
     }
+    val motionSpec = remember(track, lyricsDoc) { resolveZenLyricMotionSpec(track, lyricsDoc) }
+    val motionActive = lyricMotionEnabled && !reducedMotion
 
-    val heldLineHolder = remember(lyricsDoc) { HeldLineHolder() }
+    var currentLine by remember(lyricsDoc) { mutableStateOf<LyricLine?>(null) }
+    var outgoingLine by remember(lyricsDoc) { mutableStateOf<LyricLine?>(null) }
+    val enterProgress = remember(lyricsDoc) { Animatable(1f) }
+    val exitProgress = remember(lyricsDoc) { Animatable(0f) }
+    val outgoingProgress = remember(lyricsDoc) { Animatable(1f) }
+    val settledProgress = remember(lyricsDoc) { Animatable(1f) }
+
     val (lineIndex, breathingPhase) = breathing
     val activeLine = lyricsDoc?.lines?.getOrNull(lineIndex)
     val isVisiblePhase = breathingPhase == ZenBreathingPhase.Visible ||
         breathingPhase == ZenBreathingPhase.TailHold
     val shouldShow = isVisiblePhase && activeLine != null
 
-    val breathingAlphaState = animateFloatAsState(
-        targetValue = if (shouldShow) 1f else 0f,
-        animationSpec = tween(
-            durationMillis = if (reducedMotion) 0 else if (shouldShow) 155 else 280,
-            easing = FastOutSlowInEasing,
-        ),
-        label = "zenLyricBreathingAlpha",
-    )
-    val isLyricsVisible by remember(shouldShow) {
-        derivedStateOf { shouldShow || breathingAlphaState.value > 0.005f }
-    }
-    val breathingShiftDpState = animateFloatAsState(
-        targetValue = when {
-            shouldShow -> 0f
-            reducedMotion -> 0f
-            !isLyricsVisible -> 6f
-            breathingPhase == ZenBreathingPhase.BreathingOut -> -3f
-            else -> 4f
-        },
-        animationSpec = tween(
-            durationMillis = if (shouldShow) 155 else if (!isLyricsVisible) 1 else 280,
-            easing = FastOutSlowInEasing,
-        ),
-        label = "zenLyricBreathingY",
-    )
-
-    val displayLine = if (shouldShow) activeLine else heldLineHolder.value
-    SideEffect {
+    LaunchedEffect(activeLine, shouldShow, motionActive, lyricsDoc) {
         if (shouldShow) {
-            heldLineHolder.value = activeLine
-        } else if (!isLyricsVisible) {
-            heldLineHolder.value = null
+            val target = activeLine ?: return@LaunchedEffect
+            if (currentLine != target) {
+                val previous = currentLine
+                if (previous != null) {
+                    outgoingProgress.snapTo(exitProgress.value)
+                    outgoingLine = previous
+                }
+                currentLine = target
+                exitProgress.snapTo(0f)
+                if (motionActive) {
+                    enterProgress.snapTo(0f)
+                    enterProgress.animateTo(
+                        targetValue = 1f,
+                        animationSpec = tween(
+                            durationMillis = motionSpec.enterDurationMs + motionSpec.layerStaggerMs * 2,
+                            easing = LinearEasing,
+                        ),
+                    )
+                } else {
+                    enterProgress.snapTo(0f)
+                    if (reducedMotion) {
+                        enterProgress.snapTo(1f)
+                    } else {
+                        enterProgress.animateTo(1f, tween(155, easing = FastOutSlowInEasing))
+                    }
+                }
+            } else {
+                if (outgoingLine == target) outgoingLine = null
+                if (exitProgress.value > 0f) {
+                    exitProgress.animateTo(
+                        targetValue = 0f,
+                        animationSpec = if (reducedMotion) snap() else tween(220, easing = FastOutSlowInEasing),
+                    )
+                }
+                if (enterProgress.value < 1f) {
+                    enterProgress.animateTo(
+                        targetValue = 1f,
+                        animationSpec = if (reducedMotion) snap()
+                        else tween(if (motionActive) 220 else 155, easing = FastOutSlowInEasing),
+                    )
+                }
+            }
+        } else if (currentLine != null) {
+            if (motionActive) {
+                exitProgress.animateTo(
+                    targetValue = 1f,
+                    animationSpec = tween(
+                        durationMillis = motionSpec.exitDurationMs + motionSpec.layerStaggerMs * 2,
+                        easing = LinearEasing,
+                    ),
+                )
+            } else if (reducedMotion) {
+                exitProgress.snapTo(1f)
+            } else {
+                exitProgress.animateTo(1f, tween(280, easing = FastOutSlowInEasing))
+            }
+            if (!shouldShow) currentLine = null
         }
     }
-    if (!isLyricsVisible || displayLine == null) return
+
+    LaunchedEffect(outgoingLine, motionActive, lyricsDoc) {
+        val line = outgoingLine ?: return@LaunchedEffect
+        val duration = when {
+            motionActive -> motionSpec.exitDurationMs + motionSpec.layerStaggerMs * 2
+            reducedMotion -> 0
+            else -> 280
+        }
+        outgoingProgress.animateTo(
+            targetValue = 1f,
+            animationSpec = if (motionActive) tween(duration, easing = LinearEasing)
+            else tween(duration, easing = FastOutSlowInEasing),
+        )
+        if (outgoingLine == line) {
+            outgoingLine = null
+            outgoingProgress.snapTo(1f)
+        }
+    }
+
+    if (currentLine == null && outgoingLine == null) return
 
     // PURE BORDERLESS CONTAINER: ZERO background, ZERO blur box, ZERO border card!
     Box(
         modifier = Modifier
             .widthIn(max = bandWidth)
-            .padding(horizontal = 10.dp)
-            .graphicsLayer {
-                alpha = breathingAlphaState.value
-                translationY = breathingShiftDpState.value.dp.toPx()
-            },
+            .padding(horizontal = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
-        AnimatedContent(
-            targetState = displayLine,
-            transitionSpec = {
-                val transition = if (reducedMotion) {
-                    EnterTransition.None togetherWith ExitTransition.None
-                } else {
-                    // Fade through so outgoing and incoming glyphs never sit on top of each other.
-                    fadeIn(tween(175, delayMillis = 90)) togetherWith fadeOut(tween(90))
-                }
-                transition.using(null)
-            },
-            label = "zenLyricLine",
-        ) { line ->
-            val tintStep by remember(line, docOffset, userOffset, dynamicInk, reducedMotion) {
-                derivedStateOf {
-                    if (!dynamicInk || reducedMotion) return@derivedStateOf 0
-                    val elapsed = (latestCurrentTimeMs() + docOffset + userOffset - line.startMs).coerceAtLeast(0L)
-                    val duration = ((line.endMs ?: line.startMs + 2000L) - line.startMs).coerceIn(700L, 2500L)
-                    ((elapsed.coerceAtMost(duration) * 8L) / duration).toInt()
-                }
+        val outgoing = outgoingLine
+        if (outgoing != null) {
+            key(outgoing.startMs, outgoing.jp, outgoing.romaji, outgoing.vi) {
+                ZenLyricStageLine(
+                    line = outgoing,
+                    layerMode = layerMode,
+                    wordSynced = wordSynced,
+                    baseSp = baseSp,
+                    docOffset = docOffset,
+                    userOffset = userOffset,
+                    latestCurrentTimeMs = { latestCurrentTimeMs() },
+                    dynamicInk = dynamicInk,
+                    reducedMotion = reducedMotion,
+                    resolvedColors = resolvedColors,
+                    motionSpec = motionSpec,
+                    motionActive = motionActive,
+                    enter = settledProgress,
+                    exit = outgoingProgress,
+                    particleProgress = outgoingProgress,
+                )
             }
-            val lineInk = remember(resolvedColors, tintStep) { resolvedColors.withCueTint(tintStep) }
-            val showJp = layerMode.showJp && line.jp.isNotBlank()
-            val showRomaji = layerMode.showRomaji && line.romaji.isNotBlank()
-            val showVi = layerMode.showVi && line.vi.isNotBlank()
-            val hasAnyEnabledText = showJp || showRomaji || showVi
+        }
+        val current = currentLine
+        if (current != null) {
+            key(current.startMs, current.jp, current.romaji, current.vi) {
+                ZenLyricStageLine(
+                    line = current,
+                    layerMode = layerMode,
+                    wordSynced = wordSynced,
+                    baseSp = baseSp,
+                    docOffset = docOffset,
+                    userOffset = userOffset,
+                    latestCurrentTimeMs = { latestCurrentTimeMs() },
+                    dynamicInk = dynamicInk,
+                    reducedMotion = reducedMotion,
+                    resolvedColors = resolvedColors,
+                    motionSpec = motionSpec,
+                    motionActive = motionActive,
+                    enter = enterProgress,
+                    exit = exitProgress,
+                    particleProgress = exitProgress,
+                )
+            }
+        }
+    }
+}
 
-            Column(
-                // Keep every layer reachable on long cues without displacing playback controls.
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                if (showJp) {
-                    ZenInkText(
-                        text = line.jp,
+@Composable
+private fun ZenLyricStageLine(
+    line: LyricLine,
+    layerMode: LyricsLayerMode,
+    wordSynced: Boolean,
+    baseSp: Float,
+    docOffset: Long,
+    userOffset: Long,
+    latestCurrentTimeMs: () -> Long,
+    dynamicInk: Boolean,
+    reducedMotion: Boolean,
+    resolvedColors: ZenLyricResolvedColors,
+    motionSpec: ZenLyricMotionSpec,
+    motionActive: Boolean,
+    enter: Animatable<Float, AnimationVector1D>,
+    exit: Animatable<Float, AnimationVector1D>,
+    particleProgress: Animatable<Float, AnimationVector1D>,
+) {
+    val fonts = CouiTheme.fonts
+    val tintStep by remember(line, docOffset, userOffset, dynamicInk, reducedMotion) {
+        derivedStateOf {
+            if (!dynamicInk || reducedMotion) return@derivedStateOf 0
+            val elapsed = (latestCurrentTimeMs() + docOffset + userOffset - line.startMs).coerceAtLeast(0L)
+            val duration = ((line.endMs ?: line.startMs + 2000L) - line.startMs).coerceIn(700L, 2500L)
+            ((elapsed.coerceAtMost(duration) * 8L) / duration).toInt()
+        }
+    }
+    val lineInk = remember(resolvedColors, tintStep) { resolvedColors.withCueTint(tintStep) }
+    val particleColors = remember(lineInk, motionSpec.kind) {
+        zenLyricParticleColors(motionSpec.kind, lineInk)
+    }
+    val showJp = layerMode.showJp && line.jp.isNotBlank()
+    val showRomaji = layerMode.showRomaji && line.romaji.isNotBlank()
+    val showVi = layerMode.showVi && line.vi.isNotBlank()
+    val layers = buildList {
+        if (showJp) {
+            add(
+                ZenInkLayer(
+                    text = line.jp,
+                    color = lineInk.jpSung,
+                    fontFamily = pickTextFont(line.jp, fonts.display, fonts.jp),
+                    fontSize = baseSp.sp,
+                    fontWeight = FontWeight.Bold,
+                    sweepLine = line.takeIf { wordSynced && LyricsEngine.containsJapanese(line.jp) },
+                    useLeadTint = true,
+                ),
+            )
+        }
+        if (showRomaji) {
+            add(
+                ZenInkLayer(
+                    text = line.romaji,
+                    color = lineInk.romajiColor,
+                    fontFamily = pickTextFont(line.romaji, fonts.sans, fonts.jp),
+                    fontSize = (baseSp * if (showJp || showVi) .76f else 1f).sp,
+                    fontWeight = FontWeight.SemiBold,
+                    sweepLine = line.takeIf { wordSynced && !LyricsEngine.containsJapanese(line.jp) },
+                    useLeadTint = !showJp,
+                ),
+            )
+        }
+        if (showVi) {
+            add(
+                ZenInkLayer(
+                    text = line.vi,
+                    color = lineInk.viColor,
+                    fontFamily = pickTextFont(line.vi, fonts.sans, fonts.jp),
+                    fontSize = (baseSp * if (showJp) .82f else 1f).sp,
+                    fontWeight = FontWeight.Medium,
+                    sweepLine = null,
+                    useLeadTint = false,
+                ),
+            )
+        }
+        if (!showJp && !showRomaji && !showVi) {
+            val fallbackText = line.jp.ifBlank { line.romaji }.ifBlank { line.vi }
+            if (fallbackText.isNotBlank()) {
+                add(
+                    ZenInkLayer(
+                        text = fallbackText,
                         color = lineInk.jpSung,
-                        fontFamily = pickTextFont(line.jp, fonts.display, fonts.jp),
+                        fontFamily = pickTextFont(fallbackText, fonts.display, fonts.jp),
                         fontSize = baseSp.sp,
                         fontWeight = FontWeight.Bold,
-                        ink = lineInk,
-                        sweepLine = line.takeIf { wordSynced && LyricsEngine.containsJapanese(line.jp) },
-                        nowMs = { latestCurrentTimeMs() + docOffset + userOffset },
+                        sweepLine = null,
                         useLeadTint = true,
-                    )
+                    ),
+                )
+            }
+        }
+    }
+
+    Box(contentAlignment = Alignment.Center) {
+        if (motionActive) {
+            Canvas(Modifier.matchParentSize()) {
+                val progress = particleProgress.value
+                if (progress > 0.002f && progress < 0.998f) {
+                    drawZenDissolveParticles(motionSpec, progress, particleColors)
                 }
-                if (showRomaji) {
+            }
+        }
+        Column(
+            // Keep every layer reachable on long cues without displacing playback controls.
+            modifier = Modifier.verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            layers.forEachIndexed { index, layer ->
+                ZenMotionLayer(
+                    layerIndex = index,
+                    layerCount = layers.size,
+                    spec = motionSpec,
+                    enter = enter,
+                    exit = exit,
+                    motionActive = motionActive,
+                    reducedMotion = reducedMotion,
+                ) {
                     ZenInkText(
-                        text = line.romaji,
-                        color = lineInk.romajiColor,
-                        fontFamily = pickTextFont(line.romaji, fonts.sans, fonts.jp),
-                        fontSize = (baseSp * if (showJp || showVi) .76f else 1f).sp,
-                        fontWeight = FontWeight.SemiBold,
+                        text = layer.text,
+                        color = layer.color,
+                        fontFamily = layer.fontFamily,
+                        fontSize = layer.fontSize,
+                        fontWeight = layer.fontWeight,
                         ink = lineInk,
-                        sweepLine = line.takeIf { wordSynced && !LyricsEngine.containsJapanese(line.jp) },
+                        sweepLine = layer.sweepLine,
                         nowMs = { latestCurrentTimeMs() + docOffset + userOffset },
-                        useLeadTint = !showJp,
+                        useLeadTint = layer.useLeadTint,
                     )
-                }
-                if (showVi) {
-                    ZenInkText(
-                        text = line.vi,
-                        color = lineInk.viColor,
-                        fontFamily = pickTextFont(line.vi, fonts.sans, fonts.jp),
-                        fontSize = (baseSp * if (showJp) .82f else 1f).sp,
-                        fontWeight = FontWeight.Medium,
-                        ink = lineInk,
-                    )
-                }
-                if (!hasAnyEnabledText) {
-                    val fallbackText = line.jp.ifBlank { line.romaji }.ifBlank { line.vi }
-                    if (fallbackText.isNotBlank()) {
-                        ZenInkText(
-                            text = fallbackText,
-                            color = lineInk.jpSung,
-                            fontFamily = pickTextFont(fallbackText, fonts.display, fonts.jp),
-                            fontSize = baseSp.sp,
-                            fontWeight = FontWeight.Bold,
-                            ink = lineInk,
-                            useLeadTint = true,
-                        )
-                    }
                 }
             }
         }
     }
 }
 
+@Composable
+private fun ZenMotionLayer(
+    layerIndex: Int,
+    layerCount: Int,
+    spec: ZenLyricMotionSpec,
+    enter: Animatable<Float, AnimationVector1D>,
+    exit: Animatable<Float, AnimationVector1D>,
+    motionActive: Boolean,
+    reducedMotion: Boolean,
+    content: @Composable () -> Unit,
+) {
+    Box(
+        modifier = Modifier.graphicsLayer {
+            val frame = computeZenLyricLayerFrame(
+                spec = spec,
+                layerIndex = layerIndex,
+                layerCount = layerCount,
+                enterProgress = enter.value,
+                exitProgress = exit.value,
+                motionEnabled = motionActive,
+                reducedMotion = reducedMotion,
+            )
+            alpha = frame.alpha
+            translationX = frame.translateXDp.dp.toPx()
+            translationY = frame.translateYDp.dp.toPx()
+            scaleX = frame.scale
+            scaleY = frame.scale
+            rotationZ = frame.rotationDeg
+        },
+        contentAlignment = Alignment.Center,
+    ) {
+        content()
+    }
+}
+
+private fun DrawScope.drawZenDissolveParticles(
+    spec: ZenLyricMotionSpec,
+    progress: Float,
+    colors: List<Color>,
+) {
+    if (colors.isEmpty()) return
+    val width = size.width.coerceAtLeast(1f)
+    val height = size.height.coerceAtLeast(1f)
+    val rise = spec.particleRiseDp.dp.toPx()
+    val drift = spec.particleDriftDp.dp.toPx()
+    val spread = maxOf(spec.particleSpreadDp.dp.toPx(), width * .28f)
+    val baseSize = spec.particleSizeDp.dp.toPx()
+    val seed = spec.seed
+    for (i in 0 until spec.particleCount) {
+        val h = seed + i * 7919
+        val rx = ((h ushr 3) and 0xFF) / 255f
+        val ry = ((h ushr 11) and 0xFF) / 255f
+        val rz = ((h ushr 19) and 0xFF) / 255f
+        val delay = ((h ushr 27) and 0x1F) / 31f * .22f
+        val local = ((progress - delay) / (1f - delay)).coerceIn(0f, 1f)
+        if (local <= 0f) continue
+        val eased = local * local * (3f - 2f * local)
+        val originX = center.x + (rx - .5f) * width * .86f
+        val originY = center.y + (ry - .5f) * height * .55f
+        val horizontal = (rz - .5f) * 2f * drift + (rx - .5f) * spread * .55f
+        val x = originX + horizontal * eased
+        val y = originY - rise * eased + (ry - .5f) * height * .18f * eased
+        val twinkle = .65f + .35f * sin((local * 3.5f + i * .9f) * PI.toFloat())
+        val alpha = (sin(local * PI.toFloat()).coerceAtLeast(0f) * .82f * twinkle).coerceIn(0f, .9f)
+        val color = colors[(h ushr 5) % colors.size].copy(alpha = alpha)
+        val particleSize = baseSize * (.55f + rz * .75f) * (1f - local * .25f)
+        when (spec.kind) {
+            ZenLyricMotionKind.Rain -> drawLine(
+                color = color,
+                start = Offset(x, y),
+                end = Offset(x + horizontal * .12f, y + particleSize * 2.6f),
+                strokeWidth = particleSize * .55f,
+                cap = StrokeCap.Round,
+            )
+            ZenLyricMotionKind.Bloom -> drawOval(
+                color = color,
+                topLeft = Offset(x - particleSize * 1.25f, y - particleSize * .65f),
+                size = Size(particleSize * 2.5f, particleSize * 1.3f),
+            )
+            ZenLyricMotionKind.Starlight,
+            ZenLyricMotionKind.Shimmer,
+            ZenLyricMotionKind.Prism -> {
+                drawCircle(color = color, radius = particleSize * .7f, center = Offset(x, y))
+                val arm = particleSize * 1.8f
+                val spark = color.copy(alpha = alpha * .75f)
+                drawLine(spark, Offset(x - arm, y), Offset(x + arm, y), particleSize * .28f, StrokeCap.Round)
+                drawLine(spark, Offset(x, y - arm), Offset(x, y + arm), particleSize * .28f, StrokeCap.Round)
+            }
+            else -> drawCircle(color = color, radius = particleSize, center = Offset(x, y))
+        }
+    }
+}
+
 /**
  * Exact Compose equivalent of MINKOI 5.5 `css/lyrics-trilingual.css:96-106` & `js/lyrics/zen-ink.js`:
- * `-webkit-text-stroke + paint-order: stroke fill + soft dual drop shadow`.
- *
- * CRITICAL: ZERO blur box, ZERO translucent pill, ZERO dark background rectangle, ZERO border card —
- * purely borderless glyphs + crisp outline stroke + soft drop shadow directly over the anime wallpaper.
+ * `-webkit-text-stroke + paint-order: stroke fill` with crisp outline stroke and opaque fill.
+ * No blur box, no translucent pill, no halo/glow — glyph edges stay sharp over the wallpaper.
  */
 @Composable
 private fun ZenInkText(
@@ -717,21 +926,14 @@ private fun ZenInkText(
     sweepLine: LyricLine? = null,
     nowMs: () -> Long = { 0L },
     useLeadTint: Boolean = false,
+    maxLines: Int = Int.MAX_VALUE,
+    overflow: TextOverflow = TextOverflow.Clip,
 ) {
     val density = LocalDensity.current
     val strokePx = with(density) {
         // A rim sized for Japanese display text crowds the counters of small subtitles.
         minOf(ink.outlineWidthDp.dp.toPx(), fontSize.toPx() * if (ink.leadTint != null) .115f else .15f)
     }
-    val strokeShadow = TextShadow(
-        color = ink.groundingShadowColor,
-        offset = Offset(0f, 2f),
-        blurRadius = with(density) { ink.groundingShadowBlurDp.dp.toPx() },
-    )
-    val glow = if (ink.neonGlowBlurDp > 0f) TextShadow(
-        color = ink.neonGlowColor,
-        blurRadius = with(density) { ink.neonGlowBlurDp.dp.toPx() },
-    ) else null
     Box(contentAlignment = Alignment.Center) {
         // Outline stroke pass behind fill (`paint-order: stroke fill`)
         Text(
@@ -744,8 +946,9 @@ private fun ZenInkText(
                 fontWeight = fontWeight,
                 textAlign = TextAlign.Center,
                 drawStyle = Stroke(width = strokePx, join = StrokeJoin.Round),
-                shadow = strokeShadow,
             ),
+            maxLines = maxLines,
+            overflow = overflow,
         )
         // Crisp luminous foreground fill directly over stroke
         val baseFillStyle = TextStyle(
@@ -754,7 +957,6 @@ private fun ZenInkText(
             fontSize = fontSize,
             fontWeight = fontWeight,
             textAlign = TextAlign.Center,
-            shadow = glow,
         )
         val tint = ink.leadTint
         val leadBrush = if (useLeadTint && tint != null) {
@@ -765,7 +967,12 @@ private fun ZenInkText(
         if (sweepLine != null) {
             TimedLyricFill(text, sweepLine, baseFillStyle, ink.jpUnsung, nowMs, sungBrush = leadBrush)
         } else {
-            Text(text = text, style = if (leadBrush != null) baseFillStyle.copy(brush = leadBrush) else baseFillStyle)
+            Text(
+                text = text,
+                style = if (leadBrush != null) baseFillStyle.copy(brush = leadBrush) else baseFillStyle,
+                maxLines = maxLines,
+                overflow = overflow,
+            )
         }
     }
 }
@@ -1341,6 +1548,12 @@ private fun ZenPaletteSheet(
     onToggleHarmony: () -> Unit,
     estimateLyricGaps: Boolean,
     onToggleEstimateLyricGaps: () -> Unit,
+    motionEnabled: Boolean,
+    onToggleMotion: () -> Unit,
+    track: MinkoiTrack,
+    lyricsDoc: LyricsDocument?,
+    layerMode: LyricsLayerMode,
+    sheetHeight: Dp = 432.dp,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -1365,10 +1578,13 @@ private fun ZenPaletteSheet(
     }
     val darkSample = remember(sceneTint) { WallpaperInkSample.DefaultDarkScene.copy(sceneTint = sceneTint) }
     val brightSample = remember(sceneTint) { WallpaperInkSample(true, 1.1f, 16f, .9f, .06f, sceneTint) }
-    val preview = remember(preset, customHex, harmony, accent, accentSecondary, darkSample, brightSample) {
+    val previewInks = remember(preset, customHex, harmony, accent, accentSecondary, darkSample, brightSample) {
         listOf(darkSample, brightSample).map { sample ->
             resolveZenLyricColors(preset, customHex, harmony, accent, sample, accentSecondary)
         }
+    }
+    val lyricPreview = remember(track.id, track.name, lyricsDoc, layerMode) {
+        resolveZenLyricPreview(track.name, lyricsDoc, layerMode)
     }
 
     val paletteScroll = rememberScrollState()
@@ -1377,7 +1593,7 @@ private fun ZenPaletteSheet(
             .widthIn(max = 368.dp)
             .fillMaxWidth()
             // Keep the slider under the pointer even when sample text reflows.
-            .height(390.dp)
+            .height(sheetHeight)
             .couiElasticGlass(
                 stretch = if (reducedMotion) 0.dp else 12.dp,
                 shape = sheetShape,
@@ -1436,20 +1652,45 @@ private fun ZenPaletteSheet(
 
         val sampleScale = lyricPercent / 100f
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-            for ((index, ink) in preview.withIndex()) {
+            for ((index, ink) in previewInks.withIndex()) {
                 val light = index == 1
                 val sampleBackground = if (light) Color(0xFFE6DED1) else Color(0xFF202837)
                 val label = if (light) Color(0xFF484450) else Color(0xFFD0D3DB)
                 Column(
-                    modifier = Modifier.weight(1f).clip(previewShape).background(sampleBackground)
+                    modifier = Modifier.weight(1f).heightIn(min = 88.dp).clip(previewShape).background(sampleBackground)
                         .padding(horizontal = 8.dp, vertical = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
                     Text(if (light) "Nền sáng" else "Nền tối", color = label, fontFamily = fonts.sans, fontSize = 10.sp)
-                    ZenInkText("ヒーローじゃないから", ink.jpSung, fonts.jp, (14 * sampleScale).sp, FontWeight.Bold, ink, useLeadTint = true)
-                    ZenInkText("Hiiroo janai kara", ink.romajiColor, fonts.sans, (11 * sampleScale).sp, FontWeight.Medium, ink)
-                    ZenInkText("Vì mình đâu phải anh hùng", ink.viColor, fonts.sans, (12 * sampleScale).sp, FontWeight.Medium, ink)
+                    if (lyricPreview.hasLayers) {
+                        lyricPreview.jp?.let { text ->
+                            ZenInkText(text, ink.jpSung, pickTextFont(text, fonts.display, fonts.jp),
+                                (13 * sampleScale).sp, FontWeight.Bold, ink, useLeadTint = true,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                        lyricPreview.romaji?.let { text ->
+                            ZenInkText(text, ink.romajiColor, pickTextFont(text, fonts.sans, fonts.jp),
+                                (10.5f * sampleScale).sp, FontWeight.SemiBold, ink,
+                                useLeadTint = lyricPreview.jp == null,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                        lyricPreview.vi?.let { text ->
+                            ZenInkText(text, ink.viColor, pickTextFont(text, fonts.sans, fonts.jp),
+                                (11.5f * sampleScale).sp, FontWeight.Medium, ink,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    } else {
+                        ZenInkText(lyricPreview.trackTitle, ink.jpSung,
+                            pickTextFont(lyricPreview.trackTitle, fonts.display, fonts.jp),
+                            (12 * sampleScale).sp, FontWeight.Bold, ink, useLeadTint = true,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        lyricPreview.fallback?.let { message ->
+                            ZenInkText(message, ink.viColor, fonts.sans,
+                                (11 * sampleScale).sp, FontWeight.Medium, ink,
+                                maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
                 }
             }
         }
@@ -1486,6 +1727,24 @@ private fun ZenPaletteSheet(
             }
         }
 
+        ZenPaletteToggleRow(
+            title = "Chuyển động chữ",
+            subtitle = "Theo bài · tinh tế, không rối mắt",
+            checked = motionEnabled,
+            onLabel = "Theo bài",
+            offLabel = "Tắt",
+            semanticsLabel = "Chuyển động chữ theo bài",
+            text = text,
+            muted = muted,
+            selectedFill = selectedFill,
+            recessed = recessed,
+            rim = rim,
+            shape = previewShape,
+            pillShape = pillShape,
+            reducedMotion = reducedMotion,
+            onToggle = onToggleMotion,
+        )
+
         if (showMore) {
             for (options in extraPresets.chunked(3)) {
                 Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -1509,29 +1768,71 @@ private fun ZenPaletteSheet(
                     }
                 }
             }
-            Row(
-                Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp)
-                    .then(if (reducedMotion) Modifier else Modifier.couiTouchMotion(interactionSource = null))
-                    .clip(previewShape).background(recessed).border(1.dp, rim, previewShape)
-                    .toggleable(estimateLyricGaps, role = Role.Switch, onValueChange = { onToggleEstimateLyricGaps() })
-                    .padding(horizontal = 8.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(Modifier.weight(1f)) {
-                    Text("Ẩn trong khoảng nghỉ dài", color = text, fontFamily = fonts.sans, fontSize = 12.sp)
-                    Text("Ước lượng cho bài thiếu mốc kết thúc", color = muted, fontFamily = fonts.sans, fontSize = 10.sp)
-                }
-                Text(
-                    if (estimateLyricGaps) "Bật" else "Tắt",
-                    color = text,
-                    fontFamily = fonts.sans,
-                    fontSize = 11.sp,
-                    modifier = Modifier.clip(pillShape).background(if (estimateLyricGaps) selectedFill else recessed)
-                        .padding(horizontal = 10.dp, vertical = 6.dp),
-                )
-            }
+            ZenPaletteToggleRow(
+                title = "Ẩn trong khoảng nghỉ dài",
+                subtitle = "Ước lượng cho bài thiếu mốc kết thúc",
+                checked = estimateLyricGaps,
+                onLabel = "Bật",
+                offLabel = "Tắt",
+                semanticsLabel = "Ẩn trong khoảng nghỉ dài",
+                text = text,
+                muted = muted,
+                selectedFill = selectedFill,
+                recessed = recessed,
+                rim = rim,
+                shape = previewShape,
+                pillShape = pillShape,
+                reducedMotion = reducedMotion,
+                onToggle = onToggleEstimateLyricGaps,
+            )
         }
+    }
+}
+
+@Composable
+private fun ZenPaletteToggleRow(
+    title: String,
+    subtitle: String,
+    checked: Boolean,
+    onLabel: String,
+    offLabel: String,
+    semanticsLabel: String,
+    text: Color,
+    muted: Color,
+    selectedFill: Color,
+    recessed: Color,
+    rim: Color,
+    shape: androidx.compose.ui.graphics.Shape,
+    pillShape: androidx.compose.ui.graphics.Shape,
+    reducedMotion: Boolean,
+    onToggle: () -> Unit,
+) {
+    val fonts = CouiTheme.fonts
+    Row(
+        Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp)
+            .then(if (reducedMotion) Modifier else Modifier.couiTouchMotion(interactionSource = null))
+            .clip(shape).background(recessed).border(1.dp, rim, shape)
+            .toggleable(checked, role = Role.Switch, onValueChange = { onToggle() })
+            .semantics {
+                contentDescription = semanticsLabel
+                stateDescription = if (checked) onLabel else offLabel
+            }
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, color = text, fontFamily = fonts.sans, fontSize = 12.sp)
+            Text(subtitle, color = muted, fontFamily = fonts.sans, fontSize = 10.sp)
+        }
+        Text(
+            if (checked) onLabel else offLabel,
+            color = text,
+            fontFamily = fonts.sans,
+            fontSize = 11.sp,
+            modifier = Modifier.clip(pillShape).background(if (checked) selectedFill else recessed)
+                .padding(horizontal = 10.dp, vertical = 6.dp),
+        )
     }
 }
 
@@ -1572,7 +1873,9 @@ private fun ZenLyricSizeSlider(
             fun Step(delta: Int) {
                 val next = (percent + delta).coerceIn(zenLyricPercentRange)
                 Box(
-                    Modifier.size(44.dp).clip(CircleShape)
+                    Modifier.size(44.dp)
+                        .then(if (reducedMotion) Modifier else Modifier.couiTouchMotion(interactionSource = null))
+                        .clip(CircleShape)
                         .semantics { contentDescription = if (delta < 0) "Giảm cỡ chữ" else "Tăng cỡ chữ" }
                         .pointerHoverIcon(PointerIcon.Hand)
                         .clickable(enabled = next != percent, role = Role.Button) { onCommit(next) },
@@ -1748,7 +2051,9 @@ private fun ZenPalettePresetTrack(
             for (option in zenFeaturedPalettes) {
                 val selected = preset == option
                 Box(
-                    Modifier.weight(1f).heightIn(min = 44.dp).clip(shape)
+                    Modifier.weight(1f).heightIn(min = 44.dp)
+                        .then(if (reducedMotion) Modifier else Modifier.couiTouchMotion(interactionSource = null))
+                        .clip(shape)
                         .pointerHoverIcon(PointerIcon.Hand)
                         .selectable(selected, role = Role.RadioButton, onClick = {
                             if (!reducedMotion) lensMotion.animateToValue(zenFeaturedPalettes.indexOf(option).toFloat())

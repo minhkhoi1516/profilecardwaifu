@@ -11,7 +11,6 @@
   "reviewNotes": [
     "JP text + line timestamps: LRCLIB https://lrclib.net/api/get/32011766 (duration 226s).",
     "Romaji: Genius Romanizations https://genius.com/Genius-romanizations-eve-teenage-blue-romanized-lyrics (ghost characters cleaned, spelling normalized to \"ninai\"/\"natsu moyou\" per JP; merged/split lines aligned to LRCLIB cues).",
-    "Chưa tìm được bản dịch tiếng Việt có nguồn tin cậy cho bài này; trường vi để trống, không tự dịch.",
     "Timing lấy từ nguồn cộng đồng, chưa nghe đối chiếu thủ công với file MP3."
   ],
   "lines": [
@@ -19,273 +18,273 @@
       "sourceStartMs": 6610,
       "jp": "君はどんなふうに歩いていくのかい",
       "romaji": "Kimi wa donna fuu ni aruiteiku no kai",
-      "vi": "",
+      "vi": "Em sẽ bước đi theo cách nào đây?",
       "startMs": 6610
     },
     {
       "sourceStartMs": 10040,
       "jp": "この先を描く未来を担い",
       "romaji": "Kono saki wo egaku mirai wo ninai",
-      "vi": "",
+      "vi": "Gánh trên vai tương lai vẽ ra phía trước",
       "startMs": 10040
     },
     {
       "sourceStartMs": 13420,
       "jp": "順風満帆な航海じゃ",
       "romaji": "Junpuu manpan na koukai ja",
-      "vi": "",
+      "vi": "Chẳng phải chuyến hải trình thuận buồm xuôi gió",
       "startMs": 13420
     },
     {
       "sourceStartMs": 16840,
       "jp": "何も感じ得なかった僕がいたんだ",
       "romaji": "Nani mo kanji enakatta boku ga itanda",
-      "vi": "",
+      "vi": "Tôi của ngày ấy chẳng cảm nhận nổi điều gì",
       "startMs": 16840
     },
     {
       "sourceStartMs": 27080,
       "jp": "いつもの交差点 花通りの向こう",
       "romaji": "Itsumo no kousaten hanadouri no mukou",
-      "vi": "",
+      "vi": "Ở ngã tư quen thuộc, bên kia con phố hoa",
       "startMs": 27080
     },
     {
       "sourceStartMs": 30390,
       "jp": "まだ白く染まる息が落ちて",
       "romaji": "Mada shiroku somaru iki ga ochite",
-      "vi": "",
+      "vi": "Hơi thở còn nhuộm trắng rơi xuống",
       "startMs": 30390
     },
     {
       "sourceStartMs": 33850,
       "jp": "頭上を駆け抜ける ひこうき雲",
       "romaji": "Zujou wo kakenukeru hikoukigumo",
-      "vi": "",
+      "vi": "Vệt mây máy bay lướt qua trên đầu",
       "startMs": 33850
     },
     {
       "sourceStartMs": 37280,
       "jp": "追いかけ走った 消えちゃう前に",
       "romaji": "Oikake hashitta kiechau mae ni",
-      "vi": "",
+      "vi": "Tôi đuổi theo, chạy thật nhanh trước khi nó tan mất",
       "startMs": 37280
     },
     {
       "sourceStartMs": 41260,
       "jp": "たまによそ見しちゃうけれど",
       "romaji": "Tama ni yosomi shichau keredo",
-      "vi": "",
+      "vi": "Dù đôi lúc lỡ nhìn sang nơi khác",
       "startMs": 41260
     },
     {
       "sourceStartMs": 44340,
       "jp": "遠回りしたって行こうぜ",
       "romaji": "Toomawari shita tte ikouze",
-      "vi": "",
+      "vi": "Dù có vòng xa thêm chút nữa, cứ tiến bước thôi",
       "startMs": 44340
     },
     {
       "sourceStartMs": 47510,
       "jp": "はんぶんこにした音を分け合って",
       "romaji": "Hanbun ko ni shita oto wo wakeatte",
-      "vi": "",
+      "vi": "Chia nhau âm thanh đã bẻ đôi",
       "startMs": 47510
     },
     {
       "sourceStartMs": 51040,
       "jp": "2人で口ずさんだ歌を覚えてる",
       "romaji": "Futari de kuchizusanda uta wo oboeteru",
-      "vi": "",
+      "vi": "Tôi vẫn nhớ bài hát hai đứa cùng ngân nga",
       "startMs": 51040
     },
     {
       "sourceStartMs": 54270,
       "jp": "無我夢中になっていた バイバイの代わりを探していた",
       "romaji": "Mugamuchuu ni natteita Baibai no kawari wo sagashiteita",
-      "vi": "",
+      "vi": "Từng mải mê quên cả bản thân, tìm kiếm lời thay cho câu tạm biệt",
       "startMs": 54270
     },
     {
       "sourceStartMs": 60910,
       "jp": "いつのまにか僕ら大人になってしまうまでの黄金の日々も",
       "romaji": "Itsunomanika bokura otona ni natte shimau made no ougon no hibi mo",
-      "vi": "",
+      "vi": "Cả những ngày vàng son cho đến khi chúng ta chẳng hay biết đã thành người lớn",
       "startMs": 60910
     },
     {
       "sourceStartMs": 67650,
       "jp": "瞬間が全部愛おしかった 振り返る暇もないまま",
       "romaji": "Shunkan ga zenbu itooshikatta Furikaeru hima mo nai mama",
-      "vi": "",
+      "vi": "Mọi khoảnh khắc đều đáng quý biết bao, chẳng kịp ngoảnh đầu lại nhìn",
       "startMs": 67650
     },
     {
       "sourceStartMs": 74530,
       "jp": "言えなかった言葉は今も",
       "romaji": "Ienakatta kotoba wa ima mo",
-      "vi": "",
+      "vi": "Những lời chưa nói được đến nay vẫn còn",
       "startMs": 74530
     },
     {
       "sourceStartMs": 77860,
       "jp": "そうやって僕ら アオに染まっていく",
       "romaji": "Sou yatte bokura ao ni somatteiku",
-      "vi": "",
+      "vi": "Cứ thế chúng ta nhuộm dần thành màu xanh",
       "startMs": 77860
     },
     {
       "sourceStartMs": 88360,
       "jp": "時が止まるような春だった",
       "romaji": "Toki ga tomaru you na harudatta",
-      "vi": "",
+      "vi": "Đó là mùa xuân khiến thời gian như ngừng trôi",
       "startMs": 88360
     },
     {
       "sourceStartMs": 91700,
       "jp": "少し前進した夏模様",
       "romaji": "Sukoshi zenshin shita natsu mo you",
-      "vi": "",
+      "vi": "Sắc hè đã nhích lên một chút",
       "startMs": 91700
     },
     {
       "sourceStartMs": 95130,
       "jp": "秋を覗かせる金木犀と",
       "romaji": "Aki wo nozokaseru kinmokusei to",
-      "vi": "",
+      "vi": "Hoa quế vàng khoe hương báo mùa thu tới",
       "startMs": 95130
     },
     {
       "sourceStartMs": 98610,
       "jp": "下校中の空は 冬を告げたんだ",
       "romaji": "Gekou chuu no sora wa fuyu wo tsugetanda",
-      "vi": "",
+      "vi": "Bầu trời trên đường tan học đã báo hiệu mùa đông",
       "startMs": 98610
     },
     {
       "sourceStartMs": 107710,
       "jp": "遠く空を仰いでは",
       "romaji": "Tooku sora wo aoide wa",
-      "vi": "",
+      "vi": "Ngửa mặt nhìn trời xa",
       "startMs": 107710
     },
     {
       "sourceStartMs": 110470,
       "jp": "互いに寄りかかって行こうぜ",
       "romaji": "Tagaini yorikakatte ikouze",
-      "vi": "",
+      "vi": "Hãy dựa vào nhau mà bước tiếp",
       "startMs": 110470
     },
     {
       "sourceStartMs": 113890,
       "jp": "はんぶんこにした肉まん頬張って",
       "romaji": "Hanbun ko ni shita nikuman houbatte",
-      "vi": "",
+      "vi": "Nhét đầy má bánh bao hấp đã chia đôi",
       "startMs": 113890
     },
     {
       "sourceStartMs": 117340,
       "jp": "ふざけあった日々も全部覚えてる",
       "romaji": "Fuzake atta hibi mo zenbu oboeteru",
-      "vi": "",
+      "vi": "Tôi nhớ hết những ngày đùa nghịch cùng nhau",
       "startMs": 117340
     },
     {
       "sourceStartMs": 120770,
       "jp": "好きが嫌いになったこと 諦めてしまったもの",
       "romaji": "Suki ga kirai ni natta koto Akiramete shimatta mo no",
-      "vi": "",
+      "vi": "Chuyện thích rồi lại ghét, những điều đã buông bỏ",
       "startMs": 120770
     },
     {
       "sourceStartMs": 127280,
       "jp": "正しいと突き進んだ 自分の根拠ない自信さえも",
       "romaji": "Tadashii to tsukisusunda Jibun no konkyo nai jishin sae mo",
-      "vi": "",
+      "vi": "Cả sự kiêu hãnh vô căn cứ khi tôi lao về phía mình cho là đúng",
       "startMs": 127280
     },
     {
       "sourceStartMs": 134050,
       "jp": "全てが糧になっていた 意味ないものなどないんだから",
       "romaji": "Subete ga kate ni natteita Imi nai mono nado nain dakara",
-      "vi": "",
+      "vi": "Tất cả đều đã nuôi lớn tôi, vì chẳng có gì là vô nghĩa cả",
       "startMs": 134050
     },
     {
       "sourceStartMs": 140890,
       "jp": "このアオの底から涙を拭いて この痛みも連れていくよ",
       "romaji": "Kono ao no soko kara namida wo fuite kono itami mo tsureteiku yo",
-      "vi": "",
+      "vi": "Từ đáy màu xanh này, tôi lau nước mắt và mang theo cả nỗi đau này",
       "startMs": 140890
     },
     {
       "sourceStartMs": 148790,
       "jp": "夢に見た光景はない 今も思いを馳せるよ",
       "romaji": "Yume ni mita koukei wa nai Ima mo omoi wo haseru yo",
-      "vi": "",
+      "vi": "Chẳng có cảnh tượng nào như trong mơ, nhưng tôi vẫn gửi lòng mình về nơi ấy",
       "startMs": 148790
     },
     {
       "sourceStartMs": 155540,
       "jp": "あの日の期待も後悔も全部 繋がっているから",
       "romaji": "Ano hi no kitai mo koukai mo zenbu tsunagatte iru kara",
-      "vi": "",
+      "vi": "Vì cả kỳ vọng lẫn nuối tiếc của ngày ấy đều đang nối liền nhau",
       "startMs": 155540
     },
     {
       "sourceStartMs": 164110,
       "jp": "真っすぐな瞳の先へ",
       "romaji": "Massuguna hitomi no saki e",
-      "vi": "",
+      "vi": "Hướng tới phía trước đôi mắt thẳng tắp trong veo",
       "startMs": 164110
     },
     {
       "sourceStartMs": 176940,
       "jp": "無我夢中になっていた バイバイの代わりを探していた",
       "romaji": "Mugamuchuu ni natteita Baibai no kawari wo sagashiteita",
-      "vi": "",
+      "vi": "Từng mải mê quên cả bản thân, tìm kiếm lời thay cho câu tạm biệt",
       "startMs": 176940
     },
     {
       "sourceStartMs": 183490,
       "jp": "いつのまにか僕ら大人になってしまうまでの黄金の日々も",
       "romaji": "Itsunomanika bokura otona ni natte shimau made no ougon no hibi mo",
-      "vi": "",
+      "vi": "Cả những ngày vàng son cho đến khi chúng ta chẳng hay biết đã thành người lớn",
       "startMs": 183490
     },
     {
       "sourceStartMs": 190290,
       "jp": "瞬間が全部愛おしかった 振り返る暇もないまま",
       "romaji": "Shunkan ga zenbu itooshikatta Furikaeru hima mo nai mama",
-      "vi": "",
+      "vi": "Mọi khoảnh khắc đều đáng quý biết bao, chẳng kịp ngoảnh đầu lại nhìn",
       "startMs": 190290
     },
     {
       "sourceStartMs": 197080,
       "jp": "言えなかった言葉は今も",
       "romaji": "Ienakatta kotoba wa ima mo",
-      "vi": "",
+      "vi": "Những lời chưa nói được đến nay vẫn còn",
       "startMs": 197080
     },
     {
       "sourceStartMs": 200410,
       "jp": "そうやって僕ら アオに染まっていく",
       "romaji": "Sou yatte bokura ao ni somatteiku",
-      "vi": "",
+      "vi": "Cứ thế chúng ta nhuộm dần thành màu xanh",
       "startMs": 200410
     },
     {
       "sourceStartMs": 205430,
       "jp": "だから今も アオを抱いて",
       "romaji": "Dakara ima mo ao wo daite",
-      "vi": "",
+      "vi": "Nên hôm nay tôi vẫn ôm màu xanh ấy",
       "startMs": 205430
     },
     {
       "sourceStartMs": 209250,
       "jp": "歩んでいける",
       "romaji": "Ayunde yukeru",
-      "vi": "",
+      "vi": "Và bước tiếp được",
       "startMs": 209250
     }
   ]

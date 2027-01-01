@@ -11,7 +11,6 @@
   "reviewNotes": [
     "JP text + line timestamps: LRCLIB https://lrclib.net/api/get/15852088 (duration 237.8s).",
     "Romaji: Genius Romanizations https://genius.com/Genius-romanizations-official-hige-dandism-same-blue-romanized-lyrics (merged/split lines aligned to LRCLIB cues; repeated ad-libs romanized from JP).",
-    "Chưa tìm được bản dịch tiếng Việt có nguồn tin cậy cho bài này; trường vi để trống, không tự dịch.",
     "Timing lấy từ nguồn cộng đồng, chưa nghe đối chiếu thủ công với file MP3."
   ],
   "lines": [
@@ -19,259 +18,259 @@
       "sourceStartMs": 15900,
       "jp": "気持ちの整理がつかないままの朝に",
       "romaji": "Kimochi no seiri ga tsukanai mama no asa ni",
-      "vi": "",
+      "vi": "Trong buổi sáng lòng vẫn chưa thể sắp xếp nổi cảm xúc",
       "startMs": 15900
     },
     {
       "sourceStartMs": 19980,
       "jp": "散らかったそれを鞄に詰め込んだ",
       "romaji": "Chirakatta sore wo kaban ni tsumekonda",
-      "vi": "",
+      "vi": "Nhét vội những điều ngổn ngang ấy vào trong cặp",
       "startMs": 19980
     },
     {
       "sourceStartMs": 23560,
       "jp": "やっぱり僕は あなたの前の僕は",
       "romaji": "Yappari boku wa anata no mae no boku wa",
-      "vi": "",
+      "vi": "Quả nhiên tôi đây, cái tôi trước mặt em,",
       "startMs": 23560
     },
     {
       "sourceStartMs": 27680,
       "jp": "渡したい言葉なんて渡せないまま",
       "romaji": "Watashitai kotoba nante watasenai mama",
-      "vi": "",
+      "vi": "vẫn chẳng thể trao đi những lời muốn nói",
       "startMs": 27680
     },
     {
       "sourceStartMs": 31240,
       "jp": "1人の夜に中身を広げようとして",
       "romaji": "Hitori no yoru ni nakami wo hirogeyou to shite",
-      "vi": "",
+      "vi": "Một mình trong đêm, tôi cố mở tung ruột gan ra",
       "startMs": 31240
     },
     {
       "sourceStartMs": 35580,
       "jp": "胸の奥がひりついてたまらなかった",
       "romaji": "Mune no oku ga hiritsuiteta tamaranakatta",
-      "vi": "",
+      "vi": "Mà sâu thẳm trong lồng ngực cứ đau rát không nguôi",
       "startMs": 35580
     },
     {
       "sourceStartMs": 39230,
       "jp": "好きな想いが あなたを好きという想いが",
       "romaji": "Suki na omoi ga anata wo suki to iu omoi ga",
-      "vi": "",
+      "vi": "Tình cảm yêu thương này, cái tình cảm rằng tôi thích em,",
       "startMs": 39230
     },
     {
       "sourceStartMs": 43350,
       "jp": "あまりにも嵩張ってたから",
       "romaji": "Amari ni mo kasabattetakara",
-      "vi": "",
+      "vi": "bởi nó quá đỗi cồng kềnh",
       "startMs": 43350
     },
     {
       "sourceStartMs": 46660,
       "jp": "近くて遠い日々に眩暈がした",
       "romaji": "Chikakute tooi hibi ni memai ga shita",
-      "vi": "",
+      "vi": "Những ngày gần mà xa khiến tôi choáng váng",
       "startMs": 46660
     },
     {
       "sourceStartMs": 50910,
       "jp": "落ち込んで浮かれての寒暖差に",
       "romaji": "Ochikonde ukarete no kandansa ni",
-      "vi": "",
+      "vi": "Trước biến đổi nóng lạnh của lúc trầm lúc bổng",
       "startMs": 50910
     },
     {
       "sourceStartMs": 54450,
       "jp": "染められて増えていた この重みを",
       "romaji": "Somerarete fueteita kono omomi wo",
-      "vi": "",
+      "vi": "Gánh nặng này cứ thấm vào rồi lớn dần lên",
       "startMs": 54450
     },
     {
       "sourceStartMs": 58950,
       "jp": "絶対に離したくないと",
       "romaji": "Zettai ni hanashitakunai to",
-      "vi": "",
+      "vi": "Rằng tuyệt đối không muốn buông tay",
       "startMs": 58950
     },
     {
       "sourceStartMs": 61930,
       "jp": "胸は痛いくせに そう叫んでしまっていた",
       "romaji": "Mune wa itai kuse ni sou sakende shimatteita",
-      "vi": "",
+      "vi": "Trong khi ngực đau nhói, tôi vẫn hét lên như thế",
       "startMs": 61930
     },
     {
       "sourceStartMs": 71490,
       "jp": "春の中 あなたを見た",
       "romaji": "Haru no naka anata wo mita",
-      "vi": "",
+      "vi": "Giữa mùa xuân, tôi đã thấy em",
       "startMs": 71490
     },
     {
       "sourceStartMs": 74850,
       "jp": "見惚れていた 夏模様の中で",
       "romaji": "Mitoreteita natsu moyou no naka de",
-      "vi": "",
+      "vi": "Đắm đuối nhìn em giữa sắc màu mùa hè",
       "startMs": 74850
     },
     {
       "sourceStartMs": 79090,
       "jp": "移ろう街と逆に 青のまま募る心",
       "romaji": "Utsurou machi to gyaku ni ao no mama tsunoru kokoro",
-      "vi": "",
+      "vi": "Ngược với phố phường đổi thay, lòng tôi vẫn xanh mà dâng lên mãi",
       "startMs": 79090
     },
     {
       "sourceStartMs": 85720,
       "jp": "秋の空 雪が混じった その全てがとても似合っていた",
       "romaji": "Aki no sora yuki ga majitta Sono subete ga totemo niatteita",
-      "vi": "",
+      "vi": "Bầu trời thu pha lẫn tuyết, tất cả đều hợp với em đến lạ",
       "startMs": 85720
     },
     {
       "sourceStartMs": 93540,
       "jp": "よそ見する暇もない忙しい世界を 走るように恋をしている",
       "romaji": "Yosomi suru hima mo nai sewashii sekai wo hashiru you ni koi wo shiteiru",
-      "vi": "",
+      "vi": "Giữa thế giới bận rộn chẳng có lúc nhìn quanh, tôi yêu em như thể đang chạy",
       "startMs": 93540
     },
     {
       "sourceStartMs": 103580,
       "jp": "あなたという季節の中で",
       "romaji": "Anata to iu kisetsu no naka de",
-      "vi": "",
+      "vi": "Trong mùa mang tên em",
       "startMs": 103580
     },
     {
       "sourceStartMs": 114250,
       "jp": "足りないものを少しでも減らそうとして",
       "romaji": "Tarinai mono wo sukoshi demo herasou to shite",
-      "vi": "",
+      "vi": "Cố gắng vơi bớt những điều còn thiếu dù chỉ một chút",
       "startMs": 114250
     },
     {
       "sourceStartMs": 118030,
       "jp": "力んで余計にいくつも増えたりして",
       "romaji": "Rikinde yokei ni ikutsumo fueta ri shite",
-      "vi": "",
+      "vi": "Càng gắng sức lại càng sinh thêm bao điều",
       "startMs": 118030
     },
     {
       "sourceStartMs": 121530,
       "jp": "やっぱり僕じゃあなたを好きな僕じゃ",
       "romaji": "Yappari boku ja anata wo suki na boku ja",
-      "vi": "",
+      "vi": "Quả nhiên tôi đây, cái tôi yêu em này,",
       "startMs": 121530
     },
     {
       "sourceStartMs": 125780,
       "jp": "釣り合いたがる資格もないよなあ",
       "romaji": "Tsuri aitagaru shikaku mo nai yo naa",
-      "vi": "",
+      "vi": "chẳng có tư cách gì để mong được xứng đôi",
       "startMs": 125780
     },
     {
       "sourceStartMs": 130150,
       "jp": "あれだけ用意した伝えたかったこと 色んな自分に邪魔をされた",
       "romaji": "Aredake yoi shita tsutaetakatta koto Ironna jibun ni jama wo sareta",
-      "vi": "",
+      "vi": "Bao lời muốn nói tôi đã chuẩn bị kỹ càng, lại bị đủ phiên bản của chính mình cản trở",
       "startMs": 130150
     },
     {
       "sourceStartMs": 137850,
       "jp": "鞄の中で揺れ 拗れてさらに膨れ",
       "romaji": "Kaban no naka de yure kojirete sara ni fukure",
-      "vi": "",
+      "vi": "Lắc lư trong cặp, vặn vẹo rồi phình to thêm",
       "startMs": 137850
     },
     {
       "sourceStartMs": 141770,
       "jp": "傷跡にさえなれずに（さえなれずに）",
       "romaji": "Kizuato ni sae narezu ni (sae narezu ni)",
-      "vi": "",
+      "vi": "Không thể trở thành dù chỉ một vết sẹo (một vết sẹo)",
       "startMs": 141770
     },
     {
       "sourceStartMs": 144720,
       "jp": "隠し持った想いたちが（想いたちが）",
       "romaji": "Kakushimotta omoitachi ga (omoitachi ga)",
-      "vi": "",
+      "vi": "Những tình cảm giấu kín ấy (những tình cảm ấy)",
       "startMs": 144720
     },
     {
       "sourceStartMs": 148610,
       "jp": "溢れることを選んだ日は（選んだ日は）ちゃんと届けたい",
       "romaji": "Afureru koto wo eranda hi wa (eranda hi wa) chanto todoketai",
-      "vi": "",
+      "vi": "Ngày chọn để cho chúng tràn ra (ngày đã chọn), tôi muốn trao đến em thật trọn vẹn",
       "startMs": 148610
     },
     {
       "sourceStartMs": 154910,
       "jp": "あなたの心の中へ",
       "romaji": "Anata no kokoro no naka e",
-      "vi": "",
+      "vi": "Vào tận trong lòng em",
       "startMs": 154910
     },
     {
       "sourceStartMs": 171740,
       "jp": "春の中 あなたを見た",
       "romaji": "Haru no naka anata wo mita",
-      "vi": "",
+      "vi": "Giữa mùa xuân, tôi đã thấy em",
       "startMs": 171740
     },
     {
       "sourceStartMs": 175360,
       "jp": "見惚れていた 夏模様の中で",
       "romaji": "Mitoreteita natsu moyou no naka de",
-      "vi": "",
+      "vi": "Đắm đuối nhìn em giữa sắc màu mùa hè",
       "startMs": 175360
     },
     {
       "sourceStartMs": 179720,
       "jp": "移ろう街と逆に 青のまま募る心",
       "romaji": "Utsurou machi to gyaku ni ao no mama tsunoru kokoro",
-      "vi": "",
+      "vi": "Ngược với phố phường đổi thay, lòng tôi vẫn xanh mà dâng lên mãi",
       "startMs": 179720
     },
     {
       "sourceStartMs": 186220,
       "jp": "秋の空 雪が混じった その全てがとても似合っていた",
       "romaji": "Aki no sora yuki ga majitta Sono subete ga totemo niatteita",
-      "vi": "",
+      "vi": "Bầu trời thu pha lẫn tuyết, tất cả đều hợp với em đến lạ",
       "startMs": 186220
     },
     {
       "sourceStartMs": 194030,
       "jp": "よそ見する暇もない忙しい世界を 走るように恋をしている",
       "romaji": "Yosomi suru hima mo nai sewashii sekai wo hashiru you ni koi wo shiteiru",
-      "vi": "",
+      "vi": "Giữa thế giới bận rộn chẳng có lúc nhìn quanh, tôi yêu em như thể đang chạy",
       "startMs": 194030
     },
     {
       "sourceStartMs": 204210,
       "jp": "青のまま濁って澄んで 大きな未熟さを背負って",
       "romaji": "Ao no mama nigotte sunde ooki na mijukusa wo shotte",
-      "vi": "",
+      "vi": "Vẫn xanh mà đục rồi lại trong, mang trên vai sự non nớt to lớn",
       "startMs": 204210
     },
     {
       "sourceStartMs": 210570,
       "jp": "明日も息を切らしたい あなたの居る目まぐるしい世界で",
       "romaji": "Asu mo iki wo kirashitai Anata no iru memagurushii sekai de",
-      "vi": "",
+      "vi": "Ngày mai tôi cũng muốn chạy đến hụt hơi, trong thế giới quay cuồng có em",
       "startMs": 210570
     },
     {
       "sourceStartMs": 220920,
       "jp": "あなたという季節の中で",
       "romaji": "Anata to iu kisetsu no naka de",
-      "vi": "",
+      "vi": "Trong mùa mang tên em",
       "startMs": 220920
     }
   ]

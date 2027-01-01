@@ -11,7 +11,6 @@
   "reviewNotes": [
     "JP text + line timestamps: LRCLIB https://lrclib.net/api/get/29608303 (duration 239s; 28 cues; same timings as LRCLIB 16568473).",
     "Romaji: Genius Romanizations https://genius.com/Genius-romanizations-macaroni-empitsu-saraba-romanized-lyrics (merged/split lines aligned to LRCLIB cues; あぁ ad-lib romanized as aa).",
-    "Chưa tìm được bản dịch tiếng Việt có nguồn tin cậy cho bài này; trường vi để trống, không tự dịch.",
     "Timing lấy từ nguồn cộng đồng, chưa nghe đối chiếu thủ công với file MP3."
   ],
   "lines": [
@@ -19,189 +18,189 @@
       "sourceStartMs": 890,
       "jp": "もう捨てようか",
       "romaji": "Mou suteyou ka",
-      "vi": "",
+      "vi": "Hay là bỏ đi thôi nhỉ",
       "startMs": 890
     },
     {
       "sourceStartMs": 4020,
       "jp": "かじかんだ手のなか 転がしてる気持ち",
       "romaji": "Kajikanda te no naka Korogashiteru kimochi",
-      "vi": "",
+      "vi": "Trong bàn tay tê cóng, tình cảm này cứ lăn tròn",
       "startMs": 4020
     },
     {
       "sourceStartMs": 13350,
       "jp": "くじけるな！踊るように願う あぁ",
       "romaji": "Kujikeru na! Odoru you ni negau aa",
-      "vi": "",
+      "vi": "Đừng nhụt chí! Tôi ước như đang khiêu vũ, aah",
       "startMs": 13350
     },
     {
       "sourceStartMs": 19560,
       "jp": "「まだまだ間に合うから」 はだしの心で駆けてゆく",
       "romaji": "\"Mada mada maniaukara\" Hadashi no kokoro de kakete yuku",
-      "vi": "",
+      "vi": "\"Vẫn còn kịp mà\", trái tim chân trần cứ thế lao đi",
       "startMs": 19560
     },
     {
       "sourceStartMs": 30810,
       "jp": "伝えられなかった もう少しこのままがよかったとか",
       "romaji": "Tsutaerarenakatta Mou sukoshi kono mama ga yokatta toka",
-      "vi": "",
+      "vi": "Những điều chưa kịp nói, giá mà cứ thế này thêm chút nữa thì hơn",
       "startMs": 30810
     },
     {
       "sourceStartMs": 37360,
       "jp": "バカのふり疲れたからやめてしまおうかな",
       "romaji": "Baka no furi tsukareta kara Yamete shimaou ka na",
-      "vi": "",
+      "vi": "Giả vờ ngốc mệt rồi, hay là thôi luôn nhỉ",
       "startMs": 37360
     },
     {
       "sourceStartMs": 47860,
       "jp": "たぶん実らない恋かもね じつに情けない愛だよな",
       "romaji": "Tabun minoranai koi kamo ne Jitsu ni nasakenai ai da yo na",
-      "vi": "",
+      "vi": "Có lẽ là mối tình chẳng đi đến đâu, thật là một tình yêu thảm hại",
       "startMs": 47860
     },
     {
       "sourceStartMs": 53730,
       "jp": "もう、嘘にしてしまうには大きすぎて",
       "romaji": "Mou, uso ni shite shimauni wa Ookisugite",
-      "vi": "",
+      "vi": "Đã quá lớn lao để có thể biến thành lời dối trá",
       "startMs": 53730
     },
     {
       "sourceStartMs": 59790,
       "jp": "また好きだと気づいて 傷ついて",
       "romaji": "Mata suki da to kizuite Kizutsuite",
-      "vi": "",
+      "vi": "Nhận ra mình lại thích em rồi, lại tổn thương",
       "startMs": 59790
     },
     {
       "sourceStartMs": 66140,
       "jp": "しかたない恋かもな しかし、わるくない恋なのだ あぁ",
       "romaji": "Shikatanai koi kamo na Shikashi, warukunai koi nano da aa",
-      "vi": "",
+      "vi": "Có lẽ là mối tình bất đắc dĩ, nhưng mà, nó chẳng tệ chút nào, aah",
       "startMs": 66140
     },
     {
       "sourceStartMs": 72600,
       "jp": "あなたの生き方や夢を追いかけていたい",
       "romaji": "Anata no ikikata ya Yume wo oikakete itai",
-      "vi": "",
+      "vi": "Tôi muốn đuổi theo cách em sống và những giấc mơ của em",
       "startMs": 72600
     },
     {
       "sourceStartMs": 80520,
       "jp": "見ていたい",
       "romaji": "Mite itai",
-      "vi": "",
+      "vi": "Muốn được dõi nhìn em",
       "startMs": 80520
     },
     {
       "sourceStartMs": 88240,
       "jp": "捨てようがどうせ拾いに戻る泳がしてる気持ち",
       "romaji": "Suteyou ga Douse hiroi ni modoru Oyogashiteru kimochi",
-      "vi": "",
+      "vi": "Dù có bỏ đi thì kiểu gì cũng quay lại nhặt, tình cảm này cứ bơi lội trong tôi",
       "startMs": 88240
     },
     {
       "sourceStartMs": 100080,
       "jp": "砕けるな！まだまだ足らない不幸も",
       "romaji": "Kudakeru na! Mada mada taranai fukou mo",
-      "vi": "",
+      "vi": "Đừng vỡ vụn! Cả những bất hạnh vẫn còn thiếu",
       "startMs": 100080
     },
     {
       "sourceStartMs": 106550,
       "jp": "咲き遅れのシンビジウム 然らば",
       "romaji": "Sakiokure no shinbijiumu Sharaba",
-      "vi": "",
+      "vi": "Đóa lan chuông nở muộn, vậy thì từ biệt",
       "startMs": 106550
     },
     {
       "sourceStartMs": 125640,
       "jp": "たとえ実らない恋でもね じつに情けない愛でもさ",
       "romaji": "Tatoe minoranai koi demo ne Jitsu ni nasakenai ai demo sa",
-      "vi": "",
+      "vi": "Dù là mối tình không thành, dù là tình yêu thảm hại đến đâu",
       "startMs": 125640
     },
     {
       "sourceStartMs": 131540,
       "jp": "もう、嘘にしてしまうには悲しすぎて",
       "romaji": "Mou, uso ni shite shimauni wa Kanashisugite",
-      "vi": "",
+      "vi": "Đã quá bi thương để có thể biến thành lời dối trá",
       "startMs": 131540
     },
     {
       "sourceStartMs": 137690,
       "jp": "また好きだと気づいて 傷ついて",
       "romaji": "Mada suki da to kizuite Kizutsuite",
-      "vi": "",
+      "vi": "Nhận ra mình lại thích em rồi, lại tổn thương",
       "startMs": 137690
     },
     {
       "sourceStartMs": 143760,
       "jp": "しかたない恋だから だれもわるくない恋だから あぁ",
       "romaji": "Shikatanai koi dakara Dare mo warukunai koi dakara aa",
-      "vi": "",
+      "vi": "Vì là mối tình bất đắc dĩ, vì là mối tình không ai có lỗi, aah",
       "startMs": 143760
     },
     {
       "sourceStartMs": 150260,
       "jp": "あなたの生き方や夢を追いかけていたい 見ていたい",
       "romaji": "Anata no ikikata ya Yume wo oikakete itai Mite itai",
-      "vi": "",
+      "vi": "Tôi muốn đuổi theo cách em sống và giấc mơ của em, muốn dõi nhìn em",
       "startMs": 150260
     },
     {
       "sourceStartMs": 161280,
       "jp": "追いかけていたい あと少し",
       "romaji": "Oikakete itai Ato sukoshi",
-      "vi": "",
+      "vi": "Muốn đuổi theo thêm chút nữa, chỉ một chút nữa thôi",
       "startMs": 161280
     },
     {
       "sourceStartMs": 172130,
       "jp": "舞い切った千の夏と蒼、遮って蝶になった嘘",
       "romaji": "Maikitta sen no natsu to ao Saegitte chou ni natta uso",
-      "vi": "",
+      "vi": "Nghìn mùa hè và sắc xanh đã tàn, lời dối trá ngăn che hóa thành bướm",
       "startMs": 172130
     },
     {
       "sourceStartMs": 183710,
       "jp": "舞い切った千の夏と蒼、遮って蝶になった嘘",
       "romaji": "Maikitta sen no natsu to ao Saegitte chou ni natta uso",
-      "vi": "",
+      "vi": "Nghìn mùa hè và sắc xanh đã tàn, lời dối trá ngăn che hóa thành bướm",
       "startMs": 183710
     },
     {
       "sourceStartMs": 195610,
       "jp": "舞い切った千の夏と蒼、遮って蝶になった嘘",
       "romaji": "Maikitta sen no natsu to ao Saegitte chou ni natta uso",
-      "vi": "",
+      "vi": "Nghìn mùa hè và sắc xanh đã tàn, lời dối trá ngăn che hóa thành bướm",
       "startMs": 195610
     },
     {
       "sourceStartMs": 207350,
       "jp": "舞い切った千の夏と蒼、遮って蝶になった嘘",
       "romaji": "Maikitta sen no natsu to ao Saegitte chou ni natta uso",
-      "vi": "",
+      "vi": "Nghìn mùa hè và sắc xanh đã tàn, lời dối trá ngăn che hóa thành bướm",
       "startMs": 207350
     },
     {
       "sourceStartMs": 213170,
       "jp": "舞い切った千の夏と蒼、遮って蝶になった嘘",
       "romaji": "Maikitta sen no natsu to ao Saegitte chou ni natta uso",
-      "vi": "",
+      "vi": "Nghìn mùa hè và sắc xanh đã tàn, lời dối trá ngăn che hóa thành bướm",
       "startMs": 213170
     },
     {
       "sourceStartMs": 218920,
       "jp": "舞い切った千の夏と蒼、遮って蝶になった嘘",
       "romaji": "Maikitta sen no natsu to ao Saegitte chou ni natta uso",
-      "vi": "",
+      "vi": "Nghìn mùa hè và sắc xanh đã tàn, lời dối trá ngăn che hóa thành bướm",
       "startMs": 218920
     }
   ]

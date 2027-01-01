@@ -11,7 +11,6 @@
   "reviewNotes": [
     "JP text + line timestamps: LRCLIB https://lrclib.net/api/get/19114666 (duration 269s).",
     "Chưa tìm thấy nguồn Romaji độc lập cho bài này; trường romaji là bản chuyển âm kana/romaji từ JP (draft, cần kiểm chứng).",
-    "Chưa tìm được bản dịch tiếng Việt có nguồn tin cậy cho bài này; trường vi để trống, không tự dịch.",
     "Timing lấy từ nguồn cộng đồng, chưa nghe đối chiếu thủ công với file MP3."
   ],
   "lines": [
@@ -19,140 +18,140 @@
       "sourceStartMs": 23340,
       "jp": "ねぇ 降ってないのに感じる雨",
       "romaji": "Nee, futtenai no ni kanjiru ame",
-      "vi": "",
+      "vi": "Này, cơn mưa tôi cảm nhận dù trời chẳng hề đổ",
       "startMs": 23340
     },
     {
       "sourceStartMs": 30810,
       "jp": "どしゃ降りの中で突然",
       "romaji": "Doshaburi no naka de totsuzen",
-      "vi": "",
+      "vi": "Giữa trận mưa xối xả, đột nhiên",
       "startMs": 30810
     },
     {
       "sourceStartMs": 39860,
       "jp": "自分が自分じゃないみたいだ",
       "romaji": "Jibun ga jibun ja nai mitai da",
-      "vi": "",
+      "vi": "Tôi thấy mình như chẳng phải là mình",
       "startMs": 39860
     },
     {
       "sourceStartMs": 43690,
       "jp": "からっとした春の日差しの",
       "romaji": "Karatto shita haru no hizashi no",
-      "vi": "",
+      "vi": "Dưới ánh nắng xuân khô ráo",
       "startMs": 43690
     },
     {
       "sourceStartMs": 47770,
       "jp": "下にいる僕らが見えている それなのに",
       "romaji": "Shita ni iru bokura ga miete iru sore na no ni",
-      "vi": "",
+      "vi": "Tôi thấy được chúng ta bên dưới, vậy mà",
       "startMs": 47770
     },
     {
       "sourceStartMs": 54990,
       "jp": "触れない 君の手に",
       "romaji": "Furenai kimi no te ni",
-      "vi": "",
+      "vi": "Không thể chạm tới bàn tay em",
       "startMs": 54990
     },
     {
       "sourceStartMs": 63050,
       "jp": "ミサンガの脆さだけ知ってしまう",
       "romaji": "Misanga no morosa dake shitte shimau",
-      "vi": "",
+      "vi": "Chỉ biết mỗi sự mong manh của chiếc vòng tay",
       "startMs": 63050
     },
     {
       "sourceStartMs": 69500,
       "jp": "でも痛みとともに 優しく",
       "romaji": "Demo itami to tomo ni yasashiku",
-      "vi": "",
+      "vi": "Nhưng cùng với nỗi đau, thật dịu dàng",
       "startMs": 69500
     },
     {
       "sourceStartMs": 75120,
       "jp": "頬を撫でる君の声が確かに 全てを生かしている",
       "romaji": "Hoo wo naderu kimi no koe ga tashika ni subete wo ikashite iru",
-      "vi": "",
+      "vi": "Giọng em vuốt ve đôi má, chắc chắn đang làm tất cả trở nên sống động",
       "startMs": 75120
     },
     {
       "sourceStartMs": 85690,
       "jp": "とりあえず今は",
       "romaji": "Toriaezu ima wa",
-      "vi": "",
+      "vi": "Tạm thời lúc này",
       "startMs": 85690
     },
     {
       "sourceStartMs": 103520,
       "jp": "あぁ 去ってないのにそこにはいない",
       "romaji": "Aa, satte nai no ni soko ni wa inai",
-      "vi": "",
+      "vi": "Aah, dù chưa rời đi nhưng lại chẳng còn ở đó",
       "startMs": 103520
     },
     {
       "sourceStartMs": 111030,
       "jp": "青の怪物 おぼろげ",
       "romaji": "Ao no kaibutsu oboroge",
-      "vi": "",
+      "vi": "Con quái vật màu xanh, mờ ảo",
       "startMs": 111030
     },
     {
       "sourceStartMs": 119610,
       "jp": "眠ってるときこそ思うんだ",
       "romaji": "Nemutteru toki koso omoun da",
-      "vi": "",
+      "vi": "Chính lúc ngủ mới nghĩ đến",
       "startMs": 119610
     },
     {
       "sourceStartMs": 123830,
       "jp": "濡れて光る君の前髪で",
       "romaji": "Nurete hikaru kimi no maegami de",
-      "vi": "",
+      "vi": "Với mái tóc mai ướt ánh lên của em",
       "startMs": 123830
     },
     {
       "sourceStartMs": 127850,
       "jp": "隠れた瞳には見えていた その先に",
       "romaji": "Kakureta hitomi ni wa miete ita sono saki ni",
-      "vi": "",
+      "vi": "Đôi mắt giấu sau ấy đã nhìn thấy, phía trước",
       "startMs": 127850
     },
     {
       "sourceStartMs": 134900,
       "jp": "触ればいい 君の手で",
       "romaji": "Fureba ii kimi no te de",
-      "vi": "",
+      "vi": "Chạm vào là được, bằng chính tay em",
       "startMs": 134900
     },
     {
       "sourceStartMs": 143020,
       "jp": "わからないことが美しくても",
       "romaji": "Wakaranai koto ga utsukushikute mo",
-      "vi": "",
+      "vi": "Dù những điều chưa hiểu có đẹp đẽ đến đâu",
       "startMs": 143020
     },
     {
       "sourceStartMs": 149430,
       "jp": "ほら痛みとともに ざわめく",
       "romaji": "Hora itami to tomo ni zawameku",
-      "vi": "",
+      "vi": "Này, cùng với nỗi đau, xao động",
       "startMs": 149430
     },
     {
       "sourceStartMs": 155360,
       "jp": "夏の風にくしゃみして笑ってよ 君も僕も生きてる",
       "romaji": "Natsu no kaze ni kushami shite waratte yo kimi mo boku mo ikiteru",
-      "vi": "",
+      "vi": "Hắt hơi vì gió hè rồi cười lên đi, em và tôi đều đang sống",
       "startMs": 155360
     },
     {
       "sourceStartMs": 165720,
       "jp": "とりあえず今は",
       "romaji": "Toriaezu ima wa",
-      "vi": "",
+      "vi": "Tạm thời lúc này",
       "startMs": 165720
     },
     {
@@ -167,49 +166,49 @@
       "sourceStartMs": 197360,
       "jp": "で結局",
       "romaji": "De kekkyoku",
-      "vi": "",
+      "vi": "Rốt cuộc thì",
       "startMs": 197360
     },
     {
       "sourceStartMs": 198800,
       "jp": "触れない 君の手に",
       "romaji": "Furenai kimi no te ni",
-      "vi": "",
+      "vi": "Không thể chạm tới bàn tay em",
       "startMs": 198800
     },
     {
       "sourceStartMs": 207190,
       "jp": "ミサンガは部屋の隅に結ぶよ",
       "romaji": "Misanga wa heya no sumi ni musubu yo",
-      "vi": "",
+      "vi": "Chiếc vòng tay tôi sẽ buộc ở góc phòng",
       "startMs": 207190
     },
     {
       "sourceStartMs": 213450,
       "jp": "もう痛くなくなる おまじない",
       "romaji": "Mou itaku naku naru omajinai",
-      "vi": "",
+      "vi": "Bùa chú để không còn đau nữa",
       "startMs": 213450
     },
     {
       "sourceStartMs": 219280,
       "jp": "唱えるように君の声は 誰かに こんなふうに言ってた",
       "romaji": "tonaeru you ni kimi no koe wa dareka ni konna fuu ni itteta",
-      "vi": "",
+      "vi": "Như đang niệm chú, giọng em nói với ai đó theo cách này",
       "startMs": 219280
     },
     {
       "sourceStartMs": 229900,
       "jp": "\"とりあえず今は\"",
       "romaji": "\"Toriaezu ima wa\"",
-      "vi": "",
+      "vi": "\"Tạm thời lúc này\"",
       "startMs": 229900
     },
     {
       "sourceStartMs": 245760,
       "jp": "\"とりあえず今は\"",
       "romaji": "\"Toriaezu ima wa\"",
-      "vi": "",
+      "vi": "\"Tạm thời lúc này\"",
       "startMs": 245760
     }
   ]

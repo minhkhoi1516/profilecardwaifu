@@ -96,7 +96,6 @@ class ZenLyricThemeTest {
 
         assertEquals(quiet.jpSung, gray.jpSung)
         assertTrue(gray.outlineWidthDp > quiet.outlineWidthDp)
-        assertTrue(gray.groundingShadowBlurDp > quiet.groundingShadowBlurDp)
     }
 
     @Test
@@ -250,9 +249,8 @@ class ZenLyricThemeTest {
         assertEquals(auto.jpSung, mixed.jpSung)
         assertTrue(requireNotNull(mixed.leadTint).red > requireNotNull(auto.leadTint).red)
         assertTrue(linearLuminance(mixed.jpSung) >= 0.55f)
-        assertEquals(0f, mixed.neonGlowBlurDp)
         assertEquals(Color(0xFFFF82DD), neon.jpSung)
-        assertTrue(neon.neonGlowBlurDp > 0f)
+        assertNotEquals(mixed.jpSung, neon.jpSung)
     }
 
     @Test

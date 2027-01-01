@@ -155,6 +155,7 @@ private const val KEY_ZEN_LYRIC_CUSTOM_HEX = "minkoi_zen_lyric_custom_hex"
 private const val KEY_ZEN_LYRIC_HARMONY = "minkoi_zen_lyric_harmony"
 private const val KEY_ZEN_LYRIC_SIZE = "minkoi_zen_lyric_size"
 private const val KEY_ZEN_ESTIMATE_LYRIC_GAPS = "minkoi_zen_estimate_lyric_gaps"
+private const val KEY_ZEN_LYRIC_MOTION = "minkoi_zen_lyric_motion"
 private const val KEY_PERSONA_INDEX = "minkoi_persona_index"
 private const val KEY_PLAYER_TRACK_IDX = "minkoi_player_track_idx"
 private const val KEY_PLAYER_VOLUME = "minkoi_player_volume"
@@ -512,6 +513,9 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
         }
         var estimateZenLyricGaps by remember {
             mutableStateOf(mediaBridge.readStorage(KEY_ZEN_ESTIMATE_LYRIC_GAPS) != "0")
+        }
+        var zenLyricMotion by remember {
+            mutableStateOf(mediaBridge.readStorage(KEY_ZEN_LYRIC_MOTION) != "0")
         }
         var isZenPaletteOpen by remember { mutableStateOf(false) }
         var isSliderFocused by remember { mutableStateOf(false) }
@@ -1597,6 +1601,12 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
             showToast("Màu chữ Zen: ${next.labelVi}", MinkoiIcons.WandMagicSparkles)
         }
 
+        fun toggleZenLyricMotion() {
+            zenLyricMotion = !zenLyricMotion
+            mediaBridge.writeStorage(KEY_ZEN_LYRIC_MOTION, if (zenLyricMotion) "1" else "0")
+            playSfxIfEnabled("selection")
+        }
+
         fun retryAudioForCurrentTrack() {
             audioErrorMessage = null
             mediaBridge.loadTrack(
@@ -2483,6 +2493,8 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
                             mediaBridge.writeStorage(KEY_ZEN_ESTIMATE_LYRIC_GAPS, if (estimateZenLyricGaps) "1" else "0")
                             playSfxIfEnabled("selection")
                         },
+                        zenLyricMotion = zenLyricMotion,
+                        onToggleZenLyricMotion = { toggleZenLyricMotion() },
                         paletteOpen = { isZenPaletteOpen },
                         onToggleZenPalette = {
                             isZenPaletteOpen = !isZenPaletteOpen

@@ -194,16 +194,12 @@ data class ZenLyricResolvedColors(
     val viColor: Color,
     val outlineColor: Color,
     val outlineWidthDp: Float,
-    val groundingShadowColor: Color,
-    val groundingShadowBlurDp: Float,
-    val neonGlowColor: Color,
-    val neonGlowBlurDp: Float,
     val leadTint: Color? = null,
 )
 
 /**
- * Resolves borderless Zen Mode lyric ink colors, adaptive contrast outer stroke width (`2.4..3.4dp`),
- * grounding shadow, and optional neon glow per Spec §5.
+ * Resolves borderless Zen Mode lyric ink colors and adaptive contrast outer stroke width
+ * (`2.4..3.4dp`) per Spec §5. Glyphs stay crisp with outline + fill only (no blurred halo).
  *
  * Guarantees 100% opaque (`alpha == 1.0f`) foreground fills across ALL presets and custom hex inputs
  * so centered Compose `Stroke` passes never bleed through translucent glyphs.
@@ -231,10 +227,6 @@ fun resolveZenLyricColors(
     val jpUnsung: Color
     val outlineColor: Color
     val outlineWidthDp: Float
-    val groundingShadowColor: Color
-    val groundingShadowBlurDp: Float
-    val neonGlowColor: Color
-    val neonGlowBlurDp: Float
     // A bright average can hide a dark silhouette crossing the lyrics. Require
     // sufficient contrast in the darker part of the band as well.
     val adaptive = preset == ZenLyricColorPreset.Auto || duet
@@ -266,22 +258,16 @@ fun resolveZenLyricColors(
             val p10Contrast = if (autoUsesDarkInk) sample.darkP10Contrast else
                 (sample.lightP10Contrast * (weakestInk + .05) / (LIGHT_INK_LUM + .05)).toFloat()
             // Mixed or mid-tone backgrounds can be hard to read even when the scene is
-            // smooth. Strengthen the edge and shadow without washing out the wallpaper.
+            // smooth. Strengthen the edge without washing out the wallpaper.
             val contrastNeed = if (p10Contrast.isFinite()) ((4.5f - p10Contrast) / 3.5f).coerceIn(0f, 1f) else 0f
             val edgeStrength = maxOf(busyT, contrastNeed)
             if (autoUsesDarkInk) {
                 outlineColor = Color(0xFFFAF8F2)
                 outlineWidthDp = lerpFloat(2.6f, 3.4f, edgeStrength)
-                groundingShadowColor = Color(0xB8FAF8F2)
-                groundingShadowBlurDp = lerpFloat(6.0f, 8.5f, edgeStrength)
             } else {
                 outlineColor = Color(0xFF0F131D)
                 outlineWidthDp = lerpFloat(2.5f, 3.3f, edgeStrength)
-                groundingShadowColor = Color(0xCC060910)
-                groundingShadowBlurDp = lerpFloat(7.0f, 10.0f, edgeStrength)
             }
-            neonGlowColor = Color.Transparent
-            neonGlowBlurDp = 0f
         }
         ZenLyricColorPreset.Waifu -> {
             val hsl = rgbToHsl(opaqueAccent)
@@ -292,60 +278,36 @@ fun resolveZenLyricColors(
             jpUnsung = hslToColor(hue, (sat * 0.56f).coerceIn(0f, 1f), 0.58f)
             outlineColor = Color(0xFF0E121B)
             outlineWidthDp = lerpFloat(2.6f, 3.4f, busyT)
-            groundingShadowColor = Color(0xCC060910)
-            groundingShadowBlurDp = lerpFloat(7.0f, 10.0f, busyT)
-            neonGlowColor = jpSung.copy(alpha = 0.42f)
-            neonGlowBlurDp = 12f
         }
         ZenLyricColorPreset.NeonCyan -> {
             jpSung = Color(0xFF64F4FF)
             jpUnsung = Color(0xFF72B4C2)
             outlineColor = Color(0xFF07141F)
             outlineWidthDp = lerpFloat(2.6f, 3.4f, busyT)
-            groundingShadowColor = Color(0xD4040C14)
-            groundingShadowBlurDp = lerpFloat(8.0f, 11.0f, busyT)
-            neonGlowColor = Color(0x8864F4FF)
-            neonGlowBlurDp = 15f
         }
         ZenLyricColorPreset.NeonSakura -> {
             jpSung = Color(0xFFFF82DD)
             jpUnsung = Color(0xFFC78BB8)
             outlineColor = Color(0xFF1C0818)
             outlineWidthDp = lerpFloat(2.6f, 3.4f, busyT)
-            groundingShadowColor = Color(0xD4120510)
-            groundingShadowBlurDp = lerpFloat(8.0f, 11.0f, busyT)
-            neonGlowColor = Color(0x88FF82DD)
-            neonGlowBlurDp = 15f
         }
         ZenLyricColorPreset.NeonGold -> {
             jpSung = Color(0xFFFFDC73)
             jpUnsung = Color(0xFFCBB577)
             outlineColor = Color(0xFF1B1205)
             outlineWidthDp = lerpFloat(2.7f, 3.4f, busyT)
-            groundingShadowColor = Color(0xD4120B03)
-            groundingShadowBlurDp = lerpFloat(8.0f, 11.0f, busyT)
-            neonGlowColor = Color(0x84FFDC73)
-            neonGlowBlurDp = 14f
         }
         ZenLyricColorPreset.NeonMint -> {
             jpSung = Color(0xFF6BFFBF)
             jpUnsung = Color(0xFF77BF9F)
             outlineColor = Color(0xFF061B13)
             outlineWidthDp = lerpFloat(2.6f, 3.4f, busyT)
-            groundingShadowColor = Color(0xD403100B)
-            groundingShadowBlurDp = lerpFloat(8.0f, 11.0f, busyT)
-            neonGlowColor = Color(0x846BFFBF)
-            neonGlowBlurDp = 15f
         }
         ZenLyricColorPreset.Ivory -> {
             jpSung = Color(0xFFFAF6EC)
             jpUnsung = Color(0xFFC2BEB4)
             outlineColor = Color(0xFF0D1017)
             outlineWidthDp = lerpFloat(2.5f, 3.2f, busyT)
-            groundingShadowColor = Color(0xCC06080E)
-            groundingShadowBlurDp = lerpFloat(7.0f, 9.5f, busyT)
-            neonGlowColor = Color.Transparent
-            neonGlowBlurDp = 0f
         }
         ZenLyricColorPreset.Custom -> {
             val opaqueRaw = Color((customHex and 0x00FFFFFFL) or 0xFF000000L)
@@ -365,10 +327,6 @@ fun resolveZenLyricColors(
             jpUnsung = hslToColor(hue, unsungS, unsungL)
             outlineColor = hslToColor(hue, (sat * 0.45f).coerceAtMost(0.55f), 0.07f)
             outlineWidthDp = lerpFloat(2.6f, 3.4f, busyT)
-            groundingShadowColor = Color(0xD0060910)
-            groundingShadowBlurDp = lerpFloat(7.5f, 10.5f, busyT)
-            neonGlowColor = jpSung.copy(alpha = 0.48f)
-            neonGlowBlurDp = 14f
         }
     }
 
@@ -415,11 +373,37 @@ fun resolveZenLyricColors(
         viColor = viColor.copy(alpha = 1f),
         outlineColor = outlineColor,
         outlineWidthDp = outlineWidthDp.coerceIn(2.4f, 3.4f),
-        groundingShadowColor = groundingShadowColor,
-        groundingShadowBlurDp = groundingShadowBlurDp,
-        neonGlowColor = neonGlowColor,
-        neonGlowBlurDp = neonGlowBlurDp,
         leadTint = leadTint,
+    )
+}
+
+/** Multi-tone dissolve particles: the line's own readable inks lifted by a kind-specific accent. */
+internal fun zenLyricParticleColors(
+    kind: ZenLyricMotionKind,
+    ink: ZenLyricResolvedColors,
+): List<Color> {
+    val accent = when (kind) {
+        ZenLyricMotionKind.Tide -> Color(0xFF6EE7F9)
+        ZenLyricMotionKind.Breeze -> Color(0xFFBFE8FF)
+        ZenLyricMotionKind.Bounce -> Color(0xFFFFD166)
+        ZenLyricMotionKind.Prism -> Color(0xFFC4B5FD)
+        ZenLyricMotionKind.Bloom -> Color(0xFFFFA6C9)
+        ZenLyricMotionKind.Ripple -> Color(0xFF5EEAD4)
+        ZenLyricMotionKind.Rain -> Color(0xFF93C5FD)
+        ZenLyricMotionKind.Ember -> Color(0xFFFFB36B)
+        ZenLyricMotionKind.Shimmer -> Color(0xFFFFF1A8)
+        ZenLyricMotionKind.Mist -> Color(0xFFD8E7F2)
+        ZenLyricMotionKind.Starlight -> Color(0xFFFDE68A)
+        ZenLyricMotionKind.Pulse -> Color(0xFFFB9FB5)
+        ZenLyricMotionKind.Snow -> Color(0xFFE0F2FE)
+        ZenLyricMotionKind.Drift -> Color(0xFFA5D8FF)
+    }
+    val secondary = ink.leadTint ?: ink.romajiColor
+    return listOf(
+        ink.jpSung,
+        blendOpaque(ink.jpSung, accent, .42f),
+        secondary,
+        blendOpaque(ink.viColor, accent, .28f),
     )
 }
 

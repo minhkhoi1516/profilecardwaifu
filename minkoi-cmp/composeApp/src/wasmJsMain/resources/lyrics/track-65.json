@@ -11,7 +11,6 @@
   "reviewNotes": [
     "JP text + line timestamps: LRCLIB https://lrclib.net/api/get/38950240. Note: LRCLIB lists duration 210s while its 32 cues run 00:00.70–03:32.14 and match the 3:52 recording structure; duration field mismatch is unresolved and timing is not frame-verified.",
     "Romaji: Anime Liryca https://animeliryca.com/elsewhere-kikou-blue-in/ (32 lines, aligned 1:1 with LRCLIB cues; source typo \"Yawoi\" normalized to \"Yawai\" per JP 柔い).",
-    "Chưa tìm được bản dịch tiếng Việt có nguồn tin cậy cho bài này; trường vi để trống, không tự dịch.",
     "Timing lấy từ nguồn cộng đồng, chưa nghe đối chiếu thủ công với file MP3."
   ],
   "lines": [
@@ -19,224 +18,224 @@
       "sourceStartMs": 700,
       "jp": "愛された僕の小さな熱",
       "romaji": "Aisareta boku no chiisana netsu",
-      "vi": "",
+      "vi": "Ngọn nhiệt nhỏ bé trong tôi từng được yêu thương",
       "startMs": 700
     },
     {
       "sourceStartMs": 6100,
       "jp": "溶かせない夢と大きくなって",
       "romaji": "Tokasenai yume to ookiku natte",
-      "vi": "",
+      "vi": "Lớn dần lên cùng giấc mơ chẳng thể tan chảy",
       "startMs": 6100
     },
     {
       "sourceStartMs": 12280,
       "jp": "君に渡す日がくるかな",
       "romaji": "Kimi ni watasu hi ga kuru kana",
-      "vi": "",
+      "vi": "Liệu có ngày tôi trao được nó cho em không?",
       "startMs": 12280
     },
     {
       "sourceStartMs": 17240,
       "jp": "まだその日の天使",
       "romaji": "Mada sono hi no tenshi",
-      "vi": "",
+      "vi": "Vẫn còn là thiên thần của ngày ấy",
       "startMs": 17240
     },
     {
       "sourceStartMs": 20820,
       "jp": "青い朝　いつも追いかけたら",
       "romaji": "Aoi asa itsumo oikaketara",
-      "vi": "",
+      "vi": "Buổi sáng xanh, nếu tôi luôn đuổi theo",
       "startMs": 20820
     },
     {
       "sourceStartMs": 26320,
       "jp": "どこへでも行ける気がしてたんだ",
       "romaji": "Doko e demo ikeru ki ga shitetan da",
-      "vi": "",
+      "vi": "Tôi tin mình có thể đi đến bất cứ đâu",
       "startMs": 26320
     },
     {
       "sourceStartMs": 32280,
       "jp": "願うだけはやめて",
       "romaji": "Negau dake wa yamete",
-      "vi": "",
+      "vi": "Thôi chỉ ngồi mơ ước suông",
       "startMs": 32280
     },
     {
       "sourceStartMs": 37940,
       "jp": "柔い雪が積もる前に",
       "romaji": "Yawai yuki ga tsumoru mae ni",
-      "vi": "",
+      "vi": "Trước khi lớp tuyết mềm phủ dày",
       "startMs": 37940
     },
     {
       "sourceStartMs": 43140,
       "jp": "君の名前を呼ぶから",
       "romaji": "Kimi no namae wo yobu kara",
-      "vi": "",
+      "vi": "Tôi sẽ gọi tên em",
       "startMs": 43140
     },
     {
       "sourceStartMs": 47800,
       "jp": "眺めていた　窓の先で",
       "romaji": "Nagameteita mado no saki de",
-      "vi": "",
+      "vi": "Tôi từng ngắm nhìn, bên ngoài khung cửa sổ",
       "startMs": 47800
     },
     {
       "sourceStartMs": 53480,
       "jp": "予感に、ぼくら目を合わせ",
       "romaji": "Yokan ni bokura me wo awase",
-      "vi": "",
+      "vi": "Với linh cảm, chúng ta nhìn vào mắt nhau",
       "startMs": 53480
     },
     {
       "sourceStartMs": 58200,
       "jp": "夢中で跳ねたこころを見せて",
       "romaji": "Muchuu de haneta kokoro wo misete",
-      "vi": "",
+      "vi": "Cho tôi thấy trái tim nhảy nhót mải mê",
       "startMs": 58200
     },
     {
       "sourceStartMs": 65500,
       "jp": "弱気な景色は少し預けてもいいよ",
       "romaji": "Yowaki na keshiki wa sukoshi azukete mo ii yo",
-      "vi": "",
+      "vi": "Cảnh sắc chùn bước cứ gửi lại đây một chút cũng được",
       "startMs": 65500
     },
     {
       "sourceStartMs": 73440,
       "jp": "ここにいるから、日が暮れるまで",
       "romaji": "Koko ni iru kara hi ga kureru made",
-      "vi": "",
+      "vi": "Tôi ở ngay đây, cho đến khi chiều tàn",
       "startMs": 73440
     },
     {
       "sourceStartMs": 87980,
       "jp": "たしかめた後の街は更けて",
       "romaji": "Tashikameta ato no machi wa fukete",
-      "vi": "",
+      "vi": "Sau khi xác nhận, phố phường đã về khuya",
       "startMs": 87980
     },
     {
       "sourceStartMs": 92980,
       "jp": "振り向けば　少し寂しくなって",
       "romaji": "Furimukeba sukoshi samishiku natte",
-      "vi": "",
+      "vi": "Ngoảnh lại thấy lòng chợt hiu quạnh",
       "startMs": 92980
     },
     {
       "sourceStartMs": 99800,
       "jp": "終わらない夢はあるかな",
       "romaji": "Owaranai yume wa aru kana",
-      "vi": "",
+      "vi": "Liệu có giấc mơ nào không bao giờ kết thúc",
       "startMs": 99800
     },
     {
       "sourceStartMs": 104280,
       "jp": "もう止まれないから",
       "romaji": "Mou tomarenai kara",
-      "vi": "",
+      "vi": "Vì tôi không thể dừng lại được nữa",
       "startMs": 104280
     },
     {
       "sourceStartMs": 108300,
       "jp": "擦りむいた痕に染みる言葉",
       "romaji": "Surimuita ato ni shimiru kotoba",
-      "vi": "",
+      "vi": "Những lời thấm vào vết xước da",
       "startMs": 108300
     },
     {
       "sourceStartMs": 113780,
       "jp": "溶かせないままで大きくなって",
       "romaji": "Tokasenai mama de ookiku natte",
-      "vi": "",
+      "vi": "Cứ lớn dần lên mà vẫn chẳng tan chảy",
       "startMs": 113780
     },
     {
       "sourceStartMs": 119820,
       "jp": "向かい風を呼んで",
       "romaji": "Mukaikaze wo yonde",
-      "vi": "",
+      "vi": "Gọi ngọn gió ngược về phía mình",
       "startMs": 119820
     },
     {
       "sourceStartMs": 123800,
       "jp": "臆病だよと笑う頃は",
       "romaji": "Okubyou da yo to warau koro wa",
-      "vi": "",
+      "vi": "Đến lúc cười mà nói rằng mình nhát quá",
       "startMs": 123800
     },
     {
       "sourceStartMs": 130640,
       "jp": "僕が名前を呼ぶから",
       "romaji": "Boku ga namae wo yobu kara",
-      "vi": "",
+      "vi": "Vì tôi sẽ gọi tên em",
       "startMs": 130640
     },
     {
       "sourceStartMs": 147160,
       "jp": "あどけて揺れるステップ　踊るように",
       "romaji": "Adokete yureru suteppu odoru you ni",
-      "vi": "",
+      "vi": "Bước chân tinh nghịch đung đưa, như thể đang khiêu vũ",
       "startMs": 147160
     },
     {
       "sourceStartMs": 153500,
       "jp": "君と行ける　あの朝まで",
       "romaji": "Kimi to ikeru ano asa made",
-      "vi": "",
+      "vi": "Đến buổi sáng ấy, tôi có thể cùng em đi",
       "startMs": 153500
     },
     {
       "sourceStartMs": 158900,
       "jp": "眺めていた　窓の先で",
       "romaji": "Nagameteita mado no saki de",
-      "vi": "",
+      "vi": "Tôi từng ngắm nhìn, bên ngoài khung cửa sổ",
       "startMs": 158900
     },
     {
       "sourceStartMs": 178820,
       "jp": "予感に、ぼくら目を合わせ",
       "romaji": "Yokan ni bokura me wo awase",
-      "vi": "",
+      "vi": "Với linh cảm, chúng ta nhìn vào mắt nhau",
       "startMs": 178820
     },
     {
       "sourceStartMs": 182820,
       "jp": "夢中で跳ねたこころを見せて",
       "romaji": "Muchuu de haneta kokoro wo misete",
-      "vi": "",
+      "vi": "Cho tôi thấy trái tim nhảy nhót mải mê",
       "startMs": 182820
     },
     {
       "sourceStartMs": 190060,
       "jp": "弱気な景色は少し預けてもいいよ",
       "romaji": "Yowaki na keshiki wa sukoshi azukete mo ii yo",
-      "vi": "",
+      "vi": "Cảnh sắc chùn bước cứ gửi lại đây một chút cũng được",
       "startMs": 190060
     },
     {
       "sourceStartMs": 198080,
       "jp": "ここにいるから",
       "romaji": "Koko ni iru kara",
-      "vi": "",
+      "vi": "Tôi ở ngay đây",
       "startMs": 198080
     },
     {
       "sourceStartMs": 206920,
       "jp": "呆れるくらい話したいこと",
       "romaji": "Akireru kurai hanashitai koto",
-      "vi": "",
+      "vi": "Bao điều muốn nói đến mức em phải ngán ngẩm",
       "startMs": 206920
     },
     {
       "sourceStartMs": 212140,
       "jp": "並べて、日が暮れるまで",
       "romaji": "Narabete hi ga kureru made",
-      "vi": "",
+      "vi": "Cứ kể ra, cho đến khi chiều tàn",
       "startMs": 212140
     }
   ]

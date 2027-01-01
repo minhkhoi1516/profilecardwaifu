@@ -26,7 +26,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.input.pointer.positionChangedIgnoreConsumed
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -375,7 +374,6 @@ fun Modifier.couiTouchMotion(
                 val tracker = VelocityTracker()
                 tracker.addPosition(down.uptimeMillis, down.position)
                 var activeId: PointerId = down.id
-                var cancelled = false
                 var completedNormally = false
                 try {
                     state.touching = true
@@ -404,17 +402,16 @@ fun Modifier.couiTouchMotion(
                             active?.let { tracker.addPosition(it.uptimeMillis, it.position) }
                             break
                         }
-                        if (active.positionChangedIgnoreConsumed() && active.isConsumed) {
-                            cancelled = true
-                            break
-                        }
+                        // A parent scroll view legitimately consumes vertical drags on phones.
+                        // Keep following the active pointer anyway so motion controls inside
+                        // scrollable glass sheets still deform / rubber-band until finger up.
                         tracker.addPosition(active.uptimeMillis, active.position)
                         with(state) { move(active.position, scope) }
                     }
                     completedNormally = true
                 } finally {
                     state.touching = false
-                    val velocity = if (!completedNormally || cancelled) null else tracker.calculateVelocity()
+                    val velocity = if (!completedNormally) null else tracker.calculateVelocity()
                     with(state) { release(velocity?.x ?: 0f, velocity?.y ?: 0f, scope) }
                 }
             }
