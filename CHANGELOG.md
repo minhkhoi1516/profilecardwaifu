@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased]
+
+### Added
+- **Wasm Studio 5.6**: Kotlin/Wasm + Compose Multiplatform client with matte boot archive intro, Liquid Glass/COUI/Miuix surfaces, Zen mode, live visualizers, elastic controls and the resting chibi kaomoji strip.
+- **Persona & archive expansion**: 11 personas (including Hoshino Ruby, Yanami Anna and Kano Chinatsu) and 85 tracks with 4K PC/phone banners and 33 synced trilingual lyric files (track 35–67).
+
+### Changed
+- Boot archive portraits now exist for all 11 personas, generated from the existing non-AI avatar art, and the fallback quote keeps the selected persona's portrait.
+- Playlist search folds Vietnamese diacritics, case, combining marks and full-width Latin input, and matches every query token across title, artist, version and persona.
+
+### Fixed
+- Initial theme now matches the boot `data-theme`: a stored dark/light choice wins, otherwise the system `prefers-color-scheme` decides; the in-app toggle updates `html[data-theme]` together with the theme-color meta, and live OS scheme changes apply while no explicit choice is stored.
+- Player volume is restored from `minkoi_player_volume` on reload instead of always starting at 45%.
+
+---
+
 ## [3.5.0] - 2026-11-14
 
 ### Fixed

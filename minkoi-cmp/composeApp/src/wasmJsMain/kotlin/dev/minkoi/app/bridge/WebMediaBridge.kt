@@ -1008,6 +1008,11 @@ class WebMediaBridge : MinkoiMediaBridge {
 
     override fun isSystemLightMode(): Boolean = jsPrefersLightScheme()
 
+    override fun observeSystemLightMode(onChange: (Boolean) -> Unit): () -> Unit {
+        val id = jsObserveSystemLightMode { light -> onChange(light) }
+        return { jsUnobserveSystemLightMode(id) }
+    }
+
     // ---------------------------------------------------------------------------------------
     // Document chrome
     // ---------------------------------------------------------------------------------------
@@ -1017,6 +1022,11 @@ class WebMediaBridge : MinkoiMediaBridge {
 
     override fun setThemeColor(hexColor: String) {
         jsSetThemeColor(hexColor)
+    }
+
+    override fun setDocumentTheme(isDark: Boolean) {
+        setThemeColor(if (isDark) "#0a0c12" else "#f5f2ea")
+        jsSetDocumentTheme(isDark)
     }
 
     override fun getShareUrl(fallbackUrl: String): String = jsGetShareUrl(fallbackUrl)
@@ -2330,6 +2340,45 @@ private fun jsIsFinePointerDesktop(): Boolean = js(
 
 private fun jsPrefersLightScheme(): Boolean = js(
     """(() => { try { return Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches); } catch (_) { return false; } })()""",
+)
+
+private fun jsObserveSystemLightMode(onChange: (Boolean) -> Unit): Int = js(
+    """(() => {
+        try {
+            const mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
+            if (!mq) return 0;
+            window.__minkoiSystemLightMode = window.__minkoiSystemLightMode || { seq: 0, handlers: {} };
+            const store = window.__minkoiSystemLightMode;
+            store.seq += 1;
+            const id = store.seq;
+            const handler = (e) => { try { onChange(Boolean(e.matches)); } catch (_) {} };
+            store.handlers[id] = { mq: mq, handler: handler };
+            if (mq.addEventListener) mq.addEventListener('change', handler);
+            else if (mq.addListener) mq.addListener(handler);
+            return id;
+        } catch (_) {
+            return 0;
+        }
+    })()""",
+)
+
+private fun jsUnobserveSystemLightMode(id: Int): Unit = js(
+    """(() => {
+        try {
+            if (!id) return;
+            const store = window.__minkoiSystemLightMode;
+            if (!store || !store.handlers) return;
+            const entry = store.handlers[id];
+            if (!entry) return;
+            if (entry.mq.removeEventListener) entry.mq.removeEventListener('change', entry.handler);
+            else if (entry.mq.removeListener) entry.mq.removeListener(entry.handler);
+            delete store.handlers[id];
+        } catch (_) {}
+    })()""",
+)
+
+private fun jsSetDocumentTheme(isDark: Boolean): Unit = js(
+    """(() => { try { document.documentElement.dataset.theme = isDark ? 'dark' : 'light'; } catch (_) {} })()""",
 )
 
 private fun jsSetDocumentTitle(title: String): Unit = js(

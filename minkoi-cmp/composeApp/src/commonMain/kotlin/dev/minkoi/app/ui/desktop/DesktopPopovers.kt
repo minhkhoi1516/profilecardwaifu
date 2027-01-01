@@ -100,6 +100,7 @@ import dev.minkoi.app.data.LyricsPresentationRow
 import dev.minkoi.app.data.LyricsSyncLevel
 import dev.minkoi.app.ui.zen.ZenLyricColorPreset
 import dev.minkoi.app.data.MinkoiCatalog
+import dev.minkoi.app.data.MinkoiTrack
 import dev.minkoi.app.perf.PerfMode
 import dev.minkoi.app.perf.PerfTier
 import dev.minkoi.app.effects.MINKOI_VIZ_STYLES
@@ -820,6 +821,52 @@ fun EqMenuContent(
 // 4. PLAYLIST CONTENT (`NOW` Mini-Header + Live Search + `FilterQuality.High` Thumbs + Hearts)
 // ============================================================================
 
+/**
+ * Folds Vietnamese diacritics, full-width forms, combining marks and case so playlist
+ * searches such as `dem mua ha` match `Đêm Mùa Hạ` without requiring a Vietnamese IME.
+ */
+internal fun normalizePlaylistSearchText(text: String): String = buildString(text.length) {
+    for (raw in text) {
+        val code = raw.code
+        if (code in 0x0300..0x036F) continue
+        val mapped = when {
+            code in 0xFF01..0xFF5E -> (code - 0xFEE0).toChar()
+            code == 0x3000 -> ' '
+            else -> raw
+        }
+        val lower = mapped.lowercaseChar()
+        if (lower.isWhitespace()) {
+            append(' ')
+            continue
+        }
+        append(
+            when (lower) {
+                'à', 'á', 'ạ', 'ả', 'ã', 'â', 'ầ', 'ấ', 'ậ', 'ẩ', 'ẫ', 'ă', 'ằ', 'ắ', 'ặ', 'ẳ', 'ẵ' -> 'a'
+                'è', 'é', 'ẹ', 'ẻ', 'ẽ', 'ê', 'ề', 'ế', 'ệ', 'ể', 'ễ' -> 'e'
+                'ì', 'í', 'ị', 'ỉ', 'ĩ' -> 'i'
+                'ò', 'ó', 'ọ', 'ỏ', 'õ', 'ô', 'ồ', 'ố', 'ộ', 'ổ', 'ỗ', 'ơ', 'ờ', 'ớ', 'ợ', 'ở', 'ỡ' -> 'o'
+                'ù', 'ú', 'ụ', 'ủ', 'ũ', 'ư', 'ừ', 'ứ', 'ự', 'ử', 'ữ' -> 'u'
+                'ỳ', 'ý', 'ỵ', 'ỷ', 'ỹ' -> 'y'
+                'đ' -> 'd'
+                else -> lower
+            },
+        )
+    }
+}
+
+/** Every whitespace-separated token must match somewhere across the track metadata. */
+internal fun filterPlaylistTracksByQuery(tracks: List<MinkoiTrack>, query: String): List<MinkoiTrack> {
+    val tokens = normalizePlaylistSearchText(query).split(' ').filter { it.isNotEmpty() }
+    if (tokens.isEmpty()) return tracks
+    return tracks.filter { track ->
+        val owner = MinkoiCatalog.personaByKey(track.personaKey)
+        val haystack = normalizePlaylistSearchText(
+            "${track.name} ${track.artist} ${track.versionLabel ?: track.version} ${owner.name}",
+        )
+        tokens.all { haystack.contains(it) }
+    }
+}
+
 @Composable
 fun PlaylistMenuContent(
     state: MinkoiUiState,
@@ -845,16 +892,7 @@ fun PlaylistMenuContent(
     }
 
     val visibleTracks = remember(state.filteredTracks, state.playlistSearchQuery) {
-        val q = state.playlistSearchQuery.trim()
-        if (q.isEmpty()) {
-            state.filteredTracks
-        } else {
-            state.filteredTracks.filter { track ->
-                val owner = MinkoiCatalog.personaByKey(track.personaKey)
-                val haystack = "${track.name} ${track.artist} ${track.versionLabel ?: track.version} ${owner.name}"
-                haystack.contains(q, ignoreCase = true)
-            }
-        }
+        filterPlaylistTracksByQuery(state.filteredTracks, state.playlistSearchQuery)
     }
 
     val listState = rememberLazyListState()

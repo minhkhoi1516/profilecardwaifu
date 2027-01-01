@@ -875,9 +875,17 @@ interface MinkoiMediaBridge {
     fun isFinePointerDesktop(): Boolean = false
     fun isSystemLightMode(): Boolean = false
 
+    /** Registers a live `prefers-color-scheme: light` observer; returns an unregister lambda. */
+    fun observeSystemLightMode(onChange: (Boolean) -> Unit): () -> Unit = { }
+
     // Document chrome
     fun setDocumentTitle(title: String) {}
     fun setThemeColor(hexColor: String) {}
+
+    /** Updates `html[data-theme]` plus the theme-color meta in one synchronized step. */
+    fun setDocumentTheme(isDark: Boolean) {
+        setThemeColor(if (isDark) "#0a0c12" else "#f5f2ea")
+    }
 
     /** Returns the canonical share URL, or [fallbackUrl] on `file://`/loopback hosts. */
     fun getShareUrl(fallbackUrl: String): String = fallbackUrl

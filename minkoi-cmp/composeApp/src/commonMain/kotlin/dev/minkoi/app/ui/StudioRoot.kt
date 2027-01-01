@@ -198,6 +198,17 @@ internal fun sanitizeFavoriteTrackIds(ids: Set<Int>): Set<Int> {
     return ids.filterTo(LinkedHashSet()) { it in validIds }
 }
 
+/**
+ * Mirrors the inline boot script in `index.html`: a non-empty saved theme wins,
+ * otherwise the operating system colour scheme decides the first frame.
+ */
+internal fun resolveInitialDarkTheme(savedTheme: String?, systemLight: Boolean): Boolean =
+    if (!savedTheme.isNullOrEmpty()) savedTheme != "light" else !systemLight
+
+/** Restores the persisted player volume while sanitising corrupt storage values. */
+internal fun parseStoredVolumePercent(raw: String?): Int =
+    raw?.trim()?.toIntOrNull()?.coerceIn(0, 100) ?: 45
+
 /** Keys owned by a focused slider/seekbar; the global shortcut layer must defer them. */
 private val SLIDER_OWNED_KEYS = setOf("ArrowLeft", "ArrowRight", "Home", "End")
 
@@ -404,9 +415,12 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
         // ------------------------------------------------------------------
         var fonts by remember { mutableStateOf(MinkoiFontPack()) }
 
-        var isDark by remember {
-            val saved = mediaBridge.readStorage(KEY_THEME) ?: mediaBridge.readStorage(KEY_THEME_LEGACY)
-            mutableStateOf(saved != "light")
+        val initialSavedTheme = remember(mediaBridge) {
+            mediaBridge.readStorage(KEY_THEME) ?: mediaBridge.readStorage(KEY_THEME_LEGACY)
+        }
+        var hasExplicitTheme by remember(mediaBridge) { mutableStateOf(!initialSavedTheme.isNullOrEmpty()) }
+        var isDark by remember(mediaBridge) {
+            mutableStateOf(resolveInitialDarkTheme(initialSavedTheme, mediaBridge.isSystemLightMode()))
         }
         var currentPersona by remember {
             val saved = mediaBridge.readStorage(KEY_PERSONA_INDEX)?.toIntOrNull()
@@ -553,7 +567,9 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
         var currentTimeSec by playbackClock.position
         var durationSec by remember { mutableStateOf(currentTrack.durationMs / 1000.0) }
         var isRemainingTimeMode by remember { mutableStateOf(false) }
-        val volumePercent = remember { mutableIntStateOf(45) }
+        val volumePercent = remember(mediaBridge) {
+            mutableIntStateOf(parseStoredVolumePercent(mediaBridge.readStorage(KEY_PLAYER_VOLUME)))
+        }
         var isMuted by remember { mutableStateOf(false) }
         var playlistSearchQuery by remember { mutableStateOf("") }
 
@@ -1135,13 +1151,24 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
             mediaBridge.setDocumentTitle("${currentTrack.name} · ${currentPersona.name} — MINKOI")
         }
         LaunchedEffect(isDark) {
-            mediaBridge.setThemeColor(if (isDark) "#0a0c12" else "#f5f2ea")
+            mediaBridge.setDocumentTheme(isDark)
         }
 
         // Reactive prefers-reduced-motion.
         DisposableEffect(mediaBridge) {
             val unregister = mediaBridge.observeReducedMotion { reduced ->
                 isReducedMotion = reduced
+            }
+            onDispose { unregister() }
+        }
+
+        // Follow live OS colour-scheme changes only while the user has not picked a theme.
+        val latestHasExplicitTheme = rememberUpdatedState(hasExplicitTheme)
+        DisposableEffect(mediaBridge) {
+            val unregister = mediaBridge.observeSystemLightMode { systemLight ->
+                if (!latestHasExplicitTheme.value) {
+                    isDark = !systemLight
+                }
             }
             onDispose { unregister() }
         }
@@ -2193,6 +2220,7 @@ fun MinkoiStudioRoot(mediaBridge: MinkoiMediaBridge) {
                 onToggleTheme = {
                     val nextDark = !isDark
                     isDark = nextDark
+                    hasExplicitTheme = true
                     mediaBridge.writeStorage(KEY_THEME, if (nextDark) "dark" else "light")
                     playSfxIfEnabled("selection")
                     triggerHapticIfEnabled(10)

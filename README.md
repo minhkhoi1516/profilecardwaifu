@@ -27,8 +27,8 @@ Một bộ sưu tập nhân vật waifu, nhạc anime, chuyển động tự nhi
 
 | Không gian | Điều làm nên MinKoi |
 | :--- | :--- |
-| **Waifu Collection** | 10 persona, gồm Hoshino Ruby và Yanami Anna, với avatar, banner 4K và chuyển động riêng. |
-| **Music Studio** | 59 bản nhạc; playlist, favorites, bộ lọc nhân vật, tìm kiếm, shuffle/repeat, chỉnh tốc độ, EQ và hẹn giờ tắt. |
+| **Waifu Collection** | 11 persona, gồm Hoshino Ruby, Yanami Anna và Kano Chinatsu, với avatar, banner 4K và chuyển động riêng. |
+| **Music Studio** | 85 bản nhạc; playlist, favorites, bộ lọc nhân vật, tìm kiếm không phân biệt dấu/hoa-thường, shuffle/repeat, chỉnh tốc độ, EQ và hẹn giờ tắt. |
 | **日本語 × Romaji × Tiếng Việt** | Một câu, ba tầng nội dung; mặc định bật cả ba, sáu lựa chọn hiển thị lưu trên trình duyệt và dùng chung cho Drawer/Zen. |
 | **Lyric Flow** | Phân cấp thị giác 4 tầng (`active` / `±1` / `±2` / xa) ở Floating, Karaoke và Toàn bài; chạm câu để tua, recenter, offset từng bản audio, Tap to Sync và Editor. Word/syllable sweep **chỉ** dùng khi nguồn có timestamp tương ứng. |
 | **Living Soundstage & Zen** | Lời nhạc đổi màu theo nền; tùy chọn tự đổi banner sau 60–120 giây với hiệu ứng tan mềm và nút bật/tắt trong dock. |
@@ -41,13 +41,13 @@ Một bộ sưu tập nhân vật waifu, nhạc anime, chuyển động tự nhi
 
 Hai nguồn do người dùng cung cấp — `lyric.txt` (Nhật + timestamp) và `lyric_vi.txt` (Việt + timestamp) — được tách thành 28 mục dữ liệu theo track. **Timestamp được giữ làm mốc nguồn** (`sourceStartMs` / `sourceEndMs`); hiệu chỉnh về sau nằm ở trường riêng (`correctedStartMs` / `correctedEndMs`) nên có thể so sánh và hoàn tác mà không ghi đè mốc gốc.
 
-Bản Việt được ghép **chỉ khi timestamp trùng khớp tuyệt đối** với dòng Nhật; không nội suy, không chia đều theo số ký tự. 383 dòng từng trống hoặc còn ghi chú `[cần đối chiếu]` đã được điền từ nguồn này. Trong 1.138 dòng đã áp dụng (track 14 là transcript instrumental, không áp dụng), **không còn dòng thiếu bản Việt**, nhưng chất lượng dịch vẫn là `draft` và chưa được nghe/hiệu đính từng câu. Một số transcript nhận dạng sai/rời rạc (đặc biệt 33–34), nên phần chưa đủ căn cứ được đánh dấu trong Editor, không thay bằng lời bịa.
+Bản Việt được ghép **chỉ khi timestamp trùng khớp tuyệt đối** với dòng Nhật; không nội suy, không chia đều theo số ký tự. Bộ lời đồng bộ hiện tại trong `resources/lyrics/` gồm 33 tệp (track 35–67, tổng 1.541 dòng, trong đó 13 dòng instrumental để trống): **không còn dòng Nhật nào thiếu Romaji hay bản Việt**, nhưng chất lượng dịch vẫn là `draft`, mốc thời gian ở trạng thái `source-unverified` và chưa được nghe/hiệu đính từng câu. Một số transcript nhận dạng sai/rời rạc (đặc biệt 33–34), nên phần chưa đủ căn cứ được đánh dấu trong Editor, không thay bằng lời bịa.
 
 Hai bản **小さな恋のうた** được tách theo ID/persona/file. Ba vocal Mahiru có ID riêng **32–34**; các bản instrumental vẫn nguyên vẹn. Transcript `ひとひら` được giữ để đối chiếu nhưng **không tự gán vào audio đang phân loại instrumental**. Romaji do công cụ tạo và hiệu chỉnh thủ công một phần, vẫn mang trạng thái `needs-review`.
 
 Dữ liệu Romaji/Việt cũ vẫn còn trong repository và có thể mở để đối chiếu; bản dịch đã có không bị thay bằng bản kém hơn. Custom import luôn ưu tiên trước nguồn mặc định; JSON giữ được ba tầng, tokens và thời gian kết thúc. LRC/ELRC/TTML, transcript interval, timestamp inline và plain text vẫn có thể nhập. Cài đặt, favorites, custom lyrics và offset được lưu cục bộ, không gửi lên tài khoản hay máy chủ.
 
-Track 35–59 giữ lời Nhật và mốc thời gian theo nguồn cung cấp. Romaji và tiếng Việt là bản nháp; đoạn thiếu hoặc chưa khớp được ghi chú để đối chiếu.
+Track 35–67 giữ lời Nhật và mốc thời gian theo nguồn cung cấp. Romaji và tiếng Việt là bản nháp; đoạn thiếu hoặc chưa khớp được ghi chú để đối chiếu. Các khoảng lặng instrumental (ví dụ track 64 và 66) giữ trường `vi` trống đúng với nguồn.
 
 ## Kiến trúc
 

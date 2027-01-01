@@ -2,6 +2,9 @@ package dev.minkoi.app.ui
 
 import dev.minkoi.app.data.LyricsSyncLevel
 import dev.minkoi.app.data.MinkoiCatalog
+import dev.minkoi.app.data.MinkoiTrack
+import dev.minkoi.app.ui.desktop.filterPlaylistTracksByQuery
+import dev.minkoi.app.ui.desktop.normalizePlaylistSearchText
 import dev.minkoi.app.ui.shared.sanitizeFiniteDouble
 import dev.minkoi.app.ui.shared.sanitizeFiniteFloat
 import kotlin.math.roundToInt
@@ -411,6 +414,62 @@ class StudioRootResilienceTest {
                 protectedKeys = emptySet(),
             ).isEmpty(),
         )
+    }
+
+    @Test
+    fun initialThemeResolutionMatchesBootScriptContract() {
+        // No stored preference -> follow OS colour scheme.
+        assertTrue(resolveInitialDarkTheme(savedTheme = null, systemLight = false))
+        assertFalse(resolveInitialDarkTheme(savedTheme = null, systemLight = true))
+
+        // Stored preference always wins, including legacy or arbitrary dark values.
+        assertFalse(resolveInitialDarkTheme(savedTheme = "light", systemLight = false))
+        assertTrue(resolveInitialDarkTheme(savedTheme = "dark", systemLight = true))
+        assertTrue(resolveInitialDarkTheme(savedTheme = "sepia", systemLight = true))
+
+        // Empty string behaves like an absent key, matching the inline boot script.
+        assertTrue(resolveInitialDarkTheme(savedTheme = "", systemLight = false))
+        assertFalse(resolveInitialDarkTheme(savedTheme = "", systemLight = true))
+    }
+
+    @Test
+    fun storedVolumePercentRestoresCleanlyAndClampsCorruptValues() {
+        assertEquals(45, parseStoredVolumePercent(null))
+        assertEquals(45, parseStoredVolumePercent(""))
+        assertEquals(45, parseStoredVolumePercent("not-a-number"))
+        assertEquals(0, parseStoredVolumePercent("0"))
+        assertEquals(73, parseStoredVolumePercent(" 73 "))
+        assertEquals(0, parseStoredVolumePercent("-8"))
+        assertEquals(100, parseStoredVolumePercent("150"))
+    }
+
+    @Test
+    fun playlistSearchFoldsVietnameseDiacriticsCaseWidthAndTokens() {
+        val synthetic = MinkoiTrack(
+            id = 901,
+            personaKey = "chinatsu",
+            name = "Đêm Mùa Hạ (Yume)",
+            artist = "Ca Sĩ",
+            version = "cover",
+            filePath = "music/test.mp3",
+            durationLabel = "1:00",
+            durationMs = 60_000L,
+        )
+        val list = listOf(synthetic)
+
+        // Diacritic-insensitive title, uppercase and artist queries.
+        assertEquals(1, filterPlaylistTracksByQuery(list, "dem mua ha").size)
+        assertEquals(1, filterPlaylistTracksByQuery(list, "ĐÊM").size)
+        assertEquals(1, filterPlaylistTracksByQuery(list, "ca si").size)
+
+        // Multi-token queries may span title + persona owner.
+        assertEquals(1, filterPlaylistTracksByQuery(list, "dem kano").size)
+
+        // Full-width Latin input folds to ASCII, and unrelated queries return empty.
+        assertEquals("yume", normalizePlaylistSearchText("Ｙｕｍｅ"))
+        assertEquals(1, filterPlaylistTracksByQuery(list, "ｙｕｍｅ").size)
+        assertTrue(filterPlaylistTracksByQuery(list, "khong khop").isEmpty())
+        assertTrue(filterPlaylistTracksByQuery(list, "   ").size == 1)
     }
 }
 

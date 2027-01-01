@@ -315,7 +315,47 @@ class WebMediaBridgeSmokeTest {
         assertTrue(clearedCount >= 0)
         assertEquals(0, errorCount)
     }
+
+    @Test
+    fun document_theme_syncs_html_data_theme_and_meta_color() {
+        val bridge = WebMediaBridge()
+        val previousTheme = jsReadHtmlTheme()
+        val previousMeta = jsReadThemeColorMeta()
+        try {
+            bridge.setDocumentTheme(isDark = true)
+            assertEquals("dark", jsReadHtmlTheme())
+            assertEquals("#0a0c12", jsReadThemeColorMeta())
+
+            bridge.setDocumentTheme(isDark = false)
+            assertEquals("light", jsReadHtmlTheme())
+            assertEquals("#f5f2ea", jsReadThemeColorMeta())
+        } finally {
+            jsRestoreDocumentTheme(previousTheme, previousMeta)
+        }
+    }
 }
+
+private fun jsReadHtmlTheme(): String = js(
+    """String(document.documentElement.dataset.theme || '')""",
+)
+
+private fun jsReadThemeColorMeta(): String = js(
+    """String((document.querySelector('meta[name="theme-color"]') || {}).content || '')""",
+)
+
+private fun jsRestoreDocumentTheme(theme: String, meta: String): Unit = js(
+    """(() => {
+        try {
+            if (theme) document.documentElement.dataset.theme = theme;
+            else delete document.documentElement.dataset.theme;
+            const el = document.querySelector('meta[name="theme-color"]');
+            if (el) {
+                if (meta) el.setAttribute('content', meta);
+                else el.removeAttribute('content');
+            }
+        } catch (_) {}
+    })()""",
+)
 
 private fun jsCountWebGLRequests(block: () -> Unit): Int = js(
     """(() => {

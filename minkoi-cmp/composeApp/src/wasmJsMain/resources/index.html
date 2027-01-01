@@ -24,6 +24,7 @@
             };
             apply();
             if (media && media.addEventListener) media.addEventListener('change', apply);
+            else if (media && media.addListener) media.addListener(apply);
         })();
     </script>
     <title>MINKOI — Personal Waifu Music Archive</title>
@@ -299,7 +300,7 @@
             const personaLines = lines.filter(item => item.persona === persona.key);
             const pool = personaLines.length ? personaLines : lines;
             const picked = pool[Math.floor(Math.random() * pool.length)];
-            const avatar = picked.avatar || 'mahiru';
+            const avatar = picked.avatar || persona.key;
             const avatarImg = boot.querySelector('.profile-boot-avatar');
             avatarImg.src = `boot-art/${avatar}.webp`;
             avatarImg.addEventListener('error', () => {
