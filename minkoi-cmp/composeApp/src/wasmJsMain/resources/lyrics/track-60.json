@@ -11,7 +11,8 @@
   "reviewNotes": [
     "JP text + line timestamps: LRCLIB https://lrclib.net/api/get/15852088 (duration 237.8s).",
     "Romaji: Genius Romanizations https://genius.com/Genius-romanizations-official-hige-dandism-same-blue-romanized-lyrics (merged/split lines aligned to LRCLIB cues; repeated ad-libs romanized from JP).",
-    "Timing lấy từ nguồn cộng đồng, chưa nghe đối chiếu thủ công với file MP3."
+    "Timing lấy từ nguồn cộng đồng, chưa nghe đối chiếu thủ công với file MP3.",
+    "Audit 2027-01: sửa Romaji L24 \"youi shita\" cho khớp JP 用意した."
   ],
   "lines": [
     {
@@ -178,7 +179,7 @@
     {
       "sourceStartMs": 130150,
       "jp": "あれだけ用意した伝えたかったこと 色んな自分に邪魔をされた",
-      "romaji": "Aredake yoi shita tsutaetakatta koto Ironna jibun ni jama wo sareta",
+      "romaji": "Aredake youi shita tsutaetakatta koto Ironna jibun ni jama wo sareta",
       "vi": "Bao lời muốn nói tôi đã chuẩn bị kỹ càng, lại bị biết bao con người khác trong chính mình cản trở",
       "startMs": 130150
     },

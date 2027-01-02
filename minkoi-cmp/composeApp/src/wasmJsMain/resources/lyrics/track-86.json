@@ -8,11 +8,13 @@
   "confidence": "draft",
   "syncLevel": "line",
   "timingStatus": "source-unverified",
+  "offsetMs": -3550,
   "reviewNotes": [
     "JP text + line timestamps: LRCLIB https://lrclib.net/api/get/4992527 (duration 262.0s; 50 cues incl. 3 blank cues; trailing blank cue omitted, mid-song blank cues kept as interludes).",
     "Romaji: Genius Romanizations https://genius.com/Genius-romanizations-kana-hanazawa-dramatic-ja-nakute-mo-romanized-lyrics (merged/split lines aligned to LRCLIB cues; repeated phrases resolved from JP).",
     "Lời Việt: bản dịch sát nghĩa từ JP do archive biên tập (draft), không phải bản dịch chính thức.",
-    "Timing lấy từ nguồn cộng đồng, chưa nghe đối chiếu thủ công với file MP3."
+    "Timing lấy từ nguồn cộng đồng, chưa nghe đối chiếu thủ công với file MP3.",
+    "Audit 2027-01: đối chiếu phổ audio + caption official thấy cue LRCLIB sớm ~3.55s; dùng offsetMs -3550."
   ],
   "lines": [
     {

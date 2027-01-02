@@ -11,7 +11,8 @@
   "reviewNotes": [
     "JP text + line timestamps: LRCLIB https://lrclib.net/api/get/29608303 (duration 239s; 28 cues; same timings as LRCLIB 16568473).",
     "Romaji: Genius Romanizations https://genius.com/Genius-romanizations-macaroni-empitsu-saraba-romanized-lyrics (merged/split lines aligned to LRCLIB cues; あぁ ad-lib romanized as aa).",
-    "Timing lấy từ nguồn cộng đồng, chưa nghe đối chiếu thủ công với file MP3."
+    "Timing lấy từ nguồn cộng đồng, chưa nghe đối chiếu thủ công với file MP3.",
+    "Audit 2027-01: sửa JP/VI L18 theo bản gốc まだ (không phải また); chuẩn hóa Romaji L8/L17 \"shimau ni wa\", L15 \"Saraba\"."
   ],
   "lines": [
     {
@@ -66,7 +67,7 @@
     {
       "sourceStartMs": 53730,
       "jp": "もう、嘘にしてしまうには大きすぎて",
-      "romaji": "Mou, uso ni shite shimauni wa Ookisugite",
+      "romaji": "Mou, uso ni shite shimau ni wa Ookisugite",
       "vi": "Đã quá lớn lao để có thể biến thành lời dối trá",
       "startMs": 53730
     },
@@ -115,7 +116,7 @@
     {
       "sourceStartMs": 106550,
       "jp": "咲き遅れのシンビジウム 然らば",
-      "romaji": "Sakiokure no shinbijiumu Sharaba",
+      "romaji": "Sakiokure no shinbijiumu Saraba",
       "vi": "Đóa lan kiếm nở muộn, thôi đành từ biệt",
       "startMs": 106550
     },
@@ -129,15 +130,15 @@
     {
       "sourceStartMs": 131540,
       "jp": "もう、嘘にしてしまうには悲しすぎて",
-      "romaji": "Mou, uso ni shite shimauni wa Kanashisugite",
+      "romaji": "Mou, uso ni shite shimau ni wa Kanashisugite",
       "vi": "Đã quá đỗi buồn đau để có thể biến thành lời dối trá",
       "startMs": 131540
     },
     {
       "sourceStartMs": 137690,
-      "jp": "また好きだと気づいて 傷ついて",
+      "jp": "まだ好きだと気づいて 傷ついて",
       "romaji": "Mada suki da to kizuite Kizutsuite",
-      "vi": "Nhận ra mình lại thích em rồi, lại thêm một lần tổn thương",
+      "vi": "Nhận ra mình vẫn còn thích em, lại thêm một lần tổn thương",
       "startMs": 137690
     },
     {

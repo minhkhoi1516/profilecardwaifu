@@ -8,11 +8,13 @@
   "confidence": "draft",
   "syncLevel": "line",
   "timingStatus": "source-unverified",
+  "offsetMs": -400,
   "reviewNotes": [
     "JP text + line timestamps: LRCLIB https://lrclib.net/api/get/11457398 (duration 267.0s; 51 cues incl. 2 blank cues; trailing blank cue omitted, mid-song blank cue kept as interlude).",
     "Romaji: Genius Romanizations https://genius.com/Genius-romanizations-dialogue-kasuke-de-tashika-romanized-lyrics (merged/split lines aligned to LRCLIB cues; spelling kept as in source).",
     "Lời Việt: bản dịch sát nghĩa từ JP do archive biên tập (draft), không phải bản dịch chính thức.",
-    "Timing lấy từ nguồn cộng đồng, chưa nghe đối chiếu thủ công với file MP3."
+    "Timing lấy từ nguồn cộng đồng, chưa nghe đối chiếu thủ công với file MP3.",
+    "Audit 2027-01: đối chiếu audio + caption official dùng offsetMs -400; sửa Romaji L02 \"hashikko\", L03 \"fureta\", Việt L26."
   ],
   "lines": [
     {
@@ -25,14 +27,14 @@
     {
       "sourceStartMs": 17020,
       "jp": "見つからないはずの青春の端っこに",
-      "romaji": "Mitsukaranai hazu no seishun no hajikko ni",
+      "romaji": "Mitsukaranai hazu no seishun no hashikko ni",
       "vi": "Nơi góc nhỏ của tuổi thanh xuân tưởng chừng chẳng thể tìm thấy",
       "startMs": 17020
     },
     {
       "sourceStartMs": 23630,
       "jp": "少し触れたかも けどすぐ消えちゃうかも",
-      "romaji": "Sukoshi sawareta kamo sugu kiechau kamo",
+      "romaji": "Sukoshi fureta kamo sugu kiechau kamo",
       "vi": "Có lẽ tớ đã chạm tới một chút, nhưng rồi sẽ sớm tan biến mất",
       "startMs": 23630
     },
@@ -195,7 +197,7 @@
       "sourceStartMs": 140090,
       "jp": "わがままもちゃんと認めてあげたいから",
       "romaji": "Wagamama mo chanto mitomete agetai kara",
-      "vi": "Vì tớ muốn trân trọng cả những điều ích kỷ của cậu",
+      "vi": "Vì tớ muốn đón nhận cả những điều ích kỷ nơi cậu",
       "startMs": 140090
     },
     {

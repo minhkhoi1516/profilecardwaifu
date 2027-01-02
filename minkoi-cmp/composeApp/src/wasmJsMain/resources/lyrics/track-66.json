@@ -8,10 +8,12 @@
   "confidence": "draft",
   "syncLevel": "line",
   "timingStatus": "source-unverified",
+  "offsetMs": -2300,
   "reviewNotes": [
     "JP text + line timestamps: LRCLIB https://lrclib.net/api/get/19114666 (duration 269s).",
     "Chưa tìm thấy nguồn Romaji độc lập cho bài này; trường romaji là bản chuyển âm kana/romaji từ JP (draft, cần kiểm chứng).",
-    "Timing lấy từ nguồn cộng đồng, chưa nghe đối chiếu thủ công với file MP3."
+    "Timing lấy từ nguồn cộng đồng, chưa nghe đối chiếu thủ công với file MP3.",
+    "Audit 2027-01: offsetMs -2300 theo audio; chỉnh riêng L6/L16/L23 (56340/137940/200340 ms); sửa hoa Romaji L26."
   ],
   "lines": [
     {
@@ -54,7 +56,7 @@
       "jp": "触れない 君の手に",
       "romaji": "Furenai kimi no te ni",
       "vi": "Không thể chạm tới bàn tay em",
-      "startMs": 54990
+      "startMs": 56340
     },
     {
       "sourceStartMs": 63050,
@@ -124,7 +126,7 @@
       "jp": "触ればいい 君の手で",
       "romaji": "Fureba ii kimi no te de",
       "vi": "Cứ chạm vào là được, bằng chính tay em",
-      "startMs": 134900
+      "startMs": 137940
     },
     {
       "sourceStartMs": 143020,
@@ -174,7 +176,7 @@
       "jp": "触れない 君の手に",
       "romaji": "Furenai kimi no te ni",
       "vi": "Không thể chạm tới bàn tay em",
-      "startMs": 198800
+      "startMs": 200340
     },
     {
       "sourceStartMs": 207190,
@@ -193,7 +195,7 @@
     {
       "sourceStartMs": 219280,
       "jp": "唱えるように君の声は 誰かに こんなふうに言ってた",
-      "romaji": "tonaeru you ni kimi no koe wa dareka ni konna fuu ni itteta",
+      "romaji": "Tonaeru you ni kimi no koe wa dareka ni konna fuu ni itteta",
       "vi": "Như đang niệm chú, giọng em nói với ai đó như thế này",
       "startMs": 219280
     },

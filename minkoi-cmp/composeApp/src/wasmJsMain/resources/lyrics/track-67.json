@@ -11,7 +11,8 @@
   "reviewNotes": [
     "JP text: Genius https://genius.com/Takashi-ohmama-shade-of-love-lyrics; line timestamps: LRCLIB https://lrclib.net/api/get/33695956 (album \"Ao no Hako Original Sound Track Vol.2\", duration 250s; identical synced copy LRCLIB 23080532 duration 249s; Spotify track 3DjdhR46bpX6Y7ty2pzaG0 / iTunes 1795866321 249.429s, local MP3 249.469s). LRCLIB JP transcription missed か in \"どうか\" at 01:46.62, so JP text follows Genius (lines split/merged to LRCLIB cues).",
     "Romaji: Genius Romanizations https://genius.com/Genius-romanizations-takashi-ohmama-koiiro-shade-of-love-romanized-lyrics (unicode spaces normalized, merged/split lines aligned to LRCLIB cues; source spellings kept).",
-    "Timing lấy từ nguồn cộng đồng, chưa nghe đối chiếu thủ công với file MP3."
+    "Timing lấy từ nguồn cộng đồng, chưa nghe đối chiếu thủ công với file MP3.",
+    "Audit 2027-01: đối chiếu audio official khớp 0.00s (không đổi cue); chuẩn hóa Romaji các dòng dính chữ/lệch hoa."
   ],
   "lines": [
     {
@@ -94,21 +95,21 @@
     {
       "sourceStartMs": 78850,
       "jp": "心で叫ぶよ そばに居て",
-      "romaji": "Kokoro de sakebuyo soba ni ite",
+      "romaji": "Kokoro de sakebu yo soba ni ite",
       "vi": "Em gào lên trong lòng: Hãy ở bên em",
       "startMs": 78850
     },
     {
       "sourceStartMs": 86140,
       "jp": "いつまでも",
-      "romaji": "itsu made mo",
+      "romaji": "Itsu made mo",
       "vi": "Mãi mãi nhé",
       "startMs": 86140
     },
     {
       "sourceStartMs": 93080,
       "jp": "触れそうな手と手 でも届かなくて",
-      "romaji": "Fure souna te to te de mo todokanakute",
+      "romaji": "Fure sou na te to te demo todokanakute",
       "vi": "Bàn tay gần như chạm được vào nhau, nhưng lại chẳng với tới",
       "startMs": 93080
     },
@@ -122,14 +123,14 @@
     {
       "sourceStartMs": 106620,
       "jp": "自分の弱さがどうか見つかって 仕舞わぬように",
-      "romaji": "Jibun no yowa sa ga douuka mitsukatte shimawanu you ni",
+      "romaji": "Jibun no yowasa ga dou ka mitsukatte shimawanu you ni",
       "vi": "Mong sao sự yếu đuối của em đừng lỡ bị phát hiện",
       "startMs": 106620
     },
     {
       "sourceStartMs": 115340,
       "jp": "目を逸らしたの",
-      "romaji": "me wo sorashitano",
+      "romaji": "Me wo sorashita no",
       "vi": "Em đã quay mắt đi",
       "startMs": 115340
     },
@@ -199,7 +200,7 @@
     {
       "sourceStartMs": 192340,
       "jp": "悩みながらでいいから 歩いてこう",
-      "romaji": "Nayaminagarade iikara aruite kou",
+      "romaji": "Nayaminagara de ii kara aruite kou",
       "vi": "Cứ vừa băn khoăn vừa bước tiếp thôi",
       "startMs": 192340
     },

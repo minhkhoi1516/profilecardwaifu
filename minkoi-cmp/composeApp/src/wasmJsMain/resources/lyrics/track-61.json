@@ -11,7 +11,8 @@
   "reviewNotes": [
     "JP text + line timestamps: LRCLIB https://lrclib.net/api/get/32011766 (duration 226s).",
     "Romaji: Genius Romanizations https://genius.com/Genius-romanizations-eve-teenage-blue-romanized-lyrics (ghost characters cleaned, spelling normalized to \"ninai\"/\"natsu moyou\" per JP; merged/split lines aligned to LRCLIB cues).",
-    "Timing lấy từ nguồn cộng đồng, chưa nghe đối chiếu thủ công với file MP3."
+    "Timing lấy từ nguồn cộng đồng, chưa nghe đối chiếu thủ công với file MP3.",
+    "Audit 2027-01: chuẩn hóa Romaji L19 \"natsu moyou\", L26 \"shimatta mono\" theo JP."
   ],
   "lines": [
     {
@@ -143,7 +144,7 @@
     {
       "sourceStartMs": 91700,
       "jp": "少し前進した夏模様",
-      "romaji": "Sukoshi zenshin shita natsu mo you",
+      "romaji": "Sukoshi zenshin shita natsu moyou",
       "vi": "Một sắc hè đã nhích thêm chút nữa",
       "startMs": 91700
     },
@@ -192,7 +193,7 @@
     {
       "sourceStartMs": 120770,
       "jp": "好きが嫌いになったこと 諦めてしまったもの",
-      "romaji": "Suki ga kirai ni natta koto Akiramete shimatta mo no",
+      "romaji": "Suki ga kirai ni natta koto Akiramete shimatta mono",
       "vi": "Chuyện thích rồi lại ghét, những điều đã buông bỏ",
       "startMs": 120770
     },
